@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Builds the server pack: the folder to put on a real dedicated server (PebbleHost or any other) as one zip.
 
-  python tools/build-server-pack.py        writes build/server/ProjectAscension-server-<version>.zip
+  python tools/build-server-pack.py                   writes build/server/ProjectAscension-server-<version>.zip
+  python tools/build-server-pack.py --with-neoforge   also writes the "full" zip (the same, with NeoForge already installed) and a
+                                                      NeoForge-only "base" zip, for a host whose panel cannot install NeoForge itself
 
 What goes in, and why it differs from the CurseForge pack (that one names mods by id; a server needs the files):
 
@@ -21,12 +23,25 @@ What goes in, and why it differs from the CurseForge pack (that one names mods b
 **This zip carries other authors' jars, three of them from mods that forbid redistribution. Upload it to your own server only; never
 publish it.** The EULA is not accepted for you: eula.txt is not in the zip. Standard library only; the zip is written in a fixed
 order with fixed dates, so the same inputs make the same bytes.
+
+With --with-neoforge (2026-10-25, PebbleHost could not install NeoForge itself): NeoForge's own installer for the version in pack/pack.json is
+downloaded from maven.neoforged.net (and checked against the SHA-1 the maven publishes), run once with --installServer into build/neoforge/ (about
+180 MB of libraries, fetched from Mojang's and NeoForge's servers; kept for the next run), and its result goes into two more zips:
+  ProjectAscension-server-full-<version>.zip      the server pack above plus libraries/, run.sh, run.bat and a root unix_args.txt: upload,
+                                                  accept the EULA, point the startup at the args file, start
+  ProjectAscension-neoforge-<neoforge>-base.zip   only the NeoForge part, for a panel whose upload is too small for the full one
+The ordinary zip is unchanged by the flag, byte for byte.
 """
 
+import argparse
+import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import urllib.request
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -34,6 +49,7 @@ OUT = os.path.join(ROOT, 'build', 'server')
 FIXED_DATE = (2026, 10, 21, 0, 0, 0)
 EXPECTED_OUR_JARS = 19
 NEOFORGE_INSTALLER = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/%s/neoforge-%s-installer.jar'
+NEOFORGE_DIR = os.path.join(ROOT, 'build', 'neoforge')
 
 
 def gradle_property(name, default=None):
@@ -149,8 +165,7 @@ jars (three of them from mods that forbid redistribution). It is for your own se
 
 ## Put it on the server
 
-1. In the host's panel choose **Minecraft 1.21.1 with NeoForge {neoforge}** and **Java 21**. If the panel has no NeoForge picker,
-   upload the installer ({installer}) and run `java -jar neoforge-{neoforge}-installer.jar --installServer` in the server's folder.
+1. {step_one}
 2. Stop the server. Upload this zip's contents (`mods/`, `config/`, `server.properties`, `user_jvm_args.txt`) into the server's
    root folder. Use the panel's "unarchive"/extract if it has one, or SFTP. (Updating a server that already has a world? Use
    "Updating" below instead: it keeps your settings and clears the old jars.)
@@ -188,6 +203,105 @@ Every pack update means the same jars here: rebuild this zip with `python tools/
 """
 
 
+STEP_ONE_PLAIN = """In the host's panel choose **Minecraft 1.21.1 with NeoForge {neoforge}** and **Java 21**. If the panel has no NeoForge picker,
+   upload the installer ({installer}) and run `java -jar neoforge-{neoforge}-installer.jar --installServer` in the server's folder."""
+
+STEP_ONE_FULL = """**NeoForge {neoforge} is already installed in this zip** (`libraries/`, `run.sh`, `run.bat`, `unix_args.txt`): there is nothing to pick or
+   install. Set the panel's **Java to 21** and its startup command to
+   `java @user_jvm_args.txt @libraries/net/neoforged/neoforge/{neoforge}/unix_args.txt nogui`
+   (a panel that only runs `@unix_args.txt` finds the copy in the root: `java @user_jvm_args.txt @unix_args.txt nogui`). No `server.jar` is needed or wanted.
+   On your own machine `run.bat` (Windows) or `run.sh` (Linux) does the same."""
+
+README_BASE = """# NeoForge {neoforge} for Minecraft 1.21.1: the server part of Project Ascension {version}
+
+This zip is only NeoForge itself, installed by NeoForge's own installer (`--installServer`): `libraries/`, `run.sh`, `run.bat`, `user_jvm_args.txt` and a
+copy of the arguments file in the root (`unix_args.txt`). It has no mods, no config and no world. Upload it to the server's root folder, extract it,
+then upload and extract `ProjectAscension-server-{version}.zip` over it (its `mods/`, `config/`, `server.properties`; keep this zip's `libraries/`).
+
+Set **Java to 21** and the startup command to
+`java @user_jvm_args.txt @libraries/net/neoforged/neoforge/{neoforge}/unix_args.txt nogui`
+(or `java @user_jvm_args.txt @unix_args.txt nogui`). Accept the EULA yourself on the host. Do not publish this zip with the other one: that one holds
+jars that forbid redistribution.
+"""
+
+
+def download(url, path):
+    request = urllib.request.Request(url, headers={'User-Agent': 'ProjectAscension-pack-builder'})
+    with urllib.request.urlopen(request, timeout=120) as response, open(path, 'wb') as handle:
+        shutil.copyfileobj(response, handle)
+
+
+def java_executable():
+    """The pinned JDK 21 (the PATH one may be Java 8, the trap named in CLAUDE.md)."""
+    home = gradle_property('org.gradle.java.home', '').replace('/', os.sep)
+    exe = os.path.join(home, 'bin', 'java.exe' if os.name == 'nt' else 'java')
+    return exe if home and os.path.isfile(exe) else 'java'
+
+
+def install_neoforge(neoforge):
+    """The folder NeoForge's own installer writes for a server: downloaded and run once, then reused from build/neoforge/."""
+    target = os.path.join(NEOFORGE_DIR, 'server-%s' % neoforge)
+    marker = os.path.join(target, 'libraries', 'net', 'neoforged', 'neoforge', neoforge, 'unix_args.txt')
+    if os.path.isfile(marker):
+        return target
+    os.makedirs(NEOFORGE_DIR, exist_ok=True)
+    jar = os.path.join(NEOFORGE_DIR, 'neoforge-%s-installer.jar' % neoforge)
+    url = NEOFORGE_INSTALLER % (neoforge, neoforge)
+    if not os.path.isfile(jar):
+        print('downloading %s' % url)
+        download(url, jar)
+    request = urllib.request.Request(url + '.sha1', headers={'User-Agent': 'ProjectAscension-pack-builder'})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        wanted = response.read().decode('ascii').strip().split()[0]
+    with open(jar, 'rb') as handle:
+        got = hashlib.sha1(handle.read()).hexdigest()
+    if got != wanted:
+        os.remove(jar)
+        sys.exit("the installer's SHA-1 is %s but the maven says %s: deleted it, run again" % (got, wanted))
+    print('installer SHA-1 matches the maven (%s)' % got)
+    shutil.rmtree(target, ignore_errors=True)
+    os.makedirs(target)
+    log = os.path.join(NEOFORGE_DIR, 'install-%s.log' % neoforge)
+    print('running the installer (about 180 MB of libraries; log: %s)' % os.path.relpath(log, ROOT))
+    with open(log, 'wb') as out:
+        code = subprocess.call([java_executable(), '-jar', jar, '--installServer', target], cwd=target, stdout=out, stderr=subprocess.STDOUT)
+    if code != 0 or not os.path.isfile(marker):
+        sys.exit('the NeoForge installer failed (exit %d, no %s): see %s' % (code, os.path.relpath(marker, ROOT), log))
+    return target
+
+
+def neoforge_entries(neoforge, installed):
+    """(archive name, path, unix mode) for what a server needs of the installed NeoForge: libraries/, the run scripts and a root args file."""
+    entries = []
+    for folder, _, names in os.walk(os.path.join(installed, 'libraries')):
+        for name in names:
+            path = os.path.join(folder, name)
+            entries.append((os.path.relpath(path, installed).replace(os.sep, '/'), path, 0o644))
+    for name, mode in (('run.sh', 0o755), ('run.bat', 0o644)):
+        if os.path.isfile(os.path.join(installed, name)):
+            entries.append((name, os.path.join(installed, name), mode))
+    args = os.path.join(installed, 'libraries', 'net', 'neoforged', 'neoforge', neoforge, 'unix_args.txt')
+    entries.append(('unix_args.txt', args, 0o644))
+    return entries
+
+
+def write_zip(target, text, entries):
+    """Fixed order, fixed dates: the same inputs make the same bytes. `entries` are (archive name, path) or (archive name, path, unix mode)."""
+    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for arc, content in sorted(text.items()):
+            info = zipfile.ZipInfo(arc, FIXED_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, content.replace('\r\n', '\n').encode('utf-8'))
+        for entry in sorted(entries):
+            arc, path = entry[0], entry[1]
+            info = zipfile.ZipInfo(arc, FIXED_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = (entry[2] if len(entry) > 2 else 0o644) << 16
+            with open(path, 'rb') as handle:
+                z.writestr(info, handle.read())
+
+
 def client_pack_mismatch(version, mods):
     """Names of our jars that differ from the CurseForge pack of the same version, or None when that pack is not built."""
     pack_zip = os.path.join(ROOT, 'build', 'pack', 'ProjectAscension-%s.zip' % version)
@@ -204,7 +318,7 @@ def client_pack_mismatch(version, mods):
     return wrong
 
 
-def build():
+def build(with_neoforge=False):
     name, version, neoforge = read_pack()
     mods, skipped = collect_mods()
     wrong = client_pack_mismatch(version, mods)
@@ -217,22 +331,12 @@ def build():
     text = {
         'server.properties': SERVER_PROPERTIES.replace('@VERSION@', version),
         'user_jvm_args.txt': JVM_ARGS,
-        'SERVER-README.md': README.format(version=version, neoforge=neoforge, installer=NEOFORGE_INSTALLER % (neoforge, neoforge)),
+        'SERVER-README.md': README.format(version=version, neoforge=neoforge, step_one=STEP_ONE_PLAIN.format(
+            neoforge=neoforge, installer=NEOFORGE_INSTALLER % (neoforge, neoforge))),
     }
     os.makedirs(OUT, exist_ok=True)
     target = os.path.join(OUT, 'ProjectAscension-server-%s.zip' % version)
-    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for arc, content in sorted(text.items()):
-            info = zipfile.ZipInfo(arc, FIXED_DATE)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            z.writestr(info, content.replace('\r\n', '\n').encode('utf-8'))
-        for arc, path in sorted(entries):
-            info = zipfile.ZipInfo(arc, FIXED_DATE)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            with open(path, 'rb') as handle:
-                z.writestr(info, handle.read())
+    write_zip(target, text, entries)
     ours = sum(1 for n, _ in mods if n.startswith('ascension_'))
     print('%s %s for NeoForge %s' % (name, version, neoforge))
     print('  mods:   %d (%d third-party, %d ours)' % (len(mods), len(mods) - ours, ours))
@@ -241,7 +345,25 @@ def build():
         print('  left off the server: %s (%s)' % (n, why))
     print('  config: %d files' % len(config))
     print('wrote %s (%.1f MB)' % (os.path.relpath(target, ROOT), os.path.getsize(target) / 1048576.0))
+    if not with_neoforge:
+        return
+    installed = install_neoforge(neoforge)
+    extra = neoforge_entries(neoforge, installed)
+    full_text = dict(text)
+    full_text['SERVER-README.md'] = README.format(version=version, neoforge=neoforge, step_one=STEP_ONE_FULL.format(neoforge=neoforge)).replace(
+        "(`mods/`, `config/`, `server.properties`, `user_jvm_args.txt`)",
+        "(all of it: `mods/`, `config/`, `libraries/`, `run.sh`, `run.bat`, `unix_args.txt`, `server.properties`, `user_jvm_args.txt`; the panel's own `server.properties` can stay if you prefer it)")
+    full = os.path.join(OUT, 'ProjectAscension-server-full-%s.zip' % version)
+    write_zip(full, full_text, entries + extra)
+    base_text = {'README-NEOFORGE.md': README_BASE.format(version=version, neoforge=neoforge), 'user_jvm_args.txt': JVM_ARGS}
+    base = os.path.join(OUT, 'ProjectAscension-neoforge-%s-base.zip' % neoforge)
+    write_zip(base, base_text, extra)
+    print('  NeoForge %s installed by its own installer: %d files (libraries/, run.sh, run.bat, unix_args.txt)' % (neoforge, len(extra)))
+    print('wrote %s (%.1f MB)' % (os.path.relpath(full, ROOT), os.path.getsize(full) / 1048576.0))
+    print('wrote %s (%.1f MB)' % (os.path.relpath(base, ROOT), os.path.getsize(base) / 1048576.0))
 
 
 if __name__ == '__main__':
-    build()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--with-neoforge', action='store_true', help='also write the full zip (NeoForge installed) and the NeoForge-only base zip')
+    build(parser.parse_args().with_neoforge)

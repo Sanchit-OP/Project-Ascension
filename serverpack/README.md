@@ -19,6 +19,14 @@ with the settings below, `user_jvm_args.txt` and a `SERVER-README.md` with the s
 on the host by whoever owns the server. Booted from the built jars on a clean PebbleHost directory on 2026-10-20 (`Done` in 1.7 s, quests and growth loaded, a client joined);
 see `plans/alpha-checklist.md` A6.
 
+**A host that cannot install NeoForge itself** (PebbleHost's panel failed on 2026-10-25): `python tools/build-server-pack.py --with-neoforge` also writes
+`ProjectAscension-server-full-<version>.zip` (about 360 MB: the same server pack plus NeoForge, installed by NeoForge's own installer, as `libraries/`, `run.sh`, `run.bat`
+and a root `unix_args.txt`) and `ProjectAscension-neoforge-<neoforge>-base.zip` (about 150 MB, NeoForge alone, for a panel with a small upload limit). The installer is downloaded from
+maven.neoforged.net, checked against the SHA-1 the maven publishes, run once with `--installServer` and kept in `build/neoforge/`. Booted on 2026-10-25 from the extracted full zip with
+nothing else added but the EULA (`java -Xmx6G @user_jvm_args.txt @libraries/net/neoforged/neoforge/21.1.249/win_args.txt nogui`): NeoForge 21.1.249 from the zip's own `libraries/`, `Done` in 9 s, a clean stop.
+The host only has to set Java 21 and the startup command `java @user_jvm_args.txt @libraries/net/neoforged/neoforge/21.1.249/unix_args.txt nogui`. **Not tried on PebbleHost's own panel.** The log shows 16
+`gearbox:` recipe parse errors: they are Petrochem's own leftover test recipes, there before this packaging, and harmless.
+
 ## The End (Planet 4)
 
 The End is `minecraft:the_end` itself (ADR-0028). The central island and the Dragon's arena load with the first player.
