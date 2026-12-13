@@ -9,7 +9,10 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.language.I18n;
 import net.neoforged.fml.loading.FMLPaths;
 
@@ -29,6 +32,7 @@ final class DevScript {
 
     private final String tag;
     private final String world;
+    private String server;
     private final List<Step> steps = new ArrayList<>();
     private int next;
     private int wait;
@@ -59,6 +63,11 @@ final class DevScript {
             return false;
         }
         return true;
+    }
+
+    /** Join the server at {@code address} ({@code host} or {@code host:port}) instead of opening a singleplayer world. */
+    void connectTo(String address) {
+        this.server = address;
     }
 
     /** After leaving the world: let the script open it again, once the menu has settled. */
@@ -100,8 +109,14 @@ final class DevScript {
             }
             if (!this.opening && mc.getOverlay() == null && mc.screen != null && this.menuTicks > 100) {
                 this.opening = true;
-                log("opening world " + this.world);
-                mc.createWorldOpenFlows().openWorld(this.world, () -> mc.setScreen(new TitleScreen()));
+                if (this.server != null) {
+                    log("joining server " + this.server);
+                    ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(this.server),
+                            new ServerData(this.tag, this.server, ServerData.Type.OTHER), false, null);
+                } else {
+                    log("opening world " + this.world);
+                    mc.createWorldOpenFlows().openWorld(this.world, () -> mc.setScreen(new TitleScreen()));
+                }
             }
             return;
         }
