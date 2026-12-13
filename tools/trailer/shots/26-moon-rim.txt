@@ -1,4 +1,5 @@
-# Take 1 had Earth cut off by the frame's top edge: take 2 looks further up.
+# Take 1 had Earth cut off by the frame's top edge, take 2 looked up and lost the figure: Earth stands about 50 degrees
+# up, so take 3 widens to 90 (45 each way) and looks 16 up, which holds both.
 # Shot 26: the player, small, on the crater's rim, looking at Earth; slow pull back and up.
 # The crater (bbox x -16..64, z -17..63, floor -6); south rim surface 20 at x 24 z 60 (scout 3). Earth at yaw 170,
 # 44 degrees up, so a figure on the south rim looking north faces it. A stand-in armour stand (tag trailer) until a
@@ -10,8 +11,8 @@ ready 200
 rec start
 wait 20
 ease
-key 0  ascension_worlds:moon 25.0 23.0 65.5  173 -24 80
-key 6  ascension_worlds:moon 25.5 25.5 70.5  173 -23 80
-key 12 ascension_worlds:moon 26.0 28.0 76.0  173 -22 80
+key 0  ascension_worlds:moon 25.0 23.0 65.5  173 -16 90
+key 6  ascension_worlds:moon 25.5 25.5 70.5  173 -16 90
+key 12 ascension_worlds:moon 26.0 28.0 76.0  173 -15 90
 wait 20
 rec stop s26-moon-rim

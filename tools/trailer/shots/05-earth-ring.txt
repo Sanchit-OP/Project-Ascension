@@ -1,29 +1,32 @@
-# Take 1 (day) showed no change as the gates lit, and its start was 0.97 blocks off the grass: take 2 is at dusk,
-# the camera higher and further back (the fills clear take 1's ring before building again).
 # Shot 5: Earth's ring, dark; then glyphs ignite; crane up the ring as it lights. Earth near here is hilly forest, so a
 # pad is cleared (this is the test copy, gallery-world) at -300 545 (surface 107-115, scout 3) and the ring built on it
-# with the debug command, facing south. The gates are put out first, then lit one after another on cue.
+# with the debug command, facing south, at dusk.
+# Take 1 (day) and take 2 (dusk) showed no change as the gates lit: "gateway light" only changes the network's state.
+# Take 3 swaps the dark frame for a lit one mid-crane ("gateway build active", which builds where the player stands, so
+# the player is put back on the build spot in the same tick; the camera is placed again before the next frame), then
+# lights the network's four gates one after another for the glyphs.
 cmd time set 13200
 cmd fill -318 108 527 -282 123 563 minecraft:air
 cmd fill -318 124 527 -282 140 563 minecraft:air
 cmd fill -318 107 527 -282 107 563 minecraft:grass_block replace minecraft:air
-tp minecraft:overworld -300 108 554 180 0
-wait 60
-cmd ascension worlds gateway build
 cmd ascension worlds gateway unlight minecraft:overworld
 cmd ascension worlds gateway unlight ascension_worlds:moon
 cmd ascension worlds gateway unlight minecraft:the_nether
 cmd ascension worlds gateway unlight minecraft:the_end
-view s05-ring-check minecraft:overworld -300 108 575 180 -10 60
-ready 60
+tp minecraft:overworld -300 108 554 180 0
+wait 60
+cmd ascension worlds gateway build
+ready 100
 rec start
 wait 20
 ease
 key 0  minecraft:overworld -300 113.5 572  180 -10 75
-at 2.0 cmd ascension worlds gateway light minecraft:overworld
-at 2.8 cmd ascension worlds gateway light ascension_worlds:moon
-at 3.6 cmd ascension worlds gateway light minecraft:the_nether
-at 4.4 cmd ascension worlds gateway light minecraft:the_end
+at 1.5 cmd tp @s -300 108 554 180 0
+at 1.5 cmd ascension worlds gateway build active
+at 2.6 cmd ascension worlds gateway light minecraft:overworld
+at 3.4 cmd ascension worlds gateway light ascension_worlds:moon
+at 4.2 cmd ascension worlds gateway light minecraft:the_nether
+at 5.0 cmd ascension worlds gateway light minecraft:the_end
 key 12 minecraft:overworld -300 126.0 566  180 8 75
 wait 20
 rec stop s05-earth-ring
