@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -37,9 +38,12 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  * and the rest), and:
  * <ul>
  *   <li>{@code world NAME}: open this save instead of {@code gallery-world};</li>
- *   <li>{@code key T DIM X Y Z YAW PITCH [FOV]}: a key frame T seconds into a path, X Y Z where {@code tp} would put the
- *       player (the camera is at eye height above it). A run of key lines is one path, flown where it stands in the script;
- *       a key in another dimension starts a new path. The camera must already be in that dimension;</li>
+ *   <li>{@code key T DIM X Y Z YAW PITCH [FOV]}: a key frame T seconds into a path, X Y Z where the <b>camera</b> (the eye)
+ *       is, not the feet a {@code tp} line names. A run of key lines is one path, flown where it stands in the script; a key
+ *       in another dimension starts a new path. The camera must already be in that dimension. Before a path flies, the
+ *       curve is checked against the blocks around it and the closest approach is logged (a warning under
+ *       {@value #CLEARANCE} blocks); while it flies, every frame whose eye is inside a solid block is logged;</li>
+ *   <li>{@code probe X Y Z}: log how far the camera could see from that eye point along each axis, to map a room;</li>
  *   <li>{@code ready [TICKS]}: teleport to the first key of the next path, take its field of view, and wait TICKS
  *       (default 200) for the chunks;</li>
  *   <li>{@code ease}: the next path starts and ends at rest instead of at speed;</li>
@@ -54,6 +58,9 @@ public final class CameraPath {
 
     private static final String DEFAULT_WORLD = "gallery-world";
 
+    /** The least distance, in blocks, a path should keep from any solid block. */
+    static final double CLEARANCE = 1.5;
+
     /** A path in the script: one dimension, its curve, the line it started on. */
     private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line) {
     }
@@ -66,6 +73,8 @@ public final class CameraPath {
     private static long lastFrameNanos;
     private static int frames;
     private static long longestFrameNanos;
+    private static int framesInside;
+    private static BlockPos insideAt;
 
     /** The field of view the last path ended on, held until the next path or a {@code fov} line; NaN for none. */
     private static double heldFov = Double.NaN;
@@ -192,13 +201,19 @@ public final class CameraPath {
                         String dim = next.dimension().location().toString();
                         boolean fov = next.spline().hasFov();
                         script.add(t.length > 1 ? Integer.parseInt(t[1]) : 200, () -> {
-                            GalleryShots.command(GalleryShots.teleport(dim, str(p[CameraSpline.X]), str(p[CameraSpline.Y]),
+                            LocalPlayer player = Minecraft.getInstance().player;
+                            double feet = p[CameraSpline.Y] - (player == null ? 1.62 : player.getEyeHeight());
+                            GalleryShots.command(GalleryShots.teleport(dim, str(p[CameraSpline.X]), str(feet),
                                     str(p[CameraSpline.Z]), str(p[CameraSpline.YAW]), str(p[CameraSpline.PITCH])));
                             // Hold the path's first field of view already, or the take opens on a zoom snap.
                             heldFov = fov ? p[CameraSpline.FOV] : Double.NaN;
                         });
                     }
                     case "rec" -> rec(line);
+                    case "probe" -> {
+                        Vec3 at = new Vec3(Double.parseDouble(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]));
+                        script.add(2, () -> probe(at));
+                    }
                     case "fps" -> script.add(2, () -> Minecraft.getInstance().options.framerateLimit().set(Integer.parseInt(t[1])));
                     case "vsync" -> script.add(2, () -> Minecraft.getInstance().options.enableVsync().set(t[1].equals("on")));
                     case "fov" -> {
@@ -277,11 +292,51 @@ public final class CameraPath {
         }
 
         System.out.println("[camera] path from line " + flight.line() + ": " + String.format("%.2f", flight.spline().duration()) + " s");
+        preflight(player.level(), flight);
         startNanos = -1;
+        framesInside = 0;
+        insideAt = null;
         frames = 0;
         longestFrameNanos = 0;
         heldFov = Double.NaN;
         flying = flight;
+    }
+
+    /** Walks the curve every 20 ms and logs how close it comes to a solid block, and where. */
+    private static void preflight(Level level, Flight flight) {
+        CameraSpline spline = flight.spline();
+        CameraClearance.Near closest = null;
+        double closestAt = 0;
+        double firstTooClose = -1;
+        for (double t = 0; t <= spline.duration() + 1e-9; t += 0.02) {
+            double[] p = spline.sample(t);
+            CameraClearance.Near near = CameraClearance.nearest(level, new Vec3(p[CameraSpline.X], p[CameraSpline.Y], p[CameraSpline.Z]));
+            if (closest == null || near.distance() < closest.distance()) {
+                closest = near;
+                closestAt = t;
+            }
+            if (firstTooClose < 0 && near.distance() < CLEARANCE) {
+                firstTooClose = t;
+            }
+        }
+        System.out.println(String.format("[camera] clearance: closest at %.2f s, ", closestAt) + closest.describe()
+                + (firstTooClose < 0 ? ", the whole path keeps " + CLEARANCE + " blocks"
+                        : String.format("; WARNING: closer than %.1f blocks from %.2f s", CLEARANCE, firstTooClose)));
+    }
+
+    /** {@code probe X Y Z}: free distance from an eye point along each axis, and the nearest block. */
+    private static void probe(Vec3 at) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        Level level = player.level();
+        System.out.println(String.format("[camera] probe %.2f %.2f %.2f: +x %.1f -x %.1f +y %.1f -y %.1f +z %.1f -z %.1f; nearest ",
+                at.x, at.y, at.z,
+                CameraClearance.free(level, at, new Vec3(1, 0, 0), 32), CameraClearance.free(level, at, new Vec3(-1, 0, 0), 32),
+                CameraClearance.free(level, at, new Vec3(0, 1, 0), 32), CameraClearance.free(level, at, new Vec3(0, -1, 0), 32),
+                CameraClearance.free(level, at, new Vec3(0, 0, 1), 32), CameraClearance.free(level, at, new Vec3(0, 0, -1), 32))
+                + CameraClearance.nearest(level, at).describe());
     }
 
     private static void onTick(ClientTickEvent.Post event) {
@@ -316,6 +371,16 @@ public final class CameraPath {
         double elapsed = (now - startNanos) / 1e9;
         double[] p = spline.sample(elapsed);
         place(player, p);
+        CameraClearance.Near inside = CameraClearance.inside(player.level(),
+                new Vec3(p[CameraSpline.X], p[CameraSpline.Y], p[CameraSpline.Z]));
+        if (inside != null) {
+            framesInside++;
+            if (!inside.pos().equals(insideAt)) {
+                System.out.println(String.format("[camera] frame %d (%.2f s): the eye is inside ", frames, elapsed)
+                        + inside.describe().replace("0.00 blocks from ", ""));
+            }
+        }
+        insideAt = inside == null ? null : inside.pos();
         if (spline.hasFov()) {
             heldFov = p[CameraSpline.FOV];
         }
@@ -323,7 +388,8 @@ public final class CameraPath {
         if (elapsed >= spline.duration()) {
             double fps = elapsed > 0 ? (frames - 1) / elapsed : 0;
             System.out.println("[camera] path from line " + flight.line() + " done: " + frames + " frames in "
-                    + String.format("%.2f s (%.1f fps), longest frame %.1f ms", elapsed, fps, longestFrameNanos / 1e6));
+                    + String.format("%.2f s (%.1f fps), longest frame %.1f ms", elapsed, fps, longestFrameNanos / 1e6)
+                    + (framesInside == 0 ? ", no frame inside a block" : ", " + framesInside + " frame(s) inside blocks"));
             flying = null;
         }
     }
@@ -331,7 +397,7 @@ public final class CameraPath {
     /** Position, rotation and the previous-frame copies of both, so the renderer has nothing to interpolate. */
     private static void place(LocalPlayer player, double[] p) {
         double x = p[CameraSpline.X];
-        double y = p[CameraSpline.Y];
+        double y = p[CameraSpline.Y] - player.getEyeHeight(); // the key names the eye; the player's position is the feet
         double z = p[CameraSpline.Z];
         float yaw = (float) p[CameraSpline.YAW];
         float pitch = (float) p[CameraSpline.PITCH];
