@@ -40,3 +40,7 @@ logs/
 # Kept locally for whoever draws next; never committed or shipped. See
 # docs/technical/combat-art-reference.md.
 design/reference/
+
+# Raw Suno exports (docs/assets/music-plan.md section 6): only the converted OGGs ship
+design/music/*.wav
+design/music/*.mp3
