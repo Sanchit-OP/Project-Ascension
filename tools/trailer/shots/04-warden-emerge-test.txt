@@ -1,0 +1,12 @@
+# Shot 4 test: does a Warden spawned as a shrieker spawns one (emerge) play its rise out of the ground on camera?
+# On the pad shot 5 clears (floor top 107, so the Warden stands at 108), not yet in the Ancient City. Run after shot 5.
+cmd kill @e[type=minecraft:warden]
+ready 100
+rec start
+wait 10
+key 0  minecraft:overworld -300 110.0 545  180 12 70
+at 0.5 emerge -300 108 537
+key 10 minecraft:overworld -300 109.6 544  180 10 70
+wait 10
+rec stop s04-warden-emerge-test
+cmd kill @e[type=minecraft:warden]

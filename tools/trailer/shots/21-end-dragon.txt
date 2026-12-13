@@ -1,12 +1,13 @@
-# Shot 21: obsidian pillars; the Ender Dragon sweeps over the lens. The camera sits low under her circuit
-# (scout 2: radius 40-75, y 81-87, she passed 26 85 46) and turns to keep her centred (watch). Ground 58-59 there
-# (scout 3). Long take: she passes when she passes.
-cmd data merge entity @e[type=minecraft:ender_dragon,limit=1] {CustomName:'"Dragon"'}
+# Shot 21: obsidian pillars; the Ender Dragon sweeps over the lens. Vanilla's dragon circles twelve outer nodes 60 blocks
+# from the centre, one every 30 degrees from +x, at about y 70-85 (scout 2 saw her at radius 40-75, y 81-87); the camera
+# hangs just outside node 0 at (64, 82, 4), ground 63 below (scout 3), the pillar at (42, 0) between it and the
+# centre, and turns to keep her centred (watch). Take 1 sat low among the pillars at radius 56 and she stayed far.
 ready 200
+cmd data merge entity @e[type=minecraft:ender_dragon,limit=1] {CustomName:'"Dragon"'}
 rec start
 wait 20
 watch Dragon
-key 0  minecraft:the_end 22 61 52  0 0 75
-key 30 minecraft:the_end 24 64 50  0 0 75
+key 0  minecraft:the_end 64 82 4  0 0 75
+key 45 minecraft:the_end 63 81 2  0 0 75
 wait 20
 rec stop s21-end-dragon
