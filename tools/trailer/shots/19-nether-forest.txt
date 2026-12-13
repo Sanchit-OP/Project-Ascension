@@ -1,10 +1,11 @@
 # Shot 19: low through the teal forest toward the golden gate (no player: the camera alone).
-# Take 1 brushed a warped wart block at -218 107 -188 (0.08 blocks); take 2 keeps x -214 and rises a little.
+# Take 1 brushed a warped wart block at -218 107 -188 (0.08 blocks), take 2 another at -215 109 -188: a fungus cap
+# spans x -218..-215 there, so take 3 passes east of it at x -211 and turns toward the gate (-224 -208) at the end.
 # The gate's island, x -228..-210, z -212..-158, surface 104-107 along x -216 (scout 3); the gate near -224 -208.
 ready 200
 rec start
 wait 20
-key 0  minecraft:the_nether -214 109.0 -165  182 -7 70
-key 10 minecraft:the_nether -214 109.5 -189  184 -9 70
+key 0  minecraft:the_nether -212 109.5 -165  178 -7 70
+key 10 minecraft:the_nether -211 110.0 -188  150 -9 70
 wait 20
 rec stop s19-nether-forest
