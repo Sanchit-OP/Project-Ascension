@@ -40,8 +40,10 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *   <li>{@code key T DIM X Y Z YAW PITCH [FOV]}: a key frame T seconds into a path, X Y Z where {@code tp} would put the
  *       player (the camera is at eye height above it). A run of key lines is one path, flown where it stands in the script;
  *       a key in another dimension starts a new path. The camera must already be in that dimension;</li>
- *   <li>{@code ready [TICKS]}: teleport to the first key of the next path and wait TICKS (default 200) for the chunks;</li>
+ *   <li>{@code ready [TICKS]}: teleport to the first key of the next path, take its field of view, and wait TICKS
+ *       (default 200) for the chunks;</li>
  *   <li>{@code ease}: the next path starts and ends at rest instead of at speed;</li>
+ *   <li>{@code fps N} (10 to 260, 260 is unlimited) and {@code vsync on|off}: the frame limit and vsync for this run;</li>
  *   <li>{@code rec start}: start OBS recording and wait until OBS says it has started;</li>
  *   <li>{@code rec stop [NAME]}: stop it and wait for the file; with NAME, copy it to {@code camera-takes/NAME.mkv} in the
  *       game directory.</li>
@@ -188,11 +190,17 @@ public final class CameraPath {
                         }
                         double[] p = next.spline().sample(0);
                         String dim = next.dimension().location().toString();
-                        script.add(t.length > 1 ? Integer.parseInt(t[1]) : 200, () -> GalleryShots.command(GalleryShots.teleport(dim,
-                                str(p[CameraSpline.X]), str(p[CameraSpline.Y]), str(p[CameraSpline.Z]),
-                                str(p[CameraSpline.YAW]), str(p[CameraSpline.PITCH]))));
+                        boolean fov = next.spline().hasFov();
+                        script.add(t.length > 1 ? Integer.parseInt(t[1]) : 200, () -> {
+                            GalleryShots.command(GalleryShots.teleport(dim, str(p[CameraSpline.X]), str(p[CameraSpline.Y]),
+                                    str(p[CameraSpline.Z]), str(p[CameraSpline.YAW]), str(p[CameraSpline.PITCH])));
+                            // Hold the path's first field of view already, or the take opens on a zoom snap.
+                            heldFov = fov ? p[CameraSpline.FOV] : Double.NaN;
+                        });
                     }
                     case "rec" -> rec(line);
+                    case "fps" -> script.add(2, () -> Minecraft.getInstance().options.framerateLimit().set(Integer.parseInt(t[1])));
+                    case "vsync" -> script.add(2, () -> Minecraft.getInstance().options.enableVsync().set(t[1].equals("on")));
                     case "fov" -> {
                         GalleryShots.plan(script, t, line.text());
                         script.add(0, () -> heldFov = Double.NaN);
