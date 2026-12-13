@@ -52,8 +52,13 @@ a *disc* is a jukebox record found in chests.
 | # | Id | Where / when it plays | Kind | Length | When |
 |---|---|---|---|---|---|
 | 1 | `menu.theme` | Title screen. Introduces the gate theme | menu | 3-4 min | alpha |
-| 2 | `earth.first_light` | Earth, by day (added to vanilla's pool, see 7.1) | ambient | 2-3 min | alpha |
+| 2 | `earth.first_light` | Earth, by day (replaces vanilla's music, see 7.1) | ambient | 2-3 min | alpha |
+| 2a | `earth.green_hills` | Earth, by day | ambient | 2-3 min | alpha |
+| 2b | `earth.far_ridge` | Earth, by day | ambient | 2-3 min | alpha |
 | 3 | `earth.long_preparation` | Earth, evening and night | ambient | 2-3 min | alpha |
+| 3a | `earth.lantern` | Earth, night | ambient | 2-3 min | alpha |
+| 3b | `earth.stone_and_ore` | Earth, underground (no sky above the player) | ambient | 2-3 min | alpha |
+| 3c | `earth.tide` | Earth, underwater | ambient | 2-3 min | alpha |
 | 4 | `earth.deep_dark` | The Deep Dark and Ancient City, before the Warden is up | ambient | 2-3 min | alpha |
 | 5 | `boss.warden` | While a Warden is hunting you | boss | 2-3 min, loops | alpha |
 | 6 | `stinger.ring_wakes` | A gate ring is lit (the first time per ring) | stinger | 20-40 s | alpha |
@@ -108,14 +113,41 @@ what you want is "keep this melody, change the instruments". Cover keeps the tun
 
 ### 4.3 Earth
 
+Earth's music replaces vanilla's (decided 2026-12-13, 7.1), so Earth carries the most hours of play and needs the
+most tracks: three for the day, two for the night, one underground, one underwater, and the Deep Dark. Keep the
+seven sounding like one family: the same felt piano runs through all of them, and only the instruments around it change.
+Make 2 first, then use it as the reference for the others (or Cover it with their style text) so they match.
+
 **2. `earth.first_light`: "First Light"**
 - Style: `gentle ambient piano, sparse notes, soft nylon guitar, warm room tone, calm pastoral, long silences between phrases, 60 bpm`
 - Exclude: `drums, vocals, bass drop, strings swell`
-- Pick: it should sit under vanilla's own tracks without standing out as "the mod's song".
+- Pick: this is the track a new player hears first. Calm, warm, a little lonely; nothing in it should demand attention.
+
+**2a. `earth.green_hills`: "Green Hills"**
+- Style: `pastoral ambient, felt piano with warm fingerpicked acoustic guitar, soft flute, gentle and curious, sparse, 65 bpm`
+- Exclude: `drums, vocals, beat, strings swell`
+
+**2b. `earth.far_ridge`: "Far Ridge"**
+- Style: `slow ambient, airy felt piano and soft strings, wide open sky, distant mountains, calm awe, sparse, 58 bpm`
+- Exclude: `drums, vocals, beat, choir`
 
 **3. `earth.long_preparation`: "Long Preparation"**
 - Style: `melancholic ambient, soft electric piano, slow cello swells, reflective dusk, patient, very sparse, 55 bpm`
 - Exclude: `drums, vocals, beat, choir`
+
+**3a. `earth.lantern`: "Lantern"**
+- Style: `quiet night ambient, felt piano and soft music box, low strings, warm but uneasy, very sparse, 50 bpm`
+- Exclude: `drums, vocals, beat, horror`
+- Pick: night in Minecraft is when things come for you. Uneasy, never scary: the mobs are the scare.
+
+**3b. `earth.stone_and_ore`: "Stone and Ore"**
+- Style: `cave ambient, soft marimba and felt piano notes echoing, low drone, dripping water texture, curious, a little lonely, sparse`
+- Exclude: `drums, vocals, beat, horror stinger`
+- Pick: mining is long and repetitive; this must survive being heard for the twentieth time.
+
+**3c. `earth.tide`: "Tide"**
+- Style: `underwater ambient, muffled soft synth pads, slow bubbling texture, gentle bells, felt piano far away, calm and blue`
+- Exclude: `drums, vocals, beat`
 
 **4. `earth.deep_dark`: "What the Warden Keeps"**
 - Style: `dark ambient, low cello drone, sub bass hum, sparse detuned music box notes, faint distant pulse, eerie, very quiet, cavernous reverb`
@@ -315,7 +347,8 @@ And we don't ask who was here inside.
 
 **Handing them over.** Put each kept WAV in `design/music/` named by its id (`moon.mare.wav`, `disc.heir.wav`) and add
 its row to section 8. I do the rest: trim, fade, loop points, convert to OGG Vorbis, and match loudness to vanilla's
-music (Suno masters everything very loud; left alone, our tracks would blast over C418's). Music is stereo; the discs
+music (Suno masters everything very loud; left alone, our tracks would drown the game's own sounds, and jump in volume
+next to any vanilla track still playing, such as the dragon's until ours replaces it). Music is stereo; the discs
 are made mono, because the game only plays a jukebox *from the jukebox* when its file is mono. `ffmpeg` is already
 installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs ship.
 
@@ -326,6 +359,14 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
 - **Ambient, Earth, Nether and End:** those are vanilla's biomes, so the planet JSON gets an optional `music` field and
   `ascension-worlds` answers NeoForge's client `SelectMusicEvent` with it. Adding a planet still means adding data, not
   a class (ADR-0007).
+- **Earth replaces vanilla** (7.1) through that same event, never by overwriting vanilla's `sounds.json`, so no other
+  mod or resource pack loses its music. In the Overworld, whatever vanilla would have picked (its day pool, its biome
+  tracks such as the meadow's or the cherry grove's, creative, underwater) is swapped for ours: day, night,
+  underground (the player cannot see the sky), underwater, or the Deep Dark, chosen from the player's own block and
+  the time of day, never a scan. Menu, credits and the boss tracks are left for their own rules. Two guards keep it
+  safe: the swap happens only when the soundtrack jar is loaded (without it, vanilla's music plays as before, not
+  silence), and a client setting `vanillaEarthMusic` (default off) gives C418 back to anyone who wants it, which
+  matters to people using our mods outside the pack.
 - **Boss:** the dragon fight already picks vanilla's dragon music; the same event swaps in ours. The Warden is noticed
   when one is loaded near the player (kept as a UUID, cleared on level unload, never a per-tick scan; ADR-0007).
 - **Stingers:** played on the client from moments the code already knows: the gate lighting (`GatewayPortalActivation`),
@@ -335,12 +376,12 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
 - **Packaging:** the audio lives in its own assets-only jar, `ascension-soundtrack`, so the code jars stay small and a
   player or server can leave the music out. A missing sound plays as silence, so nothing hard-depends on it. Needs an ADR.
 
-**Size.** About 20 tracks of 3 minutes at OGG quality 4 is roughly 50-60 MB. That is the cost to weigh in 7.3.
+**Size.** About 25 tracks of 3 minutes at OGG quality 4 is roughly 65-75 MB. That is the cost to weigh in 7.3.
 
 ## 7. What Sanchit decides
 
-1. **Earth: add to vanilla's music or replace it?** Recommended: add. Players love vanilla's Earth music and Earth *is*
-   vanilla. The Moon, space and the belt have no music of their own today, so ours simply fills them.
+1. **Earth: add to vanilla's music or replace it?** **Decided 2026-12-13 (Sanchit): replace.** Earth plays only our
+   music, which is why it has seven tracks of its own (4.3); vanilla's stays one client setting away (section 6).
 2. **Nether and End: ours only, or mixed with vanilla's?** Recommended: ours only on both, since neither world is
    vanilla's any more (open sky, the rot, the belt).
 3. **One soundtrack jar, or tracks inside the modpack's overrides?** Recommended: the jar (section 6). It can also be
