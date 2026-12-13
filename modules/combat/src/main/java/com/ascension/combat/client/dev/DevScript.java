@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
@@ -23,7 +24,7 @@ final class DevScript {
     /** The singleplayer save the client opens by itself: a folder named this in the game directory's saves. */
     private static final String WORLD = "runes-test";
 
-    private record Step(int waitAfter, Runnable action) {
+    private record Step(int waitAfter, Runnable action, BooleanSupplier done) {
     }
 
     private final String tag;
@@ -31,6 +32,7 @@ final class DevScript {
     private final List<Step> steps = new ArrayList<>();
     private int next;
     private int wait;
+    private BooleanSupplier holding;
     private int menuTicks;
     private boolean opening;
 
@@ -66,7 +68,12 @@ final class DevScript {
     }
 
     void add(int waitAfter, Runnable action) {
-        this.steps.add(new Step(waitAfter, action));
+        this.steps.add(new Step(waitAfter, action, null));
+    }
+
+    /** A step that, once run, holds the script until {@code done} says so (checked each tick), then waits {@code waitAfter}. */
+    void addUntil(Runnable action, BooleanSupplier done, int waitAfter) {
+        this.steps.add(new Step(waitAfter, action, done));
     }
 
     void log(String message) {
@@ -99,8 +106,15 @@ final class DevScript {
             return;
         }
 
-        if (mc.player == null || this.next >= this.steps.size()) {
+        if (mc.player == null || (this.next >= this.steps.size() && this.holding == null)) {
             return;
+        }
+
+        if (this.holding != null) {
+            if (!this.holding.getAsBoolean()) {
+                return;
+            }
+            this.holding = null;
         }
 
         if (this.wait > 0) {
@@ -108,8 +122,13 @@ final class DevScript {
             return;
         }
 
+        if (this.next >= this.steps.size()) {
+            return;
+        }
+
         Step step = this.steps.get(this.next++);
         step.action().run();
+        this.holding = step.done();
         this.wait = step.waitAfter();
     }
 }

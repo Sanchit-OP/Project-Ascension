@@ -1,0 +1,364 @@
+package com.ascension.combat.client.dev;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+
+/**
+ * A development aid for filming the trailer, dormant unless a file named {@code camera-path.txt} sits in the game directory
+ * (it is deleted, so it arms one run): it opens the singleplayer world {@code gallery-world} and plays the script in
+ * {@code camera-plan.txt}, which flies the camera along key frames, smoothly and the same every time, and can start and
+ * stop OBS's recording around it.
+ *
+ * <p>The camera is moved <b>every rendered frame</b>, not every tick: a spectator's position belongs to the client, so the
+ * local player's position, rotation and previous-position fields are all set from {@link RenderFrameEvent.Pre} (which runs
+ * after the ticks and the mouse, just before the frame is drawn), leaving nothing for the renderer to interpolate. No mixin.
+ * The server follows from the client's ordinary movement packets, as it does for any spectator.
+ *
+ * <p>One command a line, {@code #} starts a comment. Every command of {@link GalleryShots} works ({@code size}, {@code fov},
+ * {@code dist}, {@code hide}, {@code show}, {@code cmd}, {@code tp}, {@code ground}, {@code wait}, {@code shot}, {@code quit}
+ * and the rest), and:
+ * <ul>
+ *   <li>{@code world NAME}: open this save instead of {@code gallery-world};</li>
+ *   <li>{@code key T DIM X Y Z YAW PITCH [FOV]}: a key frame T seconds into a path, X Y Z where {@code tp} would put the
+ *       player (the camera is at eye height above it). A run of key lines is one path, flown where it stands in the script;
+ *       a key in another dimension starts a new path. The camera must already be in that dimension;</li>
+ *   <li>{@code ready [TICKS]}: teleport to the first key of the next path and wait TICKS (default 200) for the chunks;</li>
+ *   <li>{@code ease}: the next path starts and ends at rest instead of at speed;</li>
+ *   <li>{@code rec start}: start OBS recording and wait until OBS says it has started;</li>
+ *   <li>{@code rec stop [NAME]}: stop it and wait for the file; with NAME, copy it to {@code camera-takes/NAME.mkv} in the
+ *       game directory.</li>
+ * </ul>
+ * Each also prints a {@code [camera]} line, so a script reading the log can follow along when OBS is not reachable.
+ */
+public final class CameraPath {
+
+    private static final String DEFAULT_WORLD = "gallery-world";
+
+    /** A path in the script: one dimension, its curve, the line it started on. */
+    private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line) {
+    }
+
+    private static DevScript script;
+
+    /** The path being flown, or null. Numbers and keys only, never the player (ADR-0007). */
+    private static Flight flying;
+    private static long startNanos;
+    private static long lastFrameNanos;
+    private static int frames;
+    private static long longestFrameNanos;
+
+    /** The field of view the last path ended on, held until the next path or a {@code fov} line; NaN for none. */
+    private static double heldFov = Double.NaN;
+
+    private CameraPath() {
+    }
+
+    private record Line(int number, String text, String[] t) {
+    }
+
+    public static void register(IEventBus gameBus) {
+        if (!DevScript.armed("camera-path.txt")) {
+            return;
+        }
+
+        List<String> raw;
+        try {
+            raw = Files.readAllLines(FMLPaths.GAMEDIR.get().resolve("camera-plan.txt"));
+        } catch (IOException e) {
+            System.out.println("[camera] no camera-plan.txt: " + e);
+            return;
+        }
+
+        List<Line> lines = new ArrayList<>();
+        String world = DEFAULT_WORLD;
+        for (int i = 0; i < raw.size(); i++) {
+            String text = raw.get(i).contains("#") ? raw.get(i).substring(0, raw.get(i).indexOf('#')).trim() : raw.get(i).trim();
+            if (text.isEmpty()) {
+                continue;
+            }
+            String[] t = text.split("\\s+");
+            if (t[0].equals("world") && t.length > 1) {
+                world = t[1];
+            } else {
+                lines.add(new Line(i + 1, text, t));
+            }
+        }
+
+        script = new DevScript("camera", world);
+        script.add(160, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.pauseOnLostFocus = false;
+            mc.options.hideGui = true;
+            mc.options.bobView().set(false);
+        });
+        try {
+            build(lines);
+        } catch (RuntimeException e) { // a broken plan must never stop the game from starting
+            System.out.println("[camera] cannot read camera-plan.txt: " + e);
+            return;
+        }
+
+        gameBus.addListener(CameraPath::onTick);
+        gameBus.addListener(CameraPath::onFrame);
+        gameBus.addListener(CameraPath::onFov);
+        gameBus.addListener(CameraPath::onLoggingOut);
+    }
+
+    /** Turns the lines into script steps; paths are gathered first so {@code ready} can look ahead to the next one. */
+    private static void build(List<Line> lines) {
+        List<Object> items = new ArrayList<>(); // a Line, or a Flight
+        boolean ease = false;
+        int i = 0;
+        while (i < lines.size()) {
+            Line line = lines.get(i);
+            if (line.t()[0].equals("ease")) {
+                ease = true;
+                i++;
+                continue;
+            }
+            if (!line.t()[0].equals("key")) {
+                items.add(line);
+                i++;
+                continue;
+            }
+
+            // A run of keys in one dimension.
+            String dimension = dimensionOf(line);
+            List<CameraSpline.Key> keys = new ArrayList<>();
+            int first = line.number();
+            while (i < lines.size() && lines.get(i).t()[0].equals("key") && dimensionOf(lines.get(i)).equals(dimension)) {
+                String[] t = lines.get(i).t();
+                try {
+                    keys.add(new CameraSpline.Key(Double.parseDouble(t[1]), Double.parseDouble(t[3]), Double.parseDouble(t[4]),
+                            Double.parseDouble(t[5]), Double.parseDouble(t[6]), Double.parseDouble(t[7]),
+                            t.length > 8 ? Double.parseDouble(t[8]) : Double.NaN));
+                } catch (RuntimeException e) {
+                    System.out.println("[camera] cannot read the key on line " + lines.get(i).number() + " '" + lines.get(i).text()
+                            + "' (key T DIM X Y Z YAW PITCH [FOV]): " + e);
+                }
+                i++;
+            }
+            try {
+                items.add(new Flight(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimension)),
+                        new CameraSpline(keys, ease), first));
+            } catch (RuntimeException e) {
+                System.out.println("[camera] the path from line " + first + " is left out: " + e.getMessage());
+            }
+            ease = false;
+        }
+
+        for (int k = 0; k < items.size(); k++) {
+            if (items.get(k) instanceof Flight flight) {
+                script.addUntil(() -> fly(flight), () -> flying == null, 2);
+                continue;
+            }
+
+            Line line = (Line) items.get(k);
+            String[] t = line.t();
+            try {
+                switch (t[0]) {
+                    case "ready" -> {
+                        Flight next = null;
+                        for (int j = k + 1; j < items.size() && next == null; j++) {
+                            if (items.get(j) instanceof Flight f) {
+                                next = f;
+                            }
+                        }
+                        if (next == null) {
+                            System.out.println("[camera] line " + line.number() + ": 'ready' has no path after it");
+                            continue;
+                        }
+                        double[] p = next.spline().sample(0);
+                        String dim = next.dimension().location().toString();
+                        script.add(t.length > 1 ? Integer.parseInt(t[1]) : 200, () -> GalleryShots.command(GalleryShots.teleport(dim,
+                                str(p[CameraSpline.X]), str(p[CameraSpline.Y]), str(p[CameraSpline.Z]),
+                                str(p[CameraSpline.YAW]), str(p[CameraSpline.PITCH]))));
+                    }
+                    case "rec" -> rec(line);
+                    case "fov" -> {
+                        GalleryShots.plan(script, t, line.text());
+                        script.add(0, () -> heldFov = Double.NaN);
+                    }
+                    default -> {
+                        if (!GalleryShots.plan(script, t, line.text())) {
+                            System.out.println("[camera] unknown command on line " + line.number() + ": " + line.text());
+                        }
+                    }
+                }
+            } catch (RuntimeException e) {
+                System.out.println("[camera] cannot read line " + line.number() + " '" + line.text() + "': " + e);
+            }
+        }
+    }
+
+    private static String dimensionOf(Line key) {
+        return key.t().length > 2 ? key.t()[2] : "";
+    }
+
+    private static String str(double value) {
+        return Double.toString(value);
+    }
+
+    /** {@code rec start} and {@code rec stop [NAME]}: OBS over its WebSocket, holding the script until OBS answers. */
+    private static void rec(Line line) {
+        String[] t = line.t();
+        boolean start = t.length > 1 && t[1].equals("start");
+        if (!start && !(t.length > 1 && t[1].equals("stop"))) {
+            System.out.println("[camera] line " + line.number() + ": rec start, or rec stop [NAME]");
+            return;
+        }
+        String name = !start && t.length > 2 ? t[2] : null;
+
+        AtomicReference<CompletableFuture<String>> asked = new AtomicReference<>();
+        script.addUntil(() -> {
+            System.out.println("[camera] rec " + (start ? "start" : "stop") + (name == null ? "" : " " + name));
+            try {
+                asked.set(start ? ObsRecorder.start() : ObsRecorder.stop());
+            } catch (Throwable e) { // java.net.http missing from the module layer, say: carry on with the markers alone.
+                asked.set(CompletableFuture.failedFuture(e));
+            }
+        }, () -> {
+            if (!asked.get().isDone()) {
+                return false;
+            }
+            try {
+                String file = asked.get().join();
+                if (start) {
+                    System.out.println("[camera] OBS is recording");
+                } else if (name != null && !file.isEmpty()) {
+                    Path copy = ObsRecorder.copy(file, FMLPaths.GAMEDIR.get().resolve("camera-takes"), name);
+                    System.out.println("[camera] OBS wrote " + file + ", copied to " + copy);
+                } else {
+                    System.out.println("[camera] OBS wrote " + file);
+                }
+            } catch (Exception e) {
+                System.out.println("[camera] OBS did not " + (start ? "start" : "stop") + " recording, carrying on: " + e);
+            }
+            return true;
+        }, 0);
+    }
+
+    private static void fly(Flight flight) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !player.level().dimension().equals(flight.dimension())) {
+            System.out.println("[camera] the path from line " + flight.line() + " is in " + flight.dimension().location()
+                    + " but the camera is in " + (player == null ? "no world" : player.level().dimension().location())
+                    + ": put a tp or ready before it; skipped");
+            return;
+        }
+        if (!player.isSpectator()) {
+            System.out.println("[camera] the camera is not in spectator mode; the path may hit things (cmd gamemode spectator)");
+        }
+
+        System.out.println("[camera] path from line " + flight.line() + ": " + String.format("%.2f", flight.spline().duration()) + " s");
+        startNanos = -1;
+        frames = 0;
+        longestFrameNanos = 0;
+        heldFov = Double.NaN;
+        flying = flight;
+    }
+
+    private static void onTick(ClientTickEvent.Post event) {
+        script.tick(Minecraft.getInstance());
+    }
+
+    /** Puts the camera on the curve for this frame. Real time, so the speed is right whatever the frame rate. */
+    private static void onFrame(RenderFrameEvent.Pre event) {
+        Flight flight = flying;
+        if (flight == null) {
+            return;
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || !player.level().dimension().equals(flight.dimension())) {
+            System.out.println("[camera] the camera left the path's dimension; stopped");
+            flying = null;
+            return;
+        }
+
+        long now = System.nanoTime();
+        if (startNanos < 0) {
+            startNanos = now;
+        } else {
+            longestFrameNanos = Math.max(longestFrameNanos, now - lastFrameNanos);
+        }
+        lastFrameNanos = now;
+        frames++;
+
+        CameraSpline spline = flight.spline();
+        double elapsed = (now - startNanos) / 1e9;
+        double[] p = spline.sample(elapsed);
+        place(player, p);
+        if (spline.hasFov()) {
+            heldFov = p[CameraSpline.FOV];
+        }
+
+        if (elapsed >= spline.duration()) {
+            double fps = elapsed > 0 ? (frames - 1) / elapsed : 0;
+            System.out.println("[camera] path from line " + flight.line() + " done: " + frames + " frames in "
+                    + String.format("%.2f s (%.1f fps), longest frame %.1f ms", elapsed, fps, longestFrameNanos / 1e6));
+            flying = null;
+        }
+    }
+
+    /** Position, rotation and the previous-frame copies of both, so the renderer has nothing to interpolate. */
+    private static void place(LocalPlayer player, double[] p) {
+        double x = p[CameraSpline.X];
+        double y = p[CameraSpline.Y];
+        double z = p[CameraSpline.Z];
+        float yaw = (float) p[CameraSpline.YAW];
+        float pitch = (float) p[CameraSpline.PITCH];
+
+        player.setDeltaMovement(Vec3.ZERO);
+        player.setPos(x, y, z);
+        player.xo = x;
+        player.yo = y;
+        player.zo = z;
+        player.xOld = x;
+        player.yOld = y;
+        player.zOld = z;
+        player.setYRot(yaw);
+        player.setXRot(pitch);
+        player.yRotO = yaw;
+        player.xRotO = pitch;
+        player.yHeadRot = yaw;
+        player.yHeadRotO = yaw;
+        player.yBodyRot = yaw;
+        player.yBodyRotO = yaw;
+        player.xBob = pitch;
+        player.xBobO = pitch;
+        player.yBob = yaw;
+        player.yBobO = yaw;
+    }
+
+    private static void onFov(ViewportEvent.ComputeFov event) {
+        if (event.usedConfiguredFov() && !Double.isNaN(heldFov)) {
+            event.setFOV(heldFov);
+        }
+    }
+
+    /** Teardown: leaving the world ends any path. */
+    private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        flying = null;
+        heldFov = Double.NaN;
+    }
+}
