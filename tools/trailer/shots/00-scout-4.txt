@@ -1,0 +1,26 @@
+# Fourth scout (camera session, 2026-12-13): the Ancient City's floor for shot 4, no recording.
+# The city's centre piece is x -292..-252, y -52..-22, z 508..525 (scout 3's bbox), the city floor about -51.
+size 1920 1080
+dist 12
+cmd gamemode spectator
+cmd gamerule doDaylightCycle false
+cmd time set 18000
+tp minecraft:overworld -272 -40 516 180 0
+wait 240
+probe -272 -44 516
+probe -272 -44 500
+probe -272 -44 532
+probe -284 -44 516
+probe -260 -44 516
+probe -272 -44 545
+probe -272 -44 560
+probe -245 -44 516
+probe -300 -44 516
+view s4-city-n minecraft:overworld -272 -44 545 180 5 70
+view s4-city-s minecraft:overworld -272 -44 490 0 5 70
+view s4-city-high minecraft:overworld -272 -30 560 180 25 80
+cmd effect give @s minecraft:night_vision infinite 0 true
+view s4-city-n-nv minecraft:overworld -272 -44 545 180 5 70
+view s4-city-high-nv minecraft:overworld -272 -30 560 180 25 80
+cmd effect clear @s minecraft:night_vision
+quit
