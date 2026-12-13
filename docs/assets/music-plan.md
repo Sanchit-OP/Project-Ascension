@@ -154,8 +154,12 @@ Make 2 first, then use it as the reference for the others (or Cover it with thei
 - Exclude: `drums, vocals, melody lead, jump scare, horror stinger`
 - Pick: the quietest. You should be able to hear a sculk sensor click over it.
 
+**Boss music is slow (Sanchit, 2026-12-13).** Our fights are long and drawn out, so boss tracks are heavy, slow and
+patient, never fast or in your ears all the time: around 50-75 bpm, long swells, drums far apart, room to breathe.
+A 140 bpm action track was tried for the Dragon and rejected.
+
 **5. `boss.warden`: "Vibration"**
-- Style: `tense minimal dark ambient, slow heavy pulse, deep drum hits far apart, low brass swells, dread, mostly silence, cavernous`
+- Style: `slow dark ambient, deep heartbeat pulse, low cello and brass drones, huge drum hits far apart, dread, long silences, cavernous, 55 bpm`
 - Exclude: `vocals, fast drums, rock, orchestral hit, melody`
 - Pick: the one with the most space between hits. See the warning in section 3.
 
@@ -234,8 +238,8 @@ patient, so the belt feels like one place whichever track is playing.
 - Exclude: `drums, vocals with words, brass, triumphant`
 
 **19. `boss.dragon`: "Wings Over the Belt"**
-- Style: `epic orchestral battle, driving low drums and staccato strings, brass calls, choir stabs, heroic and desperate, 140 bpm`
-- Exclude: `EDM, dubstep, rock guitar, vocals with words`
+- Style: `slow epic orchestral, heavy low brass and deep drums far apart, long string swells, distant wordless choir, grand and mournful, cold void, 70 bpm`
+- Exclude: `EDM, dubstep, rock guitar, vocals with words, fast tempo, staccato strings, action trailer`
 - Pick: it must loop. Choose a take without a big ending, or one where I can cut a clean loop in the middle.
 
 ### 4.8 Later
