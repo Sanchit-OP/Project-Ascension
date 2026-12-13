@@ -1,0 +1,29 @@
+# Third scout (camera session, 2026-12-13): height maps from the loaded chunks, no recording.
+size 1920 1080
+dist 16
+cmd gamemode spectator
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd weather clear
+fov 70
+cmd time set 6000
+tp ascension_worlds:moon -60 90 30 0 90
+wait 200
+heights -30 -30 80 80 2
+heights -200 -30 -100 80 2
+cmd time set 23300
+tp minecraft:overworld -288 200 640 0 90
+wait 240
+heights -305 625 -265 670 1
+heights -540 390 -40 890 10
+viewg s3-portal-close minecraft:overworld -285 652 25 0 90 20
+bbox minecraft:overworld minecraft:ancient_city -272 512
+locate minecraft:the_nether ascension_worlds:gateway_frame_nether
+locate minecraft:the_nether ascension_worlds:nether_colony
+tp minecraft:the_nether -224 160 -235 0 90
+wait 200
+heights -300 -320 -150 -150 3
+tp minecraft:the_end 0 140 0 0 90
+wait 160
+heights -80 -80 80 80 4
+quit

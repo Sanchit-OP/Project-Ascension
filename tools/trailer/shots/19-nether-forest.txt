@@ -1,0 +1,9 @@
+# Shot 19: low through the teal forest toward the golden gate (no player: the camera alone).
+# The gate's island, x -228..-210, z -212..-158, surface 104-107 along x -216 (scout 3); the gate near -224 -208.
+ready 200
+rec start
+wait 20
+key 0  minecraft:the_nether -216 108.0 -165  180 -6 70
+key 10 minecraft:the_nether -217 107.0 -190  178 -8 70
+wait 20
+rec stop s19-nether-forest

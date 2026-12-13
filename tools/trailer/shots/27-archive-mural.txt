@@ -1,0 +1,12 @@
+# Shot 27 (treatment.md): one glimpse in the dark, a painted wall in the Archive. Barely moves.
+# The east wall's mural at z -244 (figures walking through a portal), seen from the corridor's middle; wall at x -165,
+# pillars' faces x -166 at z -247 and -241 (scout 2), so the eye keeps 2.8 blocks.
+cmd time set 6000
+ready 200
+rec start
+wait 20
+ease
+key 0 ascension_worlds:moon -168.0 -5.5 -244.6  -90 2 70
+key 8 ascension_worlds:moon -168.0 -5.4 -243.6  -88 2 68
+wait 20
+rec stop s27-archive-mural

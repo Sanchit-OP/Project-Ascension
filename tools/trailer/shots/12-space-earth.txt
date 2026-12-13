@@ -1,0 +1,10 @@
+# Shot 12: hard cut to silence; Earth's lit sphere, the Moon small beyond. Very slow drift.
+# Earth body 384 at 0 0, Moon 192 at 4000 0 (planet/*.json); from -900 600 Earth is 21 degrees in radius and the Moon
+# 27 degrees off its centre (scout 2 still s2-space-12a). Space has no blocks, so clearance is trivially met.
+ready 200
+rec start
+wait 20
+key 0  ascension_worlds:space -900 60 600  -113 2 70
+key 12 ascension_worlds:space -860 58 570  -111 1 70
+wait 20
+rec stop s12-space-earth

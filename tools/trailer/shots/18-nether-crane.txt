@@ -1,0 +1,11 @@
+# Shot 18: the Nether with no roof, crane up from a lava sea to open sky. Lava at 32 over x -282..-183, z -239..-158,
+# the gate's island at x -228..-210 (scout 3 heights); nothing above the lava, so the climb at x -250 is clear.
+ready 200
+rec start
+wait 20
+ease
+key 0  minecraft:the_nether -252 34.5 -200  -90 4 75
+key 5  minecraft:the_nether -250 70 -200  -90 -10 75
+key 10 minecraft:the_nether -248 128 -200  -90 -38 75
+wait 20
+rec stop s18-nether-crane

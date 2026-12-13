@@ -1,0 +1,13 @@
+# Shot 15: a dust storm rolls across the plain toward the gate. Static-ish; the storm starts on cue.
+# Ground 26-27 at x -110 z 60 (scout 3), eye 3 above. weather force toggles the storm: the log line from
+# "ascension worlds weather" says whether it was already blowing.
+cmd time set 6000
+cmd ascension worlds weather
+ready 200
+rec start
+wait 20
+key 0  ascension_worlds:moon -110.0 29.5 60.0  141 -8 70
+at 1.0 cmd ascension worlds weather force
+key 16 ascension_worlds:moon -111.5 29.8 58.5  143 -8 70
+wait 20
+rec stop s15-moon-storm
