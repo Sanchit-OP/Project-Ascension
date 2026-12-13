@@ -69,7 +69,9 @@ public final class GalleryShots {
             String line = raw.contains("#") ? raw.substring(0, raw.indexOf('#')).trim() : raw.trim();
             if (!line.isEmpty()) {
                 try {
-                    plan(line.split("\\s+"), line);
+                    if (!plan(SCRIPT, line.split("\\s+"), line)) {
+                        System.out.println("[gallery] unknown command: " + line);
+                    }
                 } catch (RuntimeException e) {
                     System.out.println("[gallery] cannot read the line '" + line + "': " + e);
                 }
@@ -82,46 +84,53 @@ public final class GalleryShots {
         SCRIPT.tick(Minecraft.getInstance());
     }
 
-    private static void plan(String[] t, String line) {
+    /**
+     * Adds one line of a plan to {@code script}; false when the command is not one of these.
+     * {@link CameraPath} reuses it for its set-up lines.
+     */
+    static boolean plan(DevScript script, String[] t, String line) {
         switch (t[0]) {
-            case "size" -> SCRIPT.add(30, () -> {
+            case "size" -> script.add(30, () -> {
                 Minecraft mc = Minecraft.getInstance();
                 GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), Integer.parseInt(t[1]), Integer.parseInt(t[2]));
             });
-            case "fov" -> SCRIPT.add(2, () -> Minecraft.getInstance().options.fov().set(Integer.parseInt(t[1])));
-            case "dist" -> SCRIPT.add(2, () -> Minecraft.getInstance().options.renderDistance().set(Integer.parseInt(t[1])));
-            case "hide" -> SCRIPT.add(2, () -> Minecraft.getInstance().options.hideGui = true);
-            case "show" -> SCRIPT.add(2, () -> Minecraft.getInstance().options.hideGui = false);
-            case "cmd" -> SCRIPT.add(8, () -> command(line.substring(3).trim()));
-            case "tp" -> SCRIPT.add(8, () -> command(teleport(t[1], t[2], t[3], t[4], t[5], t[6])));
-            case "ground" -> SCRIPT.add(8, () -> ground(Integer.parseInt(t[1]), Float.parseFloat(t[2]), Float.parseFloat(t[3])));
-            case "wait" -> SCRIPT.add(Integer.parseInt(t[1]), () -> { });
+            case "fov" -> script.add(2, () -> Minecraft.getInstance().options.fov().set(Integer.parseInt(t[1])));
+            case "dist" -> script.add(2, () -> Minecraft.getInstance().options.renderDistance().set(Integer.parseInt(t[1])));
+            case "hide" -> script.add(2, () -> Minecraft.getInstance().options.hideGui = true);
+            case "show" -> script.add(2, () -> Minecraft.getInstance().options.hideGui = false);
+            case "cmd" -> script.add(8, () -> command(line.substring(3).trim()));
+            case "tp" -> script.add(8, () -> command(teleport(t[1], t[2], t[3], t[4], t[5], t[6])));
+            case "ground" -> script.add(8, () -> ground(Integer.parseInt(t[1]), Float.parseFloat(t[2]), Float.parseFloat(t[3])));
+            case "wait" -> script.add(Integer.parseInt(t[1]), () -> { });
             case "shot" -> {
-                SCRIPT.add(4, () -> { });
-                SCRIPT.add(4, () -> shoot(t[1]));
+                script.add(4, () -> { });
+                script.add(4, () -> shoot(t[1]));
             }
-            case "locate" -> SCRIPT.add(4, () -> locate(t[1], t[2]));
-            case "bbox" -> SCRIPT.add(4, () -> bbox(t[1], t[2], Integer.parseInt(t[3]), Integer.parseInt(t[4])));
-            case "quit" -> SCRIPT.add(2, () -> Minecraft.getInstance().stop());
+            case "locate" -> script.add(4, () -> locate(t[1], t[2]));
+            case "bbox" -> script.add(4, () -> bbox(t[1], t[2], Integer.parseInt(t[3]), Integer.parseInt(t[4])));
+            case "quit" -> script.add(2, () -> Minecraft.getInstance().stop());
             case "view" -> {
-                SCRIPT.add(8, () -> command(teleport(t[2], t[3], t[4], t[5], t[6], t[7])));
-                SCRIPT.add(t.length > 8 ? Integer.parseInt(t[8]) : 120, () -> { });
-                SCRIPT.add(4, () -> { });
-                SCRIPT.add(4, () -> shoot(t[1]));
+                script.add(8, () -> command(teleport(t[2], t[3], t[4], t[5], t[6], t[7])));
+                script.add(t.length > 8 ? Integer.parseInt(t[8]) : 120, () -> { });
+                script.add(4, () -> { });
+                script.add(4, () -> shoot(t[1]));
             }
             case "viewg" -> {
-                SCRIPT.add(8, () -> command(teleport(t[2], t[3], "250", t[4], "0", "0")));
-                SCRIPT.add(t.length > 8 ? Integer.parseInt(t[8]) : 120, () -> { });
-                SCRIPT.add(8, () -> ground(Integer.parseInt(t[5]), Float.parseFloat(t[6]), Float.parseFloat(t[7])));
-                SCRIPT.add(50, () -> { });
-                SCRIPT.add(4, () -> { });
-                SCRIPT.add(4, () -> shoot(t[1]));
+                script.add(8, () -> command(teleport(t[2], t[3], "250", t[4], "0", "0")));
+                script.add(t.length > 8 ? Integer.parseInt(t[8]) : 120, () -> { });
+                script.add(8, () -> ground(Integer.parseInt(t[5]), Float.parseFloat(t[6]), Float.parseFloat(t[7])));
+                script.add(50, () -> { });
+                script.add(4, () -> { });
+                script.add(4, () -> shoot(t[1]));
             }
-            default -> System.out.println("[gallery] unknown command: " + line);
+            default -> {
+                return false;
+            }
         }
+        return true;
     }
 
-    private static String teleport(String dim, String x, String y, String z, String yaw, String pitch) {
+    static String teleport(String dim, String x, String y, String z, String yaw, String pitch) {
         return "execute in " + dim + " run tp @s " + x + " " + y + " " + z + " " + yaw + " " + pitch;
     }
 
@@ -130,7 +139,7 @@ public final class GalleryShots {
         return mc.player == null ? null : server.getPlayerList().getPlayer(mc.player.getUUID());
     }
 
-    private static void command(String text) {
+    static void command(String text) {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null) {
