@@ -1,0 +1,11 @@
+# Shot 14: the Moon's dark gate under the Earth, push in. Gate frame x -166..-138, y 17..46, z 0..17 (scout 2 bbox);
+# Earth at yaw about 170, 44 degrees up. Ground under the path 31 (z 62) to 29 (z 38) (scout 3), eye 2.5 above it.
+cmd time set 6000
+ready 200
+rec start
+wait 20
+key 0  ascension_worlds:moon -147.0 33.5 64  170 -24 75
+key 5  ascension_worlds:moon -148.2 32.6 52  170 -24 75
+key 10 ascension_worlds:moon -149.4 31.6 40  170 -25 75
+wait 20
+rec stop s14-moon-gate

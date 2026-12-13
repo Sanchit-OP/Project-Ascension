@@ -1,0 +1,85 @@
+# Second scout (camera session, 2026-12-13): measures what the first one only glimpsed. No recording.
+size 1920 1080
+dist 16
+cmd gamemode spectator
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd weather clear
+fov 70
+
+# --- Moon: the gate (14, 15), the crater rim (26), the Archive murals (27)
+cmd time set 6000
+tp ascension_worlds:moon -150 40 20 170 0
+wait 160
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -176 -16
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -160 -16
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -144 -16
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -128 -16
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -176 0
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -160 0
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -144 0
+bbox ascension_worlds:moon ascension_worlds:gateway_frame_moon -128 0
+viewg s2-moon-gate-far ascension_worlds:moon -146 60 2 170 -22 60
+viewg s2-moon-gate-mid ascension_worlds:moon -148 40 2 170 -24 40
+bbox ascension_worlds:moon ascension_worlds:large_crater 16 16
+viewg s2-crater-s ascension_worlds:moon 16 70 3 175 6 80
+viewg s2-crater-n ascension_worlds:moon 16 -40 3 170 -20 60
+viewg s2-crater-e ascension_worlds:moon 70 16 3 150 -10 60
+viewg s2-crater-w ascension_worlds:moon -40 16 3 190 -10 60
+view s2-mural-w1 ascension_worlds:moon -168 -7.12 -244 90 0 120
+probe -168 -5.5 -244
+probe -168 -5.5 -240
+probe -168 -5.5 -236
+view s2-mural-e1 ascension_worlds:moon -168 -7.12 -244 -90 0 10
+view s2-mural-w2 ascension_worlds:moon -168 -7.12 -239 90 0 10
+view s2-mural-e2 ascension_worlds:moon -168 -7.12 -239 -90 0 10
+
+# --- Space: Earth with the Moon beyond (12), the belt up close (20)
+view s2-space-12a ascension_worlds:space -900 60 600 -113 0 80
+view s2-space-12b ascension_worlds:space -1000 40 450 -106 0 30
+view s2-belt-200 ascension_worlds:space -11279 20 29949 -70 4 80
+view s2-belt-215 ascension_worlds:space -11236 8 29866 -55 2 30
+
+# --- Earth: the ruined portal (1), a site for the ring (5)
+cmd time set 23300
+viewg s2-portal-top minecraft:overworld -288 640 60 0 90 120
+viewg s2-portal-top-w minecraft:overworld -330 640 60 0 90 60
+viewg s2-portal-top-n minecraft:overworld -288 590 60 0 90 60
+
+# --- The Nether: the gate ruin (19), a lava sea (18)
+bbox minecraft:the_nether ascension_worlds:gateway_frame_nether -240 -240
+bbox minecraft:the_nether ascension_worlds:gateway_frame_nether -224 -240
+bbox minecraft:the_nether ascension_worlds:gateway_frame_nether -208 -240
+bbox minecraft:the_nether ascension_worlds:gateway_frame_nether -240 -224
+bbox minecraft:the_nether ascension_worlds:gateway_frame_nether -224 -224
+bbox minecraft:the_nether ascension_worlds:gateway_frame_nether -208 -224
+viewg s2-nether-top-gate minecraft:the_nether -224 -235 40 0 90 120
+viewg s2-nether-top-lava-a minecraft:the_nether -330 -150 60 0 90 80
+viewg s2-nether-top-lava-b minecraft:the_nether -330 -90 60 0 90 60
+viewg s2-nether-top-lava-c minecraft:the_nether -390 -150 60 0 90 60
+
+# --- The End: where the Dragon flies (21)
+tp minecraft:the_end 40 70 40 0 0
+wait 100
+cmd data merge entity @e[type=minecraft:ender_dragon,limit=1] {CustomName:'"Dragon"'}
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+wait 40
+cmd data get entity @e[type=minecraft:ender_dragon,limit=1] Pos
+view s2-end-low minecraft:the_end 30 66 30 225 -35 10
+quit

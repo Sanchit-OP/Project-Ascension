@@ -1,0 +1,12 @@
+# Shot 21: obsidian pillars; the Ender Dragon sweeps over the lens. The camera sits low under her circuit
+# (scout 2: radius 40-75, y 81-87, she passed 26 85 46) and turns to keep her centred (watch). Ground 58-59 there
+# (scout 3). Long take: she passes when she passes.
+cmd data merge entity @e[type=minecraft:ender_dragon,limit=1] {CustomName:'"Dragon"'}
+ready 200
+rec start
+wait 20
+watch Dragon
+key 0  minecraft:the_end 22 61 52  0 0 75
+key 30 minecraft:the_end 24 64 50  0 0 75
+wait 20
+rec stop s21-end-dragon

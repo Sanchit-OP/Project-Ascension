@@ -1,0 +1,27 @@
+# Shot 5: Earth's ring, dark; then glyphs ignite; crane up the ring as it lights. Earth near here is hilly forest, so a
+# pad is cleared (this is the test copy, gallery-world) at -300 545 (surface 107-115, scout 3) and the ring built on it
+# with the debug command, facing south. The gates are put out first, then lit one after another on cue.
+cmd time set 6000
+cmd fill -318 108 527 -282 123 563 minecraft:air
+cmd fill -318 124 527 -282 140 563 minecraft:air
+cmd fill -318 107 527 -282 107 563 minecraft:grass_block replace minecraft:air
+tp minecraft:overworld -300 108 554 180 0
+wait 60
+cmd ascension worlds gateway build
+cmd ascension worlds gateway unlight minecraft:overworld
+cmd ascension worlds gateway unlight ascension_worlds:moon
+cmd ascension worlds gateway unlight minecraft:the_nether
+cmd ascension worlds gateway unlight minecraft:the_end
+view s05-ring-check minecraft:overworld -300 108 575 180 -10 60
+ready 60
+rec start
+wait 20
+ease
+key 0  minecraft:overworld -300 110.0 568  180 -12 75
+at 2.0 cmd ascension worlds gateway light minecraft:overworld
+at 2.8 cmd ascension worlds gateway light ascension_worlds:moon
+at 3.6 cmd ascension worlds gateway light minecraft:the_nether
+at 4.4 cmd ascension worlds gateway light minecraft:the_end
+key 12 minecraft:overworld -300 125.0 564  180 6 75
+wait 20
+rec stop s05-earth-ring

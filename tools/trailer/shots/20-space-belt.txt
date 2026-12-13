@@ -1,0 +1,10 @@
+# Shot 20: the asteroid belt from space, rocks slide past, the bright core. Slow lateral drift.
+# End centre -10945 30070, body radius 320 (the rocks' outer edge, and where a descent starts, measured flat): the
+# camera stays 355 to 357 from the centre, moving along the tangent and dropping through the belt's plane (y 0).
+ready 200
+rec start
+wait 20
+key 0  ascension_worlds:space -11279 20 29949  -70 4 70
+key 12 ascension_worlds:space -11265 14 29911  -64 2 70
+wait 20
+rec stop s20-space-belt

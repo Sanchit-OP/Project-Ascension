@@ -1,0 +1,3 @@
+vsync on
+fps 120
+quit
