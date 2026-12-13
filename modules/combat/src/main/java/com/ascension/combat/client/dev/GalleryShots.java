@@ -143,6 +143,10 @@ public final class GalleryShots {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null) {
+            // Joined to a server: send it as the player's own command (they must be an operator).
+            if (mc.player != null) {
+                mc.player.connection.sendCommand(text.startsWith("/") ? text.substring(1) : text);
+            }
             return;
         }
 

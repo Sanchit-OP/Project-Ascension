@@ -10,6 +10,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -44,6 +50,14 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *       curve is checked against the blocks around it and the closest approach is logged (a warning under
  *       {@value #CLEARANCE} blocks); while it flies, every frame whose eye is inside a solid block is logged;</li>
  *   <li>{@code probe X Y Z}: log how far the camera could see from that eye point along each axis, to map a room;</li>
+ *   <li>{@code at T cmd TEXT}, between the keys of a path: run a command T seconds into it (the ring lights mid-crane);</li>
+ *   <li>{@code follow NAME [look]}: the next path's X Y Z are offsets from the player (or custom-named entity) called NAME,
+ *       read every frame from the client's interpolated copy; with {@code look}, its yaw and pitch are added to the
+ *       angles facing it, so 0 0 keeps it centred. Plain Minecraft, no ship code: a ship is filmed by following its pilot;</li>
+ *   <li>{@code emerge X Y Z}: spawn a Warden as a shrieker does, so it plays its rise out of the floor (single player);</li>
+ *   <li>{@code server HOST[:PORT]}: join that server instead of opening a world; {@code cmd} lines are then sent as chat
+ *       commands (the camera's player must be an operator), and {@code ground}, {@code locate}, {@code bbox} and
+ *       {@code emerge}, which need the server's side, do nothing;</li>
  *   <li>{@code ready [TICKS]}: teleport to the first key of the next path, take its field of view, and wait TICKS
  *       (default 200) for the chunks;</li>
  *   <li>{@code ease}: the next path starts and ends at rest instead of at speed;</li>
@@ -62,7 +76,11 @@ public final class CameraPath {
     static final double CLEARANCE = 1.5;
 
     /** A path in the script: one dimension, its curve, the line it started on. */
-    private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line) {
+    private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line, List<Cue> cues, String follow, boolean look) {
+    }
+
+    /** {@code at T cmd TEXT}: a command run T seconds into a path. */
+    private record Cue(double time, String command) {
     }
 
     private static DevScript script;
@@ -74,6 +92,9 @@ public final class CameraPath {
     private static int frames;
     private static long longestFrameNanos;
     private static int framesInside;
+    private static int nextCue;
+    /** The entity a {@code follow} path tracks, by network id (never the entity itself, ADR-0007); -1 for none found. */
+    private static int followId = -1;
     private static BlockPos insideAt;
 
     /** The field of view the last path ended on, held until the next path or a {@code fov} line; NaN for none. */
@@ -100,6 +121,7 @@ public final class CameraPath {
 
         List<Line> lines = new ArrayList<>();
         String world = DEFAULT_WORLD;
+        String server = null;
         for (int i = 0; i < raw.size(); i++) {
             String text = raw.get(i).contains("#") ? raw.get(i).substring(0, raw.get(i).indexOf('#')).trim() : raw.get(i).trim();
             if (text.isEmpty()) {
@@ -108,12 +130,17 @@ public final class CameraPath {
             String[] t = text.split("\\s+");
             if (t[0].equals("world") && t.length > 1) {
                 world = t[1];
+            } else if (t[0].equals("server") && t.length > 1) {
+                server = t[1];
             } else {
                 lines.add(new Line(i + 1, text, t));
             }
         }
 
         script = new DevScript("camera", world);
+        if (server != null) {
+            script.connectTo(server);
+        }
         script.add(160, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.pauseOnLostFocus = false;
@@ -137,11 +164,24 @@ public final class CameraPath {
     private static void build(List<Line> lines) {
         List<Object> items = new ArrayList<>(); // a Line, or a Flight
         boolean ease = false;
+        String follow = null;
+        boolean look = false;
         int i = 0;
         while (i < lines.size()) {
             Line line = lines.get(i);
             if (line.t()[0].equals("ease")) {
                 ease = true;
+                i++;
+                continue;
+            }
+            if (line.t()[0].equals("follow") && line.t().length > 1) {
+                follow = line.t()[1];
+                look = line.t().length > 2 && line.t()[2].equals("look");
+                i++;
+                continue;
+            }
+            if (line.t()[0].equals("at")) {
+                System.out.println("[camera] line " + line.number() + ": 'at' belongs between the keys of a path");
                 i++;
                 continue;
             }
@@ -154,9 +194,23 @@ public final class CameraPath {
             // A run of keys in one dimension.
             String dimension = dimensionOf(line);
             List<CameraSpline.Key> keys = new ArrayList<>();
+            List<Cue> cues = new ArrayList<>();
             int first = line.number();
-            while (i < lines.size() && lines.get(i).t()[0].equals("key") && dimensionOf(lines.get(i)).equals(dimension)) {
+            while (i < lines.size() && (lines.get(i).t()[0].equals("at")
+                    || (lines.get(i).t()[0].equals("key") && dimensionOf(lines.get(i)).equals(dimension)))) {
                 String[] t = lines.get(i).t();
+                if (t[0].equals("at")) {
+                    // at T cmd TEXT
+                    String text = lines.get(i).text();
+                    int cmd = text.indexOf(" cmd ");
+                    if (t.length < 4 || cmd < 0) {
+                        System.out.println("[camera] line " + lines.get(i).number() + ": at T cmd TEXT");
+                    } else {
+                        cues.add(new Cue(Double.parseDouble(t[1]), text.substring(cmd + 5).trim()));
+                    }
+                    i++;
+                    continue;
+                }
                 try {
                     keys.add(new CameraSpline.Key(Double.parseDouble(t[1]), Double.parseDouble(t[3]), Double.parseDouble(t[4]),
                             Double.parseDouble(t[5]), Double.parseDouble(t[6]), Double.parseDouble(t[7]),
@@ -168,12 +222,15 @@ public final class CameraPath {
                 i++;
             }
             try {
+                cues.sort(java.util.Comparator.comparingDouble(Cue::time));
                 items.add(new Flight(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimension)),
-                        new CameraSpline(keys, ease), first));
+                        new CameraSpline(keys, ease), first, List.copyOf(cues), follow, look));
             } catch (RuntimeException e) {
                 System.out.println("[camera] the path from line " + first + " is left out: " + e.getMessage());
             }
             ease = false;
+            follow = null;
+            look = false;
         }
 
         for (int k = 0; k < items.size(); k++) {
@@ -210,6 +267,10 @@ public final class CameraPath {
                         });
                     }
                     case "rec" -> rec(line);
+                    case "emerge" -> {
+                        BlockPos at = BlockPos.containing(Double.parseDouble(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]));
+                        script.add(2, () -> emerge(at));
+                    }
                     case "probe" -> {
                         Vec3 at = new Vec3(Double.parseDouble(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]));
                         script.add(2, () -> probe(at));
@@ -292,7 +353,14 @@ public final class CameraPath {
         }
 
         System.out.println("[camera] path from line " + flight.line() + ": " + String.format("%.2f", flight.spline().duration()) + " s");
-        preflight(player.level(), flight);
+        if (flight.follow() == null) {
+            preflight(player.level(), flight);
+        } else {
+            followId = findFollowed(flight.follow());
+            System.out.println("[camera] following " + flight.follow() + (flight.look() ? ", looking at it" : "")
+                    + (followId < 0 ? ": NOT FOUND in this world, the keys are flown as offsets from 0 0 0" : ""));
+        }
+        nextCue = 0;
         startNanos = -1;
         framesInside = 0;
         insideAt = null;
@@ -300,6 +368,67 @@ public final class CameraPath {
         longestFrameNanos = 0;
         heldFov = Double.NaN;
         flying = flight;
+    }
+
+    /** A player with this name, or else an entity with this custom name, in the client's world; its id, or -1. */
+    private static int findFollowed(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return -1;
+        }
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity == mc.player) {
+                continue;
+            }
+            boolean named = entity instanceof Player other ? other.getGameProfile().getName().equals(name)
+                    : entity.hasCustomName() && entity.getCustomName().getString().equals(name);
+            if (named) {
+                return entity.getId();
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Turns a follow path's sample into the camera: the keys' X Y Z are offsets from the followed entity's position as drawn
+     * this frame (the client's interpolated copy); with {@code look}, yaw and pitch are added to the angles that face it.
+     */
+    private static void track(Minecraft mc, Flight flight, double[] p, float partialTick) {
+        Entity target = followId < 0 || mc.level == null ? null : mc.level.getEntity(followId);
+        if (target == null) {
+            return;
+        }
+        Vec3 at = target.getPosition(partialTick);
+        p[CameraSpline.X] += at.x;
+        p[CameraSpline.Y] += at.y;
+        p[CameraSpline.Z] += at.z;
+        if (flight.look()) {
+            double dx = at.x - p[CameraSpline.X];
+            double dy = at.y + target.getBbHeight() * 0.5 - p[CameraSpline.Y];
+            double dz = at.z - p[CameraSpline.Z];
+            double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+            double pitch = -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+            p[CameraSpline.YAW] += yaw;
+            p[CameraSpline.PITCH] = Math.max(-90, Math.min(90, p[CameraSpline.PITCH] + pitch));
+        }
+    }
+
+    /** {@code emerge X Y Z}: a Warden spawned as a shrieker spawns one, so it plays its rise out of the floor (single player). */
+    private static void emerge(BlockPos at) {
+        Minecraft mc = Minecraft.getInstance();
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) {
+            System.out.println("[camera] emerge needs single player");
+            return;
+        }
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null) {
+                var warden = EntityType.WARDEN.spawn(player.serverLevel(), at, MobSpawnType.TRIGGERED);
+                System.out.println("[camera] emerge: " + (warden == null ? "no Warden spawned" : "a Warden rises at " + at.toShortString()));
+            }
+        });
     }
 
     /** Walks the curve every 20 ms and logs how close it comes to a solid block, and where. */
@@ -370,6 +499,14 @@ public final class CameraPath {
         CameraSpline spline = flight.spline();
         double elapsed = (now - startNanos) / 1e9;
         double[] p = spline.sample(elapsed);
+        if (flight.follow() != null) {
+            track(mc, flight, p, event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        }
+        while (nextCue < flight.cues().size() && flight.cues().get(nextCue).time() <= elapsed) {
+            Cue cue = flight.cues().get(nextCue++);
+            System.out.println(String.format("[camera] at %.2f s: %s", elapsed, cue.command()));
+            GalleryShots.command(cue.command());
+        }
         place(player, p);
         CameraClearance.Near inside = CameraClearance.inside(player.level(),
                 new Vec3(p[CameraSpline.X], p[CameraSpline.Y], p[CameraSpline.Z]));
