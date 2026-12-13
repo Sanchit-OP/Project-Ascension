@@ -358,9 +358,16 @@ And we don't ask who was here inside.
 ## 6. Getting the tracks into the game
 
 **Handing them over.** Put each kept WAV in `design/music/` named by its id (`moon.mare.wav`, `disc.heir.wav`) and add
-its row to section 8. I do the rest: trim, fade, loop points, convert to OGG Vorbis, and match loudness to vanilla's
-music (Suno masters everything very loud; left alone, our tracks would drown the game's own sounds, and jump in volume
-next to any vanilla track still playing, such as the dragon's until ours replaces it). Music is stereo; the discs
+its row to section 8. MP3 is fine if the plan gives no WAV. I do the rest: trim, fade, loop points, convert to OGG
+Vorbis, and match loudness to vanilla's music.
+
+*Measured 2026-12-13.* The first five Suno tracks (MP3, 48 kHz stereo, about 180 kbit/s) came in at -14 to -15 LUFS,
+with peaks right at 0 dBFS. Vanilla 1.21's own music ranges widely: "The End" -24.4 LUFS, "Ancestry" -15.7,
+"Deeper" -10.8. So Suno's level is inside vanilla's range, not far above it; what needs fixing is the peaks (they would
+clip once re-encoded) and the quiet tracks' level (space and the Moon should sit lower than a boss fight). Targets:
+ambient -18 LUFS, boss and menu -16, stingers -16, all with true peak at or under -1.5 dBTP. None of the five has any
+real silence (no stretch over 2 s under -45 dB), so the gaps vanilla is known for come from the game's delay between
+tracks, not from the files. Music is stereo; the discs
 are made mono, because the game only plays a jukebox *from the jukebox* when its file is mono. `ffmpeg` is already
 installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs ship.
 
@@ -412,4 +419,8 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
 
 | Id | Suno link | Date | Plan | Notes |
 |---|---|---|---|---|
-| | | | | |
+| `menu.theme` "Ascension" | | 2026-12-13 | | MP3, 3:45 |
+| `earth.first_light` "First Light" | | 2026-12-13 | | MP3, 3:00 |
+| `boss.warden` "Vibration" | | 2026-12-13 | | MP3, 3:00, fades out at the end: loop cut needed |
+| `boss.dragon` "Wings Over the Belt" | | 2026-12-13 | | MP3, 3:00, slow version; ends at full volume, loops well |
+| `space.between_worlds` "Between Worlds" | | 2026-12-13 | | MP3, 3:00 |
