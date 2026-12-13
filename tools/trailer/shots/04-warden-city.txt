@@ -1,7 +1,8 @@
 # Shot 4: the Warden rises in the Ancient City, the city's great frame behind it. Scout 4: the centre walkway runs
 # north at x -272 between brick walls; the floor's top is -49 at z 532-537 and -48 at z 545; the frame stands at about
 # z 510. Night vision so the frame reads (the grade can darken it again); the Warden is spawned as a shrieker spawns
-# one, so it plays its rise. Spectators are not hit by its darkness.
+# one, so it plays its rise. Spectators are not hit by its darkness. Its first run (OBS closed, nothing recorded)
+# ended 1.20 blocks from the wall tiles at -273 -45 546, so the push stops at z 547.5.
 cmd time set 18000
 cmd kill @e[type=minecraft:warden]
 cmd effect give @s minecraft:night_vision infinite 0 true
@@ -11,7 +12,7 @@ wait 20
 ease
 key 0  minecraft:overworld -272 -42.4 551  180 8 70
 at 1.0 emerge -272 -49 537
-key 10 minecraft:overworld -272 -42.8 546  180 6 70
+key 10 minecraft:overworld -272 -42.6 547.5  180 6 70
 wait 20
 rec stop s04-warden-city
 cmd kill @e[type=minecraft:warden]
