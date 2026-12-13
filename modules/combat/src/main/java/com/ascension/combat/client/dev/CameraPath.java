@@ -50,10 +50,13 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *       curve is checked against the blocks around it and the closest approach is logged (a warning under
  *       {@value #CLEARANCE} blocks); while it flies, every frame whose eye is inside a solid block is logged;</li>
  *   <li>{@code probe X Y Z}: log how far the camera could see from that eye point along each axis, to map a room;</li>
+ *   <li>{@code heights X1 Z1 X2 Z2 STEP}: log a grid of surface heights over a rectangle, from the loaded chunks;</li>
  *   <li>{@code at T cmd TEXT}, between the keys of a path: run a command T seconds into it (the ring lights mid-crane);</li>
  *   <li>{@code follow NAME [look]}: the next path's X Y Z are offsets from the player (or custom-named entity) called NAME,
  *       read every frame from the client's interpolated copy; with {@code look}, its yaw and pitch are added to the
  *       angles facing it, so 0 0 keeps it centred. Plain Minecraft, no ship code: a ship is filmed by following its pilot;</li>
+ *   <li>{@code watch NAME}: the next path's keys stay where they are, but the camera turns to keep NAME centred, its keys'
+ *       yaw and pitch added as offsets (a dragon passing over, a ship lifting off past a fixed camera);</li>
  *   <li>{@code emerge X Y Z}: spawn a Warden as a shrieker does, so it plays its rise out of the floor (single player);</li>
  *   <li>{@code server HOST[:PORT]}: join that server instead of opening a world; {@code cmd} lines are then sent as chat
  *       commands (the camera's player must be an operator), and {@code ground}, {@code locate}, {@code bbox} and
@@ -76,7 +79,8 @@ public final class CameraPath {
     static final double CLEARANCE = 1.5;
 
     /** A path in the script: one dimension, its curve, the line it started on. */
-    private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line, List<Cue> cues, String follow, boolean look) {
+    private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line, List<Cue> cues, String follow, boolean look,
+            boolean offsets) {
     }
 
     /** {@code at T cmd TEXT}: a command run T seconds into a path. */
@@ -166,6 +170,7 @@ public final class CameraPath {
         boolean ease = false;
         String follow = null;
         boolean look = false;
+        boolean offsets = false;
         int i = 0;
         while (i < lines.size()) {
             Line line = lines.get(i);
@@ -177,6 +182,14 @@ public final class CameraPath {
             if (line.t()[0].equals("follow") && line.t().length > 1) {
                 follow = line.t()[1];
                 look = line.t().length > 2 && line.t()[2].equals("look");
+                offsets = true;
+                i++;
+                continue;
+            }
+            if (line.t()[0].equals("watch") && line.t().length > 1) {
+                follow = line.t()[1];
+                look = true;
+                offsets = false;
                 i++;
                 continue;
             }
@@ -224,13 +237,14 @@ public final class CameraPath {
             try {
                 cues.sort(java.util.Comparator.comparingDouble(Cue::time));
                 items.add(new Flight(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimension)),
-                        new CameraSpline(keys, ease), first, List.copyOf(cues), follow, look));
+                        new CameraSpline(keys, ease), first, List.copyOf(cues), follow, look, offsets));
             } catch (RuntimeException e) {
                 System.out.println("[camera] the path from line " + first + " is left out: " + e.getMessage());
             }
             ease = false;
             follow = null;
             look = false;
+            offsets = false;
         }
 
         for (int k = 0; k < items.size(); k++) {
@@ -270,6 +284,13 @@ public final class CameraPath {
                     case "emerge" -> {
                         BlockPos at = BlockPos.containing(Double.parseDouble(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]));
                         script.add(2, () -> emerge(at));
+                    }
+                    case "heights" -> {
+                        int[] v = new int[5];
+                        for (int n = 0; n < 5; n++) {
+                            v[n] = Integer.parseInt(t[n + 1]);
+                        }
+                        script.add(2, () -> heights(v[0], v[1], v[2], v[3], Math.max(1, v[4])));
                     }
                     case "probe" -> {
                         Vec3 at = new Vec3(Double.parseDouble(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]));
@@ -353,12 +374,14 @@ public final class CameraPath {
         }
 
         System.out.println("[camera] path from line " + flight.line() + ": " + String.format("%.2f", flight.spline().duration()) + " s");
-        if (flight.follow() == null) {
+        if (!flight.offsets()) {
             preflight(player.level(), flight);
-        } else {
+        }
+        if (flight.follow() != null) {
             followId = findFollowed(flight.follow());
-            System.out.println("[camera] following " + flight.follow() + (flight.look() ? ", looking at it" : "")
-                    + (followId < 0 ? ": NOT FOUND in this world, the keys are flown as offsets from 0 0 0" : ""));
+            System.out.println("[camera] " + (flight.offsets() ? "following " : "watching ") + flight.follow()
+                    + (flight.offsets() && flight.look() ? ", looking at it" : "")
+                    + (followId < 0 ? ": not in sight yet, looked for every frame" : ""));
         }
         nextCue = 0;
         startNanos = -1;
@@ -396,12 +419,18 @@ public final class CameraPath {
     private static void track(Minecraft mc, Flight flight, double[] p, float partialTick) {
         Entity target = followId < 0 || mc.level == null ? null : mc.level.getEntity(followId);
         if (target == null) {
-            return;
+            followId = findFollowed(flight.follow()); // out of the client's range, or not yet loaded
+            target = followId < 0 || mc.level == null ? null : mc.level.getEntity(followId);
+            if (target == null) {
+                return;
+            }
         }
         Vec3 at = target.getPosition(partialTick);
-        p[CameraSpline.X] += at.x;
-        p[CameraSpline.Y] += at.y;
-        p[CameraSpline.Z] += at.z;
+        if (flight.offsets()) {
+            p[CameraSpline.X] += at.x;
+            p[CameraSpline.Y] += at.y;
+            p[CameraSpline.Z] += at.z;
+        }
         if (flight.look()) {
             double dx = at.x - p[CameraSpline.X];
             double dy = at.y + target.getBbHeight() * 0.5 - p[CameraSpline.Y];
@@ -451,6 +480,29 @@ public final class CameraPath {
         System.out.println(String.format("[camera] clearance: closest at %.2f s, ", closestAt) + closest.describe()
                 + (firstTooClose < 0 ? ", the whole path keeps " + CLEARANCE + " blocks"
                         : String.format("; WARNING: closer than %.1f blocks from %.2f s", CLEARANCE, firstTooClose)));
+    }
+
+    /**
+     * {@code heights X1 Z1 X2 Z2 STEP}: the surface height (the top of anything solid or liquid, leaves included) every
+     * STEP blocks over that rectangle, one row per z, from the client's loaded chunks; "-" where no chunk is loaded.
+     */
+    private static void heights(int x1, int z1, int x2, int z2, int step) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        System.out.println("[camera] heights " + mc.level.dimension().location() + " x " + Math.min(x1, x2) + ".." + Math.max(x1, x2)
+                + " step " + step);
+        for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z += step) {
+            StringBuilder row = new StringBuilder("[camera] heights z=" + z + ":");
+            for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x += step) {
+                boolean loaded = mc.level.getChunkSource().hasChunk(x >> 4, z >> 4);
+                row.append(' ').append(loaded
+                        ? Integer.toString(mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z))
+                        : "-");
+            }
+            System.out.println(row);
+        }
     }
 
     /** {@code probe X Y Z}: free distance from an eye point along each axis, and the nearest block. */
