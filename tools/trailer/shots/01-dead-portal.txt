@@ -1,12 +1,14 @@
+# Take 1 started 1.0 block from oak leaves at -286 113 637 and stuttered (chunks still meshing after 10 s): take 2
+# starts a block east and higher, and waits 30 s before recording.
 # Shot 1: a ruined portal at blue dawn, low push-in to the frame. The portal near -284 124 653, standing, faced from
 # the south (scout 3 still s3-portal-close); the slope rises 111 (z 637) to 117 (z 648) under the path, eye 2 above.
 cmd time set 23300
-ready 200
+ready 600
 rec start
 wait 20
 ease
-key 0  minecraft:overworld -284 113.0 637  0 -6 70
-key 5  minecraft:overworld -284 115.5 642.5  0 -9 70
-key 10 minecraft:overworld -284 119.0 647  0 -12 70
+key 0  minecraft:overworld -283 114.0 637  4 -8 70
+key 5  minecraft:overworld -283.5 116.0 642.5  2 -10 70
+key 10 minecraft:overworld -284 119.5 647  0 -12 70
 wait 20
 rec stop s01-dead-portal

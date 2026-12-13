@@ -51,7 +51,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *       {@value #CLEARANCE} blocks); while it flies, every frame whose eye is inside a solid block is logged;</li>
  *   <li>{@code probe X Y Z}: log how far the camera could see from that eye point along each axis, to map a room;</li>
  *   <li>{@code heights X1 Z1 X2 Z2 STEP}: log a grid of surface heights over a rectangle, from the loaded chunks;</li>
- *   <li>{@code at T cmd TEXT}, between the keys of a path: run a command T seconds into it (the ring lights mid-crane);</li>
+ *   <li>{@code at T cmd TEXT}, between the keys of a path: run a command T seconds into it (the ring lights mid-crane);
+ *       {@code at T emerge X Y Z} raises a Warden at that moment;</li>
  *   <li>{@code follow NAME [look]}: the next path's X Y Z are offsets from the player (or custom-named entity) called NAME,
  *       read every frame from the client's interpolated copy; with {@code look}, its yaw and pitch are added to the
  *       angles facing it, so 0 0 keeps it centred. Plain Minecraft, no ship code: a ship is filmed by following its pilot;</li>
@@ -83,7 +84,7 @@ public final class CameraPath {
             boolean offsets) {
     }
 
-    /** {@code at T cmd TEXT}: a command run T seconds into a path. */
+    /** {@code at T cmd TEXT} or {@code at T emerge X Y Z}: a command run T seconds into a path; command is "cmd TEXT" or "emerge X Y Z". */
     private record Cue(double time, String command) {
     }
 
@@ -99,6 +100,10 @@ public final class CameraPath {
     private static int nextCue;
     /** The entity a {@code follow} path tracks, by network id (never the entity itself, ADR-0007); -1 for none found. */
     private static int followId = -1;
+    /** How close a follow or watch target came to the eye on this path, and when (path seconds); NaN until seen. */
+    private static double nearestTarget = Double.NaN;
+    private static double nearestTargetAt;
+    private static double trackElapsed;
     private static BlockPos insideAt;
 
     /** The field of view the last path ended on, held until the next path or a {@code fov} line; NaN for none. */
@@ -213,13 +218,15 @@ public final class CameraPath {
                     || (lines.get(i).t()[0].equals("key") && dimensionOf(lines.get(i)).equals(dimension)))) {
                 String[] t = lines.get(i).t();
                 if (t[0].equals("at")) {
-                    // at T cmd TEXT
+                    // at T cmd TEXT, or at T emerge X Y Z
                     String text = lines.get(i).text();
                     int cmd = text.indexOf(" cmd ");
-                    if (t.length < 4 || cmd < 0) {
-                        System.out.println("[camera] line " + lines.get(i).number() + ": at T cmd TEXT");
+                    if (t.length >= 4 && cmd >= 0) {
+                        cues.add(new Cue(Double.parseDouble(t[1]), "cmd " + text.substring(cmd + 5).trim()));
+                    } else if (t.length == 6 && t[2].equals("emerge")) {
+                        cues.add(new Cue(Double.parseDouble(t[1]), "emerge " + t[3] + " " + t[4] + " " + t[5]));
                     } else {
-                        cues.add(new Cue(Double.parseDouble(t[1]), text.substring(cmd + 5).trim()));
+                        System.out.println("[camera] line " + lines.get(i).number() + ": at T cmd TEXT, or at T emerge X Y Z");
                     }
                     i++;
                     continue;
@@ -384,6 +391,7 @@ public final class CameraPath {
                     + (followId < 0 ? ": not in sight yet, looked for every frame" : ""));
         }
         nextCue = 0;
+        nearestTarget = Double.NaN;
         startNanos = -1;
         framesInside = 0;
         insideAt = null;
@@ -430,6 +438,14 @@ public final class CameraPath {
             p[CameraSpline.X] += at.x;
             p[CameraSpline.Y] += at.y;
             p[CameraSpline.Z] += at.z;
+        }
+        double cx = at.x - p[CameraSpline.X];
+        double cy = at.y + target.getBbHeight() * 0.5 - p[CameraSpline.Y];
+        double cz = at.z - p[CameraSpline.Z];
+        double distance = Math.sqrt(cx * cx + cy * cy + cz * cz);
+        if (Double.isNaN(nearestTarget) || distance < nearestTarget) {
+            nearestTarget = distance;
+            nearestTargetAt = trackElapsed;
         }
         if (flight.look()) {
             double dx = at.x - p[CameraSpline.X];
@@ -552,12 +568,18 @@ public final class CameraPath {
         double elapsed = (now - startNanos) / 1e9;
         double[] p = spline.sample(elapsed);
         if (flight.follow() != null) {
+            trackElapsed = elapsed;
             track(mc, flight, p, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         }
         while (nextCue < flight.cues().size() && flight.cues().get(nextCue).time() <= elapsed) {
             Cue cue = flight.cues().get(nextCue++);
             System.out.println(String.format("[camera] at %.2f s: %s", elapsed, cue.command()));
-            GalleryShots.command(cue.command());
+            if (cue.command().startsWith("emerge ")) {
+                String[] e = cue.command().split(" ");
+                emerge(BlockPos.containing(Double.parseDouble(e[1]), Double.parseDouble(e[2]), Double.parseDouble(e[3])));
+            } else {
+                GalleryShots.command(cue.command().substring(4));
+            }
         }
         place(player, p);
         CameraClearance.Near inside = CameraClearance.inside(player.level(),
@@ -578,7 +600,9 @@ public final class CameraPath {
             double fps = elapsed > 0 ? (frames - 1) / elapsed : 0;
             System.out.println("[camera] path from line " + flight.line() + " done: " + frames + " frames in "
                     + String.format("%.2f s (%.1f fps), longest frame %.1f ms", elapsed, fps, longestFrameNanos / 1e6)
-                    + (framesInside == 0 ? ", no frame inside a block" : ", " + framesInside + " frame(s) inside blocks"));
+                    + (framesInside == 0 ? ", no frame inside a block" : ", " + framesInside + " frame(s) inside blocks")
+                    + (flight.follow() == null ? "" : Double.isNaN(nearestTarget) ? ", " + flight.follow() + " never seen"
+                            : String.format(", %s came within %.1f blocks at %.2f s", flight.follow(), nearestTarget, nearestTargetAt)));
             flying = null;
         }
     }
