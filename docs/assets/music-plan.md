@@ -69,10 +69,10 @@ a *disc* is a jukebox record found in chests.
 | 11 | `moon.highlands` | The Moon, the mountains and craters | ambient | 2-3 min | alpha |
 | 12 | `stinger.earthrise` | First time Earth rises over the Moon's horizon | stinger | 30-60 s | alpha |
 | 13 | `moon.archive` | Inside the Lunar Archive | structure | 2-3 min | later (needs structure detection) |
-| 14 | `nether.under_the_rot` | Planet 3, the open-skied Nether | ambient | 2-3 min | alpha |
+| 14 | `nether.under_the_rot` | Planet 3, the open-skied Nether (mixed with vanilla's, see 7.2) | ambient | 2-3 min | alpha |
 | 15 | `nether.gold_ward` | Planet 3, second track | ambient | 2-3 min | alpha |
 | 16 | `nether.warped` | Planet 3, the warped forest where the gate is | ambient | 2-3 min | later |
-| 17 | `end.the_belt` | Planet 4, the asteroid belt | ambient | 3-4 min | alpha |
+| 17 | `end.the_belt` | Planet 4, the asteroid belt (mixed with vanilla's, see 7.2) | ambient | 3-4 min | alpha |
 | 18 | `end.cloister` | Planet 4, second track (the ruins' mood) | ambient | 2-3 min | alpha |
 | 19 | `boss.dragon` | The Ender Dragon fight (replaces vanilla's dragon music) | boss | 3 min, loops | alpha |
 | 20 | `stinger.felled` | A boss of ours dies | stinger | 10-20 s | later |
@@ -203,6 +203,11 @@ Make 2 first, then use it as the reference for the others (or Cover it with thei
 
 ### 4.6 Planet 3, the Nether
 
+These play in turn with vanilla's own Nether music (7.2), which is dark, slow and electronic, with a different track
+for each biome. Ours must sit beside it without sounding like another game: keep the same weight and slowness, and
+let the difference be the instruments (brass, bowed metal, reeds) rather than the mood. Listen to a vanilla Nether
+track in game before you pick a take, and keep the one that would not make you look up if it followed it.
+
 **14. `nether.under_the_rot`: "Under the Rot"**
 - Style: `dark industrial ambient, low brass drones, bowed metal, slow, hot and heavy air, distant rumble, ominous but grand`
 - Exclude: `vocals, metal guitar, fast drums, EDM`
@@ -216,6 +221,9 @@ Make 2 first, then use it as the reference for the others (or Cover it with thei
 - Exclude: `drums, vocals, beat`
 
 ### 4.7 Planet 4, the End
+
+These play in turn with vanilla's End track (7.2), a long, quiet, very sparse piece. Ours should be as quiet and as
+patient, so the belt feels like one place whichever track is playing.
 
 **17. `end.the_belt`: "The Belt"**
 - Style: `crystalline ambient, harp and celesta, slow tumbling arpeggios, hollow airy pads, vast, dreamlike, cold starlight`
@@ -367,6 +375,12 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
   safe: the swap happens only when the soundtrack jar is loaded (without it, vanilla's music plays as before, not
   silence), and a client setting `vanillaEarthMusic` (default off) gives C418 back to anyone who wants it, which
   matters to people using our mods outside the pack.
+- **Nether and End mix with vanilla** (7.2). Each planet's `music` names one pool, and the pool's entry in our
+  `sounds.json` lists our tracks next to vanilla's own sound events (`"type": "event"`, so we point at vanilla's music,
+  never copy it). The game then picks from both, track by track. In the Nether the pool is per biome: each of the five
+  Nether biomes keeps its own vanilla track and adds ours, so a crimson forest still sounds like one. The share is a
+  weight in the data: by default half the picks are ours. The pool is the same every tick, which matters because the
+  game would cut a track off if the chosen music kept changing under it.
 - **Boss:** the dragon fight already picks vanilla's dragon music; the same event swaps in ours. The Warden is noticed
   when one is loaded near the player (kept as a UUID, cleared on level unload, never a per-tick scan; ADR-0007).
 - **Stingers:** played on the client from moments the code already knows: the gate lighting (`GatewayPortalActivation`),
@@ -382,8 +396,9 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
 
 1. **Earth: add to vanilla's music or replace it?** **Decided 2026-12-13 (Sanchit): replace.** Earth plays only our
    music, which is why it has seven tracks of its own (4.3); vanilla's stays one client setting away (section 6).
-2. **Nether and End: ours only, or mixed with vanilla's?** Recommended: ours only on both, since neither world is
-   vanilla's any more (open sky, the rot, the belt).
+2. **Nether and End: ours only, or mixed with vanilla's?** **Decided 2026-12-13 (Sanchit): mixed.** Our tracks and
+   vanilla's take turns in both worlds (section 6 says how). The Dragon fight still uses `boss.dragon` in place of
+   vanilla's dragon music; that is a boss cue, not the End's ambient pool, so say if it should be mixed too.
 3. **One soundtrack jar, or tracks inside the modpack's overrides?** Recommended: the jar (section 6). It can also be
    its own CurseForge project for people who want the music without the pack.
 4. **Keep Cataclysm's boss music for the alpha?** Recommended: yes.
