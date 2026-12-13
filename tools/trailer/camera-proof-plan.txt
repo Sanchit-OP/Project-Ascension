@@ -1,21 +1,25 @@
-# The camera-path proof (plans/trailer/tooling.md section 3d): a 10 s dolly down the Lunar Archive's corridor towards the
-# dais (treatment shot 16), recorded by OBS. Copy to <game dir>/camera-plan.txt, create an empty camera-path.txt beside
-# it, start the client. Needs gallery-world (a copy of run/server/runes-test) and OBS open with its WebSocket on.
+# The camera-path proof (plans/trailer/tooling.md section 3d): a 10 s dolly down the Lunar Archive's corridor into the
+# orrery room (treatment shot 16), recorded by OBS. Copy to <game dir>/camera-plan.txt, create an empty camera-path.txt
+# beside it, start the client. Needs gallery-world (a copy of run/server/runes-test) and OBS open with its WebSocket on.
+#
+# The corridor, mapped with probe lines (2026-12-13): floor top y -9, ceiling about -2, west pillars' faces x -171, east
+# wall x -165 (so its middle is x -168), the room opens at z -228, the dais top is -8 and the orrery block is at -169 -8 -224.
+# Keys name the camera's eye: -6.5 is 2.5 blocks above the floor, a little above head height.
 size 1920 1080
 dist 12
 cmd gamemode spectator
 cmd gamerule doDaylightCycle false
 cmd gamerule doWeatherCycle false
 cmd time set 6000
-vsync off      # see tooling.md 3d: an unlimited frame rate keeps OBS's 60 fps samples evenly spaced
+vsync off      # an unlimited frame rate keeps OBS's 60 fps samples evenly spaced (tooling.md 3d)
 fps 260
 ready 200
 rec start
 wait 20
 ease
-key 0  ascension_worlds:moon -169.5 -10 -237   0 -16 70
-key 5  ascension_worlds:moon -169.1 -10 -234   3 -14 70
-key 10 ascension_worlds:moon -169.5 -10 -231   0 -12 70
+key 0  ascension_worlds:moon -168.0 -6.5 -245   0  -6 70
+key 5  ascension_worlds:moon -168.0 -6.3 -237   0   0 70
+key 10 ascension_worlds:moon -168.0 -5.5 -229   0  12 70
 wait 20
 rec stop proof-archive-dolly
 vsync on
