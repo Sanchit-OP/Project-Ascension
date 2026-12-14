@@ -90,6 +90,7 @@ public final class AscensionCombat {
         container.registerConfig(ModConfig.Type.CLIENT, com.ascension.combat.internal.CombatClientConfig.SPEC, "ascension_combat-client.toml");
         container.registerConfig(ModConfig.Type.SERVER, com.ascension.combat.internal.mechanics.TeamConfig.SPEC, "ascension_combat-teams-server.toml");
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> RuneCommands.register(event.getDispatcher()));
+        com.ascension.combat.internal.dev.TrailerCommands.register(NeoForge.EVENT_BUS); // dev runs only
 
         // The one place non-client code names a client class (same isolation AtmosphereNetwork
         // uses for its own client-only handler reference) -- gated so the keybind never loads on

@@ -1,3 +1,5 @@
+# The rise point was checked from the server (2026-12-14): -272 -49 537 was solid (the Warden rose inside a wall); the
+# central walkway's top is -47, and -272 -46 541 has solid floor and 8 blocks of air above.
 # Shot 4: the Warden rises in the Ancient City, the city's great frame behind it. Scout 4: the centre walkway runs
 # north at x -272 between brick walls; the floor's top is -49 at z 532-537 and -48 at z 545; the frame stands at about
 # z 510. Night vision so the frame reads (the grade can darken it again); the Warden is spawned as a shrieker spawns
@@ -11,7 +13,7 @@ rec start
 wait 20
 ease
 key 0  minecraft:overworld -272 -42.4 551  180 8 70
-at 1.0 emerge -272 -49 537
+at 1.0 emerge -272 -46 541
 key 10 minecraft:overworld -272 -42.6 547.5  180 6 70
 wait 20
 rec stop s04-warden-city
