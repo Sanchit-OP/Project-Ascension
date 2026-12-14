@@ -1,0 +1,27 @@
+{
+  "music.menu": {
+    "sounds": [
+      { "name": "ascension_soundtrack:music/ascension", "stream": true }
+    ]
+  },
+  "music.earth.day": {
+    "sounds": [
+      { "name": "ascension_soundtrack:music/first_light", "stream": true }
+    ]
+  },
+  "music.space": {
+    "sounds": [
+      { "name": "ascension_soundtrack:music/between_worlds", "stream": true }
+    ]
+  },
+  "music.boss.warden": {
+    "sounds": [
+      { "name": "ascension_soundtrack:music/vibration", "stream": true }
+    ]
+  },
+  "music.boss.dragon": {
+    "sounds": [
+      { "name": "ascension_soundtrack:music/wings_over_the_belt", "stream": true }
+    ]
+  }
+}

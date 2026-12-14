@@ -58,6 +58,7 @@ evaluationDependsOn(":modules:compat:ftbteams")
 // Client-side look and the chart marker for the quest book, plus a server-side load check, so the dev
 // client and `runDevServer` need it here to show or check the book at all.
 evaluationDependsOn(":modules:compat:ftbquests")
+evaluationDependsOn(":modules:soundtrack")
 
 neoForge {
     mods {
@@ -90,6 +91,9 @@ neoForge {
         }
         register("ascension_compat_ftbquests") {
             sourceSet(project(":modules:compat:ftbquests").sourceSets["main"])
+        }
+        register("ascension_soundtrack") {
+            sourceSet(project(":modules:soundtrack").sourceSets["main"])
         }
     }
 }

@@ -1,0 +1,62 @@
+{
+  "_comment": "Read by tools/build-music.py (ADR-0034, docs/assets/music-plan.md). One entry per track: the Suno export in design/music (gitignored), what to cut, the fades and the loudness. Times are seconds. trim_end is where the track stops, counted from the start of the source; null keeps it all. Loop tracks (bosses) are cut before the source's own fade-out so they restart at full strength.",
+  "source_dir": "design/music",
+  "output_dir": "modules/soundtrack/src/main/resources/assets/ascension_soundtrack/sounds/music",
+  "sounds_json": "modules/soundtrack/src/main/resources/assets/ascension_soundtrack/sounds.json",
+  "vorbis_quality": 4,
+  "true_peak": -1.5,
+  "tracks": [
+    {
+      "id": "menu.theme",
+      "file": "ascension",
+      "title": "Ascension",
+      "lufs": -16,
+      "trim_start": 0,
+      "trim_end": null,
+      "fade_in": 0.05,
+      "fade_out": 0.5
+    },
+    {
+      "id": "earth.first_light",
+      "file": "first_light",
+      "title": "First Light",
+      "lufs": -18,
+      "trim_start": 0,
+      "trim_end": null,
+      "fade_in": 0.5,
+      "fade_out": 0.5
+    },
+    {
+      "id": "space.between_worlds",
+      "file": "between_worlds",
+      "title": "Between Worlds",
+      "lufs": -18,
+      "trim_start": 0,
+      "trim_end": null,
+      "fade_in": 0.05,
+      "fade_out": 0.5
+    },
+    {
+      "id": "boss.warden",
+      "file": "vibration",
+      "title": "Vibration",
+      "lufs": -16,
+      "trim_start": 0.6,
+      "trim_end": 173.5,
+      "fade_in": 1.0,
+      "fade_out": 1.5,
+      "note": "Loops. The source fades out over its last six seconds, so it is cut before that; the first 0.6 s is silence."
+    },
+    {
+      "id": "boss.dragon",
+      "file": "wings_over_the_belt",
+      "title": "Wings Over the Belt",
+      "lufs": -16,
+      "trim_start": 0.5,
+      "trim_end": 178.0,
+      "fade_in": 0.5,
+      "fade_out": 1.5,
+      "note": "Loops. Plays at full strength to the end; the last two seconds are a drop-off and are cut."
+    }
+  ]
+}

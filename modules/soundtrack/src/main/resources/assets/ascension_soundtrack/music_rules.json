@@ -1,0 +1,51 @@
+{
+  "_comment": "When our music plays (ADR-0034, docs/assets/music-plan.md). Read by the client; a resource pack can replace this file. Our tracks and vanilla's take turns (Sanchit, 2026-12-14): share is the part of the picks that are ours (0.5 every other track on average, 1 ours only, for our own worlds where vanilla has no music of its own). On vanilla's turn, or where there is no rule, vanilla's own choice stands. Each track names a sound event in sounds.json; delays are in ticks (20 a second), the wait before the next track, as vanilla's own music has. replace_current cuts whatever is playing. Per dimension the first rule that matches wins: underwater, underground (no sky above the player, below sea level), night or day, then any. keep_vanilla_in lists biomes (or #tags) where vanilla keeps its music.",
+  "menu": {
+    "sound": "ascension_soundtrack:music.menu",
+    "min_delay": 20,
+    "max_delay": 600,
+    "replace_current": true,
+    "share": 0.5
+  },
+  "dragon_fight": {
+    "sound": "ascension_soundtrack:music.boss.dragon",
+    "min_delay": 0,
+    "max_delay": 0,
+    "replace_current": true,
+    "share": 0.5
+  },
+  "warden": {
+    "music": {
+      "sound": "ascension_soundtrack:music.boss.warden",
+      "min_delay": 0,
+      "max_delay": 0,
+      "replace_current": true,
+      "share": 1.0
+    },
+    "start_distance": 24,
+    "stop_distance": 48
+  },
+  "dimensions": {
+    "minecraft:overworld": {
+      "day": {
+        "sound": "ascension_soundtrack:music.earth.day",
+        "min_delay": 12000,
+        "max_delay": 24000,
+        "replace_current": false,
+        "share": 0.5
+      },
+      "keep_vanilla_in": [
+        "minecraft:deep_dark"
+      ]
+    },
+    "ascension_worlds:space": {
+      "any": {
+        "sound": "ascension_soundtrack:music.space",
+        "min_delay": 400,
+        "max_delay": 1200,
+        "replace_current": true,
+        "share": 1.0
+      }
+    }
+  }
+}

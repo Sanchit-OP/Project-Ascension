@@ -47,7 +47,7 @@ import zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT = os.path.join(ROOT, 'build', 'server')
 FIXED_DATE = (2026, 10, 21, 0, 0, 0)
-EXPECTED_OUR_JARS = 19
+EXPECTED_OUR_JARS = 20
 NEOFORGE_INSTALLER = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/%s/neoforge-%s-installer.jar'
 NEOFORGE_DIR = os.path.join(ROOT, 'build', 'neoforge')
 
@@ -99,7 +99,12 @@ def our_jars():
 def collect_mods():
     mods_dir = gradle_property('dev_mods_dir').replace('/', os.sep)
     excludes = [e.strip().lower() for e in gradle_property('dev_mods_server_exclude', '').split(',') if e.strip()]
-    keep, skipped = list(our_jars()), []
+    keep, skipped = [], []
+    for name, path in our_jars():
+        if name.startswith('ascension_soundtrack-'):
+            skipped.append((name, 'ours, client only: a server never plays music (ADR-0034)'))
+        else:
+            keep.append((name, path))
     for name in sorted(os.listdir(mods_dir), key=str.lower):
         path = os.path.join(mods_dir, name)
         if not name.endswith('.jar') or not os.path.isfile(path):

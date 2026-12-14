@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+issueTrackerURL = "https://github.com/Sanchit-OP/Project-Ascension/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "Ascension Soundtrack"
+authors = "${mod_authors}"
+description = '''
+The music of Ascension: a title theme, music for Earth and for space, and slow, heavy boss music for
+the Warden and the Ender Dragon.
+
+Our tracks take turns with vanilla's: about half the time the next song is ours, otherwise vanilla
+plays exactly what it would have. In space and on the Moon, where vanilla has no music, it is ours.
+When each track plays is a resource (assets/ascension_soundtrack/music_rules.json), so a resource
+pack can change it. Nothing of vanilla's is overwritten: remove this jar and the game sounds exactly
+as before.
+
+Client only, and standalone: depends on nothing but NeoForge. One client setting turns it off.
+
+Music made with Suno.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "CLIENT"

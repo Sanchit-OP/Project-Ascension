@@ -47,40 +47,51 @@ when a ring wakes, at Earthrise, and at the end. Section 4.1 says how to keep it
 *boss* replaces the ambient music during a fight; a *stinger* is a short one-off for a moment that happens once;
 a *disc* is a jukebox record found in chests.
 
-**When** says which release it is for. Alpha cues are the ones worth making first; the rest can wait.
+**Vanilla's music and ours take turns** (Sanchit, 2026-12-14, replacing the "Earth replaces vanilla" decision of the
+day before). Each time a track ends, the game rolls: about half the time the next one is ours, otherwise vanilla plays
+exactly what it would have (its biome tracks too). So vanilla fills every gap, and we need far fewer tracks than a full
+replacement would. Our own worlds (space, the Moon) and the Warden have no vanilla music of their own, so there it is
+ours only.
 
-| # | Id | Where / when it plays | Kind | Length | When |
-|---|---|---|---|---|---|
-| 1 | `menu.theme` | Title screen. Introduces the gate theme | menu | 3-4 min | alpha |
-| 2 | `earth.first_light` | Earth, by day (replaces vanilla's music, see 7.1) | ambient | 2-3 min | alpha |
-| 2a | `earth.green_hills` | Earth, by day | ambient | 2-3 min | alpha |
-| 2b | `earth.far_ridge` | Earth, by day | ambient | 2-3 min | alpha |
-| 3 | `earth.long_preparation` | Earth, evening and night | ambient | 2-3 min | alpha |
-| 3a | `earth.lantern` | Earth, night | ambient | 2-3 min | alpha |
-| 3b | `earth.stone_and_ore` | Earth, underground (no sky above the player) | ambient | 2-3 min | alpha |
-| 3c | `earth.tide` | Earth, underwater | ambient | 2-3 min | alpha |
-| 4 | `earth.deep_dark` | The Deep Dark and Ancient City, before the Warden is up | ambient | 2-3 min | alpha |
-| 5 | `boss.warden` | While a Warden is hunting you | boss | 2-3 min, loops | alpha |
-| 6 | `stinger.ring_wakes` | A gate ring is lit (the first time per ring) | stinger | 20-40 s | alpha |
-| 7 | `stinger.past_the_clouds` | A ship crosses into space for the first time | stinger | 30-45 s | alpha |
-| 8 | `space.between_worlds` | Space, anywhere | ambient | 3-4 min | alpha |
-| 9 | `space.range_and_air` | Space, second track | ambient | 3-4 min | alpha |
-| 10 | `moon.mare` | The Moon, the flat dark seas | ambient | 2-3 min | alpha |
-| 11 | `moon.highlands` | The Moon, the mountains and craters | ambient | 2-3 min | alpha |
-| 12 | `stinger.earthrise` | First time Earth rises over the Moon's horizon | stinger | 30-60 s | alpha |
-| 13 | `moon.archive` | Inside the Lunar Archive | structure | 2-3 min | later (needs structure detection) |
-| 14 | `nether.under_the_rot` | Planet 3, the open-skied Nether (mixed with vanilla's, see 7.2) | ambient | 2-3 min | alpha |
-| 15 | `nether.gold_ward` | Planet 3, second track | ambient | 2-3 min | alpha |
-| 16 | `nether.warped` | Planet 3, the warped forest where the gate is | ambient | 2-3 min | later |
-| 17 | `end.the_belt` | Planet 4, the asteroid belt (mixed with vanilla's, see 7.2) | ambient | 3-4 min | alpha |
-| 18 | `end.cloister` | Planet 4, second track (the ruins' mood) | ambient | 2-3 min | alpha |
-| 19 | `boss.dragon` | The Ender Dragon fight (replaces vanilla's dragon music) | boss | 3 min, loops | alpha |
-| 20 | `stinger.felled` | A boss of ours dies | stinger | 10-20 s | later |
-| 21 | `disc.canvas_and_coal` | Disc: the airship crew's shanty. Earth chests, or a quest reward for the first ship | disc | 2-3 min | alpha |
-| 22 | `disc.heir` | Disc: the voice's lullaby. Moon chests and the Archive | disc | 2-3 min | alpha |
-| 23 | `disc.keep_the_gold` | Disc: a work song for the rot. Nether chests | disc | 2-3 min | alpha |
-| 24 | `disc.the_fall` | Disc: the End's song, "the fall is a kindness". End chests | disc | 2-3 min | later (End lore awaits your nod) |
-| 25 | `credits.a` / `.b` / `.c` | One per ending (`the-ending-and-names.md`) | credits | 4-5 min | later (endings not built) |
+**State** says where each cue stands: **done** (made, in the game), **need** (wanted for the alpha), **later** (nice to
+have, or waiting for code that does not exist yet).
+
+| # | Id | Where / when it plays | Kind | Length | Mix | State |
+|---|---|---|---|---|---|---|
+| 1 | `menu.theme` | Title screen. Introduces the gate theme | menu | 3-4 min | half | **done** |
+| 2 | `earth.first_light` | Earth, by day | ambient | 2-3 min | half | **done** |
+| 3a | `earth.lantern` | Earth, night | ambient | 2-3 min | half | **need** |
+| 2a | `earth.green_hills` | Earth, by day | ambient | 2-3 min | half | later |
+| 2b | `earth.far_ridge` | Earth, by day | ambient | 2-3 min | half | later |
+| 3 | `earth.long_preparation` | Earth, evening | ambient | 2-3 min | half | later |
+| 3b | `earth.stone_and_ore` | Earth, underground (no sky above the player) | ambient | 2-3 min | half | later |
+| 3c | `earth.tide` | Earth, underwater | ambient | 2-3 min | half | later |
+| 4 | `earth.deep_dark` | The Deep Dark and Ancient City, before the Warden is up | ambient | 2-3 min | half | later |
+| 5 | `boss.warden` | While a Warden is hunting you | boss | 2-3 min, loops | ours only | **done** |
+| 8 | `space.between_worlds` | Space, anywhere | ambient | 3-4 min | ours only | **done** |
+| 9 | `space.range_and_air` | Space, second track (one alone repeats on a long flight) | ambient | 3-4 min | ours only | **need** |
+| 10 | `moon.mare` | The Moon, the flat dark seas | ambient | 2-3 min | ours only | **need** |
+| 11 | `moon.highlands` | The Moon, the mountains and craters | ambient | 2-3 min | ours only | **need** |
+| 14 | `nether.under_the_rot` | Planet 3, the open-skied Nether | ambient | 2-3 min | half | **need** |
+| 15 | `nether.gold_ward` | Planet 3, second track | ambient | 2-3 min | half | later |
+| 16 | `nether.warped` | Planet 3, the warped forest where the gate is | ambient | 2-3 min | half | later |
+| 17 | `end.the_belt` | Planet 4, the asteroid belt | ambient | 3-4 min | half | **need** |
+| 18 | `end.cloister` | Planet 4, second track (the ruins' mood) | ambient | 2-3 min | half | later |
+| 19 | `boss.dragon` | The Ender Dragon fight | boss | 3 min, loops | half | **done** |
+| 6 | `stinger.ring_wakes` | A gate ring is lit (the first time per ring) | stinger | 20-40 s | ours | later (needs the server to say when) |
+| 7 | `stinger.past_the_clouds` | A ship crosses into space for the first time | stinger | 30-45 s | ours | later (same) |
+| 12 | `stinger.earthrise` | First time Earth rises over the Moon's horizon | stinger | 30-60 s | ours | later (same) |
+| 13 | `moon.archive` | Inside the Lunar Archive | structure | 2-3 min | ours | later (same) |
+| 20 | `stinger.felled` | A boss of ours dies | stinger | 10-20 s | ours | later |
+| 21 | `disc.canvas_and_coal` | Disc: the airship crew's shanty. Earth chests, or a quest reward for the first ship | disc | 2-3 min | | later (discs not built) |
+| 22 | `disc.heir` | Disc: the voice's lullaby. Moon chests and the Archive | disc | 2-3 min | | later (same) |
+| 23 | `disc.keep_the_gold` | Disc: a work song for the rot. Nether chests | disc | 2-3 min | | later (same) |
+| 24 | `disc.the_fall` | Disc: the End's song, "the fall is a kindness". End chests | disc | 2-3 min | | later (End lore awaits your nod) |
+| 25 | `credits.a` / `.b` / `.c` | One per ending (`the-ending-and-names.md`) | credits | 4-5 min | | later (endings not built) |
+| T | `trailer` | The trailer, not the game (`plans/trailer/treatment.md`); a Cover of cue 1 | trailer | about 1 min used | | **need** (for the trailer) |
+
+**Count (2026-12-14):** 5 done; **6 more for the alpha** (Lantern, Range and Air, Mare, Highlands, Under the Rot, The
+Belt), plus the trailer song. Everything else is later.
 
 **Left alone on purpose:** the Moon's citadel bosses and the Netherite Monstrosity. Cataclysm already gives each of
 them its own music, one track per phase (`cataclysm-common.toml`, `separate_phase_music`). We can replace it later;
@@ -113,10 +124,10 @@ what you want is "keep this melody, change the instruments". Cover keeps the tun
 
 ### 4.3 Earth
 
-Earth's music replaces vanilla's (decided 2026-12-13, 7.1), so Earth carries the most hours of play and needs the
-most tracks: three for the day, two for the night, one underground, one underwater, and the Deep Dark. Keep the
-seven sounding like one family: the same felt piano runs through all of them, and only the instruments around it change.
-Make 2 first, then use it as the reference for the others (or Cover it with their style text) so they match.
+Earth's tracks take turns with vanilla's (7.1), so they must sit beside vanilla's own Earth music without standing out
+as "the mod's song". First Light is done; **Lantern (night) is the one more the alpha needs**, and the rest are for
+later, for variety. Keep them one family: the same felt piano runs through all of them, and only the instruments around
+it change. Use First Light as the reference for the others (or Cover it with their style text) so they match.
 
 **2. `earth.first_light`: "First Light"**
 - Style: `gentle ambient piano, sparse notes, soft nylon guitar, warm room tone, calm pastoral, long silences between phrases, 60 bpm`
@@ -371,47 +382,53 @@ tracks, not from the files. Music is stereo; the discs
 are made mono, because the game only plays a jukebox *from the jukebox* when its file is mono. `ffmpeg` is already
 installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs ship.
 
-**How each kind would be wired** (nothing built yet; this is the plan to check against the ADRs):
+**How it is built** (2026-12-13, [ADR-0034](../decisions/0034-the-soundtrack-is-its-own-module.md)). One module,
+`modules/soundtrack` (`ascension_soundtrack`), client only, depending on nothing else of ours:
 
-- **Ambient, Moon and space:** our biomes (`moon_mare`, `moon_highlands`, `space_void`) take a `music` entry in their
-  `effects` block. Pure data, no code.
-- **Ambient, Earth, Nether and End:** those are vanilla's biomes, so the planet JSON gets an optional `music` field and
-  `ascension-worlds` answers NeoForge's client `SelectMusicEvent` with it. Adding a planet still means adding data, not
-  a class (ADR-0007).
-- **Earth replaces vanilla** (7.1) through that same event, never by overwriting vanilla's `sounds.json`, so no other
-  mod or resource pack loses its music. In the Overworld, whatever vanilla would have picked (its day pool, its biome
-  tracks such as the meadow's or the cherry grove's, creative, underwater) is swapped for ours: day, night,
-  underground (the player cannot see the sky), underwater, or the Deep Dark, chosen from the player's own block and
-  the time of day, never a scan. Menu, credits and the boss tracks are left for their own rules. Two guards keep it
-  safe: the swap happens only when the soundtrack jar is loaded (without it, vanilla's music plays as before, not
-  silence), and a client setting `vanillaEarthMusic` (default off) gives C418 back to anyone who wants it, which
-  matters to people using our mods outside the pack.
-- **Nether and End mix with vanilla** (7.2). Each planet's `music` names one pool, and the pool's entry in our
-  `sounds.json` lists our tracks next to vanilla's own sound events (`"type": "event"`, so we point at vanilla's music,
-  never copy it). The game then picks from both, track by track. In the Nether the pool is per biome: each of the five
-  Nether biomes keeps its own vanilla track and adds ours, so a crimson forest still sounds like one. The share is a
-  weight in the data: by default half the picks are ours. The pool is the same every tick, which matters because the
-  game would cut a track off if the chosen music kept changing under it.
-- **Boss:** the dragon fight already picks vanilla's dragon music; the same event swaps in ours. The Warden is noticed
-  when one is loaded near the player (kept as a UUID, cleared on level unload, never a per-tick scan; ADR-0007).
-- **Stingers:** played on the client from moments the code already knows: the gate lighting (`GatewayPortalActivation`),
-  the crossing into space, Earthrise. One small packet each time, never per tick.
-- **Discs:** 1.21's data-driven `jukebox_song` entries, a disc item each, and a line in the planet loot tables
-  (ADR-0029, `tools/generate-planet-loot.py`).
-- **Packaging:** the audio lives in its own assets-only jar, `ascension-soundtrack`, so the code jars stay small and a
-  player or server can leave the music out. A missing sound plays as silence, so nothing hard-depends on it. Needs an ADR.
+- **The audio:** `tools/build-music.py` reads `tools/music-tracks.json` and writes
+  `assets/ascension_soundtrack/sounds/music/<file>.ogg`. `sounds.json` groups the files into pools (`music.menu`,
+  `music.earth.day`, `music.space`, `music.boss.warden`, `music.boss.dragon`), every entry streamed from disk. Every build
+  runs `build-music.py --check`: sounds.json, the OGGs and the track list must agree.
+- **When it plays:** `assets/ascension_soundtrack/music_rules.json`, a client resource (a resource pack can change it).
+  `MusicSelector` answers NeoForge's `SelectMusicEvent`; vanilla's `sounds.json` is never touched. In order: the title
+  screen, the dragon fight (vanilla's dragon music is swapped), a Warden within 24 blocks (until it is past 48 or dead),
+  then per dimension: underwater, underground, night or day, any. A situation without a rule keeps vanilla's choice,
+  and so does a biome in `keep_vanilla_in` (the Deep Dark, until `earth.deep_dark` exists).
+- **Taking turns with vanilla** (2026-12-14): every rule has a `share`, the part of the picks that are ours. Each time
+  a track ends, one roll decides whether the next is ours; on vanilla's turn vanilla's own choice stands, biome music
+  and all. The roll holds until that track is over, so nothing is cut halfway. `share` is 0.5 on the title screen, on
+  Earth and in the dragon fight, and 1 (ours only) in space, on the Moon and for the Warden, where vanilla has no
+  music of its own.
+- **Today's rules:** the title theme on the title screen; First Light on Earth by day (night, underground and
+  underwater stay vanilla's until their tracks exist); Between Worlds in space; Vibration near a Warden; Wings Over
+  the Belt in the dragon fight. A boss track is cut when the fight ends. The Nether, the End and the Moon get their
+  rules when their first track exists (one line each in `music_rules.json`).
+- **Settings** (`ascension_soundtrack-client.toml`): `enabled`. How often ours plays is the `share`, which a resource
+  pack can change.
+- **Not built yet:** stingers and the Archive (these need the server to say when, through a contract in `core`, and a
+  decision of their own), and the discs (`jukebox_song` and loot).
+- **The server pack leaves the jar out** (`build-server-pack.py`); the CurseForge pack has it.
 
-**Size.** About 25 tracks of 3 minutes at OGG quality 4 is roughly 65-75 MB. That is the cost to weigh in 7.3.
+**Adding a track you made:**
+1. Save it as `design/music/<id>.mp3` (or `.wav`), with the id from section 3.
+2. Add its entry to `tools/music-tracks.json` (file name, title, loudness: -18 for world music, -16 for bosses and
+   the menu), and its line to the right pool in `sounds.json`; a new situation also needs its rule in
+   `music_rules.json`.
+3. `python tools/build-music.py <id>`, then hear it in game.
+
+**Size.** About 2.5 MB per three-minute track: the five today are 13 MB, the alpha's eleven about 30 MB, all 25 about
+65 MB.
 
 ## 7. What Sanchit decides
 
-1. **Earth: add to vanilla's music or replace it?** **Decided 2026-12-13 (Sanchit): replace.** Earth plays only our
-   music, which is why it has seven tracks of its own (4.3); vanilla's stays one client setting away (section 6).
-2. **Nether and End: ours only, or mixed with vanilla's?** **Decided 2026-12-13 (Sanchit): mixed.** Our tracks and
-   vanilla's take turns in both worlds (section 6 says how). The Dragon fight still uses `boss.dragon` in place of
-   vanilla's dragon music; that is a boss cue, not the End's ambient pool, so say if it should be mixed too.
-3. **One soundtrack jar, or tracks inside the modpack's overrides?** Recommended: the jar (section 6). It can also be
-   its own CurseForge project for people who want the music without the pack.
+1. **Earth: add to vanilla's music or replace it?** Decided 2026-12-13 as "replace", then **changed 2026-12-14
+   (Sanchit): mixed, everywhere.** "I don't want to have all the music swapped, I want both vanilla and my addon." Ours
+   and vanilla's take turns on the title screen, on Earth, in the Nether, in the End and in the dragon fight. Our own
+   worlds and the Warden, which have no vanilla music, play ours only.
+2. **Nether and End: ours only, or mixed with vanilla's?** **Decided 2026-12-13 (Sanchit): mixed**, and since 2026-12-14
+   the same rule covers everything (1).
+3. **One soundtrack jar, or tracks inside the modpack's overrides?** **Decided 2026-12-13: the jar** (ADR-0034). It can
+   also become its own CurseForge project for people who want the music without the pack.
 4. **Keep Cataclysm's boss music for the alpha?** Recommended: yes.
 5. **The disc lyrics**: approve, change, or write your own.
 

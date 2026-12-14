@@ -20,6 +20,7 @@ include(":modules:atmosphere")
 include(":modules:worlds")
 include(":modules:combat")
 include(":modules:hud")
+include(":modules:soundtrack")     // ADR-0034: client only, depends on nothing
 // include(":modules:progression")    // M3
 // include(":modules:gear")           // M4
 
