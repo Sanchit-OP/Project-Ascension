@@ -64,11 +64,11 @@ Ordered by how much each gives for how little code.
 6. **A seat for the lore.** The Observers' relics (the Lunar Archive, the Last Lamp, the Sealers' carvings) could be wearable curios whose only effect is a line in the tablets' voice.
    This is design, not code, and a quiet place for the lore to live.
 
-## 4. Decisions for Sanchit
+## 4. Decided (Sanchit, 2026-12-15): none of the four
 
-1. Restore Cataclysm's curios, as **standard slots** (section 3.1), or leave them as loot? (Recommended: restore, standard slots, `ring` and `necklace` and `charm` only at first.)
-2. A **second `back` slot**, so a backpack and wings can both be worn? Or leave the trade-off?
-3. Slots that **open with milestones** (section 3.2)? If yes, which milestones and which slots.
-4. Trinkets from the components (section 3.3), or hold them for alpha.4?
+Asked whether to restore Cataclysm's curios as standard slots, add a second `back` slot, open slots with milestones, or make trinkets from the components, Sanchit
+said he wants **none of them**. The slots stay exactly as section 1 lists them (`ascension_tank`, `ascension_relic`, `back`, `head`, `belt`), Cataclysm's curios stay
+loot that cannot be worn, and the backpack-or-wings choice on `back` stays. Sections 2 and 3 are kept as the record of what was looked at; do not build from them
+without asking again.
 
 Not touched by this audit: any slot's data, the instance's Curios config, ADR-0009 (the worn tank counts as open, a worn tank is not in the carry limit of two).
