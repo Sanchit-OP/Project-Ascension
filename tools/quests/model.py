@@ -92,6 +92,12 @@ def levels(count):
     return Reward('xp_levels', {'xp_levels': count})
 
 
+def command(text, title, icon_item):
+    """Runs a command as the player, with operator rights, when the reward is claimed; the book shows `title` and the icon of `icon_item`
+    instead of the command. For what only code can hand out (the starter ship's schematic, which needs its size written in)."""
+    return Reward('command', {'command': text, 'title': title, 'icon': icon_item})
+
+
 # ----------------------------------------------------------------------------------------------
 # Quests, images, chapters
 # ----------------------------------------------------------------------------------------------

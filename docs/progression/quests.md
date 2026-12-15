@@ -433,7 +433,7 @@ a capability); its names, characters and pictures are not.
 | 6 | **Brass** | 7 | A precision mechanism |
 | 7 | **Current** | 5 | An accumulator (pays no point) |
 | 8 | **Crude** | 8 | A bucket of kerosene |
-| 9 | **Wings** | 26 | A gyroscope, a control stand and a thruster |
+| 9 | **Wings** | 27 | A gyroscope, a control stand and a thruster (and, optional, **The starter ship**: claim a Create schematic of a ship drawn for the book, `starter-spaceship.md`) |
 | 10 | **Breath** | 5 | A compressor and a dispenser: a room that holds air |
 | 11 | **Skyline** | 8 | Being in space |
 | 12 | **The Moon** | 18 | The Moon's gate lit |

@@ -14,7 +14,7 @@
 	quests: [
 		{
 			id: "0D3E3051194A3A30"
-			x: -5.4d
+			x: -5.35d
 			y: 4.4d
 			shape: "ascension_nova"
 			icon: {
@@ -40,7 +40,7 @@
 		}
 		{
 			id: "4C445100221F7173"
-			x: -10.36d
+			x: -10.21d
 			y: 6.6d
 			shape: "ascension_nova"
 			icon: {
@@ -68,7 +68,7 @@
 		}
 		{
 			id: "139B2FC92DB94419"
-			x: -7.85d
+			x: -7.71d
 			y: 6.6d
 			shape: "ascension_star"
 			size: 0.9d
@@ -95,7 +95,7 @@
 		}
 		{
 			id: "101188888DD7BFDA"
-			x: -5.35d
+			x: -5.21d
 			y: 6.6d
 			shape: "ascension_nova"
 			icon: {
@@ -122,7 +122,7 @@
 		}
 		{
 			id: "3472B710D903A6D7"
-			x: -7.15d
+			x: -7.29d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -149,7 +149,7 @@
 		}
 		{
 			id: "7550C8791F5A44BF"
-			x: 0.96d
+			x: 8.25d
 			y: 4.4d
 			shape: "ascension_nova"
 			icon: {
@@ -176,7 +176,7 @@
 		}
 		{
 			id: "49C3BADD29599892"
-			x: 2.14d
+			x: 2.29d
 			y: 6.6d
 			shape: "ascension_nova"
 			icon: {
@@ -203,7 +203,7 @@
 		}
 		{
 			id: "0336D33F956E38E2"
-			x: 0.35d
+			x: 0.21d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -230,7 +230,7 @@
 		}
 		{
 			id: "0FFB162AEE1FB4B4"
-			x: -0.36d
+			x: -0.21d
 			y: 6.6d
 			shape: "ascension_nova"
 			icon: {
@@ -263,7 +263,7 @@
 		}
 		{
 			id: "092F22E898F4606B"
-			x: -4.65d
+			x: -4.79d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -290,7 +290,7 @@
 		}
 		{
 			id: "105865584B67F2B0"
-			x: -4.65d
+			x: -5.02d
 			y: 11.0d
 			shape: "ascension_nova"
 			icon: {
@@ -318,7 +318,7 @@
 		}
 		{
 			id: "0F31CE97C32477DA"
-			x: -2.86d
+			x: -2.71d
 			y: 6.6d
 			shape: "ascension_nova"
 			icon: {
@@ -346,7 +346,7 @@
 		}
 		{
 			id: "5E9CC76BEBA994D5"
-			x: -2.15d
+			x: -2.29d
 			y: 8.8d
 			shape: "ascension_star"
 			size: 0.9d
@@ -375,7 +375,7 @@
 		}
 		{
 			id: "1AA1B3155D4F8627"
-			x: 1.0d
+			x: -1.95d
 			y: 0.0d
 			shape: "ascension_nova"
 			icon: {
@@ -403,7 +403,7 @@
 		}
 		{
 			id: "7CAF54B976C4D1D8"
-			x: 3.5d
+			x: 0.55d
 			y: 0.0d
 			shape: "ascension_nova"
 			icon: {
@@ -431,7 +431,7 @@
 		}
 		{
 			id: "267C2E5B0F74C7D0"
-			x: 6.0d
+			x: 4.34d
 			y: 0.0d
 			shape: "ascension_nova"
 			icon: {
@@ -458,7 +458,7 @@
 		}
 		{
 			id: "0008F7A2299413E7"
-			x: 6.0d
+			x: 4.34d
 			y: 2.2d
 			shape: "ascension_star"
 			size: 0.9d
@@ -484,7 +484,7 @@
 		}
 		{
 			id: "5F82319C14AF12E1"
-			x: 5.38d
+			x: 3.25d
 			y: 4.4d
 			shape: "ascension_nova"
 			icon: {
@@ -511,7 +511,7 @@
 		}
 		{
 			id: "47733B7CC0022ED5"
-			x: 7.88d
+			x: 5.75d
 			y: 4.4d
 			shape: "ascension_nova"
 			icon: {
@@ -538,7 +538,7 @@
 		}
 		{
 			id: "1BDE03F9CDA7B3B0"
-			x: 10.36d
+			x: 10.21d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -565,7 +565,7 @@
 		}
 		{
 			id: "52C066015E7F0C3E"
-			x: 4.64d
+			x: 4.79d
 			y: 6.6d
 			shape: "ascension_star"
 			size: 0.9d
@@ -591,7 +591,7 @@
 		}
 		{
 			id: "689B936CDFED01AB"
-			x: 2.85d
+			x: 2.71d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -618,7 +618,7 @@
 		}
 		{
 			id: "4E1D1D205D57F9D7"
-			x: 5.35d
+			x: 5.21d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -645,7 +645,7 @@
 		}
 		{
 			id: "6EFB65203626CF07"
-			x: 7.85d
+			x: 7.71d
 			y: 8.8d
 			shape: "ascension_nova"
 			icon: {
@@ -672,7 +672,7 @@
 		}
 		{
 			id: "5CA14F7691533EF9"
-			x: 7.85d
+			x: 7.48d
 			y: 11.0d
 			shape: "ascension_nova"
 			icon: {
@@ -699,8 +699,37 @@
 			]
 		}
 		{
+			id: "434CD0B103EC38BE"
+			x: 4.42d
+			y: 11.0d
+			shape: "ascension_nova"
+			icon: {
+				id: "create:schematic"
+				count: 1
+			}
+			dependencies: ["6EFB65203626CF07", "5F82319C14AF12E1", "0336D33F956E38E2"]
+			optional: true
+			tasks: [
+				{
+					id: "38E6AF12258C9FA3"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "4A08CA63664E5F9E"
+					type: "command"
+					title: "The starter ship's blueprint"
+					icon: "create:schematic"
+					command: "/ascension starter_ship"
+					permission_level: 2
+					silent: true
+				}
+			]
+		}
+		{
 			id: "272ABB61913682E8"
-			x: 2.54d
+			x: 1.92d
 			y: 11.0d
 			shape: "ascension_eye"
 			size: 1.5d
@@ -739,7 +768,7 @@
 			id: "3FA4457CCCF53434"
 			x: 0.0d
 			y: 6.3d
-			width: 29.773d
+			width: 29.423d
 			height: 20.767d
 			image: "ascension_compat_ftbquests:textures/quests/blueprint/wings.png"
 			order: -1

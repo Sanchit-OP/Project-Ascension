@@ -10,6 +10,9 @@ Hard was raised to stay above it, Easy is as it was, and the bosses did not chan
 over two seconds and +10% on all the damage you deal for those two seconds, then ten seconds before the next burst (jumping over and over earns it once). It does nothing while you wear an Elytra or
 Icarus wings or hold a glider. A page that had Clarity on it loses it and keeps the rest.
 
+**A starter ship.** The Wings page has a new optional quest, **The starter ship** (after a thruster, a gyroscope and a portable engine). Claim it and a Create schematic of a ship drawn for the pack goes in your
+inventory: hold it to see the ship drawn in the world, or load it into a Schematicannon. It is built from parts the book teaches (real kerosene thrusters, no creative blocks). **It has not been flown yet.**
+
 **Taken out**
 - **Inventory Profiles Next is gone**, with libIPN and Kotlin for Forge, which only it used: the inventory and chest sorting, the auto refill of the hotbar and its purple arrows. Nothing replaces it.
   If you are updating a world on alpha.3, delete `inventoryprofilesnext` and `libipn` from the `config` folder; they are harmless but unused.

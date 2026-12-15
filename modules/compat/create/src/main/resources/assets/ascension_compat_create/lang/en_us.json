@@ -1,4 +1,5 @@
 {
+  "message.ascension_compat_create.starter_ship": "The starter ship's blueprint is in your inventory. Hold it to see the ship drawn in the world, or load it into a Schematicannon.",
   "block.ascension_compat_create.air_compressor": "Air Compressor",
   "block.ascension_compat_create.air_compressor.filled": "Tank filled \u2014 %1$s mB of Liquid O2",
   "block.ascension_compat_create.air_compressor.nothing": "No Liquid O2 to give (turn the shaft, or the tank is full)",

@@ -167,6 +167,10 @@ teaches can climb past y 320 in a third of the air, how fast it flies, and how h
 Ascension Dev client, record its climb, top speed and fuel use, fly it to the Moon, and write the numbers into
 `worlds-api.md`. Decide from the result whether a schematic ruin or just a better book page is enough.
 
+**2026-12-15: a starter ship now exists and the book hands it out** (`starter-spaceship.md`): the Wings page's optional quest
+"The starter ship" gives a Create schematic of a ship drawn for the pack (real liquid thrusters, no creative blocks). It has **not been
+flown yet**, so this section stays open: the reference flight above is now "build that schematic and fly it".
+
 ### 5.2 Range and air: tune the tank, or build the cabin
 
 Two tanks and the lungs are 620 seconds of vacuum. At 60 blocks a second the Nether is 300 seconds out, so a round trip

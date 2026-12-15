@@ -3,6 +3,7 @@ package com.ascension.compat.create;
 import com.ascension.compat.create.internal.AviatorGogglesCurios;
 import com.ascension.compat.create.internal.CreateContent;
 import com.ascension.compat.create.internal.RemovedItems;
+import com.ascension.compat.create.internal.StarterShip;
 import com.ascension.compat.create.internal.dev.CreateChecks;
 import java.util.List;
 import net.minecraft.world.item.CreativeModeTab;
@@ -28,6 +29,7 @@ import org.slf4j.LoggerFactory;
  *   <li>The Air Compressor (ADR-0026): a Create kinetic machine, the only source of air in the pack. It fills the
  *       standard air fluid of {@code ascension-atmosphere}'s api, so Create's tanks, pumps and pipes carry the air
  *       to an Air Dispenser with no Create code in Tier 1.</li>
+ *   <li>The starter ship's schematic, handed out by a quest reward ({@link StarterShip}).</li>
  *   <li>Recipes and tags for what the pack needs of Create: brass by hand, Create's wrench on the Air Dispenser, and, with Curios and
  *       Aeronautics, the Aviator's Goggles in the Curios head slot ({@link AviatorGogglesCurios}).</li>
  * </ul>
@@ -52,10 +54,12 @@ public final class AscensionCompatCreate {
         modBus.addListener(AscensionCompatCreate::hideFromCreativeMenu);
         // Registries are filled by now. The class is only touched when both mods are there.
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            StarterShip.install();
             if (ModList.get().isLoaded("curios") && ModList.get().isLoaded("aeronautics")) {
                 AviatorGogglesCurios.register();
             }
         }));
+        NeoForge.EVENT_BUS.addListener(StarterShip::onRegisterCommands);
         // Dormant unless its trigger file is in the game directory.
         CreateChecks.register(NeoForge.EVENT_BUS);
         LOGGER.info("Ascension Compat: Create loaded -- Air Compressor added, backtanks and diving gear removed");
