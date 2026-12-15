@@ -373,6 +373,39 @@ public final class FlightChecks {
         }
         ship = found.getUniqueId();
         BoundingBox3dc box = found.boundingBox();
+        int blocks = scanPlot(found);
+        log("ship " + ship + " made by " + assembledBy + ": " + blocks + " blocks (" + blocksPlaced + " placed), "
+                + Math.round(box.maxX() - box.minX()) + " x " + Math.round(box.maxY() - box.minY()) + " x " + Math.round(box.maxZ() - box.minZ())
+                + " in the world, mass " + Math.round(found.getMassTracker().getMass()) + ", " + thrusters.size() + " thrusters, " + analogLevers.size() + " analog levers");
+        Map<String, Integer> left = new java.util.TreeMap<>();
+        for (BlockPos pos : box(origin, size)) {
+            BlockState state = server.overworld().getBlockState(pos);
+            if (!state.isAir()) {
+                left.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, Integer::sum);
+            }
+        }
+        log("left standing where the ship was built: " + left);
+        expect("the whole ship, and only it, became a ship (" + blocks + " blocks, " + blocksPlaced + " placed)", blocks == blocksPlaced);
+        expect("17 thrusters came with it", thrusters.size() == 17);
+        fuelAtStart = fuelLeft(found);
+        expect("their tanks came with them (" + fuelAtStart + " mB)", fuelAtStart > 0);
+        pilotSpot = found.logicalPose().transformPositionInverse(new Vec3(pilotSpot.x, pilotSpot.y, pilotSpot.z));
+        if (lab()) {
+            phase = 6;
+            log("LAB READY: the ship stands at " + origin.toShortString() + " in the Overworld, fuelled, with the server left running ("
+                    + checks + " checks, " + failures + " failures so far); /ascension lab status | lever <0 lift, 1 main> <0-15> | fuel <mB>");
+            return;
+        }
+        phase = 3;
+        wait = 60;
+    }
+
+    /** Lists the ship's thrusters, analog levers (the nearer the nose first), gyroscope and engine from its storage, and counts its blocks. */
+    private static int scanPlot(ServerSubLevel found) {
+        thrusters.clear();
+        analogLevers.clear();
+        gyroscope = null;
+        engine = null;
         BoundingBox3ic plot = found.getPlot().getBoundingBox();
         int blocks = 0;
         for (int x = plot.minX(); x <= plot.maxX(); x++) {
@@ -396,31 +429,8 @@ public final class FlightChecks {
                 }
             }
         }
-        log("ship " + ship + " made by " + assembledBy + ": " + blocks + " blocks (" + blocksPlaced + " placed), "
-                + Math.round(box.maxX() - box.minX()) + " x " + Math.round(box.maxY() - box.minY()) + " x " + Math.round(box.maxZ() - box.minZ())
-                + " in the world, mass " + Math.round(found.getMassTracker().getMass()) + ", " + thrusters.size() + " thrusters, " + analogLevers.size() + " analog levers");
-        Map<String, Integer> left = new java.util.TreeMap<>();
-        for (BlockPos pos : box(origin, size)) {
-            BlockState state = server.overworld().getBlockState(pos);
-            if (!state.isAir()) {
-                left.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, Integer::sum);
-            }
-        }
-        log("left standing where the ship was built: " + left);
-        expect("the whole ship, and only it, became a ship (" + blocks + " blocks, " + blocksPlaced + " placed)", blocks == blocksPlaced);
-        expect("17 thrusters came with it", thrusters.size() == 17);
-        fuelAtStart = fuelLeft(found);
-        expect("their tanks came with them (" + fuelAtStart + " mB)", fuelAtStart > 0);
         analogLevers.sort((a, b) -> Integer.compare(b.getX(), a.getX()));
-        pilotSpot = found.logicalPose().transformPositionInverse(new Vec3(pilotSpot.x, pilotSpot.y, pilotSpot.z));
-        if (lab()) {
-            phase = 6;
-            log("LAB READY: the ship stands at " + origin.toShortString() + " in the Overworld, fuelled, with the server left running ("
-                    + checks + " checks, " + failures + " failures so far); /ascension lab status | lever <0 lift, 1 main> <0-15> | fuel <mB>");
-            return;
-        }
-        phase = 3;
-        wait = 60;
+        return blocks;
     }
 
     private static ServerSubLevel anyShip(ServerLevel level) {
@@ -534,6 +544,18 @@ public final class FlightChecks {
             ServerSubLevelContainer ships = SubLevelContainer.getContainer(level);
             if (ships != null && ships.getSubLevel(ship) instanceof ServerSubLevel found) {
                 return found;
+            }
+        }
+        if (lab()) {
+            // Seen 2026-12-15: a ship Sable had parked and then loaded again (a player came near) had a new id. The lab has one ship, so take it.
+            for (ServerLevel level : server.getAllLevels()) {
+                ServerSubLevel again = anyShip(level);
+                if (again != null) {
+                    log("the ship is now " + again.getUniqueId() + " (it was " + ship + "); in " + level.dimension().location() + ", "
+                            + scanPlot(again) + " blocks, " + thrusters.size() + " thrusters, " + analogLevers.size() + " analog levers");
+                    ship = again.getUniqueId();
+                    return again;
+                }
             }
         }
         return null;
