@@ -1,0 +1,270 @@
+# The starter spaceship, bottom layer first (tools/generate-starter-spaceship.py --origin 0 100 0).
+# Corner (lowest x y z): 0 100 0. Size 24 x 15 x 19. Nose toward +x (east).
+# layer y=100
+setblock 6 100 5 minecraft:smooth_stone_slab[type=bottom,waterlogged=false]
+setblock 12 100 5 minecraft:smooth_stone_slab[type=bottom,waterlogged=false]
+setblock 6 100 13 minecraft:smooth_stone_slab[type=bottom,waterlogged=false]
+setblock 12 100 13 minecraft:smooth_stone_slab[type=bottom,waterlogged=false]
+# layer y=101
+setblock 6 101 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 101 5 minecraft:light_gray_concrete
+setblock 12 101 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 101 13 minecraft:light_gray_concrete
+setblock 12 101 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 101 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=102
+setblock 6 102 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 102 5 minecraft:light_gray_concrete
+setblock 12 102 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 102 13 minecraft:light_gray_concrete
+setblock 12 102 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 102 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=103
+setblock 6 103 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 103 5 minecraft:light_gray_concrete
+setblock 12 103 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 103 13 minecraft:light_gray_concrete
+setblock 12 103 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 103 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=104
+setblock 6 104 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 104 5 minecraft:light_gray_concrete
+setblock 12 104 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 104 13 minecraft:light_gray_concrete
+setblock 12 104 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 104 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=105
+setblock 6 105 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 105 5 minecraft:light_gray_concrete
+setblock 12 105 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 105 13 minecraft:light_gray_concrete
+setblock 12 105 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 105 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=106
+setblock 6 106 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 106 5 minecraft:light_gray_concrete
+setblock 12 106 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 106 13 minecraft:light_gray_concrete
+setblock 12 106 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 106 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=107
+setblock 6 107 4 minecraft:ladder[facing=north,waterlogged=false]
+setblock 6 107 5 minecraft:light_gray_concrete
+setblock 12 107 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+fill 0 107 6 16 107 6 minecraft:quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+setblock 4 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 6 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 8 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 10 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 12 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 14 107 7 createpropulsion:thruster[facing=up,multi=false]
+fill 17 107 7 19 107 7 minecraft:quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+fill 20 107 8 22 107 8 minecraft:quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+fill 20 107 10 22 107 10 minecraft:quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+setblock 4 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 6 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 8 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 10 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 12 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 14 107 11 createpropulsion:thruster[facing=up,multi=false]
+fill 17 107 11 19 107 11 minecraft:quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+fill 0 107 12 16 107 12 minecraft:quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+setblock 6 107 13 minecraft:light_gray_concrete
+setblock 12 107 13 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
+setblock 6 107 14 minecraft:ladder[facing=south,waterlogged=false]
+# layer y=108
+setblock 2 108 0 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 3 108 0 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 1 4 108 1 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 5 108 1 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 2 6 108 2 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 7 108 2 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 3 8 108 3 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 9 108 3 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 4 5 108 4 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 6 108 4 minecraft:ladder[facing=north,waterlogged=false]
+fill 7 108 4 10 108 4 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 11 108 4 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 5 5 108 5 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 6 108 5 minecraft:light_gray_concrete
+fill 7 108 5 12 108 5 minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+setblock 13 108 5 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 0 108 6 16 108 6 minecraft:birch_slab[type=top,waterlogged=false]
+fill 0 108 7 3 108 7 minecraft:birch_slab[type=top,waterlogged=false]
+setblock 4 108 7 minecraft:polished_andesite
+setblock 5 108 7 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 6 108 7 minecraft:polished_andesite
+setblock 7 108 7 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 8 108 7 minecraft:polished_andesite
+setblock 9 108 7 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 10 108 7 minecraft:polished_andesite
+setblock 11 108 7 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 12 108 7 minecraft:polished_andesite
+setblock 13 108 7 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 14 108 7 minecraft:polished_andesite
+fill 15 108 7 19 108 7 minecraft:birch_slab[type=top,waterlogged=false]
+setblock 0 108 8 createpropulsion:thruster[facing=east,multi=false]
+fill 1 108 8 13 108 8 minecraft:birch_slab[type=top,waterlogged=false]
+setblock 14 108 8 minecraft:comparator[facing=south,mode=compare,powered=false]
+fill 15 108 8 19 108 8 minecraft:birch_slab[type=top,waterlogged=false]
+fill 20 108 8 22 108 8 minecraft:white_concrete
+setblock 0 108 9 minecraft:polished_andesite
+setblock 1 108 9 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 2 108 9 minecraft:polished_andesite
+setblock 3 108 9 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 4 108 9 minecraft:polished_andesite
+setblock 5 108 9 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 6 108 9 minecraft:polished_andesite
+setblock 7 108 9 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 8 108 9 minecraft:polished_andesite
+setblock 9 108 9 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 10 108 9 minecraft:polished_andesite
+setblock 11 108 9 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 12 108 9 minecraft:polished_andesite
+setblock 13 108 9 minecraft:birch_slab[type=top,waterlogged=false]
+setblock 14 108 9 minecraft:polished_andesite
+fill 15 108 9 19 108 9 minecraft:birch_slab[type=top,waterlogged=false]
+fill 20 108 9 22 108 9 minecraft:white_concrete
+setblock 23 108 9 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+setblock 0 108 10 createpropulsion:thruster[facing=east,multi=false]
+fill 1 108 10 13 108 10 minecraft:birch_slab[type=top,waterlogged=false]
+setblock 14 108 10 minecraft:comparator[facing=north,mode=compare,powered=false]
+fill 15 108 10 19 108 10 minecraft:birch_slab[type=top,waterlogged=false]
+fill 20 108 10 22 108 10 minecraft:white_concrete
+fill 0 108 11 3 108 11 minecraft:birch_slab[type=top,waterlogged=false]
+setblock 4 108 11 minecraft:polished_andesite
+setblock 5 108 11 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 6 108 11 minecraft:polished_andesite
+setblock 7 108 11 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 8 108 11 minecraft:polished_andesite
+setblock 9 108 11 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 10 108 11 minecraft:polished_andesite
+setblock 11 108 11 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 12 108 11 minecraft:polished_andesite
+setblock 13 108 11 minecraft:comparator[facing=east,mode=compare,powered=false]
+setblock 14 108 11 minecraft:polished_andesite
+fill 15 108 11 19 108 11 minecraft:birch_slab[type=top,waterlogged=false]
+fill 0 108 12 16 108 12 minecraft:birch_slab[type=top,waterlogged=false]
+fill 2 108 13 5 108 13 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 6 108 13 minecraft:light_gray_concrete
+fill 7 108 13 12 108 13 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 13 108 13 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 14 5 108 14 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 6 108 14 minecraft:ladder[facing=south,waterlogged=false]
+fill 7 108 14 10 108 14 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 11 108 14 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 15 8 108 15 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 9 108 15 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 16 6 108 16 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 7 108 16 minecraft:acacia_slab[type=top,waterlogged=false]
+fill 2 108 17 4 108 17 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 5 108 17 minecraft:acacia_slab[type=top,waterlogged=false]
+setblock 2 108 18 minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+setblock 3 108 18 minecraft:acacia_slab[type=top,waterlogged=false]
+# layer y=109
+fill 2 109 0 3 109 0 minecraft:white_concrete
+fill 0 109 6 5 109 6 minecraft:orange_concrete
+fill 7 109 6 16 109 6 minecraft:orange_concrete
+setblock 0 109 7 minecraft:gray_concrete
+setblock 7 109 7 simulated:physics_assembler[face=floor,facing=east]
+setblock 17 109 7 createpropulsion:thruster[facing=south,multi=false]
+fill 18 109 7 19 109 7 minecraft:orange_concrete
+setblock 0 109 8 minecraft:gray_concrete
+setblock 15 109 8 create:white_seat
+setblock 17 109 8 minecraft:polished_andesite
+setblock 20 109 8 minecraft:light_blue_stained_glass
+setblock 21 109 8 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+setblock 22 109 8 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+setblock 0 109 9 createpropulsion:thruster[facing=east,multi=false]
+setblock 1 109 9 create:gearbox[axis=z]
+setblock 2 109 9 create:cogwheel[axis=x]
+setblock 12 109 9 create:analog_lever[face=floor,facing=east]{State:0}
+setblock 14 109 9 create:analog_lever[face=floor,facing=east]{State:0}
+setblock 16 109 9 create:white_seat
+setblock 20 109 9 minecraft:light_blue_stained_glass
+setblock 21 109 9 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+setblock 22 109 9 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+setblock 0 109 10 minecraft:gray_concrete
+setblock 15 109 10 create:white_seat
+setblock 17 109 10 minecraft:polished_andesite
+setblock 20 109 10 minecraft:light_blue_stained_glass
+setblock 21 109 10 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+setblock 22 109 10 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+setblock 0 109 11 minecraft:gray_concrete
+setblock 3 109 11 create:large_cogwheel[axis=x]
+setblock 4 109 11 simulated:red_portable_engine[facing=west,lit=false]
+setblock 17 109 11 createpropulsion:thruster[facing=north,multi=false]
+fill 18 109 11 19 109 11 minecraft:orange_concrete
+fill 0 109 12 5 109 12 minecraft:orange_concrete
+fill 7 109 12 16 109 12 minecraft:orange_concrete
+fill 2 109 18 3 109 18 minecraft:white_concrete
+# layer y=110
+setblock 2 110 0 minecraft:orange_concrete
+setblock 3 110 0 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+fill 0 110 6 3 110 6 minecraft:white_concrete
+setblock 4 110 6 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 5 110 6 minecraft:white_concrete
+setblock 7 110 6 minecraft:white_concrete
+setblock 8 110 6 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 9 110 6 minecraft:white_concrete
+setblock 10 110 6 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 11 110 6 minecraft:white_concrete
+setblock 12 110 6 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+fill 13 110 6 14 110 6 minecraft:white_concrete
+setblock 15 110 6 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 16 110 6 minecraft:light_blue_stained_glass
+setblock 0 110 7 minecraft:gray_concrete
+setblock 17 110 7 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+fill 18 110 7 19 110 7 minecraft:light_blue_stained_glass
+setblock 0 110 8 minecraft:gray_concrete
+setblock 17 110 8 minecraft:lever[face=floor,facing=east,powered=false]
+fill 18 110 8 19 110 8 minecraft:light_blue_stained_glass
+setblock 0 110 9 minecraft:gray_concrete
+setblock 1 110 9 aeroworks:gyroscope[facing=down]
+fill 18 110 9 19 110 9 minecraft:light_blue_stained_glass
+setblock 0 110 10 minecraft:gray_concrete
+setblock 2 110 10 create:large_cogwheel[axis=x]
+setblock 3 110 10 create:cogwheel[axis=x]
+setblock 17 110 10 minecraft:lever[face=floor,facing=east,powered=false]
+fill 18 110 10 19 110 10 minecraft:light_blue_stained_glass
+setblock 0 110 11 minecraft:gray_concrete
+setblock 17 110 11 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+fill 18 110 11 19 110 11 minecraft:light_blue_stained_glass
+fill 0 110 12 3 110 12 minecraft:white_concrete
+setblock 4 110 12 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 5 110 12 minecraft:white_concrete
+setblock 7 110 12 minecraft:white_concrete
+setblock 8 110 12 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 9 110 12 minecraft:white_concrete
+setblock 10 110 12 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 11 110 12 minecraft:white_concrete
+setblock 12 110 12 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+fill 13 110 12 14 110 12 minecraft:white_concrete
+setblock 15 110 12 minecraft:light_blue_stained_glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+setblock 16 110 12 minecraft:light_blue_stained_glass
+setblock 2 110 18 minecraft:orange_concrete
+setblock 3 110 18 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+# layer y=111
+fill 0 111 6 14 111 6 minecraft:quartz_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+fill 15 111 6 16 111 6 minecraft:light_blue_stained_glass
+fill 0 111 7 14 111 7 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+fill 15 111 7 17 111 7 minecraft:light_blue_stained_glass
+fill 0 111 8 14 111 8 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+fill 15 111 8 17 111 8 minecraft:light_blue_stained_glass
+fill 0 111 9 14 111 9 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+fill 15 111 9 17 111 9 minecraft:light_blue_stained_glass
+fill 0 111 10 14 111 10 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+fill 15 111 10 17 111 10 minecraft:light_blue_stained_glass
+fill 0 111 11 14 111 11 minecraft:smooth_quartz_slab[type=top,waterlogged=false]
+fill 15 111 11 17 111 11 minecraft:light_blue_stained_glass
+fill 0 111 12 14 111 12 minecraft:quartz_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+fill 15 111 12 16 111 12 minecraft:light_blue_stained_glass
+# layer y=112
+fill 0 112 9 3 112 9 minecraft:white_concrete
+setblock 4 112 9 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+# layer y=113
+fill 0 113 9 2 113 9 minecraft:white_concrete
+setblock 3 113 9 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+# layer y=114
+fill 0 114 9 1 114 9 minecraft:orange_concrete
+setblock 2 114 9 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
