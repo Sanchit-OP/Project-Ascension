@@ -172,36 +172,6 @@
       "why": "a backpack with a sleeping bag in it; replaces Sophisticated Backpacks (alpha.3)"
     },
     {
-      "name": "Inventory Profiles Next",
-      "slug": "inventory-profiles-next",
-      "projectID": 495267,
-      "fileID": 7810574,
-      "file": "InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar",
-      "side": "client",
-      "added": "2026-10-25",
-      "why": "sorting the player inventory and chests (alpha.3)"
-    },
-    {
-      "name": "libIPN",
-      "slug": "libipn",
-      "projectID": 679177,
-      "fileID": 7810552,
-      "file": "libIPN-neoforge-1.21.1-6.6.3.jar",
-      "side": "client",
-      "added": "2026-10-25",
-      "why": "needed by Inventory Profiles Next (alpha.3)"
-    },
-    {
-      "name": "Kotlin for Forge",
-      "slug": "kotlin-for-forge",
-      "projectID": 351264,
-      "fileID": 8335665,
-      "file": "kotlinforforge-5.12.0-all.jar",
-      "side": "client",
-      "added": "2026-10-25",
-      "why": "needed by Inventory Profiles Next (alpha.3)"
-    },
-    {
       "name": "Xaero's Minimap",
       "slug": "xaeros-minimap",
       "projectID": 263420,

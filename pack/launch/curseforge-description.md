@@ -85,7 +85,7 @@ chest from every mod, and Lootr gives each player their own.
 
 - **Teams.** Party up with FTB Teams. Bosses and quest progress belong to the party; a solo player is a party of one. Friendly fire is off.
 - **Everyone gets loot.** Lootr gives each player their own chest contents.
-- **Storage that scales.** Sophisticated Storage and Tom's Simple Storage, Traveler's Backpack (with a sleeping bag in it), and Inventory Profiles Next to sort it all.
+- **Storage that scales.** Sophisticated Storage and Tom's Simple Storage, and Traveler's Backpack (with a sleeping bag in it).
 - **Waystones.** Fast travel inside a world. Travel between worlds is refused: that is what ships and gates are for.
 - **Claims and a map.** FTB Chunks protects your base; Xaero's Minimap and World Map draw the map, and **M** opens it.
 
@@ -109,7 +109,7 @@ Atlas are in to make the controls bearable.
 - **Ships and tech:** Create, Create Aeronautics, Create: Aeroworks, Create Propulsion, Create Crafts & Additions (with its Sable addon), Create: Petrochem, Sable.
 - **Combat and bosses:** L_Ender's Cataclysm, Better Combat, Enderman Overhaul, Caelus API and Icarus for the Elytra.
 - **Quests and teams:** FTB Quests, FTB Teams, FTB Chunks, FTB Library.
-- **Storage and travel:** Sophisticated Storage and Core, Tom's Simple Storage, Traveler's Backpack, Inventory Profiles Next, Lootr, Waystones, Curios API.
+- **Storage and travel:** Sophisticated Storage and Core, Tom's Simple Storage, Traveler's Backpack, Lootr, Waystones, Curios API.
 - **Small comforts:** FallingTree (a tree comes down in one go), Paragliders, Farmer's Delight, Double Doors (with Collective) and GraveStone Mod.
 - **Maps:** Xaero's Minimap and World Map, FTB Chunks (claims).
 - **Information and interface:** JEI, Just Enough Resources, Jade, Immersive Damage Indicators, Controlling, Keybind Atlas,
@@ -118,7 +118,7 @@ Atlas are in to make the controls bearable.
 - **Performance:** Sodium, Lithium, FerriteCore, ModernFix, Alternate Current, BadOptimizations, Entity Culling,
   MoreCulling, Distant Horizons, Chunky, spark.
 - **Libraries:** Architectury, Balm, Cloth Config, Common Network, Forgified Fabric API, GeckoLib, Immersive Messages API, Lionfish
-  API, libIPN, Kotlin for Forge, playerAnimator, Resourceful Config and Lib, Searchables, Sparkweave Engine, TxniLib.
+  API, playerAnimator, Resourceful Config and Lib, Searchables, Sparkweave Engine, TxniLib.
 
 ## What is coming
 

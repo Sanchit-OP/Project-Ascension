@@ -2,6 +2,10 @@
 
 ## Unreleased (after alpha.3)
 
+**Taken out**
+- **Inventory Profiles Next is gone**, with libIPN and Kotlin for Forge, which only it used: the inventory and chest sorting, the auto refill of the hotbar and its purple arrows. Nothing replaces it.
+  If you are updating a world on alpha.3, delete `inventoryprofilesnext` and `libipn` from the `config` folder; they are harmless but unused.
+
 **Ships**
 - **A ship that crosses between a planet and space is no longer lost when it is big or fast.** Sable (the physics under Create Aeronautics) keeps a ship in the world only while every chunk under
   it is loaded and ticking, and alpha.3 carried a ship across with one chunk ready on the far side: a ship longer than a chunk, or quick enough to leave that chunk, was put away by Sable

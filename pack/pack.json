@@ -6,6 +6,9 @@
   "minecraft": "1.21.1",
   "neoforge": "21.1.249",
   "leave_out_mods": {
-    "ImmediatelyFast": "removed from the stack on 2026-10-22: its HUD batching is the likeliest cause of the level ring and hunger badge vanishing"
+    "ImmediatelyFast": "removed from the stack on 2026-10-22: its HUD batching is the likeliest cause of the level ring and hunger badge vanishing",
+    "Inventory Profiles Next": "removed on 2026-12-15 (Sanchit: the sorting and the auto refill were horrible); the three jars were moved out of the instance's mods folder",
+    "libIPN": "only Inventory Profiles Next used it; removed with it on 2026-12-15",
+    "Kotlin for Forge": "only Inventory Profiles Next used it (no other jar in the instance names Kotlin); removed with it on 2026-12-15"
   }
 }

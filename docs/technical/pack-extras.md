@@ -310,7 +310,7 @@ Sophisticated Core and Storage stay. Each is named by CurseForge project and fil
 | Farmer's Delight 1.3.4 | `FarmersDelight-1.21.1-1.3.4.jar` | No dependencies. |
 | Paragliders 21.1.5 (Tictim, GPL-3) | `Paraglider-neoforge-21.1.5.jar` | Spirit Orbs, vessels and statues off: `pack/config/paraglider-*.toml` and `ascension-compat-paraglider`. |
 | Traveler's Backpack 10.1.40 | `travelersbackpack-neoforge-1.21.1-10.1.40.jar` | The author allows modpacks, forbids reposting the jar: the pack names it by id. |
-| Inventory Profiles Next 2.2.5, libIPN 6.6.3, Kotlin for Forge 5.12.0 | three jars | Client only; AGPL. Kept off the server (`dev_mods_server_exclude`). |
+| ~~Inventory Profiles Next 2.2.5, libIPN 6.6.3, Kotlin for Forge 5.12.0~~ | three jars | **Removed 2026-12-15** (Sanchit: "that was horrible"); see the end of this page. |
 | Xaero's Minimap 26.6.0, World Map 1.47.0 | two jars | Client side; the minimap carries Xaero's library inside. |
 
 Checked 2026-10-25 on a dedicated server with a staging copy of the instance's mods (the instance itself untouched until the swap):
@@ -346,3 +346,15 @@ Once these run beside our mods, the **team** and **quest** design can start. Fac
   here, not only clicked together in the editor. **Settled 2026-10-18:** the source is `pack/quests/` (Python),
   generated into `pack/config/ftbquests/quests/`, which `tools/sync-pack-config.py` copies into a game.
 - **No world is ever required** (ADR-0018): quests *reward* going somewhere, they never gate a path.
+
+## Removed 2026-12-15: Inventory Profiles Next
+
+Sanchit, after the alpha.3 test: the inventory sorting and the auto refill "was horrible", and it was to go. Taken out with **libIPN** and **Kotlin for Forge**:
+a scan of every jar's `neoforge.mods.toml` in the instance found only those two naming Kotlin or libIPN, so nothing else needed them.
+
+- The three jars and the `inventoryprofilesnext` and `libipn` config folders moved out of the Ascension Dev instance into
+  `mods-removed-inventory-profiles-2026-12-15` beside it (a backup that can be deleted); the copies in `run/client/mods` were deleted.
+- `pack/curseforge-extras.json` no longer lists them, and `pack/pack.json` `leave_out_mods` names them because the launcher's own record
+  (`minecraftinstance.json`) still tracks them, as it does ImmediatelyFast. The launcher's record was not edited.
+- `dev_mods_server_exclude` no longer names them; the descriptions and the known issues no longer mention them.
+- A world or a profile that had them loses nothing: they kept their settings in the config folder only.

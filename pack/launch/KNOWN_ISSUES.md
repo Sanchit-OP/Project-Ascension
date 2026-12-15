@@ -31,7 +31,7 @@ Alpha.3 is built and was checked on a dedicated server; a client has started wit
 - **Oil.** The pumpjack, electrolyzer and distillation tower, the three given Blaze Burners heating a basin or the tower, and kerosene or gasoline running a thruster, have not been seen.
   How the five fuels compare is in the repository's `docs/progression/oil-and-fuels.md`; gasoline gives the most push from a barrel and kerosene the most per tank.
 - **Skill points from projects.** Six projects each give your whole team a point when you hold their finale; whether the advancement fires on the right item is checked by machine only.
-- **Paragliders, Traveler's Backpack and its sleeping bag, Inventory Profiles Next, Xaero's maps and Farmer's Delight** have not been played in this pack.
+- **Paragliders, Traveler's Backpack and its sleeping bag, Xaero's maps and Farmer's Delight** have not been played in this pack.
 - **Aviator's Goggles in the head Curios slot, closed doors, slabs and glass panes holding air, breaking the air machines, and the Heavy Core's rate**: fixed from your alpha.2 reports, checked on a server, not seen.
 
 ## Things that are known to be wrong or missing
@@ -43,8 +43,6 @@ Alpha.3 is built and was checked on a dedicated server; a client has started wit
   same under plain Reimagined), and ships under shaders have not been looked at. If anything looks wrong, turn shaders off. Euphoria Patches' own problems go to its authors (euphoriapatches.com), not to Complementary's.
 - **No clouds, on purpose.** The pack turns clouds off everywhere (the game's setting, held off, and Distant Horizons' own clouds). If you
   see one, tell us which mod drew it.
-- **A small purple arrow on each hotbar slot** is Inventory Profiles Next's Auto Refill marker (a stack that runs out is topped up from your inventory). To hide it, open
-  its config (Mods > Inventory Profiles Next > Config), then Auto Refill, and switch off "Also Show Icons in the Hotbar".
 - **The map is on M and is Xaero's.** FTB Chunks stays for claiming and protecting chunks, but its map is off the M key and its minimap is off: to claim a chunk,
   bind **Claim Manager** under FTB Chunks in Controls. Xaero's shows players near you, not a whole party at any distance.
 - **Ships and air (Air Dispenser aboard a ship): not seen.** It works on the ground and on a ship in a server check. Aboard a moving ship it rests on assumptions about Create Aeronautics that nobody has tested.
