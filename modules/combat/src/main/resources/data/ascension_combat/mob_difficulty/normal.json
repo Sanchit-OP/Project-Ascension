@@ -1,6 +1,22 @@
 {
-  "_comment": "Normal: every mob as its own attributes say. docs/progression/balance.md section 2. The six bosses carry their own totals in `types` (docs/progression/balance.md section 5): easy is 15% less health and 15 points less damage than normal, hard 25% more health and 20 points more.",
-  "tiers": {},
+  "_comment": "Normal: the tiers are a step tougher than vanilla made them (2026-12-15, Sanchit: \"feel like mobs too easy\"; it was none at all). Placeholders he tunes by playing. docs/progression/balance.md section 2. The six bosses carry their own totals in `types` (docs/progression/balance.md section 5): easy is 15% less health and 15 points less damage than normal, hard 25% more health and 20 points more.",
+  "tiers": {
+    "swarm": {
+      "health_percent": 15
+    },
+    "light": {
+      "health_percent": 25,
+      "attack_damage_percent": 10
+    },
+    "medium": {
+      "health_percent": 30,
+      "attack_damage_percent": 10
+    },
+    "heavy": {
+      "health_percent": 35,
+      "attack_damage_percent": 10
+    }
+  },
   "types": {
     "minecraft:warden": {
       "health_total": 975,

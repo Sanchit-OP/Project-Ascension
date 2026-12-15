@@ -2,6 +2,10 @@
 
 ## Unreleased (after alpha.3)
 
+**Mobs are tougher on Normal** (the alpha.3 test: "mobs feel too easy"). Normal used to leave every mob as vanilla made it. Now a zombie, skeleton or creeper has 25% more health and hits
+10% harder, a swarm mob (silverfish, endermite, vex) 15% more health, blazes, endermen, vindicators and the like 30% more health and 10% harder, and ravagers and iron golems 35% more health and 10% harder.
+Hard was raised to stay above it, Easy is as it was, and the bosses did not change. These are first numbers; tell us if it is still too easy, or too much.
+
 **Taken out**
 - **Inventory Profiles Next is gone**, with libIPN and Kotlin for Forge, which only it used: the inventory and chest sorting, the auto refill of the hotbar and its purple arrows. Nothing replaces it.
   If you are updating a world on alpha.3, delete `inventoryprofilesnext` and `libipn` from the `config` folder; they are harmless but unused.

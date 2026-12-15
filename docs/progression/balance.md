@@ -32,11 +32,16 @@ Percent of the mob's own base value, so a Ravager keeps being a Ravager.
 
 | Tier | Easy | Normal | Hard |
 |---|---|---|---|
-| swarm | health -20% | none | health +20% |
-| light | health -20% | none | health +30%, damage +10% |
-| medium | health -25%, damage -10% | none | health +40%, damage +15% |
-| heavy | health -30%, damage -15% | none | health +50%, damage +20% |
+| swarm | health -20% | health +15% | health +30% |
+| light | health -20% | health +25%, damage +10% | health +40%, damage +15% |
+| medium | health -25%, damage -10% | health +30%, damage +10% | health +50%, damage +20% |
+| heavy | health -30%, damage -15% | health +35%, damage +10% | health +60%, damage +25% |
 | boss | health -30%, damage -15% | none | health +75%, damage +25% |
+
+> **Normal and Hard raised 2026-12-15 (Sanchit, after the alpha.3 test: "feel like mobs too easy").** Normal used to be none at all,
+> so every vanilla mob met a player carrying legendary gear exactly as vanilla made it. Normal is now a step up and Hard was raised to stay
+> above it; Easy is as it was. The tier's Armor and Magic Resist (`mob_stats`) are untouched. A zombie (light) now has 25 health and
+> hits 10% harder on Normal. Placeholders, like every number here; the boss rows in section 5 are their own totals and did not move.
 
 - **On top of vanilla.** Vanilla's Hard already raises mob damage; these stack on it. Armor and Magic Resist
   do not change with difficulty: they are the tier's, so a boss's 100 Armor means the same everywhere.
