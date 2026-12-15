@@ -138,7 +138,7 @@ Each of these changed a quest or is a fact a later session needs.
 |---|---|
 | 5.1 First survival ship | **Leave it.** Players try it in the alpha; the alpha test decides whether a starter design or a schematic ruin is needed. |
 | 5.2 Range and air | **A ship is a closed space, so the Oxygen Emitter aboard should pressurise it.** No tank change. This becomes part of **Oxygen v2** (below), which he starts soon. |
-| 5.3 HUD chart in space | Leave for now; something later. **Built 2026-12-15** (`hud.md`): a radar in the corner while in space. |
+| 5.3 HUD chart in space | Leave for now; something later. |
 | 5.4 Helium | **Fuel: decided and built** (ADR-0025): raw helium is a superheated blaze-burner fuel, so it is the strongest thruster fuel. A better tank stays an idea for Oxygen v2. |
 | 5.4b Oil | **Liquid fuel: decided, staged** (ADR-0031 and ADR-0032, 2026-10-25): crude oil on Earth and a refinery from Create: Petrochem; its five fuels feed the liquid Thruster (`oil-and-fuels.md`). The refinery's heat and its tin used to come from the Nether; two Earth recipes now make them (the electron tube's quartz is Create's own, from diorite, gold or soul sand), so oil comes **before the first ship** and the Crude page precedes Wings. Unseen in a client. |
 | 5.6 Build paths | A **new session** starts from `plans/session-prompts/4-build-paths.md`. |
@@ -167,10 +167,6 @@ teaches can climb past y 320 in a third of the air, how fast it flies, and how h
 Ascension Dev client, record its climb, top speed and fuel use, fly it to the Moon, and write the numbers into
 `worlds-api.md`. Decide from the result whether a schematic ruin or just a better book page is enough.
 
-**2026-12-15: a starter ship now exists and the book hands it out** (`starter-spaceship.md`): the Wings page's optional quest
-"The starter ship" gives a Create schematic of a ship drawn for the pack (real liquid thrusters, no creative blocks). It has **not been
-flown yet**, so this section stays open: the reference flight above is now "build that schematic and fly it".
-
 ### 5.2 Range and air: tune the tank, or build the cabin
 
 Two tanks and the lungs are 620 seconds of vacuum. At 60 blocks a second the Nether is 300 seconds out, so a round trip
@@ -188,8 +184,7 @@ have before arriving", so **the speed of a real survival ship decides whether th
 ### 5.3 A pilot cannot see where they are without opening the book
 
 The Planets page shows the point and the arrow, but a pilot should not have to stop to open it. The HUD chart in space
-(Q5 in `quests.md`) was thought to need a `core` contract and one packet. **Built 2026-12-15 without either** (`hud.md` section 6, item 10): the planets
-are a synced registry, so `ascension-worlds` registers the chart as a HUD element itself. Seen in a client.
+(Q5 in `quests.md`) needs a `core` contract and one packet, in the HUD session's area.
 
 ### 5.4 Helium has no job (a bug under the economy's own rule)
 

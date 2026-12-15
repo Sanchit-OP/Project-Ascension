@@ -112,15 +112,6 @@ Built and seen in a client (2026-10-18), each photographed at GUI scales 2 to 4:
 8. **Config** (`config/ascension_hud-client.toml`): `enabled`, `opacity`, `scale` (0.6 to 1.6) and
    `hiddenElements` (a list of element ids). Hiding the health row gives vanilla's hearts back.
 9. **Smooth rune glyphs** for the chips (`tools/generate-hud-rune-glyphs.py`), tinted by path.
-10. **The pilot's chart** (worlds, 2026-12-15; `SpaceChartElement`, id `ascension_worlds:space_chart`): top right, only in the space
-    dimension. A small radar with the player at the centre and the way they look at the top: a dot in each world's colour at its bearing,
-    the nearest world named with the distance to its approach shell (where a ship comes down to it), a faint ring round that shell, a north
-    mark, and a rim that zooms as the nearest world nears (`SpaceChartMath`, 10 tests). A world beyond the rim is drawn on it, dimmer. It
-    needs **no packet and no `core` contract**: the planets are a synced registry, so the client already has every world's place and colour; the
-    element copies them into plain arrays when the player arrives in space and drops them on leaving or logging out. With a status effect
-    showing it steps below vanilla's icons. Hide it with `hiddenElements`. **Seen in a client 2026-12-15** (screenshots toward the Moon, near it,
-    away from it, toward the End, with effects, and on Earth where it is absent). Not built: a key to show it larger, and ship heading in
-    place of the player's look (a ship's own heading would need Sable).
 
 **Left alone on purpose, with reasons:** the **hotbar** (it is the player's inventory strip and other mods
 hook it), the **boss bar** (Cataclysm and FTB draw their own at the top centre, clear of everything here),
@@ -142,8 +133,7 @@ server, photographs at several GUI scales, and quits:
 |---|---|---|
 | `hud-screenshots.txt` | `ascension-hud`'s `HudScreenshots` | health row and oxygen emblem |
 | `rune-hud-screenshots.txt` | combat's `RuneHudScreenshots` | rune chips |
-| `space-chart-screenshots.txt` | worlds' `SpaceChartScreenshots` | the pilot's chart in space (opens the world `chart-test`: copy any world to `run/client/saves/chart-test`) |
 
-Launch with `./gradlew :modules:hud:runClient` (it also loads combat, atmosphere and worlds; `-PhudOnly` runs
+Launch with `./gradlew :modules:hud:runClient` (it also loads combat and atmosphere; `-PhudOnly` runs
 the HUD with nothing but core). Pictures land in `run/client/screenshots/hud-*.png`. Only one of the
 two scripts should be armed at a time.

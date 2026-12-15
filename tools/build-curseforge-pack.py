@@ -15,8 +15,6 @@ What goes in (docs/technical/pack-extras.md says why each mod is there):
   overrides/shaderpacks  pack/shaderpacks: the options files that sit beside a shader pack (<pack>.zip.txt), never a pack.
   overrides/config  everything under pack/config: the settings the pack decides, the first-launch options, the
                   quest book, the keys.
-  overrides/schematics  pack/schematics: Create schematics a player can print, the starter spaceship's among them
-                  (written by tools/generate-starter-spaceship.py).
 
 It refuses to go on when a mod is in the instance and in neither list (it would be missing from the pack), when one mod is
 named twice, or when a jar of a mod whose third-party distribution is off would be bundled. Standard library only; the
@@ -134,17 +132,6 @@ def shaderpack_option_files():
     return files
 
 
-def schematic_files():
-    files = {}
-    base = os.path.join(PACK, 'schematics')
-    for folder, _, names in os.walk(base):
-        for name in names:
-            if name.endswith('.nbt'):
-                path = os.path.join(folder, name)
-                files['overrides/schematics/' + os.path.relpath(path, base).replace(os.sep, '/')] = path
-    return files
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--check', action='store_true', help='report only; write nothing')
@@ -165,7 +152,6 @@ def main():
     ours = our_jars()
     configs = config_files()
     configs.update(shaderpack_option_files())
-    configs.update(schematic_files())
 
     # The launcher fingerprints the jars it finds in the mods folder, so a mod placed by hand can later turn up in its record too
     # (it did on 2026-10-25, when the alpha.3 jars were copied in). The same file in both lists is one entry; a different file under

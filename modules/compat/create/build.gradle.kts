@@ -56,10 +56,4 @@ modsTomlProperties["create_version_range"] = createVersionRange
 
 tasks.named<ProcessResources>("processResources") {
     inputs.property("create_version_range", createVersionRange)
-    // The starter ship's schematic is written by tools/generate-starter-spaceship.py into pack/schematics; the jar carries a copy,
-    // which StarterShip puts where Create reads it, so the pack ships nothing beside the jar.
-    from(rootProject.layout.projectDirectory.dir("pack/schematics")) {
-        include("starter-spaceship.nbt")
-        into("data/ascension_compat_create/schematics")
-    }
 }

@@ -5,7 +5,7 @@ Project 6 of 9.
 """
 
 from quests.layout import blueprint_page
-from quests.model import (Chapter, GOAL, LANDMARK, LESSON, Quest, advancement, checkmark, command, give, item, item_icon, picture)
+from quests.model import (Chapter, GOAL, LANDMARK, LESSON, Quest, advancement, checkmark, give, item, item_icon, picture)
 
 CHAPTER = Chapter(
     slug='wings',
@@ -336,20 +336,6 @@ CHAPTER = Chapter(
             ],
             tasks=[advancement('createpropulsion:energy_propulsion')],
             rewards=[give('minecraft:redstone_block', 1)],
-        ),
-        Quest(
-            slug='starter_ship', optional=True,
-            title='The starter ship',
-            subtitle='A ship already drawn',
-            icon=item_icon('create:schematic'), shape=GOAL,
-            deps=['thruster', 'gyroscope', 'engine'],
-            text=[
-                'A ship has been drawn for you: a glass cockpit, delta wings, four legs, twelve lift thrusters, two main engines and a gyroscope.',
-                'Claim it and a Create schematic goes in your pack. Hold it to see the ship in the world, or load it into a Schematicannon.',
-                'Fill each thruster with a bucket of kerosene. One lever is the lift, another the main engines. Build it on level ground.',
-            ],
-            tasks=[checkmark()],
-            rewards=[command('/ascension starter_ship', "The starter ship's blueprint", 'create:schematic')],
         ),
         Quest(
             slug='flight',

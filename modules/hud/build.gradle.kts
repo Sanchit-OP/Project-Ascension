@@ -23,12 +23,9 @@ val withContributors = !providers.gradleProperty("hudOnly").isPresent
 if (withContributors) {
     evaluationDependsOn(":modules:combat")
     evaluationDependsOn(":modules:atmosphere")
-    // Worlds contributes the pilot's chart in space (SpaceChartElement).
-    evaluationDependsOn(":modules:worlds")
     dependencies {
         runtimeOnly(project(":modules:combat"))
         runtimeOnly(project(":modules:atmosphere"))
-        runtimeOnly(project(":modules:worlds"))
     }
 }
 
@@ -43,9 +40,6 @@ neoForge {
             }
             register("ascension_atmosphere") {
                 sourceSet(project(":modules:atmosphere").sourceSets["main"])
-            }
-            register("ascension_worlds") {
-                sourceSet(project(":modules:worlds").sourceSets["main"])
             }
         }
     }

@@ -70,10 +70,6 @@ _TASK_FIELDS = {
 _REWARD_FIELDS = {
     'item': lambda a: {'type': 'item', 'item': a['item'], 'count': a['count']},
     'xp_levels': lambda a: {'type': 'xp_levels', 'xp_levels': a['xp_levels']},
-    # Runs as the player (FTB Quests makes the source the claimer), raised to operator level 2 for the command's own check; silent, because the
-    # command tells the player itself.
-    'command': lambda a: {'type': 'command', 'title': a['title'], 'icon': a['icon'], 'command': a['command'], 'permission_level': 2,
-                          'silent': True},
 }
 
 

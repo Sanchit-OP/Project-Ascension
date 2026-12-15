@@ -357,10 +357,6 @@ class _Checker:
                 self.problems.append(f'{q}: unknown dimension "{task.args["dimension"]}"')
 
     def _reward(self, q, reward):
-        if reward.kind == 'command':
-            if not reward.args['command'].startswith('/ascension '):
-                self.problems.append(f'{q}: a command reward must run one of our own commands (/ascension ...), not "{reward.args["command"]}"')
-            self._item(q + ' reward icon', reward.args['icon'])
         if reward.kind == 'item':
             self._item(q + ' reward', reward.args['item'])
             if reward.args['count'] < 1:

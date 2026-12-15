@@ -20,7 +20,7 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.join(ROOT, 'pack', 'quests'))
 
 from quests import chart, emit, validate  # noqa: E402
-from quests.model import (Book, Chapter, Quest, advancement, checkmark, command, dimension, give, item,  # noqa: E402
+from quests.model import (Book, Chapter, Quest, advancement, checkmark, dimension, give, item,  # noqa: E402
                           item_icon, object_id, picture, structure)
 from quests.snbt import Long, dumps  # noqa: E402
 
@@ -261,21 +261,6 @@ class ValidatorCatchesTest(unittest.TestCase):
         self.assertIn('we have no item', text)
         text = self.problems(_book(_quest('a', rewards=[give('ascension_atmosphere:no_such', 1)])))
         self.assertIn('we have no item', text)
-
-    def test_a_command_reward_must_be_one_of_ours(self):
-        mine = command('/ascension starter_ship', 'The starter ship', 'create:schematic')
-        self.assertEqual([], validate.check(_book(_quest('a', rewards=[mine]))))
-        other = command('/op {p}', 'A gift', 'create:schematic')
-        self.assertIn('must run one of our own commands', self.problems(_book(_quest('a', rewards=[other]))))
-
-    def test_a_command_reward_is_written_with_its_title_and_the_rights_it_needs(self):
-        out = emit._reward(Chapter('c', 'C', '', picture('textures/quests/icons/planets.png')), _quest('a'), 0,
-                           command('/ascension starter_ship', 'The starter ship', 'create:schematic'))
-        self.assertEqual('command', out['type'])
-        self.assertEqual('/ascension starter_ship', out['command'])
-        self.assertEqual(2, out['permission_level'])
-        self.assertEqual('The starter ship', out['title'])
-        self.assertTrue(out['silent'])
 
     def test_an_item_of_ours_that_does_exist_is_fine(self):
         self.assertEqual([], validate.check(_book(
