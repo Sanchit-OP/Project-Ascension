@@ -76,9 +76,16 @@ deck where they had stood (read before the check stands them there again); the s
 (0.8 blocks); none was moved before the ship; the fourth was left in the Overworld, where they stood, alive. So a deck with several players crosses as one, and a
 bystander outside the ship's bounds (plus a block and a half) is not taken.
 
-Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client. Not covered by the stand-ins, and likely to matter with several real players:
-a player **sitting in a seat is stood up** at each crossing (`ShipTransfer.moveShip` calls `stopRiding` on the crew; the seat comes with the ship but nobody is put back
-in it), and who counts as aboard is the ship's **axis-aligned bounding box** plus a block and a half, so on a rotated ship a player standing clear of the hull in a corner
+**A seated pilot (2026-12-15, `CrossingChecks`, 19 checks, 0 failures).** The first run of this check with a stand-in sitting in a Create seat (by the same
+`useItemOn` a right-click makes) showed what the paragraph above only suspected: the crossing stood the pilot up (`moveShip` calls `stopRiding` on the crew), and
+they arrived on the deck on their feet, still flying. `moveShip` now records each rider's seat (`Follower.seat`, the seat block's place in the ship's own storage,
+which a crossing keeps; a rider is recognised by the `create:seat` entity they ride, named and not linked) and `bringCrew` sits them down again after the
+teleport by the same right-click (`ShipTransfer.sitAgain`; a seat entity that crossed with the ship and is empty is cleared first, or the seat counts as taken; nothing
+happens if the block there is no longer a Create seat). The pilot was counted as crew, came out in space 0.7 blocks from their seat, was riding a seat there, and the same on the Moon.
+
+Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client (the stand-in's right-click is the server's half of a real one; the
+client's own view of sitting down again is not covered). Likely to matter with several real players:
+who counts as aboard is the ship's **axis-aligned bounding box** plus a block and a half, so on a rotated ship a player standing clear of the hull in a corner
 of the box is carried along. With nobody near it
 a ship parks again once the tickets end (30 seconds), which is Sable's ordinary behaviour for an unattended ship.
 

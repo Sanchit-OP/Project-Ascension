@@ -493,8 +493,9 @@ The gateway key needs that component: a key without it opens nothing (`GatewayRu
 ledger file and player files) it builds a 40 by 40 platform, assembles it into a ship, puts three stand-in players on its deck at three places and a
 fourth on a platform beside it, sends the ship into space over the Moon, lets `ShipVoyages` take it down to the Moon by itself, and prints
 `PASS` / `FAIL` lines tagged `[crossing-checks]`: the ship is across before its crew moves, all the crew come in the same moment, at least half a second
-later, each on the spot of the deck where they stood, at both crossings, the one beside the ship is left where they were, and nothing is left behind
-(14 checks, 0 failures on 2026-12-15). Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
+later, each on the spot of the deck where they stood, at both crossings, the one beside the ship is left where they were, and nothing is left behind.
+A fifth stand-in, the pilot, sits in a Create seat first (by the same right-click a player makes) and must be counted as crew, come out in each world
+within 3 blocks of the seat, and be sitting in a seat again there (19 checks, 0 failures on 2026-12-15; without Create the pilot is skipped). Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
 real `ServerPlayer` on a connection with nobody on the end, so what a real client does with the arrival is not covered).
 
 ### The flight check (the starter ship, with a stand-in pilot)

@@ -11,6 +11,10 @@ on its main engines), **not yet by a person in a game.**
 you have left to reach the line where your ship comes down to it, and an N for north. It zooms in as you near a world. It shows only in space; hide it with `hiddenElements` in `ascension_hud-client.toml`
 (the id is `ascension_worlds:space_chart`).
 
+**A pilot stays in their seat across a crossing.** A ship that crosses between a planet and space used to stand a seated player up (the seat went with the ship, the player arrived on their feet).
+Now a player sitting in a Create seat is sat down in the same seat again when they arrive, so the controls stay in reach. Checked on a server with a stand-in pilot (to space and on to the Moon);
+**not yet with a person in a game.**
+
 ## 0.1.0-beta.1 (2026-12-15)
 
 The first beta. It is alpha.3 with what the alpha.3 test found fixed (ships lost at the edge of space, mobs too easy, an inventory-sorting mod that was in the way), a new Aetherwright rune, and

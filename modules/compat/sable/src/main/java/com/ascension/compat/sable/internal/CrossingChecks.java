@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -22,7 +24,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
@@ -53,6 +58,19 @@ public final class CrossingChecks {
     private static final UUID[] STAND_INS = new UUID[CREW];
     private static final UUID BYSTANDER = UUID.nameUUIDFromBytes("OfflinePlayer:CrossingChecksBystander".getBytes(StandardCharsets.UTF_8));
     /** Where the bystander stands: on a platform of their own, six blocks off the ship's side. */
+    /** A pilot who sits in a Create seat (if Create is here) at this spot of the platform, and rides in it through both crossings (Sanchit, 2026-12-15: a pilot is seated). */
+    private static final UUID PILOT = UUID.nameUUIDFromBytes("OfflinePlayer:CrossingPilot".getBytes(StandardCharsets.UTF_8));
+    private static final BlockPos SEAT = new BlockPos(36, 201, 6);
+    private static final String SEAT_BLOCK = "create:white_seat";
+    private static BlockPos seatInShip;
+    private static boolean pilotCounted;
+    private static boolean pilotSeatedAtStart;
+    private static long pilotInSpace = -1;
+    private static long pilotOnMoon = -1;
+    private static boolean pilotSeatedInSpace;
+    private static boolean pilotSeatedOnMoon;
+    private static double pilotMissInSpace = Double.NaN;
+    private static double pilotMissOnMoon = Double.NaN;
     private static final BlockPos BYSTANDER_PLATFORM = new BlockPos(44, 200, 18);
     private static final Vec3 BYSTANDER_SPOT = new Vec3(46.5, 202.0, 20.5);
     /** Where the three crew stand on the deck, as shares of the ship's width and length. */
@@ -176,6 +194,10 @@ public final class CrossingChecks {
                 level.setBlock(ORIGIN.offset(x, 1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
             }
         }
+        Block seat = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(SEAT_BLOCK));
+        if (seat != Blocks.AIR) {
+            level.setBlock(SEAT, seat.defaultBlockState(), 3);
+        }
         // The bystander's own platform, clear of the ship's bounds (which the crossing counts "aboard" with a margin of a block and a half).
         for (int x = 0; x < 5; x++) {
             for (int z = 0; z < 5; z++) {
@@ -190,8 +212,55 @@ public final class CrossingChecks {
             join(level, STAND_INS[i], "CrossingChecks" + (i == 0 ? "" : i));
         }
         join(level, BYSTANDER, "CrossingOutside");
+        if (seated()) {
+            join(level, PILOT, "CrossingPilot");
+            server.getPlayerList().getPlayer(PILOT).moveTo(SEAT.getX() + 0.5, SEAT.getY() + 1.0, SEAT.getZ() + 0.5);
+        }
         ServerPlayer bystander = server.getPlayerList().getPlayer(BYSTANDER);
         bystander.moveTo(BYSTANDER_SPOT.x, BYSTANDER_SPOT.y, BYSTANDER_SPOT.z);
+    }
+
+    private static boolean seated() {
+        return BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(SEAT_BLOCK)) != Blocks.AIR;
+    }
+
+    /** The pilot sits down as a player does, by using the seat in the ship's own storage, and the ship's crew list is read as the crossing will read it. */
+    private static void seatPilot(ServerSubLevel found) {
+        if (!seated()) {
+            log("no Create here: no seated pilot");
+            return;
+        }
+        var plot = found.getPlot().getBoundingBox();
+        ServerLevel level = found.getLevel();
+        for (int x = plot.minX(); x <= plot.maxX() && seatInShip == null; x++) {
+            for (int y = plot.minY(); y <= plot.maxY() && seatInShip == null; y++) {
+                for (int z = plot.minZ(); z <= plot.maxZ(); z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString().equals(SEAT_BLOCK)) {
+                        seatInShip = pos;
+                        break;
+                    }
+                }
+            }
+        }
+        ServerPlayer pilot = server.getPlayerList().getPlayer(PILOT);
+        if (seatInShip == null || pilot == null) {
+            fail("the seat is not in the ship");
+            return;
+        }
+        BlockState state = level.getBlockState(seatInShip);
+        // The whole path of a right-click with an empty hand (Create's seat answers on the item path, not on useWithoutItem).
+        var result = pilot.gameMode.useItemOn(pilot, level, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(seatInShip), Direction.UP, seatInShip, false));
+        log("using the seat gave " + result + "; pilot in " + pilot.level().dimension().location() + ", alive " + pilot.isAlive() + ", shift " + pilot.isShiftKeyDown()
+                + "; ship box " + found.boundingBox().minX() + ".." + found.boundingBox().maxX() + " y " + found.boundingBox().minY() + ".." + found.boundingBox().maxY()
+                + "; crew " + ShipTransfer.board(found).crew().stream().map(p -> p.getGameProfile().getName()).toList()
+                + "; entities at the seat " + level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(seatInShip).inflate(1.5), e -> true)
+                        .stream().map(e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()) + "@" + e.position()).toList());
+        pilotSeatedAtStart = pilot.getVehicle() != null;
+        pilotCounted = ShipTransfer.board(found).crew().stream().anyMatch(p -> p.getUUID().equals(PILOT));
+        log("the pilot sat down in the seat at " + seatInShip.toShortString() + ": riding " + pilot.getVehicle() + " at " + pilot.position()
+                + "; counted among the crew: " + pilotCounted);
     }
 
     private static void join(ServerLevel level, UUID id, String name) {
@@ -218,6 +287,7 @@ public final class CrossingChecks {
         }
         log("ship " + ship + " is " + Math.round(box.maxX() - box.minX()) + " blocks wide; " + CREW + " stand-ins are on its deck, one beside it");
         placeCrew(found);
+        seatPilot(found);
         ServerLevel space = server.getLevel(SPACE);
         int chunks = ShipCrossings.request(ShipTransfer.board(found), space, OVER_THE_MOON, ShipCrossings.Kind.MANUAL);
         log("crossing asked for: " + chunks + " chunks to ready");
@@ -272,6 +342,20 @@ public final class CrossingChecks {
                 crewMovedEarly |= onMoon == null;
                 missOnMoon[i] = onMoon == null ? Double.NaN
                         : crew[i].position().distanceTo(onMoon.logicalPose().transformPosition(spots[i]));
+            }
+        }
+        ServerPlayer pilot = server.getPlayerList().getPlayer(PILOT);
+        if (pilot != null && seatInShip != null) {
+            ResourceKey<Level> where = pilot.level().dimension();
+            if (pilotInSpace < 0 && where.equals(SPACE) && inSpace != null) {
+                pilotInSpace = now;
+                pilotSeatedInSpace = pilot.getVehicle() != null;
+                pilotMissInSpace = pilot.position().distanceTo(inSpace.logicalPose().transformPosition(Vec3.atCenterOf(seatInShip)));
+            }
+            if (pilotOnMoon < 0 && where.equals(MOON) && onMoon != null) {
+                pilotOnMoon = now;
+                pilotSeatedOnMoon = pilot.getVehicle() != null;
+                pilotMissOnMoon = pilot.position().distanceTo(onMoon.logicalPose().transformPosition(Vec3.atCenterOf(seatInShip)));
             }
         }
         for (int i = 0; i < CREW; i++) {
@@ -342,6 +426,13 @@ public final class CrossingChecks {
         expect("the one standing beside the ship was left in the Overworld, where they stood",
                 bystander != null && bystander.isAlive() && bystander.level().dimension().equals(Level.OVERWORLD)
                         && bystander.position().distanceTo(BYSTANDER_SPOT) < 1.0);
+        if (seatInShip != null) {
+            expect("the seated pilot was counted among the crew when the crossing began", pilotCounted);
+            expect("they came into space (tick " + pilotInSpace + ", " + Math.round(pilotMissInSpace * 10) / 10.0 + " blocks from their seat)", pilotInSpace >= 0 && pilotMissInSpace < SPOT_TOLERANCE);
+            expect("and were sitting in a seat there", pilotSeatedInSpace);
+            expect("they came to the Moon (tick " + pilotOnMoon + ", " + Math.round(pilotMissOnMoon * 10) / 10.0 + " blocks from their seat)", pilotOnMoon >= 0 && pilotMissOnMoon < SPOT_TOLERANCE);
+            expect("and were sitting in a seat there", pilotSeatedOnMoon);
+        }
         expect("nothing is left waiting or following", ship != null && !ShipCrossings.isPending(ship));
         // Leave the world as found.
         for (ServerLevel level : server.getAllLevels()) {
@@ -355,6 +446,10 @@ public final class CrossingChecks {
         }
         if (bystander != null) {
             server.getPlayerList().remove(bystander);
+        }
+        ServerPlayer seatedPilot = server.getPlayerList().getPlayer(PILOT);
+        if (seatedPilot != null) {
+            server.getPlayerList().remove(seatedPilot);
         }
         forceChunks(server.overworld(), false);
         log("finished after " + (now - started) + " ticks");
