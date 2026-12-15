@@ -486,6 +486,22 @@ Items that are otherwise behind a boss or a Warden:
 
 The gateway key needs that component: a key without it opens nothing (`GatewayRules.keyOpens`).
 
+### The ship lab (the starter ship on a server that stays up)
+
+Put `lab=true` in `flight-checks.txt` (with `schematic=` and `origin=` as above) and `FlightChecks` stops after assembling: the ship stands fuelled on its pad at the origin,
+the server keeps running, and nothing is flown. Use a throwaway `level-name`, `enable-rcon=true`, a random `rcon.password`, and `server-ip=127.0.0.1` (so the game port and RCON are
+local only), run `./gradlew runDevServer` in the background, and run `chunky pause` over RCON as soon as `RCON running` appears (see above). The log says `LAB READY` when the ship is built.
+Three op commands exist only in lab mode (permission 4, so RCON can run them):
+
+```
+ascension lab status                  where the ship is, climb, speed, tilt, mass, fuel, both levers, engine and gyroscope rpm, who is online
+ascension lab lever <0|1> <0-15>      the stand-in pilot's right-clicks until the lift (0) or main-engine (1) lever reads that
+ascension lab fuel <mB>               every thruster tank emptied and filled to that
+```
+
+With RCON that is enough to fly it from a script (`lab lever`, then `lab status` each second, and `sable ...` for the rest); a person who joins (offline mode, `localhost`) can sit in the
+seats and fly it too, and `tp <name> 10 209 9` puts them on the deck. Stop it with `rcon_client.py stop`, then put `server.properties` back and delete the world.
+
 ### The crossing check with a crew (stand-in player)
 
 `CrossingChecks` (in `ascension-compat-sable`) is dormant unless a file named `crossing-checks.txt` sits in the server's game directory

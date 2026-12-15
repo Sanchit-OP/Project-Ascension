@@ -1,6 +1,8 @@
 package com.ascension.compat.sable.internal;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
@@ -16,6 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +27,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
@@ -43,6 +48,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -64,6 +70,12 @@ import org.joml.Vector3d;
  * {@code throttle} and {@code main} (the two analog levers' levels, 0 to 15, default 15 and 0), {@code seconds} (how long it flies,
  * default 150). Run it on a throwaway world: it leaves a ledger file and player files. The stand-in pilot has no client: what a
  * real one sees and feels is not covered.
+ *
+ * <p><b>Lab mode</b> ({@code lab=true} in the file): the same site, fuel and assembly, then the server is left running instead of
+ * flying the ship and stopping. Someone who joins can fly it; and an operator (or RCON) gets {@code /ascension lab status},
+ * {@code /ascension lab lever <0 lift | 1 main engines> <0-15>} (the stand-in pilot's right-clicks until the lever reads that) and
+ * {@code /ascension lab fuel <mB>} (each tank emptied and filled to that). The command is registered only in lab mode, so no
+ * ordinary game has it.
  */
 public final class FlightChecks {
 
@@ -127,6 +139,9 @@ public final class FlightChecks {
             Files.deleteIfExists(trigger);
         } catch (IOException e) {
             return;
+        }
+        if ("true".equals(settings.get("lab"))) {
+            gameBus.addListener(FlightChecks::registerLab);
         }
         gameBus.addListener((ServerStartedEvent event) -> {
             server = event.getServer();
@@ -398,6 +413,12 @@ public final class FlightChecks {
         expect("their tanks came with them (" + fuelAtStart + " mB)", fuelAtStart > 0);
         analogLevers.sort((a, b) -> Integer.compare(b.getX(), a.getX()));
         pilotSpot = found.logicalPose().transformPositionInverse(new Vec3(pilotSpot.x, pilotSpot.y, pilotSpot.z));
+        if (lab()) {
+            phase = 6;
+            log("LAB READY: the ship stands at " + origin.toShortString() + " in the Overworld, fuelled, with the server left running ("
+                    + checks + " checks, " + failures + " failures so far); /ascension lab status | lever <0 lift, 1 main> <0-15> | fuel <mB>");
+            return;
+        }
         phase = 3;
         wait = 60;
     }
@@ -405,6 +426,92 @@ public final class FlightChecks {
     private static ServerSubLevel anyShip(ServerLevel level) {
         ServerSubLevelContainer ships = SubLevelContainer.getContainer(level);
         return ships == null ? null : ships.getAllSubLevels().stream().findFirst().orElse(null);
+    }
+
+    // ------------------------------------------------------------------------------------------ the lab
+
+    private static boolean lab() {
+        return "true".equals(settings.get("lab"));
+    }
+
+    private static void registerLab(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("ascension")
+                .then(Commands.literal("lab")
+                        .requires(source -> source.hasPermission(4))
+                        .then(Commands.literal("status").executes(context -> reply(context, labStatus())))
+                        .then(Commands.literal("lever")
+                                .then(Commands.argument("lever", IntegerArgumentType.integer(0, 1))
+                                        .then(Commands.argument("level", IntegerArgumentType.integer(0, 15))
+                                                .executes(context -> reply(context, labLever(IntegerArgumentType.getInteger(context, "lever"),
+                                                        IntegerArgumentType.getInteger(context, "level")))))))
+                        .then(Commands.literal("fuel")
+                                .then(Commands.argument("mB", IntegerArgumentType.integer(0, 10000))
+                                        .executes(context -> reply(context, labFuel(IntegerArgumentType.getInteger(context, "mB"))))))));
+    }
+
+    private static int reply(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendSuccess(() -> Component.literal(message), false);
+        return 1;
+    }
+
+    private static int leverLevel(ServerLevel level, BlockPos pos) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        return entity == null ? -1 : entity.saveWithoutMetadata(level.registryAccess()).getInt("State");
+    }
+
+    /** Where the ship is, how it moves, what it holds, and what its levers read. */
+    private static String labStatus() {
+        ServerSubLevel found = locate();
+        if (found == null) {
+            return "no ship (" + (ship == null ? "none was made" : ship + " is not in any world") + ")";
+        }
+        ServerLevel level = found.getLevel();
+        Vector3d velocity = found.latestLinearVelocity;
+        Vector3d up = new Quaterniond(found.logicalPose().orientation()).transform(new Vector3d(0, 1, 0));
+        org.joml.Vector3dc at = found.logicalPose().position();
+        return String.format("ship %s in %s at x %.1f y %.1f z %.1f; climb %.2f b/s, speed %.2f b/s; tilt %.1f deg (up x %.2f z %.2f); mass %d; "
+                        + "fuel %d mB in %d thrusters; lift lever %d, main-engine lever %d; engine %s rpm, gyroscope %s rpm; players on this server: %s",
+                ship, level.dimension().location(), at.x(), at.y(), at.z(), velocity.y(), velocity.length(), tiltDegrees(found), up.x, up.z,
+                Math.round(found.getMassTracker().getMass()), fuelLeft(found), thrusters.size(),
+                analogLevers.size() > 0 ? leverLevel(level, analogLevers.get(0)) : -1, analogLevers.size() > 1 ? leverLevel(level, analogLevers.get(1)) : -1,
+                rpm(level, engine), rpm(level, gyroscope), server.getPlayerList().getPlayers().stream().map(p -> p.getGameProfile().getName()).toList());
+    }
+
+    /** The stand-in pilot's right-clicks (shift to step down) until lever {@code which} reads {@code want}. */
+    private static String labLever(int which, int want) {
+        ServerSubLevel found = locate();
+        ServerPlayer pilot = pilotId == null ? null : server.getPlayerList().getPlayer(pilotId);
+        if (found == null || pilot == null || analogLevers.size() <= which) {
+            return "cannot: no ship, stand-in pilot or lever " + which;
+        }
+        BlockPos pos = analogLevers.get(which);
+        ServerLevel level = found.getLevel();
+        boolean wasSneaking = pilot.isShiftKeyDown();
+        for (int i = 0; i < 40 && leverLevel(level, pos) != want; i++) {
+            pilot.setShiftKeyDown(leverLevel(level, pos) > want);
+            click(found, pilot, pos);
+        }
+        pilot.setShiftKeyDown(wasSneaking);
+        return (which == 0 ? "lift" : "main engines") + " lever now reads " + leverLevel(level, pos);
+    }
+
+    /** Each thruster's tank emptied and filled to {@code mB}. */
+    private static String labFuel(int mB) {
+        ServerSubLevel found = locate();
+        if (found == null) {
+            return "no ship";
+        }
+        Fluid fuel = BuiltInRegistries.FLUID.get(ResourceLocation.parse(settings.getOrDefault("fuel", FUEL_DEFAULT)));
+        for (BlockPos pos : thrusters) {
+            IFluidHandler tank = found.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+            if (tank != null) {
+                tank.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+                if (mB > 0) {
+                    tank.fill(new FluidStack(fuel, mB), IFluidHandler.FluidAction.EXECUTE);
+                }
+            }
+        }
+        return "every tank now holds up to " + mB + " mB; " + fuelLeft(found) + " mB in all";
     }
 
     // ------------------------------------------------------------------------------------------ flying
