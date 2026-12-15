@@ -1,0 +1,10 @@
+cut
+# D2 (2026-12-15): the Netherite Monstrosity, summoned asleep 20 blocks in front of the player in the open Nether
+# (-237.7 107 -116.3, is_Awaken:0b); a low still camera behind him and off to his left, slowly pushing in; he walks up
+# and it wakes and rises.
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -215.2 107.0 -133.8
+ready 40
+ease
+key 0  minecraft:the_nether -215.18 107.00 -133.81 46.1 -8.1 74
+key 40 minecraft:the_nether -216.54 106.90 -133.00 45.3 -8.8 74

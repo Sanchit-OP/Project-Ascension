@@ -1,0 +1,8 @@
+cut
+# D8 (2026-12-15), take 2: a still camera 4.5 blocks behind the player on the Moon crater; on go, OBS, then the storm
+# (doWeatherCycle must be true: Moon storms obey it) while he walks away into it and is lost in the dust.
+cmd gamemode spectator
+ready 40
+cmd say Still camera behind you. Tell Claude go, then walk slowly straight ahead.
+key 0   ascension_worlds:moon 28.90 -4.00 22.55 143.7 6 70
+key 600 ascension_worlds:moon 28.90 -4.00 22.55 143.7 6 70

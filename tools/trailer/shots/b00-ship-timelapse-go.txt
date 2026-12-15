@@ -1,0 +1,5 @@
+cut
+# A5 on go: the 60 s push-in from the hold position.
+ease
+key 0  minecraft:overworld -756 76 -1506.5  137.5 4 62
+key 60 minecraft:overworld -761.5 75.2 -1512.5  137.5 3.5 62

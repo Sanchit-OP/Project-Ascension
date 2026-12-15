@@ -1,0 +1,11 @@
+cut
+# A5 (2026-12-15): the starter spaceship built layer by layer at dawn in the desert while the sun climbs. The ship's
+# corner is -790 70 -1540 (24 x 8 x 19, centre about -778 74 -1530.5); the camera stands south-east, 32 blocks off and
+# 6 up, and pushes in slowly for 60 s. tools/trailer/ship_site.py build runs the build over RCON once OBS is recording.
+cmd gamemode spectator
+cmd time set 23000
+ready 100
+cmd say Camera on the ship pad. Stand behind the camera, then tell Claude go.
+ease
+key 0  minecraft:overworld -756 76 -1506.5  137.5 4 62
+key 60 minecraft:overworld -761.5 75.2 -1512.5  137.5 3.5 62

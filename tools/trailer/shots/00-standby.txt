@@ -1,0 +1,13 @@
+# The camera for actor shots (2026-12-15): joins the dev server as Dev and stays connected. Each shot is a plan dropped
+# in run/client/camera-next.txt (tools/trailer/orbit_plan.py writes one); OBS is started and stopped over its WebSocket.
+server localhost
+size 1920 1080
+dist 16
+fov 70
+hide
+vsync off
+fps 260
+cmd gamemode spectator
+cmd say Camera connected and on standby.
+shaders auto
+standby

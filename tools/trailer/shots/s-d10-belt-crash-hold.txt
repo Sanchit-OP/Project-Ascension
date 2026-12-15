@@ -1,0 +1,7 @@
+cut
+# s-d10-belt-crash (2026-12-15): a crash zoom from space into the belt of tumbling rocks; joined on a blur to the End
+cmd gamemode spectator
+cmd execute in ascension_worlds:space run tp @s -9125.4 532.0 27197.9
+ready 40
+key 0 ascension_worlds:space -9125.4 532.0 27197.9 32.4 8.9 70
+key 600 ascension_worlds:space -9125.4 532.0 27197.9 32.4 8.9 70

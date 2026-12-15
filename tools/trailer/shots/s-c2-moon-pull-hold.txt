@@ -1,0 +1,7 @@
+cut
+# s-c2-moon-pull (2026-12-15): the pull's space half: off the Moon's face, back until the Moon is small and Earth beside it
+cmd gamemode spectator
+cmd execute in ascension_worlds:space run tp @s 3888.6 46.9 206.9
+ready 40
+key 0 ascension_worlds:space 3888.6 46.9 206.9 -151.7 11.3 72
+key 600 ascension_worlds:space 3888.6 46.9 206.9 -151.7 11.3 72

@@ -1,0 +1,8 @@
+cut
+# s-d1-nether-crash (2026-12-15): a crash zoom from space into the red planet; joined on a blur to the warped forest
+key 0.00 ascension_worlds:space 7894.9 430.0 12366.1 -45.6 7.2 70
+key 1.20 ascension_worlds:space 8109.2 392.9 12576.0 -45.6 7.2 70
+key 2.20 ascension_worlds:space 8680.8 294.1 13135.7 -45.6 7.3 70
+key 2.90 ascension_worlds:space 9466.7 158.2 13905.4 -45.6 7.5 70
+key 3.35 ascension_worlds:space 9952.5 74.2 14381.2 -45.6 8.1 70
+key 3.60 ascension_worlds:space 10077.5 52.6 14503.6 -45.6 8.7 70

@@ -1,0 +1,7 @@
+cut
+# s-d12-last-pullback (2026-12-15): the last pull-back, slow, from straight above: the four worlds small in the dark
+cmd gamemode spectator
+cmd execute in ascension_worlds:space run tp @s -310.0 12000.0 15035.0
+ready 40
+key 0 ascension_worlds:space -310.0 12000.0 15035.0 90.0 89.9 70
+key 600 ascension_worlds:space -310.0 12000.0 15035.0 90.0 89.9 70

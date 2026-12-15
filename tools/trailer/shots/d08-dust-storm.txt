@@ -1,0 +1,9 @@
+cut
+# D8 (2026-12-15): a dust storm on the Moon swallows the player. The camera on his back, a little wider than the fight
+# (5 back); he walks slowly away across the crater; on go, OBS, then `ascension worlds weather force` run as him ~4 s in.
+cmd gamemode spectator
+cmd tp @s Devil0701
+cmd say Camera on your back. Tell Claude go, then walk slowly ahead.
+follow Devil0701 behind
+key 0   ascension_worlds:moon 1.0 2.3 5.0  0 10 72
+key 600 ascension_worlds:moon 1.0 2.3 5.0  0 10 72

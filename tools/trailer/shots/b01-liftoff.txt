@@ -1,0 +1,10 @@
+cut
+# B1 (2026-12-15): lift-off. The camera stands low on the sand south-east of the ship (corner -790 70 -1540, centre about
+# -778 74 -1530.5), 1.3 blocks above the ground, and turns to keep the pilot (Devil0701, at the helm) in frame as the ship
+# rises past it, with a slow creep in. On go: OBS, then tools/trailer/ship_site.py liftoff -790 70 -1540 6.
+cmd gamemode spectator
+ready 60
+cmd say Camera low on the sand. Tell Claude go and the ship lifts off.
+watch Devil0701
+key 0   minecraft:overworld -762 70.3 -1513  0 -4 70
+key 120 minecraft:overworld -765 70.3 -1516  0 -4 70

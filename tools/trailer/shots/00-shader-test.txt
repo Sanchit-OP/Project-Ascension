@@ -1,0 +1,32 @@
+# The quick shader test (2026-12-15): one still at each major spot, with Complementary Reimagined + Euphoria Patches
+# ("Complementary Ascension-trailer", a local copy whose dimension.properties draws ascension_worlds:moon and :space
+# with the End's sky program, as the pack does for Ad Astra's moon and orbits; unknown dimensions otherwise get the
+# Overworld's blue sky). Played by GalleryShots (gallery-shots.txt) in gallery-world. view NAME DIM X Y Z YAW PITCH TICKS,
+# X Y Z the feet. Stills land in run/client/screenshots/gallery-sh-*.png.
+size 1920 1080
+dist 16
+fov 70
+cmd gamemode spectator
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd weather clear
+# Earth: the dead portal at blue dawn (s01), then the same at noon
+cmd time set 23300
+view sh-earth-dawn minecraft:overworld -283 112.4 637 4 -8 240
+cmd time set 6000
+view sh-earth-noon minecraft:overworld -283 112.4 637 4 -8 20
+# The Moon: the gate, Earth in its sky, the Archive's mural
+view sh-moon-gate ascension_worlds:moon -147 32 64 170 -24 200
+view sh-moon-earth ascension_worlds:moon -147 32 64 170 -48 10
+view sh-archive ascension_worlds:moon -168 -7.1 -244.6 -90 2 40
+# Space: Earth's sphere, the Moon's sphere close (300 from its centre), the red planet, the belt
+view sh-space-earth ascension_worlds:space -900 58 600 -113 2 160
+view sh-space-moon-close ascension_worlds:space 3700 40 0 -90 0 40
+view sh-space-nether ascension_worlds:space 9424 120 14745 -90 6 40
+view sh-space-belt ascension_worlds:space -11279 18 29949 -70 4 120
+# The Nether: the teal forest, the golden gate
+view sh-nether-forest minecraft:the_nether -212 108 -165 178 -7 220
+viewg sh-nether-gate minecraft:the_nether -224 -234 12 0 6 60
+# The End: from outside the pillars, toward the centre
+view sh-end minecraft:the_end 64 80 4 90 5 220
+quit

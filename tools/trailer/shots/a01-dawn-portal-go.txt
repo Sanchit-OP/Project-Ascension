@@ -1,0 +1,6 @@
+cut
+# A1 on go: the 12 s push.
+ease
+key 0  minecraft:overworld -283 116.5 639  4 -12 70
+key 6  minecraft:overworld -283.5 118.0 643  2 -12 70
+key 12 minecraft:overworld -284 119.5 647  0 -12 70

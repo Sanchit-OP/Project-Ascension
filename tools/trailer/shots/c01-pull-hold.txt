@@ -1,0 +1,8 @@
+cut
+# C1 (2026-12-15): the pull. Over Sanchit's shoulder on the Moon crater (he faces Earth), then straight up, ever
+# faster, to 330 blocks, turning to look down; he stands still. Joined in the edit on a blur to C2 (space).
+cmd gamemode spectator
+ready 60
+cmd say Camera on your shoulder. Stand still, look at Earth, tell Claude go.
+key 0   ascension_worlds:moon 26.88 -4.30 24.67 177.8 -23.0 70
+key 900 ascension_worlds:moon 26.88 -4.30 24.67 177.8 -23.0 70

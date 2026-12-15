@@ -1,0 +1,7 @@
+cut
+# s-d1-nether-crash (2026-12-15): a crash zoom from space into the red planet; joined on a blur to the warped forest
+cmd gamemode spectator
+cmd execute in ascension_worlds:space run tp @s 7894.9 430.0 12366.1
+ready 40
+key 0 ascension_worlds:space 7894.9 430.0 12366.1 -45.6 7.2 70
+key 600 ascension_worlds:space 7894.9 430.0 12366.1 -45.6 7.2 70

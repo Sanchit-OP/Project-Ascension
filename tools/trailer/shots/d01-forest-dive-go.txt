@@ -1,0 +1,11 @@
+cut
+# D1 ground half (2026-12-15): from 140 blocks above the warped forest (the Nether's ceiling, 256, opens to space,
+# so no higher), a plunge down through the haze onto the player's back (-219.6 106 -179.2, facing north); he walks on
+# into the forest as the camera holds. Joined on a blur to d01-nether-crash-space.
+key 0.00 minecraft:the_nether -219.83 246.00 -170.17 -178.3 85.0 72
+key 0.90 minecraft:the_nether -219.81 211.00 -170.67 -178.3 84.0 72
+key 1.60 minecraft:the_nether -219.79 166.00 -171.67 -178.3 78.0 72
+key 2.20 minecraft:the_nether -219.34 130.00 -173.16 -178.3 58.0 72
+key 2.75 minecraft:the_nether -219.00 112.00 -174.65 -178.3 26.0 72
+key 3.25 minecraft:the_nether -218.87 108.10 -175.75 -178.3 12.0 72
+key 9.50 minecraft:the_nether -218.87 108.10 -175.75 -178.3 12.0 72

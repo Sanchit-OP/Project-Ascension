@@ -1,0 +1,10 @@
+# Fight take 2 (2026-12-15): over the shoulder, close. The wave is south of Sanchit (+z), so the camera rides 3 blocks
+# north of him (-z), a little to his right (west, -x... his right when facing south is -x), just above head height,
+# looking at him with a small pitch down; with look, 0 0 keeps him centred, yaw -12 puts him left of centre so the mobs
+# fill the right of the frame.
+cmd gamemode spectator
+cmd tp @s Devil0701
+cmd say Camera on your shoulder. Tell Claude go.
+follow Devil0701 look
+key 0   minecraft:overworld -1.1 2.05 -3.0  -12 6 72
+key 300 minecraft:overworld -1.1 2.05 -3.0  -12 6 72

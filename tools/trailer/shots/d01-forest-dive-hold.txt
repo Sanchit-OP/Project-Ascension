@@ -1,0 +1,6 @@
+cut
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -219.8 246.0 -170.2
+ready 40
+key 0 minecraft:the_nether -219.83 246.00 -170.17 -178.3 85.0 72
+key 600 minecraft:the_nether -219.83 246.00 -170.17 -178.3 85.0 72

@@ -1,0 +1,22 @@
+# Test take 2 (2026-12-15): the camera joins the dev server, goes to Sanchit (Devil0701) and rides behind him and to
+# his right for ten minutes, at a fixed offset (world axes; +z is behind a player walking north). The plan starts no
+# recording: Claude starts and stops OBS over its WebSocket when Sanchit says go, so he decides when the take begins.
+server localhost
+size 1920 1080
+dist 16
+fov 70
+hide
+vsync off
+fps 260
+cmd gamemode spectator
+cmd time set 1500
+cmd weather clear
+cmd tp @s Devil0701
+wait 100
+cmd say Camera is behind you. Tell Claude go, then walk north slowly.
+follow Devil0701 look
+key 0   minecraft:overworld 1.4 2.0 4.5  -8 5 70
+key 600 minecraft:overworld 1.4 2.0 4.5  -8 5 70
+vsync on
+fps 120
+quit

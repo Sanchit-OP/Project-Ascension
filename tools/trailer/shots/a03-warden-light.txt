@@ -1,0 +1,12 @@
+cut
+# A3 (2026-12-15): deep dark, the Ancient City's centre walkway (x -272). A low camera 5 blocks from the rise point
+# (-272 -46 541, open floor checked 2026-12-14), no night vision, shaders on: the Warden rises and only its chest light
+# shows; the player stands behind the camera (-272 -47 553), so when it turns to him it turns toward the lens.
+# On go: OBS, the push below, then /ascension trailer emerge -272 -46 541 over RCON about 1.5 s in.
+cmd gamemode spectator
+cmd effect clear @s minecraft:night_vision
+cmd execute in minecraft:overworld run tp @s -272 -45.6 547
+ready 60
+ease
+key 0  minecraft:overworld -272 -45.6 547    180 -6 62
+key 14 minecraft:overworld -272 -45.7 545.6  180 -9 62

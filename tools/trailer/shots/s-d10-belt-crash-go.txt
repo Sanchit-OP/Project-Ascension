@@ -1,0 +1,8 @@
+cut
+# s-d10-belt-crash (2026-12-15): a crash zoom from space into the belt of tumbling rocks; joined on a blur to the End
+key 0.00 ascension_worlds:space -9125.4 532.0 27197.9 32.4 8.9 70
+key 1.20 ascension_worlds:space -9285.9 486.1 27451.3 32.4 8.9 70
+key 2.20 ascension_worlds:space -9714.1 363.8 28127.1 32.4 9.0 70
+key 2.90 ascension_worlds:space -10302.8 195.5 29056.3 32.4 9.3 70
+key 3.35 ascension_worlds:space -10645.3 97.6 29596.9 32.4 9.9 70
+key 3.60 ascension_worlds:space -10760.4 64.8 29778.6 32.4 10.6 70

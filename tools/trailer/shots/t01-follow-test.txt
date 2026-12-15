@@ -1,0 +1,30 @@
+# Test take 1 (2026-12-15): the two-instance setup. Sanchit (Devil0701) plays on the dev server; this camera client joins,
+# goes to him, and follows him from behind and to the right for 15 s while he walks north (toward -z), with shaders.
+# Offsets are world axes: +z is behind a player walking north. With look, 0 0 keeps him centred; yaw -8 puts him left of
+# centre.
+server localhost
+size 1920 1080
+dist 16
+fov 70
+hide
+vsync off
+fps 260
+cmd gamemode spectator
+cmd time set 1500
+cmd weather clear
+cmd tp @s Devil0701
+cmd say Camera here. Recording in 10 seconds, stay still.
+wait 200
+rec start
+cmd say RECORDING - walk north slowly now
+wait 20
+follow Devil0701 look
+ease
+key 0  minecraft:overworld 1.6 2.2 5.5  -8 6 70
+key 15 minecraft:overworld 1.2 1.9 4.0  -8 4 70
+wait 20
+cmd say Stop, take done.
+rec stop t01-follow-test
+vsync on
+fps 120
+quit

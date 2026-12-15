@@ -1,0 +1,11 @@
+cut
+# A4 mark (2026-12-15): first person in front of Earth's lit ring, empty hand, the mark on it; "hand on" draws the hand
+# with no HUD. Creative so the camera neither falls nor takes damage while the path holds it.
+cmd gamemode creative
+cmd clear @s
+cmd time set 13200
+cmd execute in minecraft:overworld run tp @s -300 108 563 180 5
+hand on
+ready 60
+key 0   minecraft:overworld -300 109.62 563  180 4 70
+key 600 minecraft:overworld -300 109.62 563  180 4 70

@@ -1,0 +1,10 @@
+cut
+# B2 to B4 (2026-12-15): one long take behind the ship from the desert up through the clouds into space. The camera rides
+# behind and above the pilot (Devil0701 at the helm), turned by his facing; it follows him across into space (it teleports
+# after him) and the camera's shaders go off there by themselves (shaders auto in the standby plan).
+cmd gamemode spectator
+cmd tp @s Devil0701
+cmd say Camera behind the ship. Tell Claude go, then fly.
+follow Devil0701 behind
+key 0   minecraft:overworld 0 8 32  0 13 72
+key 900 minecraft:overworld 0 8 32  0 13 72

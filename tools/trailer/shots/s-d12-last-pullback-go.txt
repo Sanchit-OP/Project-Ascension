@@ -1,0 +1,5 @@
+cut
+# s-d12-last-pullback (2026-12-15): the last pull-back, slow, from straight above: the four worlds small in the dark
+ease
+key 0.00 ascension_worlds:space -310.0 12000.0 15035.0 90.0 89.9 70
+key 14.00 ascension_worlds:space -310.0 25000.0 15035.0 90.0 89.9 70

@@ -1,0 +1,9 @@
+cut
+# C1 on go: hold on the shoulder 1.6 s, then the pull.
+key 0.0 ascension_worlds:moon 26.88 -4.30 24.67 177.8 -23.0 70
+key 1.6 ascension_worlds:moon 26.88 -4.30 24.67 177.8 -23.5 70
+key 3.0 ascension_worlds:moon 26.55 3.00 24.08 177.8 40.0 70
+key 4.0 ascension_worlds:moon 26.32 39.00 23.09 185.8 80.0 70
+key 5.0 ascension_worlds:moon 26.08 144.00 22.30 195.8 89.5 70
+key 5.9 ascension_worlds:moon 25.97 324.00 21.91 205.8 89.9 70
+key 9.0 ascension_worlds:moon 25.97 324.00 21.91 207.8 89.9 70

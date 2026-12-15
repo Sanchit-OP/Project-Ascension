@@ -1,0 +1,9 @@
+cut
+# D11 wide (2026-12-15): the Dragon (summoned, named "Dragon" so watch can find it, holding pattern over 0 0) circling the main island, seen from the island's
+# rim, low; the camera turns to keep it centred. Then d11-dragon-dive: the player's Elytra dive past it, camera on his back.
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 70 66 18
+ready 60
+watch Dragon
+key 0   minecraft:the_end 70 66 18  0 0 70
+key 600 minecraft:the_end 70 66 18  0 0 70

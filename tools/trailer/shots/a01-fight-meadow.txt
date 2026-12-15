@@ -1,0 +1,12 @@
+# Orbit around -758.0 69.0 -1505.0, radius 11.0, 50 degrees in 300 s, watching Devil0701. Written by tools/trailer/orbit_plan.py.
+cmd gamemode spectator
+cmd weather clear
+ready 100
+cmd say Camera in place. Tell Claude go.
+watch Devil0701
+key 0.00 minecraft:overworld -768.63 70.70 -1507.85  0 0 70
+key 60.00 minecraft:overworld -767.97 70.70 -1509.65  0 0 70
+key 120.00 minecraft:overworld -767.01 70.70 -1511.31  0 0 70
+key 180.00 minecraft:overworld -765.78 70.70 -1512.78  0 0 70
+key 240.00 minecraft:overworld -764.31 70.70 -1514.01  0 0 70
+key 300.00 minecraft:overworld -762.65 70.70 -1514.97  0 0 70

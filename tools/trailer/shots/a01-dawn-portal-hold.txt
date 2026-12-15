@@ -1,0 +1,10 @@
+cut
+# A1 (2026-12-15): the opening, with shaders: a slow push at blue dawn up the slope to the ruined portal (-288 640,
+# the frame near -284 124 653, faced from the south), as shot 1 of 2026-12-13 in the same seed. Camera only.
+cmd gamemode spectator
+cmd time set 23750
+cmd weather clear 1000000
+cmd execute in minecraft:overworld run tp @s -283 116.5 639
+ready 300
+key 0   minecraft:overworld -283 116.5 639  4 -12 70
+key 600 minecraft:overworld -283 116.5 639  4 -12 70

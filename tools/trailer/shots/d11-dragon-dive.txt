@@ -1,0 +1,8 @@
+cut
+# D11 dive (2026-12-15): the player on an Elytra diving past the Dragon over the main island, the camera on his back,
+# a little further back than on foot (flying turns are fast).
+cmd gamemode spectator
+cmd tp @s Devil0701
+follow Devil0701 behind
+key 0   minecraft:the_end 0.6 1.6 5.5  0 8 78
+key 600 minecraft:the_end 0.6 1.6 5.5  0 8 78

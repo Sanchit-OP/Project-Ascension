@@ -1,0 +1,51 @@
+# Scout run for the trailer's scripted shots (plans/trailer/shoot-plan.md): no recording. It finds and photographs the
+# places so the keys can be written from measured positions. Run as a camera plan (camera-path.txt) in gallery-world.
+# Read the [gallery] located/bbox/ground lines and the [camera] probe lines in the log; stills land in screenshots/.
+size 1920 1080
+dist 16
+cmd gamemode spectator
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd weather clear
+
+# --- Earth (sitting 5): a ruined portal at dawn; a flat place for the ring
+cmd time set 23300
+locate minecraft:overworld minecraft:ruined_portal
+locate minecraft:overworld minecraft:ancient_city
+cmd ascension worlds gateway
+viewg scout-earth-spawn minecraft:overworld 0 0 3 0 5 150
+
+# --- The Moon (sitting 1): the ring, a ridge with Earth in frame (shot 26), the Archive murals (27)
+cmd time set 6000
+viewg scout-moon-gate-a ascension_worlds:moon -145 45 2 170 -10 150
+viewg scout-moon-gate-b ascension_worlds:moon -150 30 6 170 -18 60
+viewg scout-moon-ridge-n ascension_worlds:moon -160 60 3 180 4 60
+viewg scout-moon-ridge-e ascension_worlds:moon -120 20 3 120 4 60
+bbox ascension_worlds:moon ascension_worlds:lunar_archive -160 -256
+probe -168 -6.5 -240
+locate ascension_worlds:moon ascension_worlds:large_crater
+
+# --- Space (sitting 2): framings for Earth (centre 0 0, radius 384) and the belt (End centre -10945 30070)
+view scout-space-earth-1200 ascension_worlds:space 0 120 1200 180 0 120
+view scout-space-earth-800 ascension_worlds:space 300 60 800 200 0 60
+view scout-space-earth-moon ascension_worlds:space -600 80 900 150 0 60
+view scout-space-belt-1 ascension_worlds:space -9845 90 29470 61 9 70
+view scout-space-belt-2 ascension_worlds:space -10300 60 29200 40 4 70
+
+# --- The Nether (sitting 3): the gate ruin and a lava sea under open sky
+viewg scout-nether-gate minecraft:the_nether -224 -240 6 0 -3 150
+viewg scout-nether-gate-low minecraft:the_nether -230 -260 3 10 2 60
+viewg scout-nether-lava-1 minecraft:the_nether -300 -150 20 90 -20 80
+viewg scout-nether-lava-2 minecraft:the_nether -150 -320 20 300 -20 80
+viewg scout-nether-lava-3 minecraft:the_nether -60 -200 20 270 -20 80
+viewg scout-nether-lava-4 minecraft:the_nether -380 -300 20 90 -20 80
+viewg scout-nether-lava-5 minecraft:the_nether -224 -60 20 180 -20 80
+viewg scout-nether-lava-6 minecraft:the_nether -224 -420 20 0 -20 80
+
+# --- The End (sitting 4): pillars and the Dragon's circuit (she stays dead after a death: use a fresh world)
+viewg scout-end-pillars minecraft:the_end 60 40 4 135 -12 150
+viewg scout-end-arrival minecraft:the_end 224 0 4 270 -6 80
+# Is the Dragon alive in this world? (the answers land in the log as [CHAT] lines)
+cmd execute in minecraft:the_end if entity @e[type=minecraft:ender_dragon] run say SCOUT dragon alive
+cmd execute in minecraft:the_end unless entity @e[type=minecraft:ender_dragon] run say SCOUT dragon absent
+quit

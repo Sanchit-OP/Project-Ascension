@@ -1,0 +1,11 @@
+cut
+# A4 ring on go: the frame swaps to the lit one 1.5 s in, the four gates light one after another, crane up the ring.
+ease
+key 0  minecraft:overworld -300 113.5 572  180 -10 75
+at 1.5 cmd execute in minecraft:overworld run tp @s -300 108 554 180 0
+at 1.5 cmd ascension worlds gateway build active
+at 2.6 cmd ascension worlds gateway light minecraft:overworld
+at 3.4 cmd ascension worlds gateway light ascension_worlds:moon
+at 4.2 cmd ascension worlds gateway light minecraft:the_nether
+at 5.0 cmd ascension worlds gateway light minecraft:the_end
+key 12 minecraft:overworld -300 126.0 566  180 8 75

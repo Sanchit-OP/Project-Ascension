@@ -1,0 +1,16 @@
+{
+  "output": "proof.mp4",
+  "music": "build/trailer/audio/drone.wav",
+  "music_db": -2,
+  "loudness": -14,
+  "thumbnail": {"frame": "build/gallery/02-earth-from-orbit.jpg"},
+  "shots": [
+    {"card": "title", "seconds": 4.0, "zoom": 0.03, "fade_in": 0.8},
+    {"still": "build/gallery/02-earth-from-orbit.jpg", "seconds": 3.6, "zoom": 0.07, "pan": [0.01, 0.0],
+     "caption": {"text": "Climb past the top of the sky", "sub": "Earth, from a ship of your own"},
+     "transition": "fade", "fade": 0.6},
+    {"still": "build/gallery/07-under-the-dust.jpg", "seconds": 3.6, "zoom": 0.06, "pan": [0.0, -0.01],
+     "caption": {"text": "Something is buried under the dust", "sub": "The Moon"},
+     "transition": "fade", "fade": 0.6, "fade_out": 0.8}
+  ]
+}

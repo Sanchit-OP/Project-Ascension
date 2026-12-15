@@ -1,0 +1,15 @@
+cut
+# A4 ring (2026-12-15): s05's sequence again with shaders. Earth's ring stands lit at -300 108 554 (facing south) from
+# 2026-12-13; it is unlit and swapped for the dark frame here ("gateway build" builds where the camera stands).
+cmd gamemode spectator
+cmd time set 13200
+cmd ascension worlds gateway unlight minecraft:overworld
+cmd ascension worlds gateway unlight ascension_worlds:moon
+cmd ascension worlds gateway unlight minecraft:the_nether
+cmd ascension worlds gateway unlight minecraft:the_end
+cmd execute in minecraft:overworld run tp @s -300 108 554 180 0
+cmd ascension worlds gateway build
+cmd execute in minecraft:overworld run tp @s -300 113.5 572
+ready 100
+key 0   minecraft:overworld -300 113.5 572  180 -10 75
+key 600 minecraft:overworld -300 113.5 572  180 -10 75

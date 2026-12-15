@@ -1,0 +1,5 @@
+cut
+# A4 mark on go: a slow walk-in toward the gate, 8 s.
+ease
+key 0  minecraft:overworld -300 109.62 563  180 4 70
+key 8  minecraft:overworld -300 109.62 559.5  180 2 70
