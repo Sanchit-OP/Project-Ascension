@@ -61,4 +61,4 @@ forgets it.
 | [0032](0032-oil-and-the-first-ship-without-the-nether.md) | Oil and the first ship do not need the Nether: the book gives three Blaze Burners, tin is an Earth recipe, quartz is Create's own | Accepted |
 | [0033](0033-the-quest-book-is-nine-projects.md) | The quest book is nine projects (Dr. Stone's roadmaps), each a blueprint sheet; six finales pay one skill point, taken from six discoveries so the total stays 41 | Accepted |
 | [0034](0034-the-soundtrack-is-its-own-module.md) | The soundtrack is its own client-only module, `ascension-soundtrack`; when music plays is a client resource, chosen through `SelectMusicEvent`, never by overwriting vanilla | Accepted |
-| [0035](0035-a-crossing-waits-for-the-far-side.md) | A ship's crossing waits until the chunks it needs on the far side are ticking, and a ship crosses no faster than 64 blocks a second | Accepted |
+| [0035](0035-a-crossing-waits-for-the-far-side.md) | A ship's crossing waits until the chunks it needs on the far side are ticking, the ship crosses before its crew, and no faster than 32 blocks a second | Accepted |

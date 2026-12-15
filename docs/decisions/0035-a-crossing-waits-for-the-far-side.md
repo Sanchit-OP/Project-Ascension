@@ -1,4 +1,4 @@
-# ADR-0035: A ship's crossing waits for the far side, and a ship crosses no faster than 64 blocks a second
+# ADR-0035: A ship's crossing waits for the far side, the ship crosses before its crew, and no faster than 32 blocks a second
 
 - **Status:** Accepted
 - **Date:** 2026-12-15
@@ -35,7 +35,8 @@ and teleported the crew after it. Read from Sable's jar and then reproduced on a
    ship is carried exactly as before. The tickets are asked for again at the crossing and live 30 seconds
    more, until the crew's own tickets have taken over. A ship that stops qualifying while it waits (it came
    back under the line) is dropped from the list.
-2. **A ship crosses at most 64 blocks a second** (`ShipTransfer.MAX_ARRIVAL_SPEED`): the saved velocity is
+2. **A ship crosses at most 32 blocks a second** (`ShipTransfer.MAX_ARRIVAL_SPEED`; 64 on the first day, lowered the same day at
+   Sanchit's word: "we can reduce the speed more than 64"): the saved velocity is
    scaled down in the saved data, keeping its direction, before the ship is loaded on the far side. Its
    engines take it back up. The number is a constant, not a config, until a play test says otherwise.
 3. **State is plain** (ADR-0007): a ship id, two dimension keys, numbers and a start tick for each waiting
@@ -48,7 +49,14 @@ and teleported the crew after it. Read from Sable's jar and then reproduced on a
    any level, so a ship that is only parked is never put in twice. Engines are not turned off on arrival:
    every ship mod owns its own, there is no one place to do it, and the speed cap and the readied chunks
    are what the arrival needed.
-5. `/ascension sable cross ship <ship> <dimension> <x y z>` is the real crossing on demand; `carry` stays the
+5. **The ship crosses first and its crew after** (`CrewFollow`, 2026-12-15, Sanchit: "first get the ship loaded and
+   then and only then the player; it can look a little janky, but the error rate will be reduced"). The ship is
+   moved alone (`ShipTransfer.moveShip`); its crew stay where they stood, held up by a short slow falling, and each
+   one's spot is saved in the ship's own frame. Once the ship has been seen in the new level ten ticks in a row
+   (half a second) each is placed on the deck by the ship's pose *then*, not where it was (a ship at 32 blocks a
+   second has moved 16 blocks in that half second). If the ship never holds, the crew follows anyway after
+   three seconds: the old sky is no place to be left. The raw `carry` still moves everyone in one tick.
+6. `/ascension sable cross ship <ship> <dimension> <x y z>` is the real crossing on demand; `carry` stays the
    raw, unprepared move, which is how the old failure is shown.
 
 ## Proved
@@ -58,7 +66,7 @@ On a dedicated server (throwaway world, no player), 2026-12-15:
 | Case | Old move (`carry`) | New (`cross`) |
 |---|---|---|
 | 48x48 ship, 9,216 blocks, chest + item frame, to space with nothing loaded | gone at once | 18 ticks wait, 64 chunks ticking, crossed, mass 3456.5 unchanged, item frame there, loaded for the 30 s the tickets live |
-| ship climbing at 173 blocks a second | | "slowed from 173 to 64", crossed after 6 ticks, loaded |
+| ship climbing at 173 blocks a second (cap 64 at the time) | | "slowed from 173 to 64", crossed after 6 ticks, loaded |
 | the way back: ship in space over the Moon | | descended by itself, 25 ticks wait, 36 chunks ticking, landed intact on the Moon |
 | the ledger | | the crossed 48x48 ship listed, removed in space on purpose, `restore` put it back in the Overworld with the same mass and its item frame; a second `restore` refused (slot in use); an unknown id said so |
 
@@ -69,7 +77,7 @@ a ship parks again once the tickets end (30 seconds), which is Sable's ordinary 
 
 - A crossing now takes from a fraction of a second (space is void) to several seconds (terrain to generate under
   a landing ship). The crew is told on the action bar after two seconds.
-- A ship is slowed at the line. Ships built for more than 64 blocks a second still reach space; they come out
+- A ship is slowed at the line. Ships built for more than 32 blocks a second still reach space; they come out
   slower and speed up again.
 - The ship keeps moving while it waits, so what it does in those seconds (an upward velocity, say) it carries
   across. A ship that left Earth going straight up arrives in space still going up, and drag slows it.

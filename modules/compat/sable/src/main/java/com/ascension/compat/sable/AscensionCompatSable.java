@@ -1,5 +1,6 @@
 package com.ascension.compat.sable;
 
+import com.ascension.compat.sable.internal.CrossingChecks;
 import com.ascension.compat.sable.internal.SableCommands;
 import com.ascension.compat.sable.internal.ShipAir;
 import com.ascension.compat.sable.internal.ShipVoyages;
@@ -35,6 +36,7 @@ public final class AscensionCompatSable {
         SableCommands.register();
         // Dormant unless its trigger file is in the game directory.
         ShipChecks.register(NeoForge.EVENT_BUS);
+        CrossingChecks.register(NeoForge.EVENT_BUS);
         LOGGER.info("Ascension Compat: Sable loaded");
     }
 }

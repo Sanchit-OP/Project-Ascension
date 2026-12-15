@@ -16,12 +16,16 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -70,8 +74,9 @@ public final class ShipTransfer {
      * leaves the chunks that were readied for it within seconds, and the crew's own chunks need
      * longer than that over ground that has never been generated; slower, they keep up. A ship
      * going faster is slowed to this at the crossing and speeds up again under its own power.
+     * 64 at first; 32 from 2026-12-15 (Sanchit: "we can reduce the speed more than 64").
      */
-    static final double MAX_ARRIVAL_SPEED = 64.0;
+    static final double MAX_ARRIVAL_SPEED = 32.0;
 
     /** How many seconds of its flight the readied area runs ahead of the ship. */
     private static final double LOOKAHEAD_SECONDS = 2.0;
@@ -90,6 +95,14 @@ public final class ShipTransfer {
      * players aboard. Gathered once, for one crossing, and never kept.
      */
     record Boarding(ServerSubLevel ship, List<ServerSubLevel> parts, List<ServerPlayer> crew) {
+    }
+
+    /**
+     * A player who comes after a ship that has already crossed: who, which part of the ship they
+     * stood on, where they stood in that part's own frame (so they land on the deck of a ship that
+     * has moved on in the meantime), and the plain shifted spot to use if the part is not found.
+     */
+    record Follower(UUID player, UUID part, Vec3 local, Vec3 fallback) {
     }
 
     /** Gathers {@code ship}, its attached parts and its crew. */
@@ -155,11 +168,27 @@ public final class ShipTransfer {
      * with the ship's origin at {@code destination}. Returns null on success, or why not.
      *
      * <p>This is the raw move and does not wait for anything: into chunks that are not ticking, Sable
-     * parks the ship at once. A crossing goes through {@link ShipCrossings}, which readies the far
-     * side first (ADR-0035).
+     * parks the ship at once, and the crew is brought in the same tick. A crossing goes through
+     * {@link ShipCrossings}, which readies the far side first, moves the ship alone and brings the
+     * crew once the ship has held (ADR-0035).
      */
     @Nullable
     static Component carry(Boarding boarding, ServerLevel target, Vec3 destination) {
+        List<Follower> followers = new ArrayList<>();
+        Component refusal = moveShip(boarding, target, destination, followers);
+        if (refusal == null) {
+            bringCrew(target.getServer(), target.dimension(), followers);
+        }
+        return refusal;
+    }
+
+    /**
+     * Moves the ship, everything attached to it and the entities inside it, but not the players:
+     * they are left where they stood and described in {@code followers}, for {@link #bringCrew}.
+     * Returns null on success, or why not; on a refusal nothing has moved.
+     */
+    @Nullable
+    static Component moveShip(Boarding boarding, ServerLevel target, Vec3 destination, List<Follower> followers) {
         ServerLevel source = boarding.ship().getLevel();
         ServerSubLevelContainer sourceShips = SubLevelContainer.getContainer(source);
         ServerSubLevelContainer targetShips = SubLevelContainer.getContainer(target);
@@ -189,6 +218,13 @@ public final class ShipTransfer {
             moved.add(there);
         }
 
+        // Where each player stands on the ship, in the ship's own frame, taken before it leaves.
+        for (ServerPlayer member : boarding.crew()) {
+            ServerSubLevel under = boarding.parts().stream()
+                    .filter(part -> aboard(part.boundingBox(), member.position())).findFirst().orElse(boarding.ship());
+            followers.add(new Follower(member.getUUID(), under.getUniqueId(),
+                    under.logicalPose().transformPositionInverse(member.position()), member.position().add(offset)));
+        }
         boarding.crew().forEach(Entity::stopRiding);
         List<CompoundTag> cargo = takeEntities(source, boarding.parts());
         // A copy on disk before anything is taken out of the source level: if the crossing goes wrong
@@ -202,17 +238,40 @@ public final class ShipTransfer {
             ServerSubLevel part = SubLevelSerializer.fullyLoad(target, data);
             if (part == null) {
                 putBack(source, saved, cargo, targetShips, loaded);
+                followers.clear();
                 return Component.literal("Sable could not load this ship in " + target.dimension().location()
                         + ", so it stayed where it was; see the server log.");
             }
             loaded.add(part);
         }
         addEntities(target, cargo);
-        for (ServerPlayer member : boarding.crew()) {
-            Vec3 there = member.position().add(offset);
-            member.teleportTo(target, there.x, there.y, there.z, member.getYRot(), member.getXRot());
-        }
         return null;
+    }
+
+    /**
+     * Brings players to a ship that has crossed, each onto the spot of the ship they stood on, found
+     * from the ship's pose now (it may have moved since) and not from where they were. A player who
+     * has left the server is skipped. Their fall is forgotten, so waiting in the open air costs nothing.
+     */
+    static void bringCrew(MinecraftServer server, ResourceKey<Level> targetKey, List<Follower> followers) {
+        ServerLevel target = server.getLevel(targetKey);
+        if (target == null) {
+            return;
+        }
+        ServerSubLevelContainer ships = SubLevelContainer.getContainer(target);
+        for (Follower follower : followers) {
+            ServerPlayer member = server.getPlayerList().getPlayer(follower.player());
+            if (member == null || !member.isAlive()) {
+                continue;
+            }
+            Vec3 there = follower.fallback();
+            if (ships != null && ships.getSubLevel(follower.part()) instanceof ServerSubLevel part) {
+                there = part.logicalPose().transformPosition(follower.local());
+            }
+            member.teleportTo(target, there.x, there.y, there.z, member.getYRot(), member.getXRot());
+            member.fallDistance = 0.0F;
+            member.removeEffect(MobEffects.SLOW_FALLING);
+        }
     }
 
     /**

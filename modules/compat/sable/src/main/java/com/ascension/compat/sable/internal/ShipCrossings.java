@@ -5,6 +5,7 @@ import com.ascension.worlds.api.SpaceTravel;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,7 +17,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -39,8 +43,15 @@ import org.slf4j.LoggerFactory;
  * once they are all ticking. The tickets are kept alive a while after it arrives, until the crew's
  * own chunk tickets there have taken over.
  *
+ * <p><strong>Ship first, crew after</strong> (Sanchit, 2026-12-15). The ship crosses alone. Its
+ * crew stay where they stood, a moment, with slow falling so nobody drops, until the ship has been
+ * seen standing in the new level for half a second ({@link CrewFollow}); then each is placed on the
+ * deck as it is by then. If the ship never holds, they follow anyway after three seconds, since the
+ * old sky is no place to be left in. It can look a little slow; it errs less.
+ *
  * <p><strong>State kept</strong> is plain: a ship id, two dimension keys, numbers and a start tick
- * for each ship waiting, dropped the moment the ship crosses, no longer qualifies or is gone, and
+ * for each ship waiting, and player ids with positions for each crew that is still to follow,
+ * dropped the moment the ship crosses and the crew arrives, the ship no longer qualifies or is gone, and
  * emptied when the server stops (ADR-0007). The tickets expire on their own.
  */
 public final class ShipCrossings {
@@ -81,6 +92,24 @@ public final class ShipCrossings {
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
+    /** A ship that has crossed and whose crew has not yet followed it. Mutable only in how long it has been seen. */
+    private static final class Following {
+        final UUID ship;
+        final ResourceKey<Level> target;
+        final List<ShipTransfer.Follower> crew;
+        final long since;
+        int seen;
+
+        Following(UUID ship, ResourceKey<Level> target, List<ShipTransfer.Follower> crew, long since) {
+            this.ship = ship;
+            this.target = target;
+            this.crew = crew;
+            this.since = since;
+        }
+    }
+
+    private static final Map<UUID, Following> FOLLOWING = new HashMap<>();
+
     /** Ships whose refused crossing is already in the log, so one stuck ship logs once. */
     private static final Set<UUID> LOGGED_REFUSALS = new HashSet<>();
 
@@ -91,12 +120,13 @@ public final class ShipCrossings {
         NeoForge.EVENT_BUS.addListener(ShipCrossings::onServerTick);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             PENDING.clear();
+            FOLLOWING.clear();
             LOGGED_REFUSALS.clear();
         });
     }
 
     static boolean isPending(UUID ship) {
-        return PENDING.containsKey(ship);
+        return PENDING.containsKey(ship) || FOLLOWING.containsKey(ship);
     }
 
     /**
@@ -121,6 +151,9 @@ public final class ShipCrossings {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        if (!FOLLOWING.isEmpty()) {
+            followCrews(server);
+        }
         if (PENDING.isEmpty() || server.getTickCount() % CHECK_INTERVAL_TICKS != 0) {
             return;
         }
@@ -166,19 +199,55 @@ public final class ShipCrossings {
             // Remembered as they leave, so the ship that brings them back comes down over this spot.
             boarding.crew().forEach(SpaceTravel::noteDeparture);
         }
-        Component refusal = ShipTransfer.carry(boarding, target, pending.destination());
+        List<ShipTransfer.Follower> crew = new ArrayList<>();
+        Component refusal = ShipTransfer.moveShip(boarding, target, pending.destination(), crew);
         // Asked for again so the chunks outlive the move by their full lifespan, not what was left.
         hold(target, pending.area());
         UUID id = ship.getUniqueId();
         if (refusal == null) {
             LOGGED_REFUSALS.remove(id);
-            LOGGER.info("Ship {} crossed into {} after waiting {} ticks ({} chunks ready)", id,
-                    pending.target().location(), waited, pending.area().chunkCount());
+            LOGGER.info("Ship {} crossed into {} after waiting {} ticks ({} chunks ready); {} crew follow", id,
+                    pending.target().location(), waited, pending.area().chunkCount(), crew.size());
+            if (!crew.isEmpty()) {
+                Component notice = Component.literal("The ship is across. You follow in a moment.");
+                for (ServerPlayer member : boarding.crew()) {
+                    // Slow falling holds them up in the open air until they are brought; it ends with the wait.
+                    member.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, CrewFollow.GIVE_UP_TICKS + 20, 0, false, false));
+                    member.displayClientMessage(notice, true);
+                }
+                FOLLOWING.put(id, new Following(id, pending.target(), crew, server.getTickCount()));
+            }
             return;
         }
         boarding.crew().forEach(member -> member.displayClientMessage(refusal, true));
         if (LOGGED_REFUSALS.add(id)) {
             LOGGER.warn("Ship {} cannot cross out of {}: {}", id, pending.source().location(), refusal.getString());
+        }
+    }
+
+    /** Brings each crew whose ship has held in the new level, or has been waited for long enough. */
+    private static void followCrews(MinecraftServer server) {
+        for (Following following : List.copyOf(FOLLOWING.values())) {
+            ServerLevel target = server.getLevel(following.target);
+            if (target == null) {
+                FOLLOWING.remove(following.ship);
+                continue;
+            }
+            following.seen = CrewFollow.seen(following.seen, shipIn(target, following.ship) != null);
+            long waited = server.getTickCount() - following.since;
+            CrewFollow.Verdict verdict = CrewFollow.decide(following.seen, (int) waited);
+            if (verdict == CrewFollow.Verdict.WAIT) {
+                continue;
+            }
+            FOLLOWING.remove(following.ship);
+            ShipTransfer.bringCrew(server, following.target, following.crew);
+            if (verdict == CrewFollow.Verdict.BRING) {
+                LOGGER.info("The crew of ship {} followed it into {} after {} ticks", following.ship,
+                        following.target.location(), waited);
+            } else {
+                LOGGER.warn("Ship {} was not seen holding in {} after {} ticks; its crew followed anyway", following.ship,
+                        following.target.location(), waited);
+            }
         }
     }
 

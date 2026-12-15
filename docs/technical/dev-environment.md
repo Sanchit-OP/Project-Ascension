@@ -486,6 +486,16 @@ Items that are otherwise behind a boss or a Warden:
 
 The gateway key needs that component: a key without it opens nothing (`GatewayRules.keyOpens`).
 
+### The crossing check with a crew (stand-in player)
+
+`CrossingChecks` (in `ascension-compat-sable`) is dormant unless a file named `crossing-checks.txt` sits in the server's game directory
+(`run/server/`; it deletes the file when it starts). On a **throwaway world** (set `level-name` in `run/server/server.properties`; it leaves a
+ledger file and a player file) it builds a 40 by 40 platform, assembles it into a ship, puts a stand-in player on its deck, sends the ship
+into space over the Moon, lets `ShipVoyages` take it down to the Moon by itself, and prints `PASS` / `FAIL` lines tagged
+`[crossing-checks]`: the ship is across before its crew moves, the crew comes at least half a second later and comes out on the deck, at
+both crossings, and nothing is left behind. Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
+real `ServerPlayer` on a connection with nobody on the end, so what a real client does with the arrival is not covered).
+
 ### Checking ship travel without a client
 
 How the airship road (ADR-0015) was checked on 2026-10-11, over RCON on a throwaway world:
