@@ -468,6 +468,10 @@ losing to a higher band looks exactly like a provider that does not work.
                                                 and all, with its centre at that point
 /ascension sable carry ship <ship> <dim> <xyz>  (op) the same for a ship named by a Sable selector
                                                 (@l latest made, @n nearest, @e all); works on RCON
+/ascension sable cross ship <ship> <dim> <xyz>  (op) a real crossing: readies the chunks there, waits,
+                                                then carries (ADR-0035); `carry` is the raw move
+/ascension sable ledger                         (op) ships whose crossing left a saved copy
+/ascension sable restore <ship id>              (op) put a kept ship back where it left
 ```
 
 The lore text itself lives in `tools/archive-lore.py`; run it after editing to regenerate the

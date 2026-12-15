@@ -191,6 +191,9 @@ public final class ShipTransfer {
 
         boarding.crew().forEach(Entity::stopRiding);
         List<CompoundTag> cargo = takeEntities(source, boarding.parts());
+        // A copy on disk before anything is taken out of the source level: if the crossing goes wrong
+        // an operator can put the ship back (ShipLedger).
+        ShipLedger.keep(source.getServer(), boarding.ship().getUniqueId(), source.dimension(), target.dimension(), saved, cargo);
         target.getChunkAt(BlockPos.containing(destination));
         boarding.parts().forEach(part -> sourceShips.removeSubLevel(part, SubLevelRemovalReason.REMOVED));
 
@@ -236,7 +239,7 @@ public final class ShipTransfer {
     }
 
     /** Adds saved entities back at the place inside the ship they were saved from. */
-    private static void addEntities(ServerLevel level, List<CompoundTag> cargo) {
+    static void addEntities(ServerLevel level, List<CompoundTag> cargo) {
         for (CompoundTag tag : cargo) {
             Entity entity = EntityType.loadEntityRecursive(tag, level, loaded -> loaded);
             if (entity == null || !level.tryAddFreshEntityWithPassengers(entity)) {

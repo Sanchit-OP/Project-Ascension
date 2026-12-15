@@ -7,10 +7,13 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -43,12 +46,38 @@ public final class SableCommands {
                                                 .then(Commands.argument("dimension", DimensionArgument.dimension())
                                                         .then(Commands.argument("destination", Vec3Argument.vec3())
                                                                 .executes(context -> carry(context, true)))))))
+                        .then(Commands.literal("ledger").executes(SableCommands::ledger))
+                        .then(Commands.literal("restore")
+                                .then(Commands.argument("ship", UuidArgument.uuid()).executes(SableCommands::restore)))
                         .then(Commands.literal("cross")
                                 .then(Commands.literal("ship")
                                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                                 .then(Commands.argument("dimension", DimensionArgument.dimension())
                                                         .then(Commands.argument("destination", Vec3Argument.vec3())
                                                                 .executes(SableCommands::cross))))))));
+    }
+
+    /** {@code ledger}: the ships whose crossing left a copy ({@link ShipLedger}). */
+    private static int ledger(CommandContext<CommandSourceStack> context) {
+        List<String> lines = ShipLedger.list(context.getSource().getServer());
+        if (lines.isEmpty()) {
+            context.getSource().sendSuccess(() -> Component.literal("No ship has crossed since this world was made."), false);
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.literal(lines.size() + " kept ship(s), newest first:\n" + String.join("\n", lines)), false);
+        return lines.size();
+    }
+
+    /** {@code restore <ship id>}: puts a kept ship back into the world it left, where it left. */
+    private static int restore(CommandContext<CommandSourceStack> context) {
+        UUID ship = UuidArgument.getUuid(context, "ship");
+        Component failure = ShipLedger.restore(context.getSource().getServer(), ship);
+        if (failure != null) {
+            context.getSource().sendFailure(failure);
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.literal("Put ship " + ship + " back where it left."), true);
+        return 1;
     }
 
     /**

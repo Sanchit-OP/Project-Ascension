@@ -7,6 +7,7 @@
   it is loaded and ticking, and alpha.3 carried a ship across with one chunk ready on the far side: a ship longer than a chunk, or quick enough to leave that chunk, was put away by Sable
   at once and its crew was left standing on nothing. A ship over the line now waits, for a few seconds at most (the action bar says "Preparing the crossing"), while the chunks it will
   need on the other side are made ready, then crosses, and those chunks stay loaded for thirty seconds after it arrives.
+- **Every crossing leaves a copy of the ship on disk**, for an operator: `/ascension sable ledger` lists the ships kept and `/ascension sable restore <ship id>` puts one back where it left.
 - **A ship is slowed to 64 blocks a second as it crosses** (the crew's own chunks cannot keep up with more over ground never generated); its engines take it back up to speed on the far side.
 
 ## 0.1.0-alpha.3 (2026-10-25)

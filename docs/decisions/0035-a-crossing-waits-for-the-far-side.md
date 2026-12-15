@@ -40,7 +40,15 @@ and teleported the crew after it. Read from Sable's jar and then reproduced on a
    engines take it back up. The number is a constant, not a config, until a play test says otherwise.
 3. **State is plain** (ADR-0007): a ship id, two dimension keys, numbers and a start tick for each waiting
    ship, emptied when the server stops. The tickets expire on their own, so nothing needs tearing down.
-4. `/ascension sable cross ship <ship> <dimension> <x y z>` is the real crossing on demand; `carry` stays the
+4. **A copy of every crossing is kept on disk** (`ShipLedger`, 2026-12-15, Sanchit's "a ship registry"):
+   before a ship is taken out of its level, its saved parts and the entities inside it are written to
+   `<world>/ascension/ship-ledger/<ship id>.nbt` (compressed, on the IO pool, one file a ship, the 20 newest
+   kept). `/ascension sable ledger` lists them and `/ascension sable restore <ship id>` puts one back into
+   the level it left, where it left, with its entities; it refuses when the ship's storage slot is in use in
+   any level, so a ship that is only parked is never put in twice. Engines are not turned off on arrival:
+   every ship mod owns its own, there is no one place to do it, and the speed cap and the readied chunks
+   are what the arrival needed.
+5. `/ascension sable cross ship <ship> <dimension> <x y z>` is the real crossing on demand; `carry` stays the
    raw, unprepared move, which is how the old failure is shown.
 
 ## Proved
@@ -52,6 +60,7 @@ On a dedicated server (throwaway world, no player), 2026-12-15:
 | 48x48 ship, 9,216 blocks, chest + item frame, to space with nothing loaded | gone at once | 18 ticks wait, 64 chunks ticking, crossed, mass 3456.5 unchanged, item frame there, loaded for the 30 s the tickets live |
 | ship climbing at 173 blocks a second | | "slowed from 173 to 64", crossed after 6 ticks, loaded |
 | the way back: ship in space over the Moon | | descended by itself, 25 ticks wait, 36 chunks ticking, landed intact on the Moon |
+| the ledger | | the crossed 48x48 ship listed, removed in space on purpose, `restore` put it back in the Overworld with the same mass and its item frame; a second `restore` refused (slot in use); an unknown id said so |
 
 Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client. With nobody near it
 a ship parks again once the tickets end (30 seconds), which is Sable's ordinary behaviour for an unattended ship.
