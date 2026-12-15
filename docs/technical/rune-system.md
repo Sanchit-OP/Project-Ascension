@@ -438,7 +438,7 @@ Bulwark (R4–R6) follow, and each path's runes then appear in a screen that alr
 #### 4.3a Cloudstep: the jump is the client's, the score is the server's
 
 A player's movement belongs to the client, so a jump the server tried to give would arrive a ping late and then land twice. `client/CloudstepInput`
-watches the jump key on each client tick: a *fresh press* while airborne, with Cloudstep on the page (`ClientRunePageCache`), the airtime's extra jump
+watches the jump key on each client tick: a *fresh press* while airborne (`CloudstepPress`: **the press that leaves the ground is the ground jump and never counts**, because the client's end-of-tick hook runs after the player has already moved, so a ground jump looks like a fresh press in the air; the first build spent the extra jump on it, 2026-12-15), with Cloudstep on the page (`ClientRunePageCache`), the airtime's extra jump
 unspent and no guard objecting, gives the player the same upward push a ground jump gives, at once, and sends one empty `DoubleJumpPayload` (at most one per
 airtime, so it is never a per-tick packet). `CloudstepEffects.jump` on the server checks the rune, that the player is airborne and not in water, on a
 ladder or riding, that the jump is unspent, and the guards, then spends it (`CloudstepState`) and puffs a cloud. Touching the ground (or water, a ladder,

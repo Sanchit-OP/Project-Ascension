@@ -19,12 +19,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * make the jump lag by the connection's delay and then land twice. Once per airtime; touching the ground, water, a ladder, a
  * vehicle or flight gives it back.
  *
- * <p>Plain flags, no player or level held (ADR-0007). Does nothing on a tick when the player is on the ground or has not pressed.
+ * <p>When a press counts is {@link CloudstepPress}'s: the press that leaves the ground is the ground jump and never the extra one
+ * (the first version spent the extra jump on it). Plain flags, no player or level held (ADR-0007). Does nothing on a tick when the
+ * player is on the ground or has not pressed.
  */
 public final class CloudstepInput {
 
-    private static boolean wasJumping;
-    private static boolean spent;
+    private static final CloudstepPress PRESS = new CloudstepPress();
 
     private CloudstepInput() {
     }
@@ -37,27 +38,20 @@ public final class CloudstepInput {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if (player == null) {
-            wasJumping = false;
-            spent = false;
+            PRESS.reset();
             return;
         }
 
-        boolean jumping = player.input.jumping;
-        boolean pressed = jumping && !wasJumping;
-        wasJumping = jumping;
-
-        if (player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isPassenger()
-                || player.getAbilities().flying || player.isFallFlying() || player.isSpectator()) {
-            spent = false;
+        boolean grounded = player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isPassenger()
+                || player.getAbilities().flying || player.isFallFlying() || player.isSpectator();
+        if (!PRESS.tick(player.input.jumping, grounded)) {
             return;
         }
-        if (!pressed || spent || client.screen != null
-                || !ClientRunePageCache.page().runes().contains(CloudstepEffects.ID)
-                || DoubleJumpGuards.blocked(player)) {
+        if (client.screen != null || !ClientRunePageCache.page().runes().contains(CloudstepEffects.ID) || DoubleJumpGuards.blocked(player)) {
             return;
         }
 
-        spent = true;
+        PRESS.spend();
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, 0.42 + player.getJumpBoostPower(), motion.z);
         PacketDistributor.sendToServer(new DoubleJumpPayload());
