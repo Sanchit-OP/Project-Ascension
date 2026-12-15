@@ -35,10 +35,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *       plays and is still playing three seconds later (a file that fails to decode stops at once).</li>
  *   <li>Opens the world {@code soundtrack-test} (a copy of {@code runes-test}), creative, Normal difficulty.</li>
  *   <li>Earth by day, our turn: chooses First Light, and it plays. Vanilla's turn: vanilla's choice stands.
- *       Earth at night: vanilla's choice is kept (no night track yet).</li>
+ *       Earth at night: vanilla's turn keeps vanilla's choice, our turn chooses Lantern.</li>
  *   <li>A Warden summoned four blocks away, on vanilla's turn: its music (ours only) starts at once; killed,
  *       the music stops.</li>
- *   <li>Space, on vanilla's turn: Between Worlds (ours only) starts by itself, within the rule's delay.</li>
+ *   <li>Space, on vanilla's turn: a space track (ours only) starts by itself, within the rule's delay.</li>
+ *   <li>The Moon, on vanilla's turn: a Moon track (ours only) cuts the space track and plays.</li>
+ *   <li>The Nether, our turn: chooses Under the Rot, and it plays. Vanilla's turn: vanilla's choice stands.</li>
  *   <li>The dragon fight: our turn swaps in ours, vanilla's turn keeps vanilla's. A summoned dragon has no fight
  *       and no boss bar, so this one is a selection check, not a real fight.</li>
  * </ol>
@@ -95,8 +97,12 @@ public final class SoundtrackChecks {
             case "dragon" -> rules.dragonFight().orElseThrow().music();
             case "warden" -> rules.warden().orElseThrow().music().music();
             case "earth" -> rules.dimensions().get(ResourceLocation.withDefaultNamespace("overworld")).day().orElseThrow().music();
+            case "night" -> rules.dimensions().get(ResourceLocation.withDefaultNamespace("overworld")).night().orElseThrow().music();
             case "space" -> rules.dimensions().get(ResourceLocation.fromNamespaceAndPath("ascension_worlds", "space"))
                     .any().orElseThrow().music();
+            case "moon" -> rules.dimensions().get(ResourceLocation.fromNamespaceAndPath("ascension_worlds", "moon"))
+                    .any().orElseThrow().music();
+            case "nether" -> rules.dimensions().get(ResourceLocation.withDefaultNamespace("the_nether")).any().orElseThrow().music();
             default -> throw new IllegalArgumentException(which);
         };
     }
@@ -126,10 +132,18 @@ public final class SoundtrackChecks {
         add("Earth by day, vanilla's turn: vanilla's choice stands", () -> MusicSelector.fixRollForChecks(0.9),
                 () -> MusicSelector.lastDecision().equals("vanilla"), 60);
 
-        // Night has no track of ours yet, so vanilla keeps its choice.
-        add("Earth at night keeps vanilla's choice", () -> command("time set 18000"),
+        // Night: Lantern on our turn, vanilla's choice on vanilla's.
+        add("Earth at night, vanilla's turn: vanilla's choice stands", () -> command("time set 18000"),
                 () -> MusicSelector.lastDecision().equals("vanilla"), 60);
-        add(null, () -> command("time set 1000"), () -> false, 20);
+        add("Earth at night, our turn: chooses Lantern (decision: overworld night)", () -> MusicSelector.fixRollForChecks(0.0),
+                () -> MusicSelector.lastDecision().equals("minecraft:overworld night"), 60);
+        add("Earth at night: Lantern starts", () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.getMusicManager().stopPlaying();
+            mc.getMusicManager().startPlaying(MusicSelector.select(mc.getSituationalMusic(), null));
+        }, () -> playing("night"), 100);
+        stillPlaying("Earth at night: Lantern is still playing 3 s later", "night");
+        add(null, () -> { MusicSelector.fixRollForChecks(0.9); command("time set 1000"); }, () -> false, 20);
 
         // The Warden, on vanilla's turn: its music is ours only (share 1).
         add("A Warden nearby starts its music at once, even on vanilla's turn", () -> command("summon minecraft:warden ~4 ~ ~"),
@@ -139,9 +153,29 @@ public final class SoundtrackChecks {
                 () -> !playing("warden") && !MusicSelector.lastDecision().equals("warden"), 100);
 
         // Space.
-        add("Space: Between Worlds starts, even on vanilla's turn (share 1)",
+        add("Space: a space track starts, even on vanilla's turn (share 1)",
                 () -> command("execute in ascension_worlds:space run tp @s 0 200 0"), () -> playing("space"), 1400);
-        stillPlaying("Space: Between Worlds is still playing 3 s later", "space");
+        stillPlaying("Space: the space track is still playing 3 s later", "space");
+
+        // The Moon, still on vanilla's turn: ours only, and it cuts the space track on arrival.
+        add("The Moon: a Moon track replaces the space track, even on vanilla's turn (share 1)",
+                () -> command("execute in ascension_worlds:moon run tp @s 0 200 0"),
+                () -> playing("moon") && !playing("space"), 400);
+        stillPlaying("The Moon: the Moon track is still playing 3 s later", "moon");
+
+        // The Nether: half ours. Vanilla's turn first, then ours.
+        add("The Nether, vanilla's turn: vanilla's choice stands",
+                () -> command("execute in minecraft:the_nether run tp @s 0 200 0"),
+                () -> MusicSelector.lastDecision().equals("vanilla"), 200);
+        add("The Nether, our turn: chooses Under the Rot (decision: the_nether any)", () -> MusicSelector.fixRollForChecks(0.0),
+                () -> MusicSelector.lastDecision().equals("minecraft:the_nether any"), 60);
+        add("The Nether: Under the Rot starts", () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.getMusicManager().stopPlaying();
+            mc.getMusicManager().startPlaying(MusicSelector.select(mc.getSituationalMusic(), null));
+        }, () -> playing("nether"), 100);
+        stillPlaying("The Nether: Under the Rot is still playing 3 s later", "nether");
+        add(null, () -> MusicSelector.fixRollForChecks(0.9), () -> false, 1);
 
         // The dragon fight, as a selection.
         add("The dragon fight on vanilla's turn keeps vanilla's dragon music", () -> { }, () -> {
@@ -200,10 +234,10 @@ public final class SoundtrackChecks {
     private static void checkMenu() {
         Minecraft mc = Minecraft.getInstance();
         Rules rules = rules();
-        record("The rules loaded (menu, dragon, warden, 2 dimensions)",
+        record("The rules loaded (menu, dragon, warden, 4 dimensions)",
                 rules.menu().isPresent() && rules.dragonFight().isPresent() && rules.warden().isPresent()
-                        && rules.dimensions().size() == 2);
-        for (String which : new String[] {"menu", "earth", "space", "warden", "dragon"}) {
+                        && rules.dimensions().size() == 4);
+        for (String which : new String[] {"menu", "earth", "night", "space", "moon", "nether", "warden", "dragon"}) {
             ResourceLocation event = music(which).getEvent().value().getLocation();
             var sounds = mc.getSoundManager().getSoundEvent(event);
             boolean found = sounds != null;

@@ -36,8 +36,10 @@ when a ring wakes, at Earthrise, and at the end. Section 4.1 says how to keep it
 4. **Keep the record.** For every track you keep, note the Suno song link, the date, the plan you were on, and the
    prompt. A short table at the end of this file is enough (section 8). That is our proof of where it came from.
 5. **Export WAV**, not MP3, if your plan allows it. I convert to the game's format (section 6).
-6. **Turn on Instrumental** for everything except the discs, and put the "Exclude" text in Suno's exclude-styles
-   box when it has one. Suno likes to add drums and a big finish; the exclude box is how you stop it.
+6. **Turn on Instrumental** for everything except the discs. Sanchit's Suno has one Style box (1,000 characters) and
+   no exclude box (2026-12-15), so the prompts he is given are one full paragraph with the "No drums, no vocals, ..."
+   list at its end; the short Style and Exclude lines in section 4 are the brief each one was written from. Suno
+   likes to add drums and a big finish; the "No ..." list is how you stop it.
 7. **Make three or four takes of each and keep the quietest, emptiest one.** For ambient tracks the take that
    "does less" is almost always the right one.
 
@@ -60,7 +62,7 @@ have, or waiting for code that does not exist yet).
 |---|---|---|---|---|---|---|
 | 1 | `menu.theme` | Title screen. Introduces the gate theme | menu | 3-4 min | half | **done** |
 | 2 | `earth.first_light` | Earth, by day | ambient | 2-3 min | half | **done** |
-| 3a | `earth.lantern` | Earth, night | ambient | 2-3 min | half | **need** |
+| 3a | `earth.lantern` | Earth, night | ambient | 2-3 min | half | **done** |
 | 2a | `earth.green_hills` | Earth, by day | ambient | 2-3 min | half | later |
 | 2b | `earth.far_ridge` | Earth, by day | ambient | 2-3 min | half | later |
 | 3 | `earth.long_preparation` | Earth, evening | ambient | 2-3 min | half | later |
@@ -69,10 +71,10 @@ have, or waiting for code that does not exist yet).
 | 4 | `earth.deep_dark` | The Deep Dark and Ancient City, before the Warden is up | ambient | 2-3 min | half | later |
 | 5 | `boss.warden` | While a Warden is hunting you | boss | 2-3 min, loops | ours only | **done** |
 | 8 | `space.between_worlds` | Space, anywhere | ambient | 3-4 min | ours only | **done** |
-| 9 | `space.range_and_air` | Space, second track (one alone repeats on a long flight) | ambient | 3-4 min | ours only | **need** |
-| 10 | `moon.mare` | The Moon, the flat dark seas | ambient | 2-3 min | ours only | **need** |
-| 11 | `moon.highlands` | The Moon, the mountains and craters | ambient | 2-3 min | ours only | **need** |
-| 14 | `nether.under_the_rot` | Planet 3, the open-skied Nether | ambient | 2-3 min | half | **need** |
+| 9 | `space.range_and_air` | Space, second track (one alone repeats on a long flight) | ambient | 3-4 min | ours only | **done** |
+| 10 | `moon.mare` | The Moon, the flat dark seas | ambient | 2-3 min | ours only | **done** |
+| 11 | `moon.highlands` | The Moon, the mountains and craters | ambient | 2-3 min | ours only | **done** |
+| 14 | `nether.under_the_rot` | Planet 3, the open-skied Nether | ambient | 2-3 min | half | **done** |
 | 15 | `nether.gold_ward` | Planet 3, second track | ambient | 2-3 min | half | later |
 | 16 | `nether.warped` | Planet 3, the warped forest where the gate is | ambient | 2-3 min | half | later |
 | 17 | `end.the_belt` | Planet 4, the asteroid belt | ambient | 3-4 min | half | **need** |
@@ -90,8 +92,8 @@ have, or waiting for code that does not exist yet).
 | 25 | `credits.a` / `.b` / `.c` | One per ending (`the-ending-and-names.md`) | credits | 4-5 min | | later (endings not built) |
 | T | `trailer` | The trailer, not the game (`plans/trailer/treatment.md`); a Cover of cue 1 | trailer | about 1 min used | | **need** (for the trailer) |
 
-**Count (2026-12-14):** 5 done; **6 more for the alpha** (Lantern, Range and Air, Mare, Highlands, Under the Rot, The
-Belt), plus the trailer song. Everything else is later.
+**Count (2026-12-15):** 10 done; **1 more for the alpha** (The Belt), plus the trailer song (made). Everything else is
+later.
 
 **Left alone on purpose:** the Moon's citadel bosses and the Netherite Monstrosity. Cataclysm already gives each of
 them its own music, one track per phase (`cataclysm-common.toml`, `separate_phase_music`). We can replace it later;
@@ -125,7 +127,7 @@ what you want is "keep this melody, change the instruments". Cover keeps the tun
 ### 4.3 Earth
 
 Earth's tracks take turns with vanilla's (7.1), so they must sit beside vanilla's own Earth music without standing out
-as "the mod's song". First Light is done; **Lantern (night) is the one more the alpha needs**, and the rest are for
+as "the mod's song". First Light and Lantern (night) are done, and the rest are for
 later, for variety. Keep them one family: the same felt piano runs through all of them, and only the instruments around
 it change. Use First Light as the reference for the others (or Cover it with their style text) so they match.
 
@@ -399,10 +401,12 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
   and all. The roll holds until that track is over, so nothing is cut halfway. `share` is 0.5 on the title screen, on
   Earth and in the dragon fight, and 1 (ours only) in space, on the Moon and for the Warden, where vanilla has no
   music of its own.
-- **Today's rules:** the title theme on the title screen; First Light on Earth by day (night, underground and
-  underwater stay vanilla's until their tracks exist); Between Worlds in space; Vibration near a Warden; Wings Over
-  the Belt in the dragon fight. A boss track is cut when the fight ends. The Nether, the End and the Moon get their
-  rules when their first track exists (one line each in `music_rules.json`).
+- **Today's rules (2026-12-15):** the title theme on the title screen; First Light on Earth by day and Lantern by
+  night (underground and underwater stay vanilla's until their tracks exist); Between Worlds or Range and Air in
+  space, Mare or Highlands on the Moon (a pool of two picks one at random each time; the Moon's rule cuts the space
+  track on landing); Under the Rot in the Nether (half, as on Earth); Vibration near a Warden; Wings Over the Belt in
+  the dragon fight. A boss track is cut when the fight ends. The End gets its rule when The Belt exists (one entry in
+  `music_rules.json`).
 - **Settings** (`ascension_soundtrack-client.toml`): `enabled`. How often ours plays is the `share`, which a resource
   pack can change.
 - **Not built yet:** stingers and the Archive (these need the server to say when, through a contract in `core`, and a
@@ -416,8 +420,7 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
    `music_rules.json`.
 3. `python tools/build-music.py <id>`, then hear it in game.
 
-**Size.** About 2.5 MB per three-minute track: the five today are 13 MB, the alpha's eleven about 30 MB, all 25 about
-65 MB.
+**Size.** About 2.5-3.8 MB a track: the ten today are 28 MB, the alpha's eleven about 31 MB, all 25 about 70 MB.
 
 ## 7. What Sanchit decides
 
@@ -441,3 +444,8 @@ installed here (`ffmpeg -af loudnorm`). The WAVs stay out of git; only the OGGs 
 | `boss.warden` "Vibration" | | 2026-12-13 | | MP3, 3:00, fades out at the end: loop cut needed |
 | `boss.dragon` "Wings Over the Belt" | | 2026-12-13 | | MP3, 3:00, slow version; ends at full volume, loops well |
 | `space.between_worlds` "Between Worlds" | | 2026-12-13 | | MP3, 3:00 |
+| `earth.lantern` "Lantern" | | 2026-12-15 | | MP3, 3:18 |
+| `space.range_and_air` "Range and Air" | | 2026-12-15 | | MP3, 3:47, first 0.6 s silence cut |
+| `moon.mare` "Mare" | | 2026-12-15 | | MP3, 3:20 |
+| `moon.highlands` "Highlands" | | 2026-12-15 | | MP3, 3:40 |
+| `nether.under_the_rot` "Under the Rot" | | 2026-12-15 | | MP3, 4:40, first 0.9 s silence cut; -17 LUFS, a little louder so it holds up beside vanilla's Nether music |

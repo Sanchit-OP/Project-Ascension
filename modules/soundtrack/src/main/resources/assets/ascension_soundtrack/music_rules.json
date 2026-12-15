@@ -1,5 +1,5 @@
 {
-  "_comment": "When our music plays (ADR-0034, docs/assets/music-plan.md). Read by the client; a resource pack can replace this file. Our tracks and vanilla's take turns (Sanchit, 2026-12-14): share is the part of the picks that are ours (0.5 every other track on average, 1 ours only, for our own worlds where vanilla has no music of its own). On vanilla's turn, or where there is no rule, vanilla's own choice stands. Each track names a sound event in sounds.json; delays are in ticks (20 a second), the wait before the next track, as vanilla's own music has. replace_current cuts whatever is playing. Per dimension the first rule that matches wins: underwater, underground (no sky above the player, below sea level), night or day, then any. keep_vanilla_in lists biomes (or #tags) where vanilla keeps its music.",
+  "_comment": "When our music plays (ADR-0034, docs/assets/music-plan.md). Read by the client; a resource pack can replace this file. Our tracks and vanilla's take turns (Sanchit, 2026-12-14): share is the part of the picks that are ours (0.5 every other track on average, 1 ours only, for our own worlds where vanilla has no music of its own). On vanilla's turn, or where there is no rule, vanilla's own choice stands. Each track names a sound event in sounds.json; delays are in ticks (20 a second), the wait before the next track, as vanilla's own music has. replace_current cuts whatever is playing. Per dimension the first rule that matches wins: underwater, underground (no sky above the player, below sea level), night or day, then any. A sound event with more than one track in sounds.json picks one of them at random each time (space and the Moon have two). keep_vanilla_in lists biomes (or #tags) where vanilla keeps its music.",
   "menu": {
     "sound": "ascension_soundtrack:music.menu",
     "min_delay": 20,
@@ -34,6 +34,13 @@
         "replace_current": false,
         "share": 0.5
       },
+      "night": {
+        "sound": "ascension_soundtrack:music.earth.night",
+        "min_delay": 12000,
+        "max_delay": 24000,
+        "replace_current": false,
+        "share": 0.5
+      },
       "keep_vanilla_in": [
         "minecraft:deep_dark"
       ]
@@ -45,6 +52,24 @@
         "max_delay": 1200,
         "replace_current": true,
         "share": 1.0
+      }
+    },
+    "ascension_worlds:moon": {
+      "any": {
+        "sound": "ascension_soundtrack:music.moon",
+        "min_delay": 1200,
+        "max_delay": 3600,
+        "replace_current": true,
+        "share": 1.0
+      }
+    },
+    "minecraft:the_nether": {
+      "any": {
+        "sound": "ascension_soundtrack:music.nether",
+        "min_delay": 12000,
+        "max_delay": 24000,
+        "replace_current": false,
+        "share": 0.5
       }
     }
   }

@@ -57,6 +57,58 @@
       "fade_in": 0.5,
       "fade_out": 1.5,
       "note": "Loops. Plays at full strength to the end; the last two seconds are a drop-off and are cut."
+    },
+    {
+      "id": "earth.lantern",
+      "file": "lantern",
+      "title": "Lantern",
+      "lufs": -18,
+      "trim_start": 0,
+      "trim_end": null,
+      "fade_in": 0.5,
+      "fade_out": 0.5
+    },
+    {
+      "id": "space.range_and_air",
+      "file": "range_and_air",
+      "title": "Range and Air",
+      "lufs": -18,
+      "trim_start": 0.6,
+      "trim_end": null,
+      "fade_in": 0.5,
+      "fade_out": 0.5,
+      "note": "The first 0.6 s is silence."
+    },
+    {
+      "id": "moon.mare",
+      "file": "mare",
+      "title": "Mare",
+      "lufs": -18,
+      "trim_start": 0,
+      "trim_end": null,
+      "fade_in": 0.5,
+      "fade_out": 0.5
+    },
+    {
+      "id": "moon.highlands",
+      "file": "highlands",
+      "title": "Highlands",
+      "lufs": -18,
+      "trim_start": 0,
+      "trim_end": null,
+      "fade_in": 0.5,
+      "fade_out": 0.5
+    },
+    {
+      "id": "nether.under_the_rot",
+      "file": "under_the_rot",
+      "title": "Under the Rot",
+      "lufs": -17,
+      "trim_start": 0.9,
+      "trim_end": null,
+      "fade_in": 0.5,
+      "fade_out": 0.5,
+      "note": "The first 0.9 s is silence."
     }
   ]
 }
