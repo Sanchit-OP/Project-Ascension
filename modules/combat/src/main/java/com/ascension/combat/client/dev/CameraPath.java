@@ -56,6 +56,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *   <li>{@code follow NAME [look]}: the next path's X Y Z are offsets from the player (or custom-named entity) called NAME,
  *       read every frame from the client's interpolated copy; with {@code look}, its yaw and pitch are added to the
  *       angles facing it, so 0 0 keeps it centred. Plain Minecraft, no ship code: a ship is filmed by following its pilot;</li>
+ *   <li>{@code follow NAME behind}: a camera on the actor's back, turning with them: X Y Z are right, up and back in the
+ *       actor's own frame, and the camera faces where the actor faces, the keys' yaw and pitch added; the actor's facing is
+ *       smoothed over about {@value #BEHIND_SMOOTHING} s so a flick of the mouse does not whip the camera;</li>
  *   <li>{@code watch NAME}: the next path's keys stay where they are, but the camera turns to keep NAME centred, its keys'
  *       yaw and pitch added as offsets (a dragon passing over, a ship lifting off past a fixed camera);</li>
  *   <li>{@code emerge X Y Z}: spawn a Warden as a shrieker does, so it plays its rise out of the floor (single player);</li>
@@ -66,9 +69,17 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *       (default 200) for the chunks;</li>
  *   <li>{@code ease}: the next path starts and ends at rest instead of at speed;</li>
  *   <li>{@code fps N} (10 to 260, 260 is unlimited) and {@code vsync on|off}: the frame limit and vsync for this run;</li>
+ *   <li>{@code hand on|off}: the first-person hand with no HUD around it (vanilla hides the hand with the HUD);</li>
  *   <li>{@code rec start}: start OBS recording and wait until OBS says it has started;</li>
  *   <li>{@code rec stop [NAME]}: stop it and wait for the file; with NAME, copy it to {@code camera-takes/NAME.mkv} in the
- *       game directory.</li>
+ *       game directory;</li>
+ *   <li>{@code standby}: once the script has run out, stay in the world and play the next plan dropped in the game
+ *       directory as {@code camera-next.txt} (read once a second, then deleted; its {@code server}, {@code world} and
+ *       {@code standby} lines are ignored), so a camera on a server stays connected between shots. A next plan whose first
+ *       line is {@code cut} ends the path being flown and plays at once.</li>
+ *   <li>{@code shaders auto}: Iris shaders off in space and on the Moon (the packs draw them wrong) and on everywhere else,
+ *       switched by the camera's own world as it changes. A follow path also outlives a change of world: when the actor
+ *       is out of sight, the camera holds still and, on a server, teleports to them every two seconds until seen.</li>
  * </ul>
  * Each also prints a {@code [camera]} line, so a script reading the log can follow along when OBS is not reachable.
  */
@@ -81,7 +92,7 @@ public final class CameraPath {
 
     /** A path in the script: one dimension, its curve, the line it started on. */
     private record Flight(ResourceKey<Level> dimension, CameraSpline spline, int line, List<Cue> cues, String follow, boolean look,
-            boolean offsets) {
+            boolean offsets, boolean behind) {
     }
 
     /** {@code at T cmd TEXT} or {@code at T emerge X Y Z}: a command run T seconds into a path; command is "cmd TEXT" or "emerge X Y Z". */
@@ -89,6 +100,24 @@ public final class CameraPath {
     }
 
     private static DevScript script;
+
+    /** The file a camera on {@code standby} plays next. */
+    private static final String NEXT_PLAN = "camera-next.txt";
+    private static boolean standby;
+    /** Shaders switched by world (space and the Moon off), and the world they were last switched for. */
+    private static boolean shadersAuto;
+    private static String shadersFor;
+    /** When the camera last teleported to an actor it could not see. */
+    private static long lastFetchNanos;
+    /** {@code hand on}: the first-person hand drawn with no HUD around it (vanilla hides the hand with the HUD). */
+    private static boolean handOnly;
+    private static int standbyTicks;
+
+    /** How long, in seconds, a {@code follow NAME behind} camera takes to catch up most of a turn of the actor's. */
+    static final double BEHIND_SMOOTHING = 0.35;
+    /** The actor's facing as the behind camera last used it, smoothed; NaN until the first frame of a path. */
+    private static double behindYaw = Double.NaN;
+    private static long behindNanos;
 
     /** The path being flown, or null. Numbers and keys only, never the player (ADR-0007). */
     private static Flight flying;
@@ -141,6 +170,10 @@ public final class CameraPath {
                 world = t[1];
             } else if (t[0].equals("server") && t.length > 1) {
                 server = t[1];
+            } else if (t[0].equals("standby")) {
+                standby = true;
+            } else if (t[0].equals("shaders") && t.length > 1 && t[1].equals("auto")) {
+                shadersAuto = true;
             } else {
                 lines.add(new Line(i + 1, text, t));
             }
@@ -167,6 +200,14 @@ public final class CameraPath {
         gameBus.addListener(CameraPath::onFrame);
         gameBus.addListener(CameraPath::onFov);
         gameBus.addListener(CameraPath::onLoggingOut);
+        gameBus.addListener(CameraPath::onGui);
+    }
+
+    /** With {@code hand on} the HUD is switched on (so the hand draws) but none of it is painted. */
+    private static void onGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) {
+        if (handOnly) {
+            event.setCanceled(true);
+        }
     }
 
     /** Turns the lines into script steps; paths are gathered first so {@code ready} can look ahead to the next one. */
@@ -176,6 +217,7 @@ public final class CameraPath {
         String follow = null;
         boolean look = false;
         boolean offsets = false;
+        boolean behind = false;
         int i = 0;
         while (i < lines.size()) {
             Line line = lines.get(i);
@@ -187,6 +229,7 @@ public final class CameraPath {
             if (line.t()[0].equals("follow") && line.t().length > 1) {
                 follow = line.t()[1];
                 look = line.t().length > 2 && line.t()[2].equals("look");
+                behind = line.t().length > 2 && line.t()[2].equals("behind");
                 offsets = true;
                 i++;
                 continue;
@@ -195,6 +238,7 @@ public final class CameraPath {
                 follow = line.t()[1];
                 look = true;
                 offsets = false;
+                behind = false;
                 i++;
                 continue;
             }
@@ -244,7 +288,7 @@ public final class CameraPath {
             try {
                 cues.sort(java.util.Comparator.comparingDouble(Cue::time));
                 items.add(new Flight(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimension)),
-                        new CameraSpline(keys, ease), first, List.copyOf(cues), follow, look, offsets));
+                        new CameraSpline(keys, ease), first, List.copyOf(cues), follow, look, offsets, behind));
             } catch (RuntimeException e) {
                 System.out.println("[camera] the path from line " + first + " is left out: " + e.getMessage());
             }
@@ -252,6 +296,7 @@ public final class CameraPath {
             follow = null;
             look = false;
             offsets = false;
+            behind = false;
         }
 
         for (int k = 0; k < items.size(); k++) {
@@ -305,6 +350,10 @@ public final class CameraPath {
                     }
                     case "fps" -> script.add(2, () -> Minecraft.getInstance().options.framerateLimit().set(Integer.parseInt(t[1])));
                     case "vsync" -> script.add(2, () -> Minecraft.getInstance().options.enableVsync().set(t[1].equals("on")));
+                    case "hand" -> script.add(2, () -> {
+                        handOnly = t[1].equals("on");
+                        Minecraft.getInstance().options.hideGui = !handOnly;
+                    });
                     case "fov" -> {
                         GalleryShots.plan(script, t, line.text());
                         script.add(0, () -> heldFov = Double.NaN);
@@ -384,6 +433,7 @@ public final class CameraPath {
         if (!flight.offsets()) {
             preflight(player.level(), flight);
         }
+        behindYaw = Double.NaN;
         if (flight.follow() != null) {
             followId = findFollowed(flight.follow());
             System.out.println("[camera] " + (flight.offsets() ? "following " : "watching ") + flight.follow()
@@ -424,16 +474,66 @@ public final class CameraPath {
      * Turns a follow path's sample into the camera: the keys' X Y Z are offsets from the followed entity's position as drawn
      * this frame (the client's interpolated copy); with {@code look}, yaw and pitch are added to the angles that face it.
      */
+    /**
+     * A camera on the actor's back: the key's X Y Z turned into the actor's frame (right, up, back) by the actor's smoothed
+     * facing, and the camera facing that way, the key's yaw and pitch added.
+     */
+    private static void behind(Entity target, double[] p, float partialTick, Vec3 at) {
+        long now = System.nanoTime();
+        double facing = target.getViewYRot(partialTick);
+        if (Double.isNaN(behindYaw)) {
+            behindYaw = facing;
+        } else {
+            double dt = Math.min(0.1, (now - behindNanos) / 1e9);
+            double turn = ((facing - behindYaw) % 360 + 540) % 360 - 180; // the short way round
+            behindYaw += turn * (1 - Math.exp(-dt / BEHIND_SMOOTHING));
+        }
+        behindNanos = now;
+        double yaw = Math.toRadians(behindYaw);
+        double rightX = -Math.cos(yaw);
+        double rightZ = -Math.sin(yaw);
+        double backX = Math.sin(yaw);
+        double backZ = -Math.cos(yaw);
+        double right = p[CameraSpline.X];
+        double up = p[CameraSpline.Y];
+        double back = p[CameraSpline.Z];
+        p[CameraSpline.X] = at.x + right * rightX + back * backX;
+        p[CameraSpline.Y] = at.y + up;
+        p[CameraSpline.Z] = at.z + right * rightZ + back * backZ;
+        p[CameraSpline.YAW] += behindYaw;
+        double distance = Math.sqrt(right * right + up * up + back * back);
+        if (Double.isNaN(nearestTarget) || distance < nearestTarget) {
+            nearestTarget = distance;
+            nearestTargetAt = trackElapsed;
+        }
+    }
+
     private static void track(Minecraft mc, Flight flight, double[] p, float partialTick) {
         Entity target = followId < 0 || mc.level == null ? null : mc.level.getEntity(followId);
         if (target == null) {
             followId = findFollowed(flight.follow()); // out of the client's range, or not yet loaded
             target = followId < 0 || mc.level == null ? null : mc.level.getEntity(followId);
             if (target == null) {
+                if (flight.offsets() && mc.player != null) { // hold still rather than jump to the offsets as a position
+                    p[CameraSpline.X] = mc.player.getX();
+                    p[CameraSpline.Y] = mc.player.getEyeY();
+                    p[CameraSpline.Z] = mc.player.getZ();
+                    p[CameraSpline.YAW] = mc.player.getYRot();
+                    p[CameraSpline.PITCH] = mc.player.getXRot();
+                    if (mc.getSingleplayerServer() == null && System.nanoTime() - lastFetchNanos > 2_000_000_000L) {
+                        lastFetchNanos = System.nanoTime();
+                        System.out.println("[camera] " + flight.follow() + " not in sight: teleporting to them");
+                        GalleryShots.command("tp @s " + flight.follow());
+                    }
+                }
                 return;
             }
         }
         Vec3 at = target.getPosition(partialTick);
+        if (flight.behind()) {
+            behind(target, p, partialTick, at);
+            return;
+        }
         if (flight.offsets()) {
             p[CameraSpline.X] += at.x;
             p[CameraSpline.Y] += at.y;
@@ -538,6 +638,83 @@ public final class CameraPath {
 
     private static void onTick(ClientTickEvent.Post event) {
         script.tick(Minecraft.getInstance());
+        if (shadersAuto) {
+            autoShaders();
+        }
+        if (standby && ++standbyTicks % 20 == 0) {
+            playNext();
+        }
+    }
+
+    /** Shaders off in space and on the Moon, on elsewhere, through Iris's public API by name (no compile dependency). */
+    private static void autoShaders() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        String dim = mc.level.dimension().location().toString();
+        if (dim.equals(shadersFor)) {
+            return;
+        }
+        shadersFor = dim;
+        boolean on = !dim.equals("ascension_worlds:space") && !dim.equals("ascension_worlds:moon");
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object config = api.getMethod("getConfig").invoke(api.getMethod("getInstance").invoke(null));
+            Class<?> configType = Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig");
+            if ((boolean) configType.getMethod("areShadersEnabled").invoke(config) != on) {
+                configType.getMethod("setShadersEnabledAndApply", boolean.class).invoke(config, on);
+            }
+            System.out.println("[camera] shaders " + (on ? "on" : "off") + " in " + dim);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            System.out.println("[camera] cannot switch shaders: " + e);
+        }
+    }
+
+    /** On standby: if a next plan has been dropped in, read it, delete it, and add its steps to the script. */
+    private static void playNext() {
+        Path next = FMLPaths.GAMEDIR.get().resolve(NEXT_PLAN);
+        if (!Files.exists(next)) {
+            return;
+        }
+        List<String> raw;
+        try {
+            raw = Files.readAllLines(next);
+        } catch (IOException e) {
+            return; // still being written: try again next second
+        }
+        boolean cut = raw.stream().map(String::trim).filter(l -> !l.isEmpty() && !l.startsWith("#")).findFirst()
+                .map(l -> l.equals("cut")).orElse(false);
+        if (!script.idle() && !(cut && flying != null)) {
+            return; // played once the script has run out; a cut only ends a path in flight, never the plan's other steps
+        }
+        try {
+            Files.deleteIfExists(next);
+        } catch (IOException e) {
+            return;
+        }
+        if (cut && flying != null) {
+            System.out.println("[camera] cut: the path from line " + flying.line() + " ends here");
+            flying = null;
+        }
+        if (cut) {
+            script.skipRest();
+        }
+        List<Line> lines = new ArrayList<>();
+        for (int i = 0; i < raw.size(); i++) {
+            String text = raw.get(i).contains("#") ? raw.get(i).substring(0, raw.get(i).indexOf('#')).trim() : raw.get(i).trim();
+            String[] t = text.split("\\s+");
+            if (text.isEmpty() || t[0].equals("server") || t[0].equals("world") || t[0].equals("standby") || t[0].equals("cut")) {
+                continue;
+            }
+            lines.add(new Line(i + 1, text, t));
+        }
+        System.out.println("[camera] playing " + NEXT_PLAN + " (" + lines.size() + " lines)");
+        try {
+            build(lines);
+        } catch (RuntimeException e) {
+            System.out.println("[camera] cannot read " + NEXT_PLAN + ": " + e);
+        }
     }
 
     /** Puts the camera on the curve for this frame. Real time, so the speed is right whatever the frame rate. */
@@ -549,7 +726,7 @@ public final class CameraPath {
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || !player.level().dimension().equals(flight.dimension())) {
+        if (player == null || !flight.offsets() && !player.level().dimension().equals(flight.dimension())) {
             System.out.println("[camera] the camera left the path's dimension; stopped");
             flying = null;
             return;

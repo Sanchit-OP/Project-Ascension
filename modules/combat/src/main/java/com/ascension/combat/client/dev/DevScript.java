@@ -85,6 +85,21 @@ final class DevScript {
         this.steps.add(new Step(waitAfter, action, done));
     }
 
+    /**
+     * Whether every step has run and nothing is holding: the script has run out. The last step's wait is not counted,
+     * since {@link #tick} stops counting it down once there is nothing left to run; steps added later wait it out first.
+     */
+    boolean idle() {
+        return this.next >= this.steps.size() && this.holding == null;
+    }
+
+    /** Drops the steps not yet run (a camera told to cut to its next shot). */
+    void skipRest() {
+        this.next = this.steps.size();
+        this.holding = null;
+        this.wait = 0;
+    }
+
     void log(String message) {
         System.out.println("[" + this.tag + "] " + message);
     }
