@@ -297,8 +297,31 @@ def build_machinery(s):
     s.put((X_HELM + 2, Y_CABIN, 0), 'create:white_seat')
     s.put((X_HELM + 1, Y_CABIN, -1), 'create:white_seat')
     s.put((X_HELM + 1, Y_CABIN, 1), 'create:white_seat')
-    s.put((X_DOOR + 1, Y_CABIN, -2), B('simulated:physics_assembler', face='floor', facing='east'))
-    s.notes['assembler'] = (X_DOOR + 1, Y_CABIN, -2)
+    # (z -1, not -2: the comparators of the lift row run along z -2 in the floor layer, and a comparator cannot carry it)
+    s.put((X_DOOR + 1, Y_CABIN, -1), B('simulated:physics_assembler', face='floor', facing='east'))
+    s.notes['assembler'] = (X_DOOR + 1, Y_CABIN, -1)
+    support_comparators(s)
+
+
+SUPPORT = 'minecraft:light_gray_concrete'
+
+
+def support_comparators(s):
+    """A comparator, like a lever, drops off unless the block under it is a full one, and a ship built block by block (a
+    Schematicannon prints it in order, a player places it) loses every one that floats: the first client-less flight test
+    (2026-12-15) found 18 comparators and the assembler gone from the printed ship, so the lift rows had no signal.
+    Wherever a comparator has air under it, a block of the hull's grey goes there (the belly layer, between the thrusters)."""
+    for (x, y, z), st in list(s.blocks.items()):
+        if st.startswith('minecraft:comparator') and (x, y - 1, z) not in s.blocks:
+            s.put((x, y - 1, z), SUPPORT)
+
+
+def sturdy_top(state):
+    """True if a block of this state has a full top face (something that hangs on its top, a comparator or a lever, can stand on it)."""
+    name = state.split('[')[0]
+    if name.endswith('_slab'):
+        return 'type=top' in state or 'type=double' in state
+    return name.endswith('concrete') or name in ('minecraft:polished_andesite', 'minecraft:smooth_stone', 'minecraft:stone')
 
 
 def build():
@@ -368,6 +391,13 @@ def check(s):
         for d in sides:
             n = (p[0] + d[0], p[1], p[2] + d[2])
             assert n not in powered, 'a powered block beside the comparator at %s' % (p,)
+    # what hangs on a floor block must have one: vanilla (and so a Schematicannon, and a player) drops it otherwise
+    for p, st in s.blocks.items():
+        needs = st.startswith('minecraft:comparator') or (st.split('[')[0] in (
+            'minecraft:lever', 'create:analog_lever', 'simulated:physics_assembler') and 'face=floor' in st)
+        if needs:
+            under = s.blocks.get((p[0], p[1] - 1, p[2]))
+            assert under is not None and sturdy_top(under), 'nothing sturdy under %s at %s (under it: %s)' % (st.split('[')[0], p, under)
     # nothing that fires is next to a powered block it should not hear
     for p, st in s.blocks.items():
         if st.startswith('createpropulsion:thruster') and p not in lift:
@@ -400,8 +430,14 @@ def shift_of(s):
     return (-lo[0], -lo[1], -lo[2])
 
 
+class Dbl(float):
+    """A double (NBT type 6): a plain float is written as a float, which entity positions and a glue's corners must not be."""
+
+
 # A small NBT writer (big-endian, gzip), enough for a structure template.
 def _tag(value):
+    if isinstance(value, Dbl):
+        return 6, struct.pack('>d', value)
     if isinstance(value, bool):
         return 1, struct.pack('>b', int(value))
     if isinstance(value, int):
@@ -457,8 +493,22 @@ def write_schematic(s, path):
             b['nbt'] = dict(s.nbt[pos], id=st.split('[')[0])
         blocks.append(b)
     write_nbt(path, {'DataVersion': DATA_VERSION, 'size': size, 'palette': palette, 'blocks': blocks,
-                     'entities': []})
+                     'entities': [glue_entity(size)]})
     return size
+
+
+def glue_entity(size):
+    """One Super Glue over the whole ship. The Physics Assembler takes only the blocks that are glued to the one it stands on
+    (its own ponder: "use Super Glue to select a group of blocks, then pull the lever"), so a schematic of loose blocks makes a ship of
+    two blocks (found by the flight test, 2026-12-15). A glue holds every pair of touching blocks inside its box, and nothing
+    outside it, so the pad under the legs stays out. Create's cannon prints it after the blocks and spends one glue's wear."""
+    # A glue entity stands at the bottom middle of its box (the first try put it at the middle and the box came out 7.5 blocks
+    # too high, which left the four legs out of the ship): From and To are the box's corners relative to that point.
+    at = [size[0] / 2.0, 0.0, size[2] / 2.0]
+    return {'pos': [Dbl(v) for v in at], 'blockPos': [int(v) for v in at],
+            'nbt': {'id': 'create:super_glue', 'Pos': [Dbl(v) for v in at],
+                    'From': [Dbl(-size[0] / 2.0), Dbl(0.0), Dbl(-size[2] / 2.0)],
+                    'To': [Dbl(size[0] / 2.0), Dbl(float(size[1])), Dbl(size[2] / 2.0)]}}
 
 
 def snbt(d):

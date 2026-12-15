@@ -1,0 +1,612 @@
+package com.ascension.compat.sable.internal;
+
+import com.mojang.authlib.GameProfile;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
+import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
+
+/**
+ * A development aid, dormant unless a file named {@code flight-checks.txt} sits in the game directory: it flies the starter ship
+ * (docs/progression/starter-spaceship.md) on a dedicated server. It reads the ship from the same schematic file the book hands a
+ * player ({@code schematic=}), sets it on a stone pad in the Overworld, fills each liquid thruster's tank, makes it a ship the way
+ * a player does (the Physics Assembler's own method, then Sable's {@code assemble area} if the assembler makes nothing), sets the
+ * throttle with right-clicks on the analog levers, and flies it, a stand-in pilot kept on the deck. It prints one {@code [flight-checks]}
+ * line a second (height, climb, tilt, fuel left) and the numbers that answer journey.md section 5.1: how heavy, how fast it rises, how
+ * long its tanks last, and whether it reaches the line where Sable carries it to space.
+ *
+ * <p>The file's lines are {@code key=value}: {@code schematic} (the path of the .nbt, required), {@code origin} ("0,200,0", the ship's
+ * lowest corner), {@code fuel} (a fluid id, default petrochem:kerosene), {@code fill} (mB a tank is given, default 1000),
+ * {@code throttle} and {@code main} (the two analog levers' levels, 0 to 15, default 15 and 0), {@code seconds} (how long it flies,
+ * default 150). Run it on a throwaway world: it leaves a ledger file and player files. The stand-in pilot has no client: what a
+ * real one sees and feels is not covered.
+ */
+public final class FlightChecks {
+
+    private static final String TRIGGER = "flight-checks.txt";
+    private static final String FUEL_DEFAULT = "petrochem:kerosene";
+    private static final int SETTLE_TICKS = 100;
+
+    private static final Map<String, String> settings = new HashMap<>();
+
+    private static MinecraftServer server;
+    private static boolean armed;
+    private static int phase;
+    private static int wait;
+    private static int checks;
+    private static int failures;
+
+    private static BlockPos origin;
+    private static StructureTemplate template;
+    private static BlockPos size;
+    private static int blocksPlaced;
+    private static String assembledBy = "nothing";
+    private static UUID ship;
+    private static UUID pilotId;
+    private static Vec3 pilotSpot;
+    private static final List<BlockPos> thrusters = new ArrayList<>();
+    private static final List<BlockPos> analogLevers = new ArrayList<>();
+    private static BlockPos gyroscope;
+    private static BlockPos engine;
+    private static int fuelAtStart;
+    private static int fuelUsedLast;
+    private static long leversDone = -1;
+    private static long flightStart = -1;
+    private static long endTick;
+    private static double startY;
+    private static double maxY;
+    private static double maxClimb;
+    private static double maxTilt;
+    private static double maxSpeed;
+    private static long fuelOutAt = -1;
+    private static long firstLiftAt = -1;
+    private static boolean wentToSpace;
+    private static int liftPulls;
+    private static int assembledByAttempts;
+    private static int mainPulls;
+
+    private FlightChecks() {
+    }
+
+    public static void register(IEventBus gameBus) {
+        Path trigger = FMLPaths.GAMEDIR.get().resolve(TRIGGER);
+        if (!Files.exists(trigger)) {
+            return;
+        }
+        try {
+            for (String line : Files.readAllLines(trigger, StandardCharsets.UTF_8)) {
+                int eq = line.indexOf('=');
+                if (eq > 0 && !line.startsWith("#")) {
+                    settings.put(line.substring(0, eq).trim(), line.substring(eq + 1).trim());
+                }
+            }
+            Files.deleteIfExists(trigger);
+        } catch (IOException e) {
+            return;
+        }
+        gameBus.addListener((ServerStartedEvent event) -> {
+            server = event.getServer();
+            armed = true;
+            wait = SETTLE_TICKS;
+        });
+        gameBus.addListener(FlightChecks::onTick);
+    }
+
+    private static void onTick(ServerTickEvent.Post event) {
+        if (!armed) {
+            return;
+        }
+        try {
+            step();
+        } catch (RuntimeException | ReflectiveOperationException | IOException e) {
+            fail("the checks threw " + e);
+            e.printStackTrace();
+            finish();
+        }
+    }
+
+    private static int intSetting(String key, int fallback) {
+        String value = settings.get(key);
+        return value == null ? fallback : Integer.parseInt(value);
+    }
+
+    private static void step() throws IOException, ReflectiveOperationException {
+        ServerLevel overworld = server.overworld();
+        switch (phase) {
+            case 0 -> {
+                if (--wait > 0) {
+                    return;
+                }
+                setUp(overworld);
+                phase = 1;
+                wait = 40;
+            }
+            case 1 -> {
+                if (--wait > 0) {
+                    return;
+                }
+                assemble(overworld);
+                phase = 2;
+                wait = 60;
+            }
+            case 2 -> waitForShip(overworld);
+            case 3 -> {
+                follow();
+                if (--wait > 0) {
+                    return;
+                }
+                startFlight();
+            }
+            case 4 -> pullLevers();
+            case 5 -> fly();
+            default -> {
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ the site
+
+    private static void setUp(ServerLevel level) throws IOException {
+        String file = settings.get("schematic");
+        if (file == null) {
+            fail("flight-checks.txt names no schematic=");
+            finish();
+            return;
+        }
+        String[] o = settings.getOrDefault("origin", "0,200,0").split(",");
+        origin = new BlockPos(Integer.parseInt(o[0].trim()), Integer.parseInt(o[1].trim()), Integer.parseInt(o[2].trim()));
+        CompoundTag tag = NbtIo.readCompressed(Path.of(file), NbtAccounter.unlimitedHeap());
+        template = new StructureTemplate();
+        template.load(level.holderLookup(Registries.BLOCK), tag);
+        size = new BlockPos(template.getSize().getX(), template.getSize().getY(), template.getSize().getZ());
+        log("schematic " + file + ": " + size.getX() + " x " + size.getY() + " x " + size.getZ());
+
+        // A pad of stone under the ship, with air in the box above it, and the chunks held for the whole check.
+        int margin = 10;
+        int x0 = origin.getX() - margin;
+        int x1 = origin.getX() + size.getX() + margin;
+        int z0 = origin.getZ() - margin;
+        int z1 = origin.getZ() + size.getZ() + margin;
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                level.setChunkForced(cx, cz, true);
+            }
+        }
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                level.setBlock(new BlockPos(x, origin.getY() - 2, z), Blocks.STONE.defaultBlockState(), 2);
+                level.setBlock(new BlockPos(x, origin.getY() - 1, z), Blocks.STONE.defaultBlockState(), 2);
+                for (int y = origin.getY(); y < origin.getY() + size.getY() + 8; y++) {
+                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+
+        net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(origin).inflate(30);
+        int glues = 0;
+        for (net.minecraft.world.entity.Entity entity : level.getEntities((net.minecraft.world.entity.Entity) null, around, e -> true)) {
+            String type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            if (type.equals("create:super_glue")) {
+                glues++;
+                log("glue at " + entity.position() + " covers " + entity.getBoundingBox());
+            }
+        }
+        log(glues + " super glue entities came with the schematic");
+        // Fuel: the tank of every liquid thruster, as a bucket would fill it.
+        Fluid fuel = BuiltInRegistries.FLUID.get(ResourceLocation.parse(settings.getOrDefault("fuel", FUEL_DEFAULT)));
+        int fill = intSetting("fill", 1000);
+        if (fuel == Fluids.EMPTY) {
+            fail("no fluid named " + settings.getOrDefault("fuel", FUEL_DEFAULT));
+            finish();
+            return;
+        }
+        int found = 0;
+        int filled = 0;
+        Map<String, Integer> byId = new java.util.TreeMap<>();
+        for (BlockPos pos : box(origin, size)) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.isAir()) {
+                blocksPlaced++;
+                byId.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, Integer::sum);
+            }
+            if (isBlock(state, "simulated:red_portable_engine")) {
+                fuelEngine(level.getBlockEntity(pos));
+            }
+            if (isBlock(state, "createpropulsion:thruster")) {
+                found++;
+                IFluidHandler tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+                if (tank != null) {
+                    filled += tank.fill(new FluidStack(fuel, fill), IFluidHandler.FluidAction.EXECUTE);
+                }
+            }
+        }
+        log("standing after placing: " + byId);
+        log(blocksPlaced + " blocks placed, " + found + " liquid thrusters, " + filled + " mB of " + settings.getOrDefault("fuel", FUEL_DEFAULT) + " in their tanks");
+        expect("the ship has 17 liquid thrusters", found == 17);
+        expect("every thruster took " + fill + " mB", filled == found * fill);
+
+        // The stand-in pilot, off to one side until the ship is assembled.
+        pilotId = UUID.nameUUIDFromBytes("OfflinePlayer:FlightChecks".getBytes(StandardCharsets.UTF_8));
+        GameProfile profile = new GameProfile(pilotId, "FlightChecks");
+        ServerPlayer pilot = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
+        server.getPlayerList().placeNewPlayer(new StandInConnection(), pilot, CommonListenerCookie.createInitial(profile, false));
+        pilot.setGameMode(GameType.SURVIVAL);
+        pilot.setInvulnerable(true);
+        pilot.moveTo(origin.getX() - 4.5, origin.getY() + 0.0, origin.getZ() + 9.5);
+        pilotSpot = new Vec3(origin.getX() + 10.5, origin.getY() + 9.0, origin.getZ() + 9.5);
+    }
+
+    /** Coal in the Portable Engine's one fuel slot, as a player would put it in, so the gyroscope it turns has something to turn it. */
+    private static void fuelEngine(BlockEntity entity) {
+        try {
+            Object inventory = entity.getClass().getField("inventory").get(entity);
+            ((net.minecraft.world.Container) inventory).setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 64));
+            entity.setChanged();
+            log("the portable engine holds 64 coal");
+        } catch (ReflectiveOperationException e) {
+            log("could not fuel the portable engine: " + e);
+        }
+    }
+
+    /** A kinetic block's speed in rpm (Create's {@code getSpeed()}), by reflection since this jar has no Create on its classpath. */
+    private static String rpm(ServerLevel level, BlockPos pos) {
+        BlockEntity entity = pos == null ? null : level.getBlockEntity(pos);
+        if (entity == null) {
+            return "none";
+        }
+        try {
+            return String.valueOf(Math.round((float) entity.getClass().getMethod("getSpeed").invoke(entity)));
+        } catch (ReflectiveOperationException e) {
+            return "?";
+        }
+    }
+
+    private static Iterable<BlockPos> box(BlockPos from, BlockPos by) {
+        return BlockPos.betweenClosed(from, from.offset(by.getX() - 1, by.getY() - 1, by.getZ() - 1));
+    }
+
+    private static boolean isBlock(BlockState state, String id) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(id);
+    }
+
+    // ------------------------------------------------------------------------------------------ making it a ship
+
+    /** The way a player does it: the Physics Assembler's lever. If that makes nothing, Sable's own area command does, and the report says so. */
+    private static void assemble(ServerLevel level) throws ReflectiveOperationException {
+        BlockPos assembler = null;
+        for (BlockPos pos : box(origin, size)) {
+            if (isBlock(level.getBlockState(pos), "simulated:physics_assembler")) {
+                assembler = pos.immutable();
+            }
+        }
+        if (assembler == null) {
+            log("no physics assembler in the schematic");
+        } else {
+            BlockEntity entity = level.getBlockEntity(assembler);
+            Method pull = entity.getClass().getMethod("assembleOrDisassemble");
+            pull.invoke(entity);
+            log("the physics assembler's lever pulled at " + assembler.toShortString());
+        }
+    }
+
+    private static void waitForShip(ServerLevel level) {
+        ServerSubLevel found = anyShip(level);
+        if (found == null && --wait > 0) {
+            return;
+        }
+        if (found == null) {
+            log("the Physics Assembler made no ship from the schematic as placed (no glue in it); using Sable's assemble area instead");
+            BlockPos far = origin.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level),
+                    "sable assemble area " + origin.getX() + " " + origin.getY() + " " + origin.getZ() + " " + far.getX() + " " + far.getY() + " " + far.getZ());
+            assembledBy = "sable assemble area";
+            phase = 2;
+            wait = 40;
+            if (assembledByAttempts++ > 0) {
+                fail("not even Sable's assemble area made a ship");
+                finish();
+            }
+            return;
+        }
+        if (assembledBy.equals("nothing")) {
+            assembledBy = "the Physics Assembler";
+        }
+        ship = found.getUniqueId();
+        BoundingBox3dc box = found.boundingBox();
+        BoundingBox3ic plot = found.getPlot().getBoundingBox();
+        int blocks = 0;
+        for (int x = plot.minX(); x <= plot.maxX(); x++) {
+            for (int y = plot.minY(); y <= plot.maxY(); y++) {
+                for (int z = plot.minZ(); z <= plot.maxZ(); z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    BlockState state = found.getLevel().getBlockState(pos);
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    blocks++;
+                    if (isBlock(state, "createpropulsion:thruster")) {
+                        thrusters.add(pos);
+                    } else if (isBlock(state, "create:analog_lever")) {
+                        analogLevers.add(pos);
+                    } else if (isBlock(state, "aeroworks:gyroscope")) {
+                        gyroscope = pos;
+                    } else if (isBlock(state, "simulated:red_portable_engine")) {
+                        engine = pos;
+                    }
+                }
+            }
+        }
+        log("ship " + ship + " made by " + assembledBy + ": " + blocks + " blocks (" + blocksPlaced + " placed), "
+                + Math.round(box.maxX() - box.minX()) + " x " + Math.round(box.maxY() - box.minY()) + " x " + Math.round(box.maxZ() - box.minZ())
+                + " in the world, mass " + Math.round(found.getMassTracker().getMass()) + ", " + thrusters.size() + " thrusters, " + analogLevers.size() + " analog levers");
+        Map<String, Integer> left = new java.util.TreeMap<>();
+        for (BlockPos pos : box(origin, size)) {
+            BlockState state = server.overworld().getBlockState(pos);
+            if (!state.isAir()) {
+                left.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, Integer::sum);
+            }
+        }
+        log("left standing where the ship was built: " + left);
+        expect("the whole ship, and only it, became a ship (" + blocks + " blocks, " + blocksPlaced + " placed)", blocks == blocksPlaced);
+        expect("17 thrusters came with it", thrusters.size() == 17);
+        fuelAtStart = fuelLeft(found);
+        expect("their tanks came with them (" + fuelAtStart + " mB)", fuelAtStart > 0);
+        analogLevers.sort((a, b) -> Integer.compare(b.getX(), a.getX()));
+        pilotSpot = found.logicalPose().transformPositionInverse(new Vec3(pilotSpot.x, pilotSpot.y, pilotSpot.z));
+        phase = 3;
+        wait = 60;
+    }
+
+    private static ServerSubLevel anyShip(ServerLevel level) {
+        ServerSubLevelContainer ships = SubLevelContainer.getContainer(level);
+        return ships == null ? null : ships.getAllSubLevels().stream().findFirst().orElse(null);
+    }
+
+    // ------------------------------------------------------------------------------------------ flying
+
+    /** Keeps the pilot on the deck wherever the ship has got to, as a real player's chunks would follow them. */
+    private static void follow() {
+        ServerPlayer pilot = server.getPlayerList().getPlayer(pilotId);
+        ServerSubLevel found = locate();
+        if (pilot != null && found != null && pilot.level() == found.getLevel()) {
+            Vec3 at = found.logicalPose().transformPosition(pilotSpot);
+            pilot.moveTo(at.x, at.y, at.z);
+        }
+    }
+
+    private static ServerSubLevel locate() {
+        if (ship == null) {
+            return null;
+        }
+        for (ServerLevel level : server.getAllLevels()) {
+            ServerSubLevelContainer ships = SubLevelContainer.getContainer(level);
+            if (ships != null && ships.getSubLevel(ship) instanceof ServerSubLevel found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private static void startFlight() {
+        ServerSubLevel found = locate();
+        if (found == null) {
+            fail("the ship is gone before it flew");
+            finish();
+            return;
+        }
+        startY = found.logicalPose().position().y();
+        maxY = startY;
+        log("on the pad at y " + round(startY) + ", " + fuelAtStart + " mB aboard; engine " + rpm(found.getLevel(), engine) + " rpm, gyroscope "
+                + rpm(found.getLevel(), gyroscope) + " rpm; the pilot takes the levers");
+        phase = 4;
+        leversDone = 0;
+    }
+
+    /** One right-click a tick on each analog lever until it reads what was asked: the throttle (the first, forward) and the main engines (the second). */
+    private static void pullLevers() {
+        follow();
+        ServerSubLevel found = locate();
+        ServerPlayer pilot = server.getPlayerList().getPlayer(pilotId);
+        int wantLift = intSetting("throttle", 15);
+        int wantMain = intSetting("main", 0);
+        boolean any = false;
+        if (liftPulls < wantLift && analogLevers.size() > 0) {
+            click(found, pilot, analogLevers.get(0));
+            liftPulls++;
+            any = true;
+        }
+        if (mainPulls < wantMain && analogLevers.size() > 1) {
+            click(found, pilot, analogLevers.get(1));
+            mainPulls++;
+            any = true;
+        }
+        if (!any) {
+            flightStart = server.getTickCount();
+            endTick = flightStart + intSetting("seconds", 150) * 20L;
+            log("throttle " + liftPulls + ", main engines " + mainPulls + ": flying");
+            dump(locate());
+            phase = 5;
+        }
+    }
+
+    /** What the levers and thrusters hold, for when a ship will not fly. */
+    private static void dump(ServerSubLevel found) {
+        if (found == null) {
+            return;
+        }
+        ServerLevel level = found.getLevel();
+        for (BlockPos pos : analogLevers) {
+            BlockEntity entity = level.getBlockEntity(pos);
+            log("analog lever " + pos.toShortString() + ": " + level.getBlockState(pos) + " "
+                    + (entity == null ? "no block entity" : entity.saveWithoutMetadata(level.registryAccess())));
+        }
+        int powered = 0;
+        for (BlockPos pos : thrusters) {
+            if (level.getBestNeighborSignal(pos) > 0) {
+                powered++;
+            }
+        }
+        log(powered + " of " + thrusters.size() + " thrusters have a redstone signal on them");
+        if (!thrusters.isEmpty()) {
+            BlockPos pos = thrusters.get(0);
+            BlockEntity entity = level.getBlockEntity(pos);
+            log("thruster " + pos.toShortString() + " " + level.getBlockState(pos) + " signal " + level.getBestNeighborSignal(pos) + " "
+                    + (entity == null ? "no block entity" : entity.saveWithoutMetadata(level.registryAccess())));
+        }
+    }
+
+    private static void click(ServerSubLevel found, ServerPlayer pilot, BlockPos pos) {
+        ServerLevel level = found.getLevel();
+        BlockState state = level.getBlockState(pos);
+        state.useWithoutItem(level, pilot, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    private static void fly() {
+        follow();
+        long now = server.getTickCount();
+        ServerSubLevel found = locate();
+        if (found == null) {
+            log("the ship is gone");
+            conclude();
+            return;
+        }
+        long t = now - flightStart;
+        Vector3d velocity = found.latestLinearVelocity;
+        double y = found.logicalPose().position().y();
+        boolean inOverworld = found.getLevel() == server.overworld();
+        if (inOverworld) {
+            maxY = Math.max(maxY, y);
+        } else {
+            wentToSpace = true;
+        }
+        maxClimb = Math.max(maxClimb, velocity.y());
+        maxSpeed = Math.max(maxSpeed, velocity.length());
+        double tilt = tiltDegrees(found);
+        maxTilt = Math.max(maxTilt, tilt);
+        if (firstLiftAt < 0 && y > startY + 1.0) {
+            firstLiftAt = t;
+        }
+        int fuel = fuelLeft(found);
+        if (fuelOutAt < 0 && fuel == 0) {
+            fuelOutAt = t;
+        }
+        if (t % 20 == 0) {
+            String where = inOverworld ? "" : " in " + found.getLevel().dimension().location();
+            Vector3d up = new Quaterniond(found.logicalPose().orientation()).transform(new Vector3d(0, 1, 0));
+            log(String.format("t=%3ds y=%7.1f climb=%6.2f b/s speed=%6.2f tilt=%5.1f (up x %5.2f z %5.2f) gyro %s rpm fuel=%5d mB%s",
+                    t / 20, y, velocity.y(), velocity.length(), tilt, up.x, up.z, rpm(found.getLevel(), gyroscope), fuel, where));
+        }
+        boolean landed = fuelOutAt >= 0 && t > fuelOutAt + 200 && velocity.length() < 0.2;
+        if (now >= endTick || landed || (wentToSpace && t > 0 && !inOverworld && now > endTick - 1)) {
+            conclude();
+        }
+    }
+
+    private static int fuelLeft(ServerSubLevel found) {
+        int total = 0;
+        for (BlockPos pos : thrusters) {
+            IFluidHandler tank = found.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+            if (tank != null) {
+                total += tank.getFluidInTank(0).getAmount();
+            }
+        }
+        return total;
+    }
+
+    private static double tiltDegrees(ServerSubLevel found) {
+        Vector3d up = new Quaterniond(found.logicalPose().orientation()).transform(new Vector3d(0, 1, 0));
+        return Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, up.y))));
+    }
+
+    private static void conclude() {
+        ServerSubLevel found = locate();
+        double mass = found == null ? Double.NaN : found.getMassTracker().getMass();
+        log(String.format("most it climbed: %.1f blocks above the pad (apex y %.1f); fastest rise %.2f b/s; fastest %.2f b/s; worst tilt %.1f degrees",
+                maxY - startY, maxY, maxClimb, maxSpeed, maxTilt));
+        log("mass " + Math.round(mass) + "; tanks empty after " + (fuelOutAt < 0 ? "never (" + fuelLeftNow() + " mB left)" : round(fuelOutAt / 20.0) + " s")
+                + "; first off the ground " + (firstLiftAt < 0 ? "never" : round(firstLiftAt / 20.0) + " s") + " after the levers; carried to space: " + wentToSpace);
+        expect("it left the ground (rose " + round(maxY - startY) + " blocks)", maxY - startY >= 3.0);
+        expect("it stayed level while it did (worst tilt " + round(maxTilt) + " degrees)", maxTilt < 30.0);
+        finish();
+    }
+
+    private static int fuelLeftNow() {
+        ServerSubLevel found = locate();
+        return found == null ? 0 : fuelLeft(found);
+    }
+
+    private static double round(double v) {
+        return Math.round(v * 10.0) / 10.0;
+    }
+
+    private static void finish() {
+        armed = false;
+        log("RESULT: " + checks + " checks, " + failures + " failures");
+        server.halt(false);
+    }
+
+    private static void expect(String what, boolean ok) {
+        checks++;
+        if (ok) {
+            log("PASS " + what);
+        } else {
+            failures++;
+            log("FAIL " + what);
+        }
+    }
+
+    private static void fail(String message) {
+        checks++;
+        failures++;
+        log("FAIL " + message);
+    }
+
+    private static void log(String message) {
+        System.out.println("[flight-checks] " + message);
+    }
+}

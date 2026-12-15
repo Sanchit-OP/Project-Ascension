@@ -53,19 +53,37 @@ setblock 6 107 5 minecraft:light_gray_concrete
 setblock 12 107 5 minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]
 fill 0 107 6 16 107 6 minecraft:quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
 setblock 4 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 5 107 7 minecraft:light_gray_concrete
 setblock 6 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 7 107 7 minecraft:light_gray_concrete
 setblock 8 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 9 107 7 minecraft:light_gray_concrete
 setblock 10 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 11 107 7 minecraft:light_gray_concrete
 setblock 12 107 7 createpropulsion:thruster[facing=up,multi=false]
+setblock 13 107 7 minecraft:light_gray_concrete
 setblock 14 107 7 createpropulsion:thruster[facing=up,multi=false]
 fill 17 107 7 19 107 7 minecraft:quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+setblock 14 107 8 minecraft:light_gray_concrete
 fill 20 107 8 22 107 8 minecraft:quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+setblock 1 107 9 minecraft:light_gray_concrete
+setblock 3 107 9 minecraft:light_gray_concrete
+setblock 5 107 9 minecraft:light_gray_concrete
+setblock 7 107 9 minecraft:light_gray_concrete
+setblock 9 107 9 minecraft:light_gray_concrete
+setblock 11 107 9 minecraft:light_gray_concrete
+setblock 14 107 10 minecraft:light_gray_concrete
 fill 20 107 10 22 107 10 minecraft:quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
 setblock 4 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 5 107 11 minecraft:light_gray_concrete
 setblock 6 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 7 107 11 minecraft:light_gray_concrete
 setblock 8 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 9 107 11 minecraft:light_gray_concrete
 setblock 10 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 11 107 11 minecraft:light_gray_concrete
 setblock 12 107 11 createpropulsion:thruster[facing=up,multi=false]
+setblock 13 107 11 minecraft:light_gray_concrete
 setblock 14 107 11 createpropulsion:thruster[facing=up,multi=false]
 fill 17 107 11 19 107 11 minecraft:quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
 fill 0 107 12 16 107 12 minecraft:quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
@@ -166,10 +184,10 @@ fill 2 109 0 3 109 0 minecraft:white_concrete
 fill 0 109 6 5 109 6 minecraft:orange_concrete
 fill 7 109 6 16 109 6 minecraft:orange_concrete
 setblock 0 109 7 minecraft:gray_concrete
-setblock 7 109 7 simulated:physics_assembler[face=floor,facing=east]
 setblock 17 109 7 createpropulsion:thruster[facing=south,multi=false]
 fill 18 109 7 19 109 7 minecraft:orange_concrete
 setblock 0 109 8 minecraft:gray_concrete
+setblock 7 109 8 simulated:physics_assembler[face=floor,facing=east]
 setblock 15 109 8 create:white_seat
 setblock 17 109 8 minecraft:polished_andesite
 setblock 20 109 8 minecraft:light_blue_stained_glass

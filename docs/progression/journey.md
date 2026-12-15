@@ -168,8 +168,11 @@ Ascension Dev client, record its climb, top speed and fuel use, fly it to the Mo
 `worlds-api.md`. Decide from the result whether a schematic ruin or just a better book page is enough.
 
 **2026-12-15: a starter ship now exists and the book hands it out** (`starter-spaceship.md`): the Wings page's optional quest
-"The starter ship" gives a Create schematic of a ship drawn for the pack (real liquid thrusters, no creative blocks). It has **not been
-flown yet**, so this section stays open: the reference flight above is now "build that schematic and fly it".
+"The starter ship" gives a Create schematic of a ship drawn for the pack (real liquid thrusters, no creative blocks). **It has now been flown
+on a dedicated server by a stand-in pilot** (`FlightChecks`, `dev-environment.md`): placed from the real file, fuelled with kerosene and coal, made one ship by its own
+Physics Assembler, it climbs level (tilt under 3 degrees), is carried past y 320 to space in 7 to 20 seconds depending on the lift lever, and reaches 39 blocks a second in the air on its three main engines (127 in space after 40
+seconds), burning about 150 mB a second of a 17,000 mB load. That answers the numbers asked above for this ship (speed, climb, fuel); the flight found three faults in the
+schematic and fixed them. **Still open:** a person flying it in a client (seat, levers, steering, landing), a Schematicannon printing it, and a ship of players' own design.
 
 ### 5.2 Range and air: tune the tank, or build the cabin
 

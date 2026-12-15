@@ -497,6 +497,26 @@ later, each on the spot of the deck where they stood, at both crossings, the one
 (14 checks, 0 failures on 2026-12-15). Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
 real `ServerPlayer` on a connection with nobody on the end, so what a real client does with the arrival is not covered).
 
+### The flight check (the starter ship, with a stand-in pilot)
+
+`FlightChecks` (in `ascension-compat-sable`) is dormant unless a file named `flight-checks.txt` sits in the server's game directory (`run/server/`; it deletes the file when it starts). On a **throwaway world**
+it places the starter ship from the same `.nbt` file the book hands out, fills every thruster with a fluid, puts coal in the Portable Engine, pulls the Physics Assembler's lever, right-clicks the two analog levers
+as the stand-in pilot, and flies the ship, keeping the pilot on its deck so chunks follow, printing one `[flight-checks]` line a second (height, climb, speed, tilt, gyroscope rpm, fuel left) and a verdict.
+The file's lines are `key=value`:
+
+```
+schematic=E:/code/Project-Ascension/pack/schematics/starter-spaceship.nbt   (required)
+origin=0,200,0        the ship's lowest corner (a stone pad is laid under it)
+fuel=petrochem:kerosene   fill=1000      the fluid and the mB each tank takes
+throttle=9  main=15    the levers' levels, 0 to 15 (lift, main engines)
+seconds=40             how long it flies after the levers are set
+```
+
+Run it with `./gradlew runDevServer` after setting `level-name` to a throwaway name in `run/server/server.properties` (and putting it back). What it checks: 17 thrusters took their fuel, the assembler's lever made one
+ship of every block placed (a leftover histogram says which were left), the tanks and thrusters came with it, it left the ground and stayed within 30 degrees of level. It reports, but does not judge, how fast it climbed, its
+mass, how long the tanks last and whether Sable carried it to space. The stand-in has no client: it covers the ship's physics, the schematic, the assembler and the crossing, not what a person sees or feels, a seat, or a
+Schematicannon. On 2026-12-15 its first runs found the starter ship's three faults (`starter-spaceship.md`).
+
 ### Checking ship travel without a client
 
 How the airship road (ADR-0015) was checked on 2026-10-11, over RCON on a throwaway world:

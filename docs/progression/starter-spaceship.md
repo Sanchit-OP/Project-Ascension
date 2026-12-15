@@ -1,7 +1,8 @@
 # The starter ship
 
-A ship drawn for the book, so a pilot is not left to design one. **Status (2026-12-15): delivered by the quest book, checked on a dedicated server, never flown.**
-The first thing to do with it is build it and fly it (`journey.md` section 5.1).
+A ship drawn for the book, so a pilot is not left to design one. **Status (2026-12-15): delivered by the quest book, and flown on a dedicated server by a stand-in pilot
+(`FlightChecks`): it assembles, climbs level, and is carried to space. Not yet flown by a person in a client.** It was never flown before that, and the first flights found three faults in
+the file itself, all fixed (below).
 
 ## What it is
 
@@ -35,11 +36,42 @@ Create reads a schematic from two places, and the item names only a file and an 
 `ascension-compat-create` (`StarterShip`) carries the ship's file inside its jar and, at startup, writes it to both places (the second only on a client) when the file there differs, so a new
 build of the ship replaces the old one. The owner is the fixed name `ascension`, so no player's own upload can collide with it. Nothing is shipped beside the jar.
 
+## Building and flying it (as proved on a server)
+
+1. Claim the quest. Print the schematic with a Schematicannon (it needs a **Super Glue** in its glue slot as well as the blocks) or place it by hand.
+2. **Fill each of the 17 thrusters with a bucket of kerosene** (1,000 mB each) and put **coal in the Portable Engine**. The engine turns the gyroscope (128 rpm); without coal the gyroscope is off
+   and the ship tumbles (first flight: 148 degrees of tilt in 15 seconds).
+3. **Pull the lever on the Physics Assembler.** It takes every block glued to the one it stands on, and the schematic carries one Super Glue over the whole ship, so all 612 blocks (legs included) become one ship.
+4. The first analog lever (the one nearer the nose) is the **lift**, the second the **main engines**; the two plain levers by the nose are the jets. Lift 9 of 15 climbs gently, 15 climbs hard.
+
+What the flights measured (throwaway Overworld world, kerosene, 2026-12-15; mass 366 with the legs):
+
+| Setting | Result |
+|---|---|
+| Lift 15 (before the legs joined the ship, mass 346) | leaves the ground in 2 s, 14 blocks a second after 3 s, past the build limit (y 320) and into space in 7 s; level to within 1 degree; speeds up without limit (no drag in space, 193 blocks a second after 25 s) |
+| Lift 9 | 0.3 blocks a second at 2 s, 10 b/s at 15 s, reaches the line near 20 s; tilt 1.4 degrees |
+| Lift 9 and main engines 15 | 39 blocks a second in the air (drag limits it), 127 b/s after 40 s in space; tilt 3 degrees |
+| Fuel | 12 lift thrusters burn about 190 mB a second at lift 15 and 110 at lift 9; 17 buckets last well over 100 seconds. Going to space costs about 1,500 mB |
+
+In space nothing holds the ship back (it kept speeding up at every setting), so the lift lever pushes it on without end: turn it to 0 once you are across.
+
+## Faults the first flights found, fixed in the generator
+
+- **Eighteen comparators and the assembler vanished** when the schematic was placed block by block. A comparator, like a lever, needs a full block under it; in the first design they stood over air,
+  and the assembler stood on a comparator. Now every comparator has a grey block under it, the assembler stands on a floor slab, and the generator **refuses to write a ship** with a floor-mounted block that
+  has nothing sturdy under it. Without them no thruster ever had a signal (the first flight sat on the pad with 17 buckets aboard).
+- **The Physics Assembler made a ship of two blocks.** It takes only the blocks glued to its own (its ponder text says so). The schematic now carries one Super Glue entity over the ship's whole box.
+  A glue entity's position is the **bottom** middle of its box: put at the middle, the box came out 7.5 blocks too high and left out the four legs.
+- **No engine fuel, no gyroscope.** The Portable Engine needs coal in it (above).
+
 ## Checked, and not
 
-On a dedicated server (`create-checks`, 79 checks, 0 failures; the starter-ship part is `CreateChecks.checkStarterShip`): the file is written, the item is made with its size
-(24, 15, 19), the file loads with no block turned to air by a block this install lacks, it holds exactly 17 liquid thrusters and no creative one, the command parses at level 2 and not at level 0,
-and giving it puts a schematic in a player's inventory.
+On a dedicated server (`create-checks`, `CreateChecks.checkStarterShip`): the file is written, the item is made with its size (24, 15, 19), the file loads with no block turned to air by a block this install
+lacks, it holds exactly 17 liquid thrusters and no creative one, it carries one Super Glue, the command parses at level 2 and not at level 0, and giving it puts a schematic in a player's inventory.
 
-**Not seen:** the hologram on a real client (it reads the client's own copy, written at startup), the quest reward being claimed in the real book, a Schematicannon building it, and,
-most of all, **the ship flying**. Two client runs of the generator's test harness were stopped by faults in the harness (a bad lever state, fixed; a site fill over the block limit, not yet fixed).
+On a dedicated server (`flight-checks`, `FlightChecks`, `dev-environment.md`): the schematic is placed from the real file, every tank filled, the assembler's own lever is pulled, and the ship climbs level, crosses to
+space and flies on the main engines, with a stand-in player kept on its deck.
+
+**Not seen:** the hologram on a real client (it reads the client's own copy, written at startup), the quest reward being claimed in the real book, **a Schematicannon building it** (the check places the same file
+with the game's own structure code, which does not order the blocks as the cannon does, and does not spend glue), a person sitting in a seat and working the levers, landing on a planet, steering with the nose jets,
+and what any of it looks like.

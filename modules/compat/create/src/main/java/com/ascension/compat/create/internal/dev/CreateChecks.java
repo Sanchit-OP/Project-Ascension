@@ -202,6 +202,13 @@ public final class CreateChecks {
                     template.filterBlocks(BlockPos.ZERO, settings, creative).isEmpty());
         }
 
+        // The Physics Assembler takes only blocks glued to the one it stands on, so the file carries a glue over the whole ship (the flight check,
+        // 2026-12-15: without it the assembler made a ship of two blocks); the cannon prints it after the blocks.
+        net.minecraft.nbt.ListTag entities = template.save(new net.minecraft.nbt.CompoundTag()).getList("entities", 10);
+        long glues = entities.stream().filter(e -> e instanceof net.minecraft.nbt.CompoundTag c
+                && c.getCompound("nbt").getString("id").equals("create:super_glue")).count();
+        expect("the file carries one Super Glue over the whole ship (found " + glues + ")", glues == 1);
+
         // The quest's reward runs this as the player, raised to operator level 2.
         var dispatcher = server.getCommands().getDispatcher();
         CommandSourceStack asPlayer = server.createCommandSourceStack().withPermission(2);

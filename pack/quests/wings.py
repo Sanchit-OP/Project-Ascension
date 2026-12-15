@@ -344,9 +344,10 @@ CHAPTER = Chapter(
             icon=item_icon('create:schematic'), shape=GOAL,
             deps=['thruster', 'gyroscope', 'engine'],
             text=[
-                'A ship has been drawn for you: a glass cockpit, delta wings, four legs, twelve lift thrusters, two main engines and a gyroscope.',
-                'Claim it and a Create schematic goes in your pack. Hold it to see the ship in the world, or load it into a Schematicannon.',
-                'Fill each thruster with a bucket of kerosene. One lever is the lift, another the main engines. Build it on level ground.',
+                'A ship has been drawn for you: a glass cockpit, delta wings, four legs, twelve lift thrusters, three main engines, two nose jets and a gyroscope.',
+                'Claim it and a Create schematic goes in your pack. Hold it to see the ship, or load it into a Schematicannon with a Super Glue: the glue holds it as one.',
+                'Fill each thruster with a bucket of kerosene and the portable engine with coal, then pull the Physics Assembler lever.',
+                'The first lever is the lift: about 9 of 15 climbs gently, 15 climbs hard. The second is the main engines. Build it on level ground.',
             ],
             tasks=[checkmark()],
             rewards=[command('/ascension starter_ship', "The starter ship's blueprint", 'create:schematic')],

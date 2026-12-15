@@ -3,7 +3,9 @@
 ## Unreleased (after beta.1)
 
 **A starter ship.** The Wings page has a new optional quest, **The starter ship** (after a thruster, a gyroscope and a portable engine). Claim it and a Create schematic of a ship drawn for the pack goes in your
-inventory: hold it to see the ship drawn in the world, or load it into a Schematicannon. It is built from parts the book teaches (real kerosene thrusters, no creative blocks). **It has not been flown yet.**
+inventory: hold it to see the ship drawn in the world, or load it into a Schematicannon (with a Super Glue, which holds the ship as one). It is built from parts the book teaches (17 real kerosene thrusters, no creative blocks).
+Fill the thrusters with kerosene and the portable engine with coal, pull the Physics Assembler's lever, and it lifts on its first lever. **Flown on a server with a stand-in pilot** (level, into space, 39 blocks a second in the air
+on its main engines), **not yet by a person in a game.**
 
 **A chart in the corner while you are in space.** Top right, a small radar: you at the centre, the way you are looking at the top, a dot for each world in its colour, the nearest world's name and how many blocks
 you have left to reach the line where your ship comes down to it, and an N for north. It zooms in as you near a world. It shows only in space; hide it with `hiddenElements` in `ascension_hud-client.toml`
