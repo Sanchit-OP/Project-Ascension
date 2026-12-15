@@ -27,5 +27,6 @@ public final class AetherwrightRunes {
         ItemAbilities.addHaste(QuickeningEffects::haste);
 
         RuneModifiers.addRefresher(UnweaveEffects::refresh);
+        RuneModifiers.addRefresher(CloudstepEffects::refresh);
     }
 }

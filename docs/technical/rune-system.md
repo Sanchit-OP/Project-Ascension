@@ -154,7 +154,7 @@ their own magic damage**, so the path works with any weapon and grows with the m
 | World keystone | **Scholar** | More experience from everything, and enchanting costs a level less. (The lore says the Observers are generous with those who enchant.) | **+75%** experience; enchanting costs **2 levels** less (never below 1) | Built; small buff 2026-10-22 |
 | Row 1: *what makes your damage hit harder?* | **Attunement** | All your magic damage is stronger. | **+15%** | Built |
 | | **Unweave** | Your magic damage ignores part of Magic Resist. | 15% | Built |
-| | **Cloudstep** | Jump once more in mid-air; landing from it gives a burst of speed and a little extra damage. Not while gliding or wearing wings (section 4.3a). | One extra jump per airtime; after landing from it **+20% move speed fading over 2 s and +10% of all damage dealt**, then a **10 s** rest | Built 2026-12-15 (replaced Clarity; Sanchit's design after Terraria's Cloud in a Bottle); **seen in Sanchit's game on 2026-12-15** (he reports he saw it; the jump feel, the HUD chip and a real paraglider or wings blocking it were not itemised) |
+| | **Cloudstep** | Jump higher, and once more in mid-air higher still; landing from it gives a burst of speed and a little extra damage. Not while gliding or wearing wings (section 4.3a). | Your jump clears **2 blocks** (vanilla 1) and falls hurt **3 blocks later**; one extra jump per airtime that clears **3 more**; after landing from it **+20% move speed fading over 2 s and +10% of all damage dealt**, then a **10 s** rest | Built 2026-12-15 (replaced Clarity; Sanchit's design after Terraria's Cloud in a Bottle); **seen in Sanchit's game on 2026-12-15** (he reports he saw it; the jump feel, the HUD chip and a real paraglider or wings blocking it were not itemised) |
 | Row 2: *what does your magic give back?* | **Siphon** | Heal for part of the magic damage you deal. | **25%** | Built |
 | | **Quickening** | Items' active abilities recharge faster. | **25%** faster | Built |
 | | **Gathering Charge** *(grows)* | Magic damage that grows with every new kind of enemy you defeat. | **+1.25%** per kind, up to **20** kinds (+25%) | Built |
@@ -436,6 +436,17 @@ screen and art (R7–R8) came next, with Vanguard complete behind them; Reaver, 
 Bulwark (R4–R6) follow, and each path's runes then appear in a screen that already exists.
 
 #### 4.3a Cloudstep: the jump is the client's, the score is the server's
+
+**Heights (2026-12-15, Sanchit: "our normal jump becomes 2 blocks, the second 3 blocks, that will make it a contender to take").** The values `jump_blocks` (2) and
+`double_jump_blocks` (3) in `cloudstep.json` are the heights the rune's jumps *clear*, as a vanilla jump "clears one block": the game's jump tops out 0.25 above
+one block (1.2522), so a jump that clears N blocks rises N + 0.25 (`JumpPhysics.CLEARANCE`). `JumpPhysics` turns a height into the push that reaches it
+(each tick the player rises by its vertical speed, then the speed loses 0.08 and keeps 98%): clearing 2 needs a push of 0.583 (a vanilla jump is 0.42), clearing 3 needs 0.715.
+The **ground jump** is the game's own `JUMP_STRENGTH` attribute, which the rune raises by 0.163 with a transient modifier (`CloudstepEffects.refresh`, called when the
+page is saved, at login and on respawn like every rune's stat), so the server and the client both read the same stronger jump and nothing is guessed. The **mid-air jump** is
+the client's own push (`CloudstepInput`), set from `double_jump_blocks` to `JumpPhysics.pushToClear(3)`, and it *replaces* the player's vertical speed, so it rises 3 blocks
+from wherever the press happens, rising or falling. A jump from the ground followed by the extra one at the top reaches about 5.5 blocks. That height would cost health on
+landing (a fall hurts from 3 blocks), so the rune also adds `safe_fall_bonus` (3) to the `SAFE_FALL_DISTANCE` attribute: falls hurt from 6, the rune's own jumps never do, and
+a long fall still does. Take `safe_fall_bonus` out of the file and the rune's best jump costs 3 health.
 
 A player's movement belongs to the client, so a jump the server tried to give would arrive a ping late and then land twice. `client/CloudstepInput`
 watches the jump key on each client tick: a *fresh press* while airborne (`CloudstepPress`: **the press that leaves the ground is the ground jump and never counts**, because the client's end-of-tick hook runs after the player has already moved, so a ground jump looks like a fresh press in the air; the first build spent the extra jump on it, 2026-12-15), with Cloudstep on the page (`ClientRunePageCache`), the airtime's extra jump

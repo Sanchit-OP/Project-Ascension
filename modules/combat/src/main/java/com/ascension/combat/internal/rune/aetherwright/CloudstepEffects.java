@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -39,6 +41,8 @@ public final class CloudstepEffects {
     public static final ResourceLocation ID = Runes.id("cloudstep");
 
     private static final ResourceLocation SPEED_ID = Runes.id("rune/cloudstep_move_speed");
+    private static final ResourceLocation JUMP_ID = Runes.id("rune/cloudstep_jump_strength");
+    private static final ResourceLocation FALL_ID = Runes.id("rune/cloudstep_safe_fall");
 
     /** The speed modifier moves in steps of this many percentage points. */
     private static final double SPEED_STEP = 2.0;
@@ -49,6 +53,20 @@ public final class CloudstepEffects {
     public static void register(IEventBus bus) {
         bus.addListener(CloudstepEffects::onPlayerTick);
         bus.addListener(CloudstepEffects::onIncomingDamage);
+    }
+
+    /**
+     * Puts the rune's jump on the player, or takes it off: the ground jump is made stronger so it clears {@code jump_blocks}
+     * (the game's own jump-strength attribute, which the client reads too, so nothing is guessed on either side), and a fall
+     * hurts {@code safe_fall_bonus} blocks later, so the heights the rune's own jumps reach do not cost health. Called when the
+     * page is saved, at login and on respawn, never per tick.
+     */
+    public static void refresh(ServerPlayer player) {
+        Optional<RuneDefinition> rune = Runes.active(player, ID);
+        double push = rune.map(values -> JumpPhysics.pushToClear(values.value("jump_blocks", 2.0)) - JumpPhysics.VANILLA_PUSH).orElse(0.0);
+        double fall = rune.map(values -> values.value("safe_fall_bonus", 3.0)).orElse(0.0);
+        RuneModifiers.set(player, Attributes.JUMP_STRENGTH, JUMP_ID, push, AttributeModifier.Operation.ADD_VALUE);
+        RuneModifiers.set(player, Attributes.SAFE_FALL_DISTANCE, FALL_ID, fall, AttributeModifier.Operation.ADD_VALUE);
     }
 
     /** The client double-jumped. Spends the airtime's extra jump if the rune is on the page and nothing forbids it. */

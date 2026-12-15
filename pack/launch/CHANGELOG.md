@@ -15,6 +15,10 @@ you have left to reach the line where your ship comes down to it, and an N for n
 Now a player sitting in a Create seat is sat down in the same seat again when they arrive, so the controls stay in reach. Checked on a server with a stand-in pilot (to space and on to the Moon);
 **not yet with a person in a game.**
 
+**Cloudstep's extra jump works, and the rune jumps higher.** In beta.1 the extra jump was spent by the jump from the ground (the cloud and the sound came with the first jump, and the press in the air did nothing).
+Now it comes in the air. And with the rune on your page your jump clears **two blocks** (a plain jump clears one), the extra jump in the air rises **three blocks more**, and falls hurt from three blocks further up, so the jumps themselves never cost health.
+**Checked on a server and in unit tests; the feel of it is not yet seen in a game.**
+
 ## 0.1.0-beta.1 (2026-12-15)
 
 The first beta. It is alpha.3 with what the alpha.3 test found fixed (ships lost at the edge of space, mobs too easy, an inventory-sorting mod that was in the way), a new Aetherwright rune, and

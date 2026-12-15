@@ -2,7 +2,10 @@ package com.ascension.combat.client;
 
 import com.ascension.combat.api.rune.DoubleJumpGuards;
 import com.ascension.combat.internal.net.DoubleJumpPayload;
+import com.ascension.combat.internal.rune.RuneDefinition;
+import com.ascension.combat.internal.rune.Runes;
 import com.ascension.combat.internal.rune.aetherwright.CloudstepEffects;
+import com.ascension.combat.internal.rune.aetherwright.JumpPhysics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +56,9 @@ public final class CloudstepInput {
 
         PRESS.spend();
         Vec3 motion = player.getDeltaMovement();
-        player.setDeltaMovement(motion.x, 0.42 + player.getJumpBoostPower(), motion.z);
+        RuneDefinition rune = Runes.registry(player).get(CloudstepEffects.ID);
+        double blocks = rune == null ? 3.0 : rune.value("double_jump_blocks", 3.0);
+        player.setDeltaMovement(motion.x, JumpPhysics.pushToClear(blocks) + player.getJumpBoostPower(), motion.z);
         PacketDistributor.sendToServer(new DoubleJumpPayload());
     }
 }

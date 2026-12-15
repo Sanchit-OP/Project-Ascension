@@ -872,6 +872,9 @@ public final class DamageChecks {
         target.getAttribute(CombatAttributes.ARMOR).setBaseValue(0.0);
 
         setPage(com.ascension.combat.api.rune.RunePath.AETHERWRIGHT, null, "cloudstep");
+        expectNear("with the rune, the ground jump is the push that clears 2 blocks",
+                (float) standIn.getAttributeValue(Attributes.JUMP_STRENGTH), (float) com.ascension.combat.internal.rune.aetherwright.JumpPhysics.pushToClear(2.0));
+        expectNear("and a fall hurts 3 blocks later (6 instead of 3)", (float) standIn.getAttributeValue(Attributes.SAFE_FALL_DISTANCE), 6.0f);
 
         standIn.setOnGround(false);
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.ELYTRA));
@@ -904,6 +907,8 @@ public final class DamageChecks {
         setPage(null, null);
         expect("taking the rune off the page ends the bonus", state.active(level.getGameTime()), false);
         expect("and takes the speed off", standIn.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(speedId) == null, true);
+        expectNear("without the rune the jump is the game's own", (float) standIn.getAttributeValue(Attributes.JUMP_STRENGTH), 0.42f);
+        expectNear("and falls hurt from 3 blocks again", (float) standIn.getAttributeValue(Attributes.SAFE_FALL_DISTANCE), 3.0f);
         float plain = dealtBy(level, target, 100.0f);
         expectNear("everything the player deals is 10% more while it runs", boosted, plain * 1.1f);
         expectNear("and is plain again once the rune is off the page", dealtBy(level, target, 100.0f), plain);
