@@ -31,6 +31,11 @@ downloaded from maven.neoforged.net (and checked against the SHA-1 the maven pub
                                                   accept the EULA, point the startup at the args file, start
   ProjectAscension-neoforge-<neoforge>-base.zip   only the NeoForge part, for a panel whose upload is too small for the full one
 The ordinary zip is unchanged by the flag, byte for byte.
+
+Both extra zips also carry forge.jar and server.jar: a tiny launcher (serverpack/launcher/Launcher.java, built with javac --release 8) for a panel that can
+only run `java -jar forge.jar` (PebbleHost's looked for exactly that and closed). NeoForge 1.20.2 and later has no jar to run; the launcher finds the args
+file the installer wrote and starts NeoForge with it, passing the panel's -Xmx/-Xms through and the console straight on. The two files are also written
+alone to build/server/launcher-for-panels/ so a server that already has the big zip needs only these.
 """
 
 import argparse
@@ -50,6 +55,8 @@ FIXED_DATE = (2026, 10, 21, 0, 0, 0)
 EXPECTED_OUR_JARS = 20
 NEOFORGE_INSTALLER = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/%s/neoforge-%s-installer.jar'
 NEOFORGE_DIR = os.path.join(ROOT, 'build', 'neoforge')
+LAUNCHER_SOURCE = os.path.join(ROOT, 'serverpack', 'launcher', 'Launcher.java')
+LAUNCHER_NAMES = ('forge.jar', 'server.jar')
 
 
 def gradle_property(name, default=None):
@@ -212,15 +219,18 @@ STEP_ONE_PLAIN = """In the host's panel choose **Minecraft 1.21.1 with NeoForge 
    upload the installer ({installer}) and run `java -jar neoforge-{neoforge}-installer.jar --installServer` in the server's folder."""
 
 STEP_ONE_FULL = """**NeoForge {neoforge} is already installed in this zip** (`libraries/`, `run.sh`, `run.bat`, `unix_args.txt`): there is nothing to pick or
-   install. Set the panel's **Java to 21** and its startup command to
-   `java @user_jvm_args.txt @libraries/net/neoforged/neoforge/{neoforge}/unix_args.txt nogui`
-   (a panel that only runs `@unix_args.txt` finds the copy in the root: `java @user_jvm_args.txt @unix_args.txt nogui`). No `server.jar` is needed or wanted.
-   On your own machine `run.bat` (Windows) or `run.sh` (Linux) does the same."""
+   install. Set the panel's **Java to 21**. Then start it in whichever way the panel allows:
+   - **A panel that only runs a jar** (it looks for `forge.jar` or `server.jar`): those two files here are **our launcher, not Forge**. It finds NeoForge in
+     `libraries/`, starts it with the memory the panel gives it, and says so in the console; if Java is older than 21 it says that instead. Just start the server.
+   - **A panel with a free startup command:** `java @user_jvm_args.txt @libraries/net/neoforged/neoforge/{neoforge}/unix_args.txt nogui`
+     (or `java @user_jvm_args.txt @unix_args.txt nogui`, the copy in the root).
+   - On your own machine, `run.bat` (Windows) or `run.sh` (Linux)."""
 
 README_BASE = """# NeoForge {neoforge} for Minecraft 1.21.1: the server part of Project Ascension {version}
 
 This zip is only NeoForge itself, installed by NeoForge's own installer (`--installServer`): `libraries/`, `run.sh`, `run.bat`, `user_jvm_args.txt` and a
-copy of the arguments file in the root (`unix_args.txt`). It has no mods, no config and no world. Upload it to the server's root folder, extract it,
+copy of the arguments file in the root (`unix_args.txt`), plus `forge.jar` and `server.jar`, which are **our launcher, not Forge**: for a panel that can only
+run `java -jar forge.jar` they find NeoForge in `libraries/` and start it with the panel's memory setting. It has no mods, no config and no world. Upload it to the server's root folder, extract it,
 then upload and extract `ProjectAscension-server-{version}.zip` over it (its `mods/`, `config/`, `server.properties`; keep this zip's `libraries/`).
 
 Set **Java to 21** and the startup command to
@@ -275,6 +285,37 @@ def install_neoforge(neoforge):
     return target
 
 
+def build_launcher():
+    """The launcher jar, compiled with the pinned JDK for Java 8 and zipped with fixed dates; written to build/neoforge/launcher and, alone, to build/server/launcher-for-panels."""
+    out = os.path.join(NEOFORGE_DIR, 'launcher')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    javac = os.path.join(os.path.dirname(java_executable()), 'javac.exe' if os.name == 'nt' else 'javac')
+    if not os.path.isfile(javac):
+        javac = 'javac'
+    subprocess.check_call([javac, '--release', '8', '-Xlint:-options', '-d', out, LAUNCHER_SOURCE])
+    classes = sorted(n for n in os.listdir(out) if n.endswith('.class'))
+    built = os.path.join(out, 'launcher.jar')
+    with zipfile.ZipFile(built, 'w', zipfile.ZIP_DEFLATED) as jar:
+        manifest = zipfile.ZipInfo('META-INF/MANIFEST.MF', FIXED_DATE)
+        manifest.compress_type = zipfile.ZIP_DEFLATED
+        jar.writestr(manifest, 'Manifest-Version: 1.0\r\nMain-Class: Launcher\r\nCreated-By: Project Ascension (serverpack/launcher/Launcher.java)\r\n\r\n')
+        for name in classes:
+            info = zipfile.ZipInfo(name, FIXED_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            with open(os.path.join(out, name), 'rb') as handle:
+                jar.writestr(info, handle.read())
+    alone = os.path.join(OUT, 'launcher-for-panels')
+    shutil.rmtree(alone, ignore_errors=True)
+    os.makedirs(alone)
+    paths = []
+    for name in LAUNCHER_NAMES:
+        shutil.copyfile(built, os.path.join(out, name))
+        shutil.copyfile(built, os.path.join(alone, name))
+        paths.append((name, os.path.join(out, name), 0o644))
+    return paths
+
+
 def neoforge_entries(neoforge, installed):
     """(archive name, path, unix mode) for what a server needs of the installed NeoForge: libraries/, the run scripts and a root args file."""
     entries = []
@@ -287,6 +328,7 @@ def neoforge_entries(neoforge, installed):
             entries.append((name, os.path.join(installed, name), mode))
     args = os.path.join(installed, 'libraries', 'net', 'neoforged', 'neoforge', neoforge, 'unix_args.txt')
     entries.append(('unix_args.txt', args, 0o644))
+    entries.extend(build_launcher())
     return entries
 
 
@@ -363,7 +405,8 @@ def build(with_neoforge=False):
     base_text = {'README-NEOFORGE.md': README_BASE.format(version=version, neoforge=neoforge), 'user_jvm_args.txt': JVM_ARGS}
     base = os.path.join(OUT, 'ProjectAscension-neoforge-%s-base.zip' % neoforge)
     write_zip(base, base_text, extra)
-    print('  NeoForge %s installed by its own installer: %d files (libraries/, run.sh, run.bat, unix_args.txt)' % (neoforge, len(extra)))
+    print('  NeoForge %s installed by its own installer: %d files (libraries/, run.sh, run.bat, unix_args.txt, forge.jar and server.jar: our launcher)' % (neoforge, len(extra)))
+    print('  the launcher alone: %s' % os.path.relpath(os.path.join(OUT, 'launcher-for-panels'), ROOT))
     print('wrote %s (%.1f MB)' % (os.path.relpath(full, ROOT), os.path.getsize(full) / 1048576.0))
     print('wrote %s (%.1f MB)' % (os.path.relpath(base, ROOT), os.path.getsize(base) / 1048576.0))
 
