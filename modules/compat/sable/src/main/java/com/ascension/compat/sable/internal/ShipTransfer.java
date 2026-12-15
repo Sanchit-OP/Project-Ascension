@@ -65,6 +65,23 @@ public final class ShipTransfer {
     /** How far outside a ship's bounds a player still counts as aboard (standing on the deck). */
     private static final double ABOARD_MARGIN = 1.5;
 
+    /**
+     * The fastest a ship may be going as it comes out the other side, in blocks a second. A ship
+     * leaves the chunks that were readied for it within seconds, and the crew's own chunks need
+     * longer than that over ground that has never been generated; slower, they keep up. A ship
+     * going faster is slowed to this at the crossing and speeds up again under its own power.
+     */
+    static final double MAX_ARRIVAL_SPEED = 64.0;
+
+    /** How many seconds of its flight the readied area runs ahead of the ship. */
+    private static final double LOOKAHEAD_SECONDS = 2.0;
+
+    /** Chunks readied beyond the ship's bounds on every side: it turns and drifts while it waits. */
+    private static final int MARGIN_CHUNKS = 2;
+
+    /** A readied area above this many chunks drops the look-ahead (a huge ship still gets its own chunks). */
+    private static final int MAX_ARRIVAL_CHUNKS = 400;
+
     private ShipTransfer() {
     }
 
@@ -89,6 +106,35 @@ public final class ShipTransfer {
         return new Boarding(ship, List.copyOf(parts), List.copyOf(crew));
     }
 
+    /**
+     * The chunks that must be ticking in the destination before this ship comes out there with its
+     * origin at {@code destination}: under every part of it, a margin around, and the way ahead.
+     * See {@link ArrivalArea} for why.
+     */
+    static ArrivalArea arrivalArea(Boarding boarding, Vec3 destination) {
+        Vec3 offset = destination.subtract(toVec3(boarding.ship().logicalPose().position()));
+        double minX = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE;
+        double minZ = Double.MAX_VALUE;
+        double maxZ = -Double.MAX_VALUE;
+        for (ServerSubLevel part : boarding.parts()) {
+            BoundingBox3dc bounds = part.boundingBox();
+            minX = Math.min(minX, bounds.minX());
+            maxX = Math.max(maxX, bounds.maxX());
+            minZ = Math.min(minZ, bounds.minZ());
+            maxZ = Math.max(maxZ, bounds.maxZ());
+        }
+        org.joml.Vector3dc velocity = boarding.ship().latestLinearVelocity;
+        double[] cruising = ArrivalArea.capped(velocity.x(), velocity.y(), velocity.z(), MAX_ARRIVAL_SPEED);
+        ArrivalArea area = ArrivalArea.around(minX + offset.x, maxX + offset.x, minZ + offset.z, maxZ + offset.z,
+                cruising[0], cruising[2], LOOKAHEAD_SECONDS, MARGIN_CHUNKS);
+        if (area.chunkCount() > MAX_ARRIVAL_CHUNKS) {
+            area = ArrivalArea.around(minX + offset.x, maxX + offset.x, minZ + offset.z, maxZ + offset.z,
+                    0.0, 0.0, 0.0, MARGIN_CHUNKS);
+        }
+        return area;
+    }
+
     /** The ship whose bounds contain {@code position}, with a little margin for standing on top. */
     @Nullable
     static ServerSubLevel shipAround(ServerLevel level, Vec3 position) {
@@ -107,6 +153,10 @@ public final class ShipTransfer {
     /**
      * Carries the boarded ship, everything attached to it and everyone aboard, to {@code target}
      * with the ship's origin at {@code destination}. Returns null on success, or why not.
+     *
+     * <p>This is the raw move and does not wait for anything: into chunks that are not ticking, Sable
+     * parks the ship at once. A crossing goes through {@link ShipCrossings}, which readies the far
+     * side first (ADR-0035).
      */
     @Nullable
     static Component carry(Boarding boarding, ServerLevel target, Vec3 destination) {
@@ -230,6 +280,15 @@ public final class ShipTransfer {
             return null;
         }
         tag.put("plot", plot);
+        if (tag.contains("linear_velocity")) {
+            org.joml.Vector3d velocity = SableNBTUtils.readVector3d(tag.getCompound("linear_velocity"));
+            double[] slowed = ArrivalArea.capped(velocity.x, velocity.y, velocity.z, MAX_ARRIVAL_SPEED);
+            if (slowed[0] != velocity.x || slowed[1] != velocity.y || slowed[2] != velocity.z) {
+                LOGGER.info("Ship {} slowed from {} to {} blocks a second for the crossing", data.uuid(),
+                        Math.round(velocity.length()), Math.round(MAX_ARRIVAL_SPEED));
+                tag.put("linear_velocity", SableNBTUtils.writeVector3d(new org.joml.Vector3d(slowed[0], slowed[1], slowed[2])));
+            }
+        }
         Pose3d pose = SableNBTUtils.readPose3d(tag.getCompound("pose"));
         pose.position().add(offset.x, offset.y, offset.z);
         tag.put("pose", SableNBTUtils.writePose3d(pose));

@@ -498,9 +498,15 @@ execute in ascension_worlds:space run sable info @e
 execute in ascension_worlds:space run data get block 20481034 129 20481034 Items   # the chest, in the ship's slot
 ```
 
-- **Load the destination first.** A ship teleported into an unloaded part of space is parked by
-  Sable, invisible to `sable info` and to `ShipVoyages`, until its chunk loads. In play the crew
-  keeps those chunks loaded.
+- **Load the destination first, or use `cross`.** A ship carried (`ascension sable carry`, the raw
+  move) into an unloaded part of space is parked by Sable, invisible to `sable info` and to
+  `ShipVoyages`, until its chunks tick; that is the old failure (ADR-0035) and it is how to show it.
+  `ascension sable cross ship @l ascension_worlds:space -2000 0 0` is the crossing a ship makes on
+  its own: it readies the chunks it needs there, waits, then carries (`waits to cross` and `crossed
+  into` in the log), so a big or fast ship stays loaded. With nobody near it a ship still parks again
+  when the 30 second tickets end. Give a ship speed with `sable physics impulse @l linear X Y Z
+  global` (impulse = mass x speed; wait a second after `sable assemble`, a body added in the same
+  tick takes none) and read it with `sable info @l`.
 - The chest's address is in the ship's storage slot, not the world; the first ship made on a fresh
   world has slot 0, so the address above holds.
 - `sable teleport @e 4000 0 0` in space puts a ship inside the Moon's body, which sends it down.

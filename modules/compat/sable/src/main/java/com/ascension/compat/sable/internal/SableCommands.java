@@ -42,7 +42,30 @@ public final class SableCommands {
                                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                                 .then(Commands.argument("dimension", DimensionArgument.dimension())
                                                         .then(Commands.argument("destination", Vec3Argument.vec3())
-                                                                .executes(context -> carry(context, true)))))))));
+                                                                .executes(context -> carry(context, true)))))))
+                        .then(Commands.literal("cross")
+                                .then(Commands.literal("ship")
+                                        .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
+                                                .then(Commands.argument("dimension", DimensionArgument.dimension())
+                                                        .then(Commands.argument("destination", Vec3Argument.vec3())
+                                                                .executes(SableCommands::cross))))))));
+    }
+
+    /**
+     * {@code cross ship <ship> <dimension> <x y z>}: the crossing a ship makes on its own
+     * ({@link ShipCrossings}): the far side is readied first and the ship goes when it is ticking.
+     * {@code carry} is the raw move with no waiting, which is how a crossing to unloaded chunks is
+     * shown to fail.
+     */
+    private static int cross(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerLevel target = DimensionArgument.getDimension(context, "dimension");
+        Vec3 destination = Vec3Argument.getVec3(context, "destination");
+        ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(context, "ship");
+        int chunks = ShipCrossings.request(ShipTransfer.board(ship), target, destination, ShipCrossings.Kind.MANUAL);
+        source.sendSuccess(() -> Component.literal("Readying " + chunks + " chunks in " + target.dimension().location()
+                + "; the ship crosses when they tick (see the log)"), true);
+        return 1;
     }
 
     /**

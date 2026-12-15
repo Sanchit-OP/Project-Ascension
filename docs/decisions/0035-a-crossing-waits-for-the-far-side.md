@@ -1,0 +1,68 @@
+# ADR-0035: A ship's crossing waits for the far side, and a ship crosses no faster than 64 blocks a second
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Amends:** ADR-0015 (the airship road to space), ADR-0016 (no change to its mixin)
+
+## Context
+
+Sanchit's alpha.3 test (2026-12): "bigger ships, more than a chunk, get bugged and destroyed in the transfer
+between space; high-speed ships get destroyed and removed when changing dimension."
+
+`ShipTransfer.carry` loaded **one** chunk on the far side (`getChunkAt(destination)`), loaded the ship there,
+and teleported the crew after it. Read from Sable's jar and then reproduced on a dedicated server:
+
+- Sable keeps a ship loaded only while **every chunk under its bounding box is block-ticking**
+  (`PhysicsChunkTicketManager.wouldBeLoaded`, `isChunkLoadedEnough` -> `DistanceManager.inBlockTickingRange`).
+  When one is not, the ship is saved out of the level into Sable's holding map (parked) and is no longer
+  in the world until the chunks tick again. A chunk loaded by `getChunkAt` has no ticket and does not tick.
+- Reproduced on 2026-12-15, throwaway world, no player: a 5x5 ship and a 48x48 ship (9,216 blocks, nine
+  chunks, a chest and an item frame) carried with the old move into never-loaded chunks both vanished from
+  `sable info @e` at once; the same ships came back, mass and item frame intact, when the chunks were
+  force-loaded. So the blocks and entities survive; what fails is the ship being put away with its crew
+  standing on nothing (in a planet's sky they fall, in space they drift off), and each reload multiplies
+  the ship's velocity by Sable's 0.9 (`sub_level_velocity_retained_on_load` in Sable's config).
+- A big ship needs many chunks ticking; a fast one leaves the ones that were ready within seconds, and the
+  crew's own chunk tickets, which start only after the teleport, cannot generate new ground that fast.
+
+## Decision
+
+1. **A crossing is two steps** (`ShipCrossings`, in `ascension-compat-sable`): `ShipVoyages` still finds a
+   ship over its line once a second, but now only *requests* the crossing. The request works out the chunks
+   the ship will need where it comes out (`ArrivalArea`: under every part of it, two chunks of margin, and two
+   seconds of its flight ahead of it), asks for them with a short-lived ticket type, and every quarter second
+   looks whether they are all ticking. When they are (or after 40 seconds, with a warning in the log) the
+   ship is carried exactly as before. The tickets are asked for again at the crossing and live 30 seconds
+   more, until the crew's own tickets have taken over. A ship that stops qualifying while it waits (it came
+   back under the line) is dropped from the list.
+2. **A ship crosses at most 64 blocks a second** (`ShipTransfer.MAX_ARRIVAL_SPEED`): the saved velocity is
+   scaled down in the saved data, keeping its direction, before the ship is loaded on the far side. Its
+   engines take it back up. The number is a constant, not a config, until a play test says otherwise.
+3. **State is plain** (ADR-0007): a ship id, two dimension keys, numbers and a start tick for each waiting
+   ship, emptied when the server stops. The tickets expire on their own, so nothing needs tearing down.
+4. `/ascension sable cross ship <ship> <dimension> <x y z>` is the real crossing on demand; `carry` stays the
+   raw, unprepared move, which is how the old failure is shown.
+
+## Proved
+
+On a dedicated server (throwaway world, no player), 2026-12-15:
+
+| Case | Old move (`carry`) | New (`cross`) |
+|---|---|---|
+| 48x48 ship, 9,216 blocks, chest + item frame, to space with nothing loaded | gone at once | 18 ticks wait, 64 chunks ticking, crossed, mass 3456.5 unchanged, item frame there, loaded for the 30 s the tickets live |
+| ship climbing at 173 blocks a second | | "slowed from 173 to 64", crossed after 6 ticks, loaded |
+| the way back: ship in space over the Moon | | descended by itself, 25 ticks wait, 36 chunks ticking, landed intact on the Moon |
+
+Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client. With nobody near it
+a ship parks again once the tickets end (30 seconds), which is Sable's ordinary behaviour for an unattended ship.
+
+## Consequences
+
+- A crossing now takes from a fraction of a second (space is void) to several seconds (terrain to generate under
+  a landing ship). The crew is told on the action bar after two seconds.
+- A ship is slowed at the line. Ships built for more than 64 blocks a second still reach space; they come out
+  slower and speed up again.
+- The ship keeps moving while it waits, so what it does in those seconds (an upward velocity, say) it carries
+  across. A ship that left Earth going straight up arrives in space still going up, and drag slows it.
+- Sable's unload rule is still the rule for flight in general: a ship faster than the chunks around the crew
+  load is parked, on any world. This ADR covers the crossing, not that.
