@@ -7,11 +7,11 @@ then regenerate the HTML (`python tools/pack-description-to-html.py`) and paste 
 
 ## Summary
 
-Build an ancient gate, fly a Create airship to the Moon, the Nether and the End, and beat the Ender Dragon. A handmade survival campaign on mods we wrote ourselves. Alpha: expect bugs.
+Build an ancient gate, fly a Create airship to the Moon, the Nether and the End, and beat the Ender Dragon. A handmade survival campaign on mods we wrote ourselves. Beta: expect rough edges.
 
 ## Description
 
-# Project Ascension (alpha)
+# Project Ascension (beta)
 
 **Space is not fast travel. It is something you build your way into.**
 
@@ -20,8 +20,8 @@ building past the sky, breathing from tanks you filled yourself, landing on worl
 gates that someone built long before you. Project Ascension is a handcrafted campaign, built on mods we wrote ourselves and a carefully
 chosen set of other people's, for solo play or a small team.
 
-> **This is an alpha.** It is released so that people can break it. Much of it has been checked by machine and not yet played by anyone
-> but its author. Read "Known issues" before you start, and please report what you find.
+> **This is a beta.** The road from a bare Earth to the Ender Dragon is built and can be played, but it is not finished or balanced, and much of it has been checked by machine
+> rather than by people playing. Read "Known issues" before you start, and please report what you find.
 
 ## The idea
 
@@ -36,7 +36,8 @@ chosen set of other people's, for solo play or a small team.
 - **Earth.** Survive, build, and learn the book (press **J**). A cartographer villager can sell you a map to the nearest Ancient City. Vanilla's Nether and End portals are dead: those worlds are planets now.
 - **Ships.** A Create Aeronautics airship that climbs past the top of the sky is carried into space with its crew. A ship that reaches
   a planet in space comes down onto it. Rockets are ships too: Create Propulsion's thrusters, burning helium or refined oil. Crude oil is in the ground of Earth's deserts,
-  swamps, jungles and deep oceans (Create: Petrochem), and the Create: Aeroworks gyroscope and control stand keep a ship level and steerable.
+  swamps, jungles and deep oceans (Create: Petrochem), and the Create: Aeroworks gyroscope and control stand keep a ship level and steerable. A ship that crosses between a planet and
+  space waits for the far side to load, then crosses with its whole deck: the ship first, and everyone aboard half a second after.
 - **The Moon.** A pale world with no air and its own dust storms. A buried archive of tablets, and a boss at the end of a citadel.
 - **The Nether.** The real Nether with its roof taken off, open to the sky and reached by ship. Something in the air harms you: wear
   gold. Fortresses, blaze spawners and netherite are all where you left them.
@@ -62,15 +63,15 @@ Air is a resource you make, carry and spend.
   heart. They have tooltips, abilities, sound and a light beam when dropped. Four keys use them, one for each place an active sits: **Z** the legs, **X** the chest,
   **mouse 4** the off hand and relic slot, **mouse 5** the item in your hand.
 - **Runes.** Forty-five runes arranged on pages in an orrery screen (**R**), opening as your team clears bosses and lights gates. Ambush
-  hits harder the more Lethality you have, Predator turns Lethality into damage, Arc throws lightning at four enemies at once, and Overheal
-  turns healing past full into a shield.
+  hits harder the more Lethality you have, Predator turns Lethality into damage, Arc throws lightning at four enemies at once, Overheal
+  turns healing past full into a shield, and Cloudstep gives you a second jump in the air, with a burst of speed and damage when you land from it.
 - **Growth.** A web of fifty-six nodes fed by skill points (**K**). Points come only from bosses, lit gates, finishing the quest book's projects and the notable places you
   find first, so every one is earned, and each node is worth having: a small one is +1 Attack Damage, +3 Health, +5 Armor or +3 Lethality.
 - **Enchantments that count.** Sharpness and Power add real Attack Damage, three magic enchantments (Arcane Edge, Aether Tip and
   Spellpiercing) feed the magic side, the legendary items can be enchanted, and an Enchantment Library block stores your books.
 - **Two kinds of damage.** Every hit is physical (cut by Armor) or magic (cut by Magic Resist), decided by the attack, not the mob. A
   Warden's fist is physical and its sonic boom is magic.
-- **Six bosses** with their own Armor, Magic Resist, health and damage on each world difficulty, and mobs that scale with it.
+- **Six bosses** with their own Armor, Magic Resist, health and damage on each world difficulty, and mobs that scale with it (Normal is tougher than vanilla's).
   Cataclysm's bosses (such as the Ender Golem and the Ender Guardian) are rebalanced to fit.
 - **Better Combat** with dual wielding for the items that suit it, and enchantments rebuilt to feed the same stat system.
 
@@ -89,6 +90,12 @@ chest from every mod, and Lootr gives each player their own.
 - **Waystones.** Fast travel inside a world. Travel between worlds is refused: that is what ships and gates are for.
 - **Claims and a map.** FTB Chunks protects your base; Xaero's Minimap and World Map draw the map, and **M** opens it.
 
+## Music
+
+Ten original pieces, quiet and sparse like the game's own: a title theme, two for Earth (day and night, with the game's own music between them and underground), two for space, two for the Moon, one for the
+Nether, and one each for the Warden when it starts hunting you and for the Ender Dragon's fight. The game's own music still plays where we have none (the End, the Deep Dark). Turn the Music slider to zero
+to silence it.
+
 ## A quest book that teaches
 
 Press **J**. Sixteen pages and 185 quests teach the whole road, drawn like roadmaps: nine **projects**, each a blueprint with a goal at the bottom (First Light, Spin, Brass,
@@ -105,7 +112,7 @@ Atlas are in to make the controls bearable.
 ## What is in the pack
 
 - **Our own mods:** atmosphere (air, tanks, sealed rooms), worlds (planets, gates, space), combat (items, stats, runes, growth,
-  enchantments), HUD, and compatibility jars that tie the rest together.
+  enchantments), HUD, soundtrack (the music), and compatibility jars that tie the rest together.
 - **Ships and tech:** Create, Create Aeronautics, Create: Aeroworks, Create Propulsion, Create Crafts & Additions (with its Sable addon), Create: Petrochem, Sable.
 - **Combat and bosses:** L_Ender's Cataclysm, Better Combat, Enderman Overhaul, Caelus API and Icarus for the Elytra.
 - **Quests and teams:** FTB Quests, FTB Teams, FTB Chunks, FTB Library.
@@ -122,14 +129,24 @@ Atlas are in to make the controls bearable.
 
 ## What is coming
 
-Everything below is **planned, not promised**: the order and the details can change as we learn from the alpha.
+Everything below is **planned, not promised**: the order and the details can change as we learn from the beta.
 
-### Next, from the alpha itself
+### The next version, already in the works
+
+- **A starter ship.** A ship drawn for the pack, built from the parts the book teaches (real liquid-fuel thrusters, nothing creative), handed to you as a Create blueprint by a quest on the Wings page.
+  It exists; it has not been flown yet, and we want to fly it before we give it to you.
+- **A chart for pilots.** A small radar in the corner of the screen while you are in space: you at the centre, each world as a dot, the nearest one named with the distance left to the line where
+  your ship comes down to it. It is built and was photographed in a game; it waits for the next version.
+- **A whole crew on one ship, properly tested.** A deck full of players crossing between a planet and space together has passed a server check with stand-in players. Next is real people,
+  and sitting down staying sat down through a crossing. Parties, sharing air and late joiners are still built and unproven.
+- **A new world.** Planets are data, so this is authoring more than code: terrain, a problem, a boss and a gate.
+- **Magic.** We are looking at adding spells and spell books, so a build can be a caster. Nothing is chosen yet.
+- **More music,** starting with a piece for the End.
+
+### Also on the list
 
 - **Ships that hold air, proven.** The Air Dispenser works on the ground; aboard a moving ship it is built and unseen.
-- **Two players at once, properly tested.** Parties, sharing air and late joiners are built and unproven.
 - **Shaders that work in space.** The toothed planet edges, and what a shader pack does to a sky it was not made for.
-- **A starter ship** you can copy, so the first flight is less of a puzzle.
 - **The End's own sky,** and a proper look at its haze.
 - **Cataclysm's weapons** brought into the same balance as ours, and more boss tuning from your fights.
 - **A server we run:** how to join will be posted on this page.
@@ -165,14 +182,14 @@ Planets are data, not code, so new ones are mostly authoring: terrain, a surviva
 
 Minecraft 1.21.1, NeoForge 21.1.249, Java 21 (the CurseForge app supplies it). Give the game **6 GB or more**, 8 GB if you can; we
 have not measured the least that works. **A world made on alpha.2 loads** (back it up first, and empty any Sophisticated backpack into a chest: that mod is gone and what is
-inside a backpack is lost). A world made on a development build from before alpha.1 keeps the dimensions it was made with, so start a new one: it will not have the roofless Nether or the
-End as a planet. Alpha.2 and alpha.3 cannot share a server.
+inside a backpack is lost). **A world made on alpha.3 loads as it is.** A world made on a development build from before alpha.1 keeps the dimensions it was made with, so start a new one: it will not
+have the roofless Nether or the End as a planet. Alpha.2, alpha.3 and the beta cannot share a server: update the server and every player together.
 
 ## Known issues, in short
 
-Nothing new in this alpha has been played beyond a minute's start-up: the new ship parts, oil, the quest book's blueprint pages and the new mods are all unseen. Shaders are off
-and not supported in space yet. Ships holding air are not proven. Two players at once are not proven. The Curios slots are not seen in a game yet. The legendary weapons, the skill tree
-and the runes have not met a real boss. The full list, and what to do about each, is in
+The ship crossing between a planet and space was rebuilt after the alpha.3 test and has been checked on a server with stand-in players, not with real ones. Cloudstep and the music are
+only partly seen in a game (space and the Moon never were). Inventory sorting is gone. Shaders are off and not supported in space yet. Ships holding air are not proven. Two players at once are not
+proven. The Curios slots are not seen in a game yet. The legendary weapons, the skill tree and the runes have not met a real boss. The full list, and what to do about each, is in
 KNOWN_ISSUES.md.
 
 ## Reporting a bug
@@ -185,7 +202,7 @@ Say what you did, what you expected and what happened. Attach `logs/latest.log` 
 Every mod in the pack belongs to its authors; the list is the pack's file list. Thank you to all of them. Shader packs: Complementary Shaders - Reimagined and Complementary Shaders - Unbound,
 by Complementary Development, used under their licences and left unmodified; Euphoria Patches, an add-on to them by SpacEagle17 ([euphoriapatches.com](https://www.euphoriapatches.com)), which builds the
 Euphoria versions on your computer from the unmodified files. They are off until you choose one. The art in our own mods is
-original and was generated by our own scripts.
+original and was generated by our own scripts. The music was made with Suno, from our own written descriptions of each piece.
 
 ## Licence
 

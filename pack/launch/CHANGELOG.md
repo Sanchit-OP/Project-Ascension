@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased (after alpha.3)
+## 0.1.0-beta.1 (2026-12-15)
+
+The first beta. It is alpha.3 with what the alpha.3 test found fixed (ships lost at the edge of space, mobs too easy, an inventory-sorting mod that was in the way), a new Aetherwright rune, and
+the first music. Minecraft 1.21.1, NeoForge 21.1.249. **An alpha.3 world loads as it is** (back it up first). **Alpha.3 and the beta cannot share a server**: the network protocol changed
+(Cloudstep sends one new packet), so update the server and every player together.
+
+**Music.** Ten original pieces, quiet and sparse like the game's own, made with Suno from our own prompts (the soundtrack is its own mod, `ascension-soundtrack`, and never touches the server).
+The title screen has a theme of its own. Earth has *First Light* by day and *Lantern* at night, with the game's own music still playing between them and underground; space has *Between Worlds* and
+*Range and Air*; the Moon has *Mare* and *Highlands*; the Nether has *Under the Rot*, beside its own music. A Warden starting to hunt you brings *Vibration*, and the Ender Dragon's fight brings
+*Wings Over the Belt*. Each stops when the thing it was for does. **Checked in a client: 27 of 31 checks** (the title, Earth by day and night, the Nether, the Warden and the Dragon, vanilla's own
+music kept where it should be); **space and the Moon were not seen in a game**. The End has no track of its own yet. To turn it off, set the game's
+Music slider to zero, or hide the mod.
 
 **Mobs are tougher on Normal** (the alpha.3 test: "mobs feel too easy"). Normal used to leave every mob as vanilla made it. Now a zombie, skeleton or creeper has 25% more health and hits
 10% harder, a swarm mob (silverfish, endermite, vex) 15% more health, blazes, endermen, vindicators and the like 30% more health and 10% harder, and ravagers and iron golems 35% more health and 10% harder.

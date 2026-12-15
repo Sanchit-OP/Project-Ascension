@@ -1,13 +1,15 @@
-# Known issues: Project Ascension 0.1.0-alpha.3
+# Known issues: Project Ascension 0.1.0-beta.1
 
-The alpha rule is **no dead ends**: if something that should work does not, there is a way around it. Each line says what is wrong
-and what to do. Anything that says "not seen" has been built and checked by machine and never watched in a game.
+The rule, through the alpha and the beta, is **no dead ends**: if something that should work does not, there is a way around it. Each line says what is wrong
+and what to do. Anything that says "not seen" has been built and checked by machine and never watched in a game. The beta is not finished: the starter ship, a chart in space and more
+are planned for the next version (see the pack's description, "What is coming").
 
 ## If you get stuck
 
 | Problem | What to do |
 |---|---|
 | **A ship will not reach space** | Rising on foot is closed while the ship mod is installed. In the world's `serverconfig/ascension_worlds-server.toml` (or `config/ascension_worlds-server.toml` on a server) set `vehicleOnly = false`: you can then rise past the build height on foot (a tower, fireworks) and the same trip works. |
+| **You were sitting in a seat when the ship crossed and now you are standing** | Anyone sitting in a seat is stood up when the ship crosses between a planet and space, and put back on the deck a moment after the ship. Sit down again. |
 | **A ship is hard to steer** | The book's **Wings** page builds the controls in order: a helm, a gyroscope that keeps the ship level, and a control stand that takes a lever, a joystick, a wheel and a throttle. |
 | **A ship does not hold air** | Carry tanks. Your lungs and two tanks last 620 seconds; two helium tanks last 1,220. The Moon needs about 7 blocks a second to reach on that, the Nether 29 (15 with helium), the End 52 (26 with helium). Landing and refilling at each world cuts every leg. |
 | **You cannot find oil** | Oil is in the ground of **deserts, swamps, jungles and deep oceans** only, and a pumpjack must stand in one of those biomes. Swamp and jungle oil is already desalted, so it skips the electrolyzer. The other worlds have none. |
@@ -19,10 +21,20 @@ and what to do. Anything that says "not seen" has been built and checked by mach
 | **A legendary item cannot be made** | Items reward, they do not unlock. Vanilla and netherite gear, growth points and runes still carry you. |
 | **You fall out of the bottom of the End** | You drift down slowly and are carried into space beside the planet. Fly back down. |
 
-## What alpha.3 changed, and has not been played
+## What changed since alpha.3, and has not been played
 
-Alpha.3 is built and was checked on a dedicated server; a client has started with it once, for a minute or two, in an old world. Everything below was
-**never played**, so expect to be the first.
+- **The crossing between a planet and space** now waits for the far side, sends the ship first and the crew half a second after, and slows a ship to 32 blocks a second as it goes over.
+  Checked on a dedicated server with stand-in players, three of them on one deck and a fourth standing beside the ship (they crossed together; the one beside it stayed): **not seen with real
+  people, over a real connection, in a game.**
+- **Mobs on Normal** have more health and hit harder (a zombie 25% more health, 10% more damage). The numbers are first guesses. Tell us if it is too easy, or too much.
+- **Cloudstep** (the Aetherwright rune that replaced Clarity): its second jump and its burst are checked by machine and by a server; how the jump feels, the HUD chip, and its refusal to work with an
+  Elytra, Icarus wings or a glider are **not seen in a game**.
+- **Music:** 27 of 31 checks seen in a client; space and the Moon are not (see the changelog).
+- **Inventory Profiles Next is gone**, so there is no inventory or chest sorting and no hotbar refill. Nothing replaces it yet.
+
+## What alpha.3 added, and nobody has reported on
+
+The alpha.3 test played the ships, the mobs and the sorting mod, and what it found is fixed above. Nothing has come back about the rest of what alpha.3 added, so expect to be the first.
 
 - **The quest book's nine projects.** The blueprint pictures behind the pages, the lines and the quests drawn over them, the title blocks and the nine round icons have not been seen.
   If a page's quests float on a plain background, the picture did not load: tell us the page.
@@ -47,7 +59,8 @@ Alpha.3 is built and was checked on a dedicated server; a client has started wit
   bind **Claim Manager** under FTB Chunks in Controls. Xaero's shows players near you, not a whole party at any distance.
 - **Ships and air (Air Dispenser aboard a ship): not seen.** It works on the ground and on a ship in a server check. Aboard a moving ship it rests on assumptions about Create Aeronautics that nobody has tested.
 - **Two players at once: not seen.** Parties, sharing air, friendly fire and a late joiner claiming past rewards are all built and
-  unproven. A player who joins a party that is ahead gets the worlds but not the gear to survive them.
+  unproven. A player who joins a party that is ahead gets the worlds but not the gear to survive them. On a ship, everyone standing on the deck (and no one beside it) crosses with it:
+  seen only with stand-in players on a server. On a **rotated ship**, someone standing clear of the hull, inside the box drawn round it, would be carried along.
 - **The End.** Its sky is still vanilla's. Flying fast over the outer islands makes the game generate new land and can stutter. The
   Elytra on an End city ship has not been seen in a real city.
 - **Slots.** The oxygen tank and Zonia's Hourglass or Sterak's Harness each have a **Curios slot** now (the tank still works from your
@@ -61,6 +74,12 @@ Alpha.3 is built and was checked on a dedicated server; a client has started wit
 - **Other launchers.** A few mods (Create Aeronautics, Entity Culling and Keybind Atlas, at least) do not allow other programs to download them.
   The CurseForge app handles them; another launcher may ask you to fetch them by hand.
 
+## Updating from alpha.3
+
+- **An alpha.3 world loads. Back it up first.** Inventory Profiles Next is gone: if you like, delete `inventoryprofilesnext` and `libipn` from the `config` folder (they are harmless but unused).
+  A rune page that had **Clarity** on it loses it and keeps the rest; pick **Cloudstep** from the Aetherwright runes if you want it.
+- **Alpha.3 and the beta cannot share a server** (the network protocol changed): update the server and every player together.
+
 ## Updating from alpha.2
 
 - **An alpha.2 world loads. Back it up first.** Three things in it change:
@@ -69,7 +88,7 @@ Alpha.3 is built and was checked on a dedicated server; a client has started wit
   - **Create Simulated's thrusters are gone** (Create Propulsion's replace them): a ship built on them loses those blocks.
   - **The quest book was recut.** Quests you finished stay finished. If you had spent skill points that came from an Ancient City, Trial Chambers, a Woodland Mansion, an Ocean Monument,
     a Nether Fortress or a Bastion (those no longer give a point; the project finales do), your skill tree is given back to spend again and you are told.
-- **Alpha.2 and alpha.3 cannot share a server** (the network protocol changed): update the server and every player together.
+- **Alpha.2 and alpha.3 cannot share a server, and neither can alpha.3 and the beta** (the network protocol changed each time): update the server and every player together.
 - **Keys changed.** Z, X, mouse 4 and mouse 5 are the four ability keys; an old install picks them up for any key it had not changed.
 
 ## How to report
