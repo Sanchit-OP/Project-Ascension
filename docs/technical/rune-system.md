@@ -152,9 +152,9 @@ their own magic damage**, so the path works with any weapon and grows with the m
 | Keystone | **Starfall** | A fully charged hit, or any magic damage you deal, calls a star down on the target. It lands a second later and hurts everything near it. Magic hits shorten its cooldown. | **150% of Attack Damage** as magic (it was 4 + 20%), 3 blocks, lands after 1 s; **8 s** cooldown, a magic hit takes 1 s off it **at most once a second** | Raised 2026-10-22 |
 | Keystone | **Arc** | **Three hits charge your weapon, and it stays charged until the fight ends:** every hit then throws a bolt of four strikes, shared among up to four enemies near the one you hit. A lone enemy takes all four, each weaker than the last. Using an item's active charges it at once. | A strike is **5% of Attack Damage** as magic; x0.7 each time round; a bolt at most every 0.3 s | Redesigned 2026-10-22 (Sanchit's design); proved on a server |
 | World keystone | **Scholar** | More experience from everything, and enchanting costs a level less. (The lore says the Observers are generous with those who enchant.) | **+75%** experience; enchanting costs **2 levels** less (never below 1) | Built; small buff 2026-10-22 |
-| Row 1: *what makes your magic hit harder?* | **Attunement** | All your magic damage is stronger. | **+15%** | Built |
+| Row 1: *what makes your damage hit harder?* | **Attunement** | All your magic damage is stronger. | **+15%** | Built |
 | | **Unweave** | Your magic damage ignores part of Magic Resist. | 15% | Built |
-| | **Clarity** | While above 70% HP, more Attack Damage and magic damage. | While above 70% HP: **+8% Attack Damage** and +10% magic damage | Built |
+| | **Cloudstep** | Jump once more in mid-air; landing from it gives a burst of speed and a little extra damage. Not while gliding or wearing wings (section 4.3a). | One extra jump per airtime; after landing from it **+20% move speed fading over 2 s and +10% of all damage dealt**, then a **10 s** rest | Built 2026-12-15 (replaced Clarity; Sanchit's design after Terraria's Cloud in a Bottle); not seen in a client |
 | Row 2: *what does your magic give back?* | **Siphon** | Heal for part of the magic damage you deal. | **25%** | Built |
 | | **Quickening** | Items' active abilities recharge faster. | **25%** faster | Built |
 | | **Gathering Charge** *(grows)* | Magic damage that grows with every new kind of enemy you defeat. | **+1.25%** per kind, up to **20** kinds (+25%) | Built |
@@ -435,9 +435,28 @@ server; anything saved, across a world reload.
 screen and art (R7–R8) came next, with Vanguard complete behind them; Reaver, Aetherwright and
 Bulwark (R4–R6) follow, and each path's runes then appear in a screen that already exists.
 
+#### 4.3a Cloudstep: the jump is the client's, the score is the server's
+
+A player's movement belongs to the client, so a jump the server tried to give would arrive a ping late and then land twice. `client/CloudstepInput`
+watches the jump key on each client tick: a *fresh press* while airborne, with Cloudstep on the page (`ClientRunePageCache`), the airtime's extra jump
+unspent and no guard objecting, gives the player the same upward push a ground jump gives, at once, and sends one empty `DoubleJumpPayload` (at most one per
+airtime, so it is never a per-tick packet). `CloudstepEffects.jump` on the server checks the rune, that the player is airborne and not in water, on a
+ladder or riding, that the jump is unspent, and the guards, then spends it (`CloudstepState`) and puffs a cloud. Touching the ground (or water, a ladder,
+a vehicle, flight) on either side gives the jump back. **The jump has no cooldown; the bonus does.** Landing on the ground from a spent jump opens a window
+of `bonus_seconds` (2): a move-speed modifier that fades from `speed_bonus` (+20%) to nothing, rewritten in steps of two points (about ten times, not
+every tick), and `damage_bonus` (+10%) on *all* damage the player deals (a `LivingIncomingDamageEvent` multiplier, so swords, arrows, magic and Arc's bolts alike);
+then `cooldown_seconds` (10) counted from that landing, so jumping over and over earns the bonus once. The per-tick check does nothing at all for a player
+who is neither mid-airtime nor mid-bonus.
+
+**Guards** (`api.rune.DoubleJumpGuards`, ADR-0003 rule 3): a press in the air already means something to an Elytra, a pair of wings and a paraglider, so
+Cloudstep does nothing while the player is fall-flying or flying, wears something that would glide (`ItemStack#canElytraFly` on the chest), or holds an item in the
+tag `#ascension_combat:blocks_double_jump` in either hand. Other mods join by data and one registered `Guard`, never by Tier 1 knowing them:
+`ascension-compat-paraglider` adds `#paraglider:paragliders` to the tag (Paragliders only ever deploys from the main hand), and `ascension-compat-curios` adds
+`#icarus:wings` and registers `WingsGuard`, which looks in every Curios slot (Icarus' wings sit in `back`). The client asks the same guards as the server.
+
 ### How the paths were built (notes for whoever changes them)
 
-- **Shared hooks, not copies.** Magic damage has boosters (Attunement, Clarity, Gathering Charge)
+- **Shared hooks, not copies.** Magic damage has boosters (Attunement, Gathering Charge)
   and observers (Siphon, Starfall) in `MagicDamage`; shields have boosters (Revitalize) in `Shield`;
   every item's active asks `ItemAbilities.cooldown` for its cooldown, which is where Quickening's
   haste and Arc's "using an active charges it" live; `Dash` and `Blink` tell `Movements` (Drop In).

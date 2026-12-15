@@ -171,7 +171,7 @@ public final class RuneScreenshots {
 
     private static final List<PathPage> PATH_PAGES = List.of(
             new PathPage("reaver", RunePath.REAVER, "deadeye", List.of("pounce", "trophy_hunter"), RunePath.AETHERWRIGHT,
-                    List.of("clarity", "quickening")),
+                    List.of("cloudstep", "quickening")),
             new PathPage("aetherwright", RunePath.AETHERWRIGHT, "starfall", List.of("attunement", "gathering_charge"), RunePath.BULWARK,
                     List.of("plating", "riposte")),
             new PathPage("bulwark", RunePath.BULWARK, "brace", List.of("deep_roots", "revitalize"), RunePath.REAVER,

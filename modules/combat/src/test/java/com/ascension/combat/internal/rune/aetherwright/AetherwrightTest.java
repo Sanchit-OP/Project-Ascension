@@ -148,18 +148,4 @@ class AetherwrightTest {
         assertEquals(-1, ScholarEffects.discounted(-1, 1), "never below a level");
         assertEquals(-1, ScholarEffects.discounted(-1, 5));
     }
-
-    // --- Clarity
-
-    @Test
-    void clarityIsAboveTheThresholdOnly() {
-        assertTrue(ClarityEffects.above(15.0, 20.0, 0.7));
-        assertFalse(ClarityEffects.above(14.0, 20.0, 0.7), "exactly 70% is not above");
-        assertFalse(ClarityEffects.above(10.0, 20.0, 0.7));
-    }
-
-    @Test
-    void anEntityWithNoMaxHealthIsNeverClear() {
-        assertFalse(ClarityEffects.above(5.0, 0.0, 0.7));
-    }
 }

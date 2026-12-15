@@ -19,10 +19,9 @@ public final class AetherwrightRunes {
         StarfallEffects.register(bus);
         ArcEffects.register(bus);
         ScholarEffects.register(bus);
-        ClarityEffects.register(bus);
+        CloudstepEffects.register(bus);
 
         MagicDamage.addBooster(AttunementEffects::boost);
-        MagicDamage.addBooster(ClarityEffects::boost);
         MagicDamage.addBooster(GatheringChargeEffects::boost);
         MagicDamage.addObserver(SiphonEffects::onMagicDealt);
         ItemAbilities.addHaste(QuickeningEffects::haste);

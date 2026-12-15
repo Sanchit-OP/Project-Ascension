@@ -2,6 +2,8 @@
 
 Built 2026-10-22, branch `curios-slots`, **compiled and unit-built only: not seen in a client, not checked on a server.**
 
+The 2026-12-15 audit of every Curios slot in the pack, what is wasted, and what could be built, is [`curios-audit.md`](curios-audit.md).
+
 | Slot | Holds | What it does |
 |---|---|---|
 | `ascension_tank` | oxygen tank, helium tank (tag `curios:ascension_tank`) | The worn tank is an oxygen source with no valve: wearing it is opening it. One slot, one worn tank. |

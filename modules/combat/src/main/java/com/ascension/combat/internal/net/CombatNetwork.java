@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
  * Payload registration for this module's network traffic: client-to-server packets ({@link
- * ActivateAbilityPayload}, {@link SetRunePagePayload}) and server-to-client packets ({@link
+ * ActivateAbilityPayload}, {@link SetRunePagePayload}, {@link DoubleJumpPayload}) and server-to-client packets ({@link
  * StasisSyncPayload}, {@link RunePageSyncPayload}, {@link RunePageResultPayload}, {@link MagicHitPayload}).
  *
  * <p>Only the S2C direction needs the {@code Dist} branch {@code AtmosphereNetwork} uses &mdash; a
@@ -31,7 +31,7 @@ public final class CombatNetwork {
      * Protocol version. Bump when the set of payloads or any payload's shape changes, so
      * mismatched clients are rejected at handshake rather than silently misreading a packet.
      */
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
 
     private CombatNetwork() {
     }
@@ -43,6 +43,7 @@ public final class CombatNetwork {
                 ActivateAbilityPayload.STREAM_CODEC,
                 CombatNetwork::onActivateAbility);
         registrar.playToServer(SetRunePagePayload.TYPE, SetRunePagePayload.STREAM_CODEC, CombatNetwork::onSetRunePage);
+        registrar.playToServer(DoubleJumpPayload.TYPE, DoubleJumpPayload.STREAM_CODEC, CombatNetwork::onDoubleJump);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             registrar.playToClient(
@@ -96,6 +97,14 @@ public final class CombatNetwork {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 AbilityActivation.activate(player, payload.slot());
+            }
+        });
+    }
+
+    private static void onDoubleJump(DoubleJumpPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.ascension.combat.internal.rune.aetherwright.CloudstepEffects.jump(player);
             }
         });
     }

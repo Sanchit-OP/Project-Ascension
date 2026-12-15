@@ -29,7 +29,7 @@ W = (255, 255, 255, 255)
 CLEAR = (0, 0, 0, 0)
 
 NAMES = ['conquerors_resolve', 'relentless_strikes', 'momentum', 'cadence', 'arc', 'second_wind',
-         'pack_leader', 'starfall', 'brace', 'drop_in', 'riposte', 'killing_surge', 'vanish', 'plating']
+         'pack_leader', 'starfall', 'brace', 'drop_in', 'riposte', 'killing_surge', 'vanish', 'plating', 'cloudstep']
 
 
 def scale(pts):
@@ -177,11 +177,22 @@ def plating(d):
         disc(d, x, y, 2.4, CLEAR)
 
 
+def cloudstep(d):
+    # a flat-bottomed cloud with an arrow rising clear of it: a second jump
+    disc(d, 16, 49, 8)
+    disc(d, 30, 43, 11)
+    disc(d, 46, 47, 9)
+    poly(d, [(16, 49), (46, 49), (46, 58), (16, 58)])
+    poly(d, [(8, 49), (16, 49), (16, 58), (8, 58)])
+    poly(d, [(46, 47), (55, 47), (55, 58), (46, 58)])
+    poly(d, [(32, 2), (45, 15), (38, 15), (38, 26), (26, 26), (26, 15), (19, 15)])
+
+
 DRAW = {
     'conquerors_resolve': conquerors_resolve, 'relentless_strikes': relentless_strikes, 'momentum': momentum,
     'cadence': cadence, 'arc': arc, 'second_wind': second_wind, 'pack_leader': pack_leader,
     'starfall': starfall, 'brace': brace, 'drop_in': drop_in, 'riposte': riposte,
-    'killing_surge': killing_surge, 'vanish': vanish, 'plating': plating,
+    'killing_surge': killing_surge, 'vanish': vanish, 'plating': plating, 'cloudstep': cloudstep,
 }
 
 
@@ -212,7 +223,7 @@ def main():
              'cadence': (235, 184, 72), 'arc': (168, 124, 240), 'second_wind': (235, 184, 72),
              'pack_leader': (110, 160, 220), 'starfall': (168, 124, 240), 'brace': (110, 160, 220),
              'drop_in': (226, 80, 90), 'riposte': (110, 160, 220), 'killing_surge': (235, 184, 72),
-             'vanish': (226, 80, 90), 'plating': (110, 160, 220)}
+             'vanish': (226, 80, 90), 'plating': (110, 160, 220), 'cloudstep': (168, 124, 240)}
     prev = Image.new('RGBA', (len(NAMES) * 96, 96 + 40), (14, 18, 28, 255))
     for i, name in enumerate(NAMES):
         g = cell(name).resize((72, 72), Image.LANCZOS)

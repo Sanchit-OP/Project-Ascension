@@ -19,7 +19,7 @@ Evoker fangs, guardian beams, Wither, dragon breath, sonic boom. Cataclysm: see 
 | **Shulker bullets** | now a magic attack (the levitation bolt), so Magic Resist answers it | tag entry |
 
 Arcane Edge and Aether Tip add to the hit that is landing (`MagicDamage.apply`), so invulnerability frames cannot swallow them and the
-Aetherwright boosters (Attunement, Clarity, Gathering Charge, Siphon) count them. `damage-checks` has a check for Arcane Edge; Aether
+Aetherwright boosters (Attunement, Gathering Charge, Siphon) count them. `damage-checks` has a check for Arcane Edge; Aether
 Tip has none yet (an arrow needs a stand-in shooter).
 
 ## Still to decide (the bigger half of what Sanchit asked)

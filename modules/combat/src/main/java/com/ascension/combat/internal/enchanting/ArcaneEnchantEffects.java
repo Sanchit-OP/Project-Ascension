@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
  *
  * <p>Both ride the hit that is already landing ({@link MagicDamage#apply}), so the target's invulnerability frames cannot swallow
  * them, Magic Resist and Magic Penetration cut them as for every other magic source, and the Aetherwright boosters (Attunement,
- * Clarity, Gathering Charge, Siphon) see them as magic damage dealt. Spellpiercing is plain data (a Magic Penetration modifier).
+ * Gathering Charge, Siphon) see them as magic damage dealt. Spellpiercing is plain data (a Magic Penetration modifier).
  *
  * <p>No state is kept: the level is read from the stack on each hit (ADR-0007).
  */

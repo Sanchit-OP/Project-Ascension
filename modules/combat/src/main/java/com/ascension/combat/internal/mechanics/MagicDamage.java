@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
  */
 public final class MagicDamage {
 
-    /** Makes an attacker's magic damage stronger: Attunement, Clarity and Gathering Charge are boosters. */
+    /** Makes an attacker's magic damage stronger: Attunement and Gathering Charge are boosters. */
     @FunctionalInterface
     public interface Booster {
         float multiplier(LivingEntity attacker, LivingEntity target);

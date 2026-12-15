@@ -5,6 +5,7 @@ import com.ascension.combat.internal.mechanics.CombatStackState;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.rune.aetherwright.ArcState;
+import com.ascension.combat.internal.rune.aetherwright.CloudstepState;
 import com.ascension.combat.internal.rune.aetherwright.StarfallState;
 import com.ascension.combat.internal.rune.bulwark.BraceState;
 import com.ascension.combat.internal.rune.bulwark.ChallengeState;
@@ -87,6 +88,11 @@ public final class RuneAttachments {
     public static final Supplier<AttachmentType<ArcState>> ARC = TYPES.register(
             "arc",
             () -> AttachmentType.builder(ArcState::new).build());
+
+    /** Cloudstep's spent jump, landing bonus and its cooldown, on the player. */
+    public static final Supplier<AttachmentType<CloudstepState>> CLOUDSTEP = TYPES.register(
+            "cloudstep",
+            () -> AttachmentType.builder(CloudstepState::new).build());
 
     /** Brace's cooldown and the brace under way, on the player. */
     public static final Supplier<AttachmentType<BraceState>> BRACE = TYPES.register(

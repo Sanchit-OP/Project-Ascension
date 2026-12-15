@@ -1,0 +1,44 @@
+{
+  "path": "aetherwright",
+  "slot": "minor",
+  "row": 0,
+  "position": 2,
+  "icon": "ascension_combat:rune/cloudstep",
+  "effect": "ascension_combat:cloudstep",
+  "values": {
+    "speed_bonus": 0.2,
+    "damage_bonus": 0.1,
+    "bonus_seconds": 2,
+    "cooldown_seconds": 10
+  },
+  "numbers": [
+    {
+      "text": "rune.ascension_combat.cloudstep.n0",
+      "parts": []
+    },
+    {
+      "text": "rune.ascension_combat.cloudstep.n1",
+      "parts": [
+        {
+          "value": "speed_bonus",
+          "format": "plus_percent"
+        },
+        {
+          "value": "bonus_seconds"
+        },
+        {
+          "value": "damage_bonus",
+          "format": "plus_percent"
+        }
+      ]
+    },
+    {
+      "text": "rune.ascension_combat.cloudstep.n2",
+      "parts": [
+        {
+          "value": "cooldown_seconds"
+        }
+      ]
+    }
+  ]
+}

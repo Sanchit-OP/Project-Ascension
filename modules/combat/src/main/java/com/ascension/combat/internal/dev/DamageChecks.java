@@ -839,6 +839,7 @@ public final class DamageChecks {
         zombie.discard();
         second.discard();
 
+        checkCloudstep(level);
         checkVeinBreaker(level);
     }
 
@@ -852,6 +853,70 @@ public final class DamageChecks {
         standIn.getData(com.ascension.combat.internal.CombatAttachments.RUNE_PAGE).set(page);
         com.ascension.combat.internal.rune.RuneModifiers.refresh(standIn);
         tickStandIn();
+    }
+
+    /**
+     * Cloudstep (the client's jump is not here; the server's score is): the extra jump is spent once, an Elytra forbids it, landing from
+     * it gives +20% move speed and +10% on everything the player deals, and taking the rune off the page ends both. All inside one
+     * server tick, so the clock does not move: the fade and the ten-second rest are {@code CloudstepStateTest}'s.
+     */
+    private static void checkCloudstep(ServerLevel level) {
+        log("--- Cloudstep");
+        com.ascension.combat.internal.rune.aetherwright.CloudstepState state =
+                standIn.getData(com.ascension.combat.internal.rune.RuneAttachments.CLOUDSTEP.get());
+        ResourceLocation speedId = com.ascension.combat.internal.rune.Runes.id("rune/cloudstep_move_speed");
+        Zombie target = EntityType.ZOMBIE.create(level);
+        target.moveTo(standIn.getX() + 1.0, standIn.getY(), standIn.getZ());
+        level.addFreshEntity(target);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100000.0);
+        target.getAttribute(CombatAttributes.ARMOR).setBaseValue(0.0);
+
+        setPage(com.ascension.combat.api.rune.RunePath.AETHERWRIGHT, null, "cloudstep");
+
+        standIn.setOnGround(false);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.ELYTRA));
+        com.ascension.combat.internal.rune.aetherwright.CloudstepEffects.jump(standIn);
+        expect("with an Elytra on, the jump is not taken", state.jumped(), false);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+
+        standIn.setOnGround(true);
+        com.ascension.combat.internal.rune.aetherwright.CloudstepEffects.jump(standIn);
+        expect("on the ground there is nothing to double", state.jumped(), false);
+
+        standIn.setOnGround(false);
+        com.ascension.combat.internal.rune.aetherwright.CloudstepEffects.jump(standIn);
+        expect("in the air, with the rune, the extra jump is taken", state.jumped(), true);
+        expect("nothing is earned until landing", state.active(level.getGameTime()), false);
+
+        standIn.setOnGround(true);
+        tickStandIn();
+        expect("landing from it opens the window", state.active(level.getGameTime()), true);
+        expect("and gives the airtime's jump back", state.jumped(), false);
+        net.minecraft.world.entity.ai.attributes.AttributeModifier speed = standIn.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(speedId);
+        expect("the speed modifier is on", speed != null, true);
+        if (speed != null) {
+            expectNear("it is 20% of base speed at the start", (float) speed.amount(), 0.2f);
+        }
+        // A swing's size depends on what earlier checks left on the stand-in (1.5, 2.5, 4.0 and 6.2 were all seen for one sword), so the
+        // multiplier is read off a hit of a fixed size from the player, with the rune on the page and then off it.
+        float boosted = dealtBy(level, target, 100.0f);
+
+        setPage(null, null);
+        expect("taking the rune off the page ends the bonus", state.active(level.getGameTime()), false);
+        expect("and takes the speed off", standIn.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(speedId) == null, true);
+        float plain = dealtBy(level, target, 100.0f);
+        expectNear("everything the player deals is 10% more while it runs", boosted, plain * 1.1f);
+        expectNear("and is plain again once the rune is off the page", dealtBy(level, target, 100.0f), plain);
+        target.discard();
+    }
+
+    /** What a hit of {@code amount} from the stand-in does to {@code target} (from full health, past invulnerability), after everything that touches it. */
+    private static float dealtBy(ServerLevel level, LivingEntity target, float amount) {
+        target.setHealth(target.getMaxHealth());
+        target.invulnerableTime = 0;
+        float before = target.getHealth();
+        target.hurt(level.damageSources().playerAttack(standIn), amount);
+        return before - target.getHealth();
     }
 
     private static void checkVeinBreaker(ServerLevel level) {

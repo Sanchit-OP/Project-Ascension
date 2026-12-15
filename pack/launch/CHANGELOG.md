@@ -6,6 +6,10 @@
 10% harder, a swarm mob (silverfish, endermite, vex) 15% more health, blazes, endermen, vindicators and the like 30% more health and 10% harder, and ravagers and iron golems 35% more health and 10% harder.
 Hard was raised to stay above it, Easy is as it was, and the bosses did not change. These are first numbers; tell us if it is still too easy, or too much.
 
+**A new Aetherwright rune, Cloudstep, takes Clarity's place.** Press jump once more in the air for one extra jump each time you leave the ground. Land from it and you get +20% move speed fading
+over two seconds and +10% on all the damage you deal for those two seconds, then ten seconds before the next burst (jumping over and over earns it once). It does nothing while you wear an Elytra or
+Icarus wings or hold a glider. A page that had Clarity on it loses it and keeps the rest.
+
 **Taken out**
 - **Inventory Profiles Next is gone**, with libIPN and Kotlin for Forge, which only it used: the inventory and chest sorting, the auto refill of the hotbar and its purple arrows. Nothing replaces it.
   If you are updating a world on alpha.3, delete `inventoryprofilesnext` and `libipn` from the `config` folder; they are harmless but unused.

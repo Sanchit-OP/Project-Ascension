@@ -8,6 +8,7 @@ import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.rune.RuneDefinition;
 import com.ascension.combat.internal.rune.Runes;
 import com.ascension.combat.internal.rune.aetherwright.ArcState;
+import com.ascension.combat.internal.rune.aetherwright.CloudstepState;
 import com.ascension.combat.internal.rune.aetherwright.StarfallState;
 import com.ascension.combat.internal.rune.bulwark.BraceState;
 import com.ascension.combat.internal.rune.bulwark.PlatingState;
@@ -98,6 +99,13 @@ public final class RuneHudProbes {
                     return new RuneHudEntry(id, path, Kind.WINDOW, 0, 0, open.expiresAtGameTime());
                 }
                 return cooldown(p.getData(RuneAttachments.VANISH_COOLDOWN), id, path);
+            }),
+            new Registered(Runes.id("cloudstep"), (p, r, id, path, now) -> {
+                CloudstepState s = p.getData(RuneAttachments.CLOUDSTEP);
+                if (s.active(now)) {
+                    return new RuneHudEntry(id, path, Kind.WINDOW, 0, 0, s.windowEnd());
+                }
+                return new RuneHudEntry(id, path, Kind.COOLDOWN, 0, 0, s.cooldownUntil());
             }),
             new Registered(Runes.id("plating"), (p, r, id, path, now) -> {
                 PlatingState s = p.getData(RuneAttachments.PLATING);

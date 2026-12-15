@@ -712,16 +712,17 @@ def m_unweave():
     return s
 
 
-def m_clarity():
-    """A candle, its flame standing straight: calm while you're whole."""
+def m_cloudstep():
+    """A flat-bottomed cloud with an arrow rising clear of it: one more jump."""
     s = Shape(14)
-    s.poly([(4.6, 6.6), (9.4, 6.6), (9.4, 12.2), (4.6, 12.2)])
-    s.poly([(2.6, 12.0), (11.4, 12.0), (11.4, 13.4), (2.6, 13.4)])
-    s.ellipse(7.0, 3.8, 1.7, 2.0)
-    s.poly([(5.6, 3.4), (7.0, 0.4), (8.4, 3.4)])
-    s.groove([(7.0, 5.0), (7.0, 6.6)], 0.6)
-    s.shine([(6.6, 3.0), (6.6, 4.4)], 1.0)
-    s.shine([(5.6, 7.6), (5.6, 11.4)], 0.8)
+    s.poly([(7.0, 0.0), (10.6, 3.4), (3.4, 3.4)])
+    s.poly([(5.8, 3.4), (8.2, 3.4), (8.2, 5.4), (5.8, 5.4)])
+    s.ellipse(4.2, 10.6, 2.6, 2.2)
+    s.ellipse(7.6, 9.4, 3.2, 2.8)
+    s.ellipse(10.8, 10.8, 2.4, 2.0)
+    s.poly([(2.0, 10.8), (13.0, 10.8), (13.0, 13.2), (2.0, 13.2)])
+    s.groove([(3.6, 12.4), (11.6, 12.4)], 0.6)
+    s.shine([(6.2, 8.2), (8.4, 7.8)], 0.8)
     return s
 
 
@@ -837,7 +838,7 @@ GLYPHS = {
     'giant_slayer': m_giant_slayer,
     'pounce': m_pounce, 'drop_in': m_drop_in, 'vanish': m_vanish,
     'finishing_blow': m_finishing_blow, 'overkill': m_overkill, 'trophy_hunter': m_trophy_hunter,
-    'attunement': m_attunement, 'unweave': m_unweave, 'clarity': m_clarity,
+    'attunement': m_attunement, 'unweave': m_unweave, 'cloudstep': m_cloudstep,
     'siphon': m_siphon, 'quickening': m_quickening, 'gathering_charge': m_gathering_charge,
     'plating': m_plating, 'unbowed': m_unbowed, 'deep_roots': m_deep_roots,
     'riposte': m_riposte, 'revitalize': m_revitalize, 'challenge': m_challenge,
@@ -1076,7 +1077,7 @@ RUNES = {
     },
     'aetherwright': {
         'keystones': [('starfall', 'Starfall'), ('arc', 'Arc'), ('scholar', 'Scholar')],
-        'rows': [[('attunement', 'Attunement'), ('unweave', 'Unweave'), ('clarity', 'Clarity')],
+        'rows': [[('attunement', 'Attunement'), ('unweave', 'Unweave'), ('cloudstep', 'Cloudstep')],
                  [('siphon', 'Siphon'), ('quickening', 'Quickening'), ('gathering_charge', 'Gathering Charge')]],
     },
     'bulwark': {

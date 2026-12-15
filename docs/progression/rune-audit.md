@@ -125,7 +125,7 @@ Row 0 is a choice between a heal that scales with health (Second Wind), one that
 | **Scholar** (world) | +50% experience; enchanting costs a level less (never below 1). | **Keep** | A good world keystone: respec costs 20 levels and every rune change 3, so +50% experience is felt. |
 | **Attunement** (minor) | All your magic damage +12%. | **Tune** | **+20%**, which is worth having once the keystones feed the pool. |
 | **Unweave** (minor) | +15% Magic Penetration. | **Keep** | Against the Wither's 110 Magic Resist it is about +12% magic damage. |
-| **Clarity** (minor) | Above 70% health: +1 Attack Damage and +8% magic damage. | **Tune** | **+8% Attack Damage and +10% magic damage** while above 70%. |
+| **Clarity** (minor) | Above 70% health: +1 Attack Damage and +8% magic damage. | **Tune** | **+8% Attack Damage and +10% magic damage** while above 70%. **Replaced 2026-12-15 by Cloudstep** (a mid-air jump and a landing burst; `rune-system.md` section 4.3a). |
 | **Siphon** (minor) | Heal for 10% of the magic damage you deal. | **Tune** | **25%**. Today it heals a few health a second at best. |
 | **Quickening** (minor) | Item abilities recharge 20% faster. | **Keep** | Quietly one of the best minors: it helps the Wraithblade, Galeforce, the Sunderer and Heartwood. Optionally 25%. |
 | **Gathering Charge** (minor, grows) | +1% magic damage per new kind, cap 12 (+12%). | **Tune** | Cap 20, **+1.25% a kind** (25% at the cap). |
