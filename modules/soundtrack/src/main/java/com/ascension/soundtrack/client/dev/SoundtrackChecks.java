@@ -153,8 +153,17 @@ public final class SoundtrackChecks {
                 () -> !playing("warden") && !MusicSelector.lastDecision().equals("warden"), 100);
 
         // Space.
+        // Space at x 2000, halfway to the Moon: at 0 0 the player is over Earth's body and is sent straight down.
         add("Space: a space track starts, even on vanilla's turn (share 1)",
-                () -> command("execute in ascension_worlds:space run tp @s 0 200 0"), () -> playing("space"), 1400);
+                () -> {
+                    // Creative flight on, so the player hangs in empty space instead of falling through it.
+                    var player = Minecraft.getInstance().player;
+                    if (player != null) {
+                        player.getAbilities().flying = true;
+                        player.onUpdateAbilities();
+                    }
+                    command("execute in ascension_worlds:space run tp @s 2000 200 0");
+                }, () -> playing("space"), 1400);
         stillPlaying("Space: the space track is still playing 3 s later", "space");
 
         // The Moon, still on vanilla's turn: ours only, and it cuts the space track on arrival.

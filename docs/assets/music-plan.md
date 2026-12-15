@@ -92,6 +92,12 @@ have, or waiting for code that does not exist yet).
 | 25 | `credits.a` / `.b` / `.c` | One per ending (`the-ending-and-names.md`) | credits | 4-5 min | | later (endings not built) |
 | T | `trailer` | The trailer, not the game (`plans/trailer/treatment.md`); a Cover of cue 1 | trailer | about 1 min used | | **need** (for the trailer) |
 
+**Seen in a client (2026-12-15):** the soundtrack check ran 31 checks, 27 passed: the title theme, First Light, Lantern,
+Under the Rot, the Warden (starts, plays on, stops when killed) and the dragon selection all play in their places, and
+vanilla's choice stands on vanilla's turn. The four misses were space and the Moon, because the check put the player
+at 0 0 in space, which is over Earth, so the game sent them straight back down. The check now goes to x 2000 with
+flight on; Sanchit stopped testing there, so space and the Moon are **not yet seen**. Heard by ear: not yet.
+
 **Count (2026-12-15):** 10 done; **1 more for the alpha** (The Belt), plus the trailer song (made). Everything else is
 later.
 
