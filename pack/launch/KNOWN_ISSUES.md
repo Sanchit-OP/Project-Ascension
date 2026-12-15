@@ -1,8 +1,8 @@
-# Known issues: Project Ascension 0.1.0-beta.1
+# Known issues: Project Ascension 0.1.0-beta.2
 
 The rule, through the alpha and the beta, is **no dead ends**: if something that should work does not, there is a way around it. Each line says what is wrong
-and what to do. Anything that says "not seen" has been built and checked by machine and never watched in a game. The beta is not finished: the starter ship, a chart in space and more
-are planned for the next version (see the pack's description, "What is coming").
+and what to do. Anything that says "not seen" has been built and checked by machine and never watched in a game. The beta is not finished: more worlds, spells and music are planned
+for the next version (see the pack's description, "What is coming").
 
 ## If you get stuck
 
@@ -21,14 +21,24 @@ are planned for the next version (see the pack's description, "What is coming").
 | **A legendary item cannot be made** | Items reward, they do not unlock. Vanilla and netherite gear, growth points and runes still carry you. |
 | **You fall out of the bottom of the End** | You drift down slowly and are carried into space beside the planet. Fly back down. |
 
+## What changed since beta.1, and has barely been played
+
+- **The starter ship** (the Wings page's optional quest, or `/ascension starter_ship` for an operator). Flown on a server with a stand-in pilot, and once by a person from Earth into space with the seat and
+  the crossing working. **Not seen:** coming down onto the Moon, steering with the two nose-jet levers, a Schematicannon printing it (load a Super Glue into the cannon), the hologram when you hold the blueprint,
+  and the quest reward claimed in the real book. Lift lever 9 climbs gently and 15 climbs hard; **once in space nothing slows the ship, so turn the levers to 0**.
+- **The chart in the corner** (only in space; hide it with `hiddenElements` in `ascension_hud-client.toml`, id `ascension_worlds:space_chart`): built and photographed once; not looked at on a real flight.
+- **Sitting in a seat through a crossing:** a Create seat's rider is sat down again on the far side. Seen going from Earth into space with a person; the Moon leg is only checked with a stand-in.
+- **Cloudstep:** beta.1's extra jump was spent by the jump from the ground (a cloud and a sound on the first jump, nothing in the air). Fixed, and the rune now makes your jump clear two blocks, the extra jump
+  three more, and falls hurt from three blocks further up. Checked by machine and on a server; **the feel is not yet seen in a game**. If the jumps are too strong or too weak, tell us.
+- **A player who logged out in space was found on Earth** at their next login. Not understood yet; if you log out in a ship in space, expect to be sent home and to fly back up.
+
 ## What changed since alpha.3, and has not been played
 
 - **The crossing between a planet and space** now waits for the far side, sends the ship first and the crew half a second after, and slows a ship to 32 blocks a second as it goes over.
   Checked on a dedicated server with stand-in players, three of them on one deck and a fourth standing beside the ship (they crossed together; the one beside it stayed): **not seen with real
   people, over a real connection, in a game.**
 - **Mobs on Normal** have more health and hit harder (a zombie 25% more health, 10% more damage). The numbers are first guesses. Tell us if it is too easy, or too much.
-- **Cloudstep** (the Aetherwright rune that replaced Clarity): its second jump and its burst are checked by machine and by a server; how the jump feels, the HUD chip, and its refusal to work with an
-  Elytra, Icarus wings or a glider are **not seen in a game**.
+- **Cloudstep** (the Aetherwright rune that replaced Clarity): see "What changed since beta.1"; the HUD chip, and its refusal to work with an Elytra, Icarus wings or a glider, are **not seen in a game**.
 - **Music:** 27 of 31 checks seen in a client; space and the Moon are not (see the changelog).
 - **Inventory Profiles Next is gone**, so there is no inventory or chest sorting and no hotbar refill. Nothing replaces it yet.
 
@@ -73,6 +83,12 @@ The alpha.3 test played the ships, the mobs and the sorting mod, and what it fou
   likeliest cause; if it still happens, press F3+T and tell us whether it is a single-player world or a server.
 - **Other launchers.** A few mods (Create Aeronautics, Entity Culling and Keybind Atlas, at least) do not allow other programs to download them.
   The CurseForge app handles them; another launcher may ask you to fetch them by hand.
+
+## Updating from beta.1
+
+- **A beta.1 world loads. Back it up first.** Nothing about the dimensions, the structures or the saved data changed. The quest book gains one quest (the starter ship); quests you finished stay finished.
+- **Update the server and every player together.** The network protocol is the same as beta.1's, but Cloudstep's fix is in each player's game and its heights are on the server.
+- **A rune page with Cloudstep on it keeps it.** Its numbers changed (a higher jump); a world's page is not touched.
 
 ## Updating from alpha.3
 

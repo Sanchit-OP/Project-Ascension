@@ -5,7 +5,7 @@ For friends and testers. The pack is a normal CurseForge modpack: the CurseForge
 1. **Install the CurseForge app** (the desktop app, not another launcher: three of the mods only let the CurseForge app fetch them).
 2. **Add the pack.**
    - When it is listed: search for *Project Ascension* in the app and install it.
-   - Before that: in the app choose **Create Custom Profile**, then **Import**, and pick the `ProjectAscension-0.1.0-beta.1.zip` you were sent.
+   - Before that: in the app choose **Create Custom Profile**, then **Import**, and pick the `ProjectAscension-0.1.0-beta.2.zip` you were sent.
    The app may warn that **about 50 files are not from CurseForge**. They are ours: 20 mod jars (`ascension_*.jar`, the mods we wrote) and
    the quest book, the settings and four shader option files. Accept and continue.
 3. **Give it memory.** In the profile's settings set the allocation to **6 GB or more** (8 GB if you can spare it). The first start takes a few seconds longer: it builds the two Euphoria

@@ -1,23 +1,28 @@
 # Changelog
 
-## Unreleased (after beta.1)
+## 0.1.0-beta.2 (2026-12-15)
+
+The second beta, the same day's work after beta.1 went out: the starter ship and the pilot's chart that were held back, a pilot who stays in their seat across a crossing, and the Cloudstep jump fixed
+and made higher. Minecraft 1.21.1, NeoForge 21.1.249. **A beta.1 world loads as it is** (back it up first). Beta.1 and beta.2 speak the same network protocol, but update the server and every player together
+anyway: Cloudstep's fix is on each player's own game and its heights are on the server, so a mixed pair gives odd jumps.
 
 **A starter ship.** The Wings page has a new optional quest, **The starter ship** (after a thruster, a gyroscope and a portable engine). Claim it and a Create schematic of a ship drawn for the pack goes in your
 inventory: hold it to see the ship drawn in the world, or load it into a Schematicannon (with a Super Glue, which holds the ship as one). It is built from parts the book teaches (17 real kerosene thrusters, no creative blocks).
 Fill the thrusters with kerosene and the portable engine with coal, pull the Physics Assembler's lever, and it lifts on its first lever. **Flown on a server with a stand-in pilot** (level, into space, 39 blocks a second in the air
-on its main engines), **not yet by a person in a game.**
+on its main engines), and then **flown by a person in a game from Earth into space, sitting in a seat, with the controls and the crossing working.** Not yet seen: setting it down on the Moon, the two nose-jet levers for steering, a Schematicannon printing it,
+the quest reward claimed in the real book, and the hologram.
 
 **A chart in the corner while you are in space.** Top right, a small radar: you at the centre, the way you are looking at the top, a dot for each world in its colour, the nearest world's name and how many blocks
 you have left to reach the line where your ship comes down to it, and an N for north. It zooms in as you near a world. It shows only in space; hide it with `hiddenElements` in `ascension_hud-client.toml`
 (the id is `ascension_worlds:space_chart`).
 
 **A pilot stays in their seat across a crossing.** A ship that crosses between a planet and space used to stand a seated player up (the seat went with the ship, the player arrived on their feet).
-Now a player sitting in a Create seat is sat down in the same seat again when they arrive, so the controls stay in reach. Checked on a server with a stand-in pilot (to space and on to the Moon);
-**not yet with a person in a game.**
+Now a player sitting in a Create seat is sat down in the same seat again when they arrive, so the controls stay in reach. Checked on a server with a stand-in pilot (to space and on to the Moon), and
+**seen with a person in a game going from Earth into space** (the Moon leg has not been flown by a person).
 
 **Cloudstep's extra jump works, and the rune jumps higher.** In beta.1 the extra jump was spent by the jump from the ground (the cloud and the sound came with the first jump, and the press in the air did nothing).
 Now it comes in the air. And with the rune on your page your jump clears **two blocks** (a plain jump clears one), the extra jump in the air rises **three blocks more**, and falls hurt from three blocks further up, so the jumps themselves never cost health.
-**Checked on a server and in unit tests; the feel of it is not yet seen in a game.**
+**Checked on a server and in unit tests; the fixed jump and its new heights have not been felt in a game yet.**
 
 ## 0.1.0-beta.1 (2026-12-15)
 

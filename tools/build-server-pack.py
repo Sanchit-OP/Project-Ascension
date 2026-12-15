@@ -196,7 +196,7 @@ jars (three of them from mods that forbid redistribution). It is for your own se
 
 ## Updating a server that already has a world
 
-A world made on alpha.3 loads on the beta (0.1.0-beta.1) as it is: **do not wipe it**. Nothing about the dimensions or the structures changed. What changes: Inventory Profiles
+A world made on beta.1 or on alpha.3 loads on this beta (0.1.0-beta.2) as it is: **do not wipe it**. (From beta.1 nothing else changes: the same network protocol, one new quest, and Cloudstep's numbers; update the server and every player together all the same.) Nothing about the dimensions or the structures changed. What changes: Inventory Profiles
 Next is gone (delete the leftover `inventoryprofilesnext` and `libipn` folders from `config/` if you like), and a rune page that had Clarity on it loses that rune (Cloudstep is its
 replacement). A world from alpha.2 loads too, with what the alpha.3 notes said: Sophisticated Backpacks and Gliders are gone (backpacks in the world vanish with what is inside them,
 so players should empty them first), Create Simulated's thrusters are replaced by Create Propulsion's, and a player who spent skill points that came from one of six places is given the
