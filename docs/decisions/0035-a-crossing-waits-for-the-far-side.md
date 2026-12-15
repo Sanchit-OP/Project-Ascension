@@ -70,7 +70,16 @@ On a dedicated server (throwaway world, no player), 2026-12-15:
 | the way back: ship in space over the Moon | | descended by itself, 25 ticks wait, 36 chunks ticking, landed intact on the Moon |
 | the ledger | | the crossed 48x48 ship listed, removed in space on purpose, `restore` put it back in the Overworld with the same mass and its item frame; a second `restore` refused (slot in use); an unknown id said so |
 
-Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client. With nobody near it
+**Three crew on one deck (2026-12-15, `CrossingChecks`, 14 checks, 0 failures).** Three stand-in players at three places on a 40-block ship and a fourth on a platform
+of their own beside it. The ship crossed into space at tick 180 and the three crew came in the same tick, ten ticks later, each within 1.4 blocks of the spot of the
+deck where they had stood (read before the check stands them there again); the ship went on to the Moon by itself and the crew followed in the same way
+(0.8 blocks); none was moved before the ship; the fourth was left in the Overworld, where they stood, alive. So a deck with several players crosses as one, and a
+bystander outside the ship's bounds (plus a block and a half) is not taken.
+
+Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client. Not covered by the stand-ins, and likely to matter with several real players:
+a player **sitting in a seat is stood up** at each crossing (`ShipTransfer.moveShip` calls `stopRiding` on the crew; the seat comes with the ship but nobody is put back
+in it), and who counts as aboard is the ship's **axis-aligned bounding box** plus a block and a half, so on a rotated ship a player standing clear of the hull in a corner
+of the box is carried along. With nobody near it
 a ship parks again once the tickets end (30 seconds), which is Sable's ordinary behaviour for an unattended ship.
 
 ## Consequences

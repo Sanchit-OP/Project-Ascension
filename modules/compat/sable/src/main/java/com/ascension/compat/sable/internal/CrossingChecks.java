@@ -31,11 +31,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * A development aid, dormant unless a file named {@code crossing-checks.txt} sits in the game directory: on a dedicated server it
- * builds a 40 by 40 platform (three chunks wide) in the Overworld, makes it a Sable ship, puts a stand-in player on its deck,
- * and sends the ship, as a real crossing, into space over the Moon, where {@link ShipVoyages} then takes it down to the Moon by itself.
- * It asks the two things ADR-0035 and Sanchit's "ship first, then the player" (2026-12-15) promise: the ship is across before its
- * crew is moved, and the crew then comes out on the ship, at both crossings. Prints {@code PASS} or {@code FAIL} lines tagged
- * {@code [crossing-checks]} and stops the server. Run it in a throwaway world: it leaves a ledger file and a player file behind.
+ * builds a 40 by 40 platform (three chunks wide) in the Overworld, makes it a Sable ship, puts {@value #CREW} stand-in players on
+ * its deck at three different places, and one more standing on a platform of their own beside it, and sends the ship, as a real
+ * crossing, into space over the Moon, where {@link ShipVoyages} then takes it down to the Moon by itself.
+ * It asks what ADR-0035 and Sanchit's "ship first, then the player" (2026-12-15) promise: the ship is across before its crew is
+ * moved, and each of the crew then comes out on the ship at the spot of it where they stood, at both crossings; and (Sanchit,
+ * 2026-12-15, "will the ship work with multiplayer on a single deck?") that all of them come at once, and that someone beside the
+ * ship is left where they were. Prints {@code PASS} or {@code FAIL} lines tagged {@code [crossing-checks]} and stops the server. Run it in a
+ * throwaway world: it leaves a ledger file and player files behind.
  */
 public final class CrossingChecks {
 
@@ -45,11 +48,25 @@ public final class CrossingChecks {
     private static final Vec3 OVER_THE_MOON = new Vec3(4050.0, 0.0, 0.0);
     private static final ResourceKey<Level> SPACE = dimension("ascension_worlds:space");
     private static final ResourceKey<Level> MOON = dimension("ascension_worlds:moon");
-    private static final UUID STAND_IN = UUID.nameUUIDFromBytes("OfflinePlayer:CrossingChecks".getBytes(StandardCharsets.UTF_8));
+    /** How many stand-in players stand on the deck. */
+    static final int CREW = 3;
+    private static final UUID[] STAND_INS = new UUID[CREW];
+    private static final UUID BYSTANDER = UUID.nameUUIDFromBytes("OfflinePlayer:CrossingChecksBystander".getBytes(StandardCharsets.UTF_8));
+    /** Where the bystander stands: on a platform of their own, six blocks off the ship's side. */
+    private static final BlockPos BYSTANDER_PLATFORM = new BlockPos(44, 200, 18);
+    private static final Vec3 BYSTANDER_SPOT = new Vec3(46.5, 202.0, 20.5);
+    /** Where the three crew stand on the deck, as shares of the ship's width and length. */
+    private static final double[][] DECK_SHARES = {{0.2, 0.2}, {0.5, 0.5}, {0.8, 0.7}};
+    /** How close to the spot they stood on, in blocks, the crew must come out (the ship moves a little between the placing and the reading). */
+    private static final double SPOT_TOLERANCE = 3.0;
+
+    static {
+        for (int i = 0; i < CREW; i++) {
+            STAND_INS[i] = UUID.nameUUIDFromBytes(("OfflinePlayer:CrossingChecks" + (i == 0 ? "" : i)).getBytes(StandardCharsets.UTF_8));
+        }
+    }
     private static final int SETTLE_TICKS = 100;
     private static final int TIME_LIMIT_TICKS = 900;
-    /** How far outside a ship's bounds the crew may come out and still be "on" it (the ship keeps moving as they arrive). */
-    private static final double ON_DECK = 4.0;
 
     private static MinecraftServer server;
     private static boolean armed;
@@ -59,15 +76,17 @@ public final class CrossingChecks {
     private static int failures;
 
     private static UUID ship;
-    private static Vec3 spot;
+    /** Where each of the crew stands, in the ship's own frame. */
+    private static final Vec3[] spots = new Vec3[CREW];
     private static long started;
     private static long shipInSpace = -1;
-    private static long crewInSpace = -1;
     private static long shipOnMoon = -1;
-    private static long crewOnMoon = -1;
+    private static final long[] crewInSpace = {-1, -1, -1};
+    private static final long[] crewOnMoon = {-1, -1, -1};
+    /** How far each came out from the spot they stood on, in blocks, read the tick they arrived, before the check stands them on the deck again. */
+    private static final double[] missInSpace = {Double.NaN, Double.NaN, Double.NaN};
+    private static final double[] missOnMoon = {Double.NaN, Double.NaN, Double.NaN};
     private static boolean crewMovedEarly;
-    private static boolean crewOnDeckInSpace;
-    private static boolean crewOnDeckOnMoon;
 
     private CrossingChecks() {
     }
@@ -142,7 +161,7 @@ public final class CrossingChecks {
 
     /** The platform's chunks stay loaded for the whole check; a chunk with no ticket is put away within seconds. */
     private static void forceChunks(ServerLevel level, boolean on) {
-        for (int x = 0; x <= SIDE / 16; x++) {
+        for (int x = 0; x <= SIDE / 16 + 1; x++) {
             for (int z = 0; z <= SIDE / 16; z++) {
                 level.setChunkForced(x, z, on);
             }
@@ -157,10 +176,26 @@ public final class CrossingChecks {
                 level.setBlock(ORIGIN.offset(x, 1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
             }
         }
+        // The bystander's own platform, clear of the ship's bounds (which the crossing counts "aboard" with a margin of a block and a half).
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < 5; z++) {
+                level.setBlock(BYSTANDER_PLATFORM.offset(x, 0, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+                level.setBlock(BYSTANDER_PLATFORM.offset(x, 1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+            }
+        }
     }
 
     private static void join(ServerLevel level) {
-        GameProfile profile = new GameProfile(STAND_IN, "CrossingChecks");
+        for (int i = 0; i < CREW; i++) {
+            join(level, STAND_INS[i], "CrossingChecks" + (i == 0 ? "" : i));
+        }
+        join(level, BYSTANDER, "CrossingOutside");
+        ServerPlayer bystander = server.getPlayerList().getPlayer(BYSTANDER);
+        bystander.moveTo(BYSTANDER_SPOT.x, BYSTANDER_SPOT.y, BYSTANDER_SPOT.z);
+    }
+
+    private static void join(ServerLevel level, UUID id, String name) {
+        GameProfile profile = new GameProfile(id, name);
         ServerPlayer player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
         server.getPlayerList().placeNewPlayer(new StandInConnection(), player, CommonListenerCookie.createInitial(profile, false));
         player.setGameMode(GameType.SURVIVAL);
@@ -176,9 +211,12 @@ public final class CrossingChecks {
         }
         ship = found.getUniqueId();
         BoundingBox3dc box = found.boundingBox();
-        Vec3 deck = new Vec3((box.minX() + box.maxX()) / 2.0, box.maxY() + 0.8, (box.minZ() + box.maxZ()) / 2.0);
-        spot = found.logicalPose().transformPositionInverse(deck);
-        log("ship " + ship + " is " + Math.round(box.maxX() - box.minX()) + " blocks wide; the stand-in is on its deck");
+        for (int i = 0; i < CREW; i++) {
+            Vec3 deck = new Vec3(box.minX() + (box.maxX() - box.minX()) * DECK_SHARES[i][0], box.maxY() + 0.8,
+                    box.minZ() + (box.maxZ() - box.minZ()) * DECK_SHARES[i][1]);
+            spots[i] = found.logicalPose().transformPositionInverse(deck);
+        }
+        log("ship " + ship + " is " + Math.round(box.maxX() - box.minX()) + " blocks wide; " + CREW + " stand-ins are on its deck, one beside it");
         placeCrew(found);
         ServerLevel space = server.getLevel(SPACE);
         int chunks = ShipCrossings.request(ShipTransfer.board(found), space, OVER_THE_MOON, ShipCrossings.Kind.MANUAL);
@@ -187,30 +225,30 @@ public final class CrossingChecks {
         phase = 3;
     }
 
-    /** Sets the stand-in on the deck spot of {@code found}, wherever the ship has got to. */
+    /** Sets every one of the crew that is in {@code found}'s level on their deck spot, wherever the ship has got to. */
     private static void placeCrew(ServerSubLevel found) {
-        ServerPlayer player = server.getPlayerList().getPlayer(STAND_IN);
-        if (player != null) {
-            Vec3 at = found.logicalPose().transformPosition(spot);
-            player.moveTo(at.x, at.y, at.z);
+        for (int i = 0; i < CREW; i++) {
+            ServerPlayer player = server.getPlayerList().getPlayer(STAND_INS[i]);
+            if (player != null && player.level() == found.getLevel()) {
+                Vec3 at = found.logicalPose().transformPosition(spots[i]);
+                player.moveTo(at.x, at.y, at.z);
+            }
         }
     }
 
     private static void observe(ServerLevel overworld) {
         long now = server.getTickCount();
-        ServerPlayer player = server.getPlayerList().getPlayer(STAND_IN);
+        ServerPlayer[] crew = new ServerPlayer[CREW];
+        for (int i = 0; i < CREW; i++) {
+            crew[i] = server.getPlayerList().getPlayer(STAND_INS[i]);
+            if (crew[i] == null) {
+                fail("stand-in " + i + " is gone");
+                finish();
+                return;
+            }
+        }
         ServerLevel space = server.getLevel(SPACE);
         ServerLevel moon = server.getLevel(MOON);
-        if (player == null) {
-            fail("the stand-in player is gone");
-            finish();
-            return;
-        }
-        // The stand-in has no client to be carried along by Sable, so it is set on the deck every tick that the ship is in its level.
-        ServerSubLevel alongside = shipIn(player.serverLevel());
-        if (alongside != null) {
-            placeCrew(alongside);
-        }
         ServerSubLevel inSpace = shipIn(space);
         ServerSubLevel onMoon = shipIn(moon);
         if (shipInSpace < 0 && inSpace != null) {
@@ -219,37 +257,91 @@ public final class CrossingChecks {
         if (shipOnMoon < 0 && onMoon != null) {
             shipOnMoon = now;
         }
-        ResourceKey<Level> where = player.level().dimension();
-        if (crewInSpace < 0 && where.equals(SPACE)) {
-            crewInSpace = now;
-            crewMovedEarly |= inSpace == null;
-            crewOnDeckInSpace = inSpace != null && onDeck(inSpace, player.position());
+        // Where each came out, read before the next paragraph stands them on the deck again: the stand-ins have no client to be carried along
+        // by Sable, so they are set on their spots every tick the ship is in their level, which would otherwise hide where the crossing put them.
+        for (int i = 0; i < CREW; i++) {
+            ResourceKey<Level> where = crew[i].level().dimension();
+            if (crewInSpace[i] < 0 && where.equals(SPACE)) {
+                crewInSpace[i] = now;
+                crewMovedEarly |= inSpace == null;
+                missInSpace[i] = inSpace == null ? Double.NaN
+                        : crew[i].position().distanceTo(inSpace.logicalPose().transformPosition(spots[i]));
+            }
+            if (crewOnMoon[i] < 0 && where.equals(MOON)) {
+                crewOnMoon[i] = now;
+                crewMovedEarly |= onMoon == null;
+                missOnMoon[i] = onMoon == null ? Double.NaN
+                        : crew[i].position().distanceTo(onMoon.logicalPose().transformPosition(spots[i]));
+            }
         }
-        if (crewOnMoon < 0 && where.equals(MOON)) {
-            crewOnMoon = now;
-            crewMovedEarly |= onMoon == null;
-            crewOnDeckOnMoon = onMoon != null && onDeck(onMoon, player.position());
+        for (int i = 0; i < CREW; i++) {
+            ServerSubLevel alongside = shipIn(crew[i].serverLevel());
+            if (alongside != null) {
+                placeCrew(alongside);
+                break;
+            }
         }
-        if ((crewOnMoon >= 0 && now - crewOnMoon > 40) || now - started > TIME_LIMIT_TICKS) {
-            conclude(player, space, now);
+        boolean allOnMoon = true;
+        for (long at : crewOnMoon) {
+            allOnMoon &= at >= 0;
+        }
+        long lastOnMoon = max(crewOnMoon);
+        if ((allOnMoon && now - lastOnMoon > 40) || now - started > TIME_LIMIT_TICKS) {
+            conclude(crew, space, now);
         }
     }
 
-    private static void conclude(ServerPlayer player, ServerLevel space, long now) {
+    private static long max(long[] values) {
+        long best = Long.MIN_VALUE;
+        for (long value : values) {
+            best = Math.max(best, value);
+        }
+        return best;
+    }
+
+    private static long min(long[] values) {
+        long best = Long.MAX_VALUE;
+        for (long value : values) {
+            best = Math.min(best, value);
+        }
+        return best;
+    }
+
+    private static boolean allWithin(double[] misses) {
+        for (double miss : misses) {
+            if (Double.isNaN(miss) || miss > SPOT_TOLERANCE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void conclude(ServerPlayer[] crew, ServerLevel space, long now) {
         int hold = CrewFollow.CONFIRM_TICKS - 2;
         expect("the ship crossed into space (tick " + shipInSpace + ")", shipInSpace >= 0);
-        expect("the crew followed it into space (tick " + crewInSpace + ")", crewInSpace >= 0);
-        expect("the crew was never moved before its ship was across", !crewMovedEarly);
-        expect("the crew came after the ship had held in space (" + (crewInSpace - shipInSpace) + " ticks later)",
-                shipInSpace >= 0 && crewInSpace - shipInSpace >= hold && crewInSpace - shipInSpace <= CrewFollow.GIVE_UP_TICKS);
-        expect("the crew came out on the deck in space", crewOnDeckInSpace);
+        expect("all " + CREW + " crew followed it into space (ticks " + java.util.Arrays.toString(crewInSpace) + ")", min(crewInSpace) >= 0);
+        expect("no one of the crew was moved before the ship was across", !crewMovedEarly);
+        expect("every one came after the ship had held in space (" + (min(crewInSpace) - shipInSpace) + " to " + (max(crewInSpace) - shipInSpace)
+                + " ticks later)", shipInSpace >= 0 && min(crewInSpace) - shipInSpace >= hold && max(crewInSpace) - shipInSpace <= CrewFollow.GIVE_UP_TICKS);
+        expect("they all came in the same moment (spread " + (max(crewInSpace) - min(crewInSpace)) + " ticks)", max(crewInSpace) - min(crewInSpace) <= 1);
+        expect("each came out within " + SPOT_TOLERANCE + " blocks of the spot they stood on, in space (misses "
+                + java.util.Arrays.toString(missInSpace) + ")", allWithin(missInSpace));
         expect("the ship went on to the Moon by itself (tick " + shipOnMoon + ")", shipOnMoon >= 0);
-        expect("the crew followed it to the Moon (tick " + crewOnMoon + ")", crewOnMoon >= 0);
-        expect("the crew came after the ship had held on the Moon (" + (crewOnMoon - shipOnMoon) + " ticks later)",
-                shipOnMoon >= 0 && crewOnMoon - shipOnMoon >= hold && crewOnMoon - shipOnMoon <= CrewFollow.GIVE_UP_TICKS);
-        expect("the crew came out on the deck on the Moon", crewOnDeckOnMoon);
+        expect("all " + CREW + " crew followed it to the Moon (ticks " + java.util.Arrays.toString(crewOnMoon) + ")", min(crewOnMoon) >= 0);
+        expect("every one came after the ship had held on the Moon (" + (min(crewOnMoon) - shipOnMoon) + " to " + (max(crewOnMoon) - shipOnMoon)
+                + " ticks later)", shipOnMoon >= 0 && min(crewOnMoon) - shipOnMoon >= hold && max(crewOnMoon) - shipOnMoon <= CrewFollow.GIVE_UP_TICKS);
+        expect("each came out within " + SPOT_TOLERANCE + " blocks of the spot they stood on, on the Moon (misses "
+                + java.util.Arrays.toString(missOnMoon) + ")", allWithin(missOnMoon));
         expect("the ship is no longer in space", shipIn(space) == null);
-        expect("the stand-in is alive and on the Moon", player.isAlive() && player.level().dimension().equals(MOON));
+        boolean allAliveOnMoon = true;
+        for (ServerPlayer member : crew) {
+            allAliveOnMoon &= member.isAlive() && member.level().dimension().equals(MOON);
+        }
+        expect("all the crew are alive and on the Moon", allAliveOnMoon);
+        ServerPlayer bystander = server.getPlayerList().getPlayer(BYSTANDER);
+        expect("the one standing beside the ship was left in the Overworld, where they stood",
+                bystander != null && bystander.isAlive() && bystander.level().dimension().equals(Level.OVERWORLD)
+                        && bystander.position().distanceTo(BYSTANDER_SPOT) < 1.0);
         expect("nothing is left waiting or following", ship != null && !ShipCrossings.isPending(ship));
         // Leave the world as found.
         for (ServerLevel level : server.getAllLevels()) {
@@ -258,17 +350,15 @@ public final class CrossingChecks {
                 SubLevelContainer.getContainer(level).removeSubLevel(left, SubLevelRemovalReason.REMOVED);
             }
         }
-        server.getPlayerList().remove(player);
+        for (ServerPlayer member : crew) {
+            server.getPlayerList().remove(member);
+        }
+        if (bystander != null) {
+            server.getPlayerList().remove(bystander);
+        }
         forceChunks(server.overworld(), false);
         log("finished after " + (now - started) + " ticks");
         finish();
-    }
-
-    private static boolean onDeck(ServerSubLevel found, Vec3 at) {
-        BoundingBox3dc b = found.boundingBox();
-        return at.x >= b.minX() - ON_DECK && at.x <= b.maxX() + ON_DECK
-                && at.y >= b.minY() - ON_DECK && at.y <= b.maxY() + ON_DECK
-                && at.z >= b.minZ() - ON_DECK && at.z <= b.maxZ() + ON_DECK;
     }
 
     private static ServerSubLevel shipIn(ServerLevel level) {

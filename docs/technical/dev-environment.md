@@ -490,10 +490,11 @@ The gateway key needs that component: a key without it opens nothing (`GatewayRu
 
 `CrossingChecks` (in `ascension-compat-sable`) is dormant unless a file named `crossing-checks.txt` sits in the server's game directory
 (`run/server/`; it deletes the file when it starts). On a **throwaway world** (set `level-name` in `run/server/server.properties`; it leaves a
-ledger file and a player file) it builds a 40 by 40 platform, assembles it into a ship, puts a stand-in player on its deck, sends the ship
-into space over the Moon, lets `ShipVoyages` take it down to the Moon by itself, and prints `PASS` / `FAIL` lines tagged
-`[crossing-checks]`: the ship is across before its crew moves, the crew comes at least half a second later and comes out on the deck, at
-both crossings, and nothing is left behind. Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
+ledger file and player files) it builds a 40 by 40 platform, assembles it into a ship, puts three stand-in players on its deck at three places and a
+fourth on a platform beside it, sends the ship into space over the Moon, lets `ShipVoyages` take it down to the Moon by itself, and prints
+`PASS` / `FAIL` lines tagged `[crossing-checks]`: the ship is across before its crew moves, all the crew come in the same moment, at least half a second
+later, each on the spot of the deck where they stood, at both crossings, the one beside the ship is left where they were, and nothing is left behind
+(14 checks, 0 failures on 2026-12-15). Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
 real `ServerPlayer` on a connection with nobody on the end, so what a real client does with the arrival is not covered).
 
 ### Checking ship travel without a client
