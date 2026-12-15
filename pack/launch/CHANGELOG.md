@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (after beta.1)
+
+**A starter ship.** The Wings page has a new optional quest, **The starter ship** (after a thruster, a gyroscope and a portable engine). Claim it and a Create schematic of a ship drawn for the pack goes in your
+inventory: hold it to see the ship drawn in the world, or load it into a Schematicannon. It is built from parts the book teaches (real kerosene thrusters, no creative blocks). **It has not been flown yet.**
+
+**A chart in the corner while you are in space.** Top right, a small radar: you at the centre, the way you are looking at the top, a dot for each world in its colour, the nearest world's name and how many blocks
+you have left to reach the line where your ship comes down to it, and an N for north. It zooms in as you near a world. It shows only in space; hide it with `hiddenElements` in `ascension_hud-client.toml`
+(the id is `ascension_worlds:space_chart`).
+
 ## 0.1.0-beta.1 (2026-12-15)
 
 The first beta. It is alpha.3 with what the alpha.3 test found fixed (ships lost at the edge of space, mobs too easy, an inventory-sorting mod that was in the way), a new Aetherwright rune, and

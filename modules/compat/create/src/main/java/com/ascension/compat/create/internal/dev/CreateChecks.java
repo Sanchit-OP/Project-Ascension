@@ -1,8 +1,14 @@
 package com.ascension.compat.create.internal.dev;
 
 import com.ascension.compat.create.internal.RemovedItems;
+import com.ascension.compat.create.internal.StarterShip;
 import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.ParseResults;
+import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.schematics.SchematicItem;
+import com.simibubi.create.foundation.utility.CreatePaths;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,13 +19,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -28,6 +38,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
@@ -145,12 +158,63 @@ public final class CreateChecks {
         checkNoBurnerByHand(server);
         checkEarthRecipes(server);
         checkMachinesBreak(server);
+        checkStarterShip(server);
         if (ModList.get().isLoaded("petrochem")) {
             checkPetrochem(server);
         }
         if (ModList.get().isLoaded("curios")) {
             CuriosProbe.run(server.overworld(), ModList.get().isLoaded("aeronautics"));
         }
+    }
+
+    /**
+     * The starter ship's schematic (the quest book's reward): written where Create's server reads it, a schematic item for it has its size, the file
+     * loads with every block a block, nothing in it is a creative-only thruster (a survival player must be able to build it), the command that the
+     * quest runs is registered at operator level 2 and gives the item.
+     */
+    private static void checkStarterShip(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        Path file = CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve(StarterShip.OWNER).resolve(StarterShip.FILE);
+        expect("the ship's file was written to schematics/uploaded/" + StarterShip.OWNER, Files.isRegularFile(file));
+
+        ItemStack stack = StarterShip.schematic(level);
+        expect("a schematic item for the ship can be made", !stack.isEmpty());
+        expect("it is Create's schematic", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("create:schematic"));
+        expect("it names the ship's file", StarterShip.FILE.equals(stack.get(AllDataComponents.SCHEMATIC_FILE)));
+        expect("it names the fixed owner", StarterShip.OWNER.equals(stack.get(AllDataComponents.SCHEMATIC_OWNER)));
+        var bounds = stack.get(AllDataComponents.SCHEMATIC_BOUNDS);
+        expect("its size is written in (got " + bounds + ")", bounds != null && bounds.getX() > 0 && bounds.getY() > 0 && bounds.getZ() > 0);
+
+        StructureTemplate template = SchematicItem.loadSchematic(level, stack);
+        var settings = new StructurePlaceSettings();
+        int air = template.filterBlocks(BlockPos.ZERO, settings, Blocks.AIR).size();
+        expect("every block of the ship is a real block in this install (air count " + air + ")", air == 0);
+        expect("the template's size is the item's size", bounds != null && template.getSize().getX() == bounds.getX()
+                && template.getSize().getY() == bounds.getY() && template.getSize().getZ() == bounds.getZ());
+        Block thruster = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("createpropulsion", "thruster"));
+        int thrusters = template.filterBlocks(BlockPos.ZERO, settings, thruster).size();
+        log("   the ship holds " + thrusters + " thrusters, size " + template.getSize());
+        expect("it carries the liquid thrusters (12 for lift, 3 main, 2 nose = 17)", thrusters == 17);
+        ResourceLocation creativeId = ResourceLocation.fromNamespaceAndPath("createpropulsion", "creative_thruster");
+        if (BuiltInRegistries.BLOCK.containsKey(creativeId)) {
+            Block creative = BuiltInRegistries.BLOCK.get(creativeId);
+            expect("none of its thrusters is the creative one",
+                    template.filterBlocks(BlockPos.ZERO, settings, creative).isEmpty());
+        }
+
+        // The quest's reward runs this as the player, raised to operator level 2.
+        var dispatcher = server.getCommands().getDispatcher();
+        CommandSourceStack asPlayer = server.createCommandSourceStack().withPermission(2);
+        ParseResults<CommandSourceStack> parsed = dispatcher.parse("ascension starter_ship", asPlayer);
+        expect("/ascension starter_ship parses fully at operator level 2", !parsed.getReader().canRead() && parsed.getExceptions().isEmpty());
+        ParseResults<CommandSourceStack> plain = dispatcher.parse("ascension starter_ship", server.createCommandSourceStack().withPermission(0));
+        expect("and not at level 0 (nobody types it to get a free ship)", plain.getReader().canRead());
+
+        UUID id = UUID.nameUUIDFromBytes("OfflinePlayer:StarterShipChecks".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        ServerPlayer player = new ServerPlayer(server, level, new GameProfile(id, "StarterShipChecks"), ClientInformation.createDefault());
+        expect("giving it puts a schematic in the inventory", StarterShip.give(player)
+                && player.getInventory().items.stream().anyMatch(s -> s.has(AllDataComponents.SCHEMATIC_FILE)));
+        player.discard();
     }
 
     /** Reads Curios' own API, so it is a class of its own and only loaded when Curios is. */
