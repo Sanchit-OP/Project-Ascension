@@ -144,7 +144,10 @@ per-tick work (ADR-0007). **Not yet seen working**, and the first thing to prove
 A small chart in the HUD's corner while the player is in the space dimension: the worlds they know, a marker
 for themselves with its heading, and the distance to the nearest known world. It uses the same data and the
 same drawing code as the book. Off in a world's surface; a key shows it larger. This is the HUD session's
-element to build; the contract it reads is in section 6.
+element to build; the contract it reads is in section 6. **Built 2026-12-15, differently** (`docs/technical/hud.md`, section 6 item 10):
+`ascension-worlds` registers it as a HUD element and reads the synced planet registry, so no `core` contract or packet was needed. It is a radar, not the book's
+fixed chart (the player at the centre, heading up, zooming on the nearest world, because at the book's scale a ship's progress is a fraction of a pixel a second);
+it is not drawn from the same code as the book, and a key to enlarge it is not built.
 
 ## 6. How it is built
 

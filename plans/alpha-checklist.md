@@ -328,7 +328,7 @@ pilot. The growth total rose from 35 to 41 points (`growth.md` section 1).
 
 - Planets 5 to 7 (the predator world, the forge world, the war-machine world, the farthest gate).
 - The ending (A the Eye opens / B the seal / C the mirror), faction names, the lone human on the beach.
-- HUD chart for pilots in space (needs a `core` contract and a packet); the HUD team list (T4).
+- ~~HUD chart for pilots in space~~ (built 2026-12-15, `docs/technical/hud.md`); the HUD team list (T4).
 - A starter ship design and a sky-dock schematic ruin (the alpha decides).
 - The no-Sable fallback ship, airlocks and sealing doors, the helium lamp, the orrery hologram, cats, the keeper shrine
   placement, a spinning-shaft visual on the Air Compressor.

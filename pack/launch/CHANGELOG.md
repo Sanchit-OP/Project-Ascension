@@ -13,6 +13,10 @@ Icarus wings or hold a glider. A page that had Clarity on it loses it and keeps 
 **A starter ship.** The Wings page has a new optional quest, **The starter ship** (after a thruster, a gyroscope and a portable engine). Claim it and a Create schematic of a ship drawn for the pack goes in your
 inventory: hold it to see the ship drawn in the world, or load it into a Schematicannon. It is built from parts the book teaches (real kerosene thrusters, no creative blocks). **It has not been flown yet.**
 
+**A chart in the corner while you are in space.** Top right, a small radar: you at the centre, the way you are looking at the top, a dot for each world in its colour, the nearest world's name and how many blocks
+you have left to reach the line where your ship comes down to it, and an N for north. It zooms in as you near a world. It shows only in space; hide it with `hiddenElements` in `ascension_hud-client.toml`
+(the id is `ascension_worlds:space_chart`).
+
 **Taken out**
 - **Inventory Profiles Next is gone**, with libIPN and Kotlin for Forge, which only it used: the inventory and chest sorting, the auto refill of the hotbar and its purple arrows. Nothing replaces it.
   If you are updating a world on alpha.3, delete `inventoryprofilesnext` and `libipn` from the `config` folder; they are harmless but unused.
