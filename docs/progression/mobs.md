@@ -1,0 +1,404 @@
+# New mobs and monsters
+
+**Status: a shortlist for Sanchit to choose from (2026-12-22). Nothing here is decided, built or downloaded.** Brief 3 of `plans/next-wave.md`.
+Facts about the pack were read from its jars and the game's source, not watched in a running game.
+Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own first marks for mobs but before its judge had sorted it.
+
+## The short version
+
+- **Build the Tender first**, on the Moon: a waist-high stone keeper that polishes the Sealers' carvings, attacks your marked hand, and ignores you during a dust storm because the mark goes dark. The Moon is our emptiest world and the first one most players reach, and the Tender waits on no
+  other decision. Why it is the right test is in section 6.
+- **Planet 5's idea is "one breed, one sense".** One hunts by sound, one by movement, one by blood, one by sight from the sky. Hiding from one exposes you to another.
+- **Each other world gets a mob that attacks something the game leaves alone today:** your light and your animals on Earth, your air on the Moon, your gold in the Nether, your wings in the End.
+- **We need no new mod and no GeckoLib.** NeoForge itself reads entity animations from plain JSON files. I looked at about 40 mods with mobs (section 8). Good ones exist, but they bring their own bosses, gear and story, and none has a mob that does the jobs below.
+- **Three things are nearly free:** vanilla's unused Illusioner in raids, Cataclysm's Endermaptera on the End's islands, and tier tags for other mods' mobs, which today skip our difficulty settings altogether (section 7).
+
+**If you pick only six, in this order:** Tender (Moon), Wardhound with Tallow as its prey (Planet 5), Illusioner (Earth), Returned (Nether), Hollow (End), Snuffer (Earth).
+
+## Questions for Sanchit
+
+1. **Is the Tender the first mob?** My pick is yes.
+2. **Does "one breed, one sense" stand for Planet 5?** The Planet 5 session builds on it, so a no is most useful early.
+3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
+4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
+5. **Which of the rest do you want?** Six are my order above. Cross out or add.
+
+---
+
+## 1. Planet 5, the predator world
+
+### The idea: one breed, one sense
+
+The Sealers made the Warden blind on purpose, because the Observers deceive through the eyes and through words (`what-the-warden-keeps.md`). It
+follows that they had to try other things first. **Planet 5 is where they tried them.** Each breed was given one sense and nothing else, so
+that the Observers would have only one thing to lie to. The Warden, which hears, is the one that worked. The rest went into the cages, the cages went from the End's
+quay to this world, and nobody was left to say stop.
+
+That gives the planet a rule a player can learn, and no other world of ours has one like it:
+
+| Breed | Hunts by | What hides you | What that costs you |
+|---|---|---|---|
+| Wardhound | hearing | sneaking, or making the noise somewhere else | you are slow, and still moving |
+| Stilt | movement | standing completely still | the hounds walk to where you were last heard |
+| Gaunt | blood | staying healthy, or washing in water | healing takes time and food |
+| Kite | sight, from above | staying under the trees | the trees are where the other three live |
+
+No single habit keeps you safe from all four. That is the planet's mastery loop, and it needs no new meter on the HUD.
+
+**The pictures teach it.** Every picture is true (the lore's own rule), so a Sealer carving at each old pen shows the breed with one thing marked: an ear, a
+running figure, a drop, an open sky. A player who reads the pen knows how to survive the animal. The tablets call them wild beasts of a green world.
+
+### The shortlist
+
+| Mob | Its job, which nothing else here has | Tier, first health and hit | Make it how | Size |
+|---|---|---|---|---|
+| **Wardhound** | The pack. Punishes noise | light, 34 health, 6 physical; the howl is magic | our own | M |
+| **Stilt** | The giant you walk under. Punishes running | heavy, 200 health, 18 physical | our own | L |
+| **Gaunt** | The one that follows you home. Punishes being hurt | medium, 70 health, 9 physical | our own | M |
+| **Kite** | The sky. Punishes open ground, and grabs you | medium, 60 health, 8 physical | our own | L |
+| **Tallow** | The prey. Feeds everything, and warns you | none (peaceful), 40 health | our own | S |
+| *Trapjaw* | The ground. Punishes not looking down | medium, 80 health, 12 physical | our own | M, first to cut |
+
+Health and damage are first guesses before our difficulty scaling; Armor and Magic Resist come from the tier (`balance.md` section 2). What the sizes mean is in section 6.
+
+**Wardhound.** A blind, low-built hound with a wide ribbed throat, three to five in a pack.
+- *Behaves:* it stands and listens. A hound that hears something howls and runs to **the place the sound came from, not to you**. The rest follow the howl. If three
+  reach you, they howl together: a short burst of magic damage in front of them, an unfinished version of the Warden's sonic boom.
+- *You beat it:* sneak past, or throw something. An arrow, a snowball or a bell sends the whole pack the wrong way. In a fight, split them with sound and kill them one at a time.
+- *Drops:* **keeper hide**, the planet's armour material (`planets.md`: new armour materials whose full strength waits for Planet 6's forge).
+- *Story:* the Warden's line. The Sealers called themselves the Wardens (`the-ending-and-names.md`), and these were their hounds. They failed because they follow any sound, so anything could call them away.
+- *How it is built:* the game's own vibration system, which the Warden, the allay and sculk already use. It is driven by events rather than scans, so a pack costs next to nothing while the world is quiet.
+
+**Stilt.** Six blocks tall, a small body on four legs that look like tree trunks. You have usually walked under one before you notice.
+- *Behaves:* it has no eyes. It stands among the trees and feels the air move. Walk or run near it and a leg comes down on you. Stop, and it loses you after a few seconds and lowers its head to feel for you, which is the frightening part.
+- *You beat it:* strike a leg until it buckles. It drops to its knees for a few seconds with its head in reach, where hits count double. Or stand still and let it pass.
+- *Drops:* four to six keeper hide, and a fair chance of a build-path component. It is the planet's best normal kill, so it is worth the risk of moving.
+- *Story:* the guard for open gates. It failed because anything that stood still could wait beside it.
+
+**Gaunt.** A thin, long-headed animal, always alone, usually seen at the edge of the light.
+- *Behaves:* while you are healthy it only follows, far off. Below half health it comes. It tracks the places where you bled for a few minutes, so running wounded leads it to your door.
+- *You beat it:* heal, and it backs off. Cross water, and the trail ends. Turn on it at full health and it runs, which is the only time you see its back.
+- *Drops:* keeper hide, and a **scent gland**: crafted with meat into a thrown lure that pulls predators to a spot. It is the tool that lets a team set animals on each other.
+- *Story:* bred to find marked people who had been hurt and got away. It failed because it hunted the Sealers' own wounded first.
+
+**Kite.** A wide, silent glider with a pale underside.
+- *Behaves:* it circles over open ground, and its shadow crosses you before it does. It dives, grabs, climbs, and drops you.
+- *You beat it:* get under the canopy, or shoot it in the dive. If it has you, hit it and it lets go early. A paraglider or an Elytra turns the drop into an escape.
+- *Drops:* **kite skin**, which mends an Elytra better than phantom membrane does. The End gave you wings, and this world keeps them in the air.
+- *Story:* the only breed given real eyes, so the Observers reached it first. It is the one animal here the voice speaks well of.
+
+**Tallow.** A heavy, slow herd animal with moss on its back.
+- *Behaves:* grazes in groups of four to eight. Every predator here hunts it. When something is near, the herd lifts its heads and then bolts away from it.
+- *What it is for:* it is the alarm. Watch the herd and you know where the danger is. Lead a pack to it and they forget you.
+- *Drops:* meat, and **tallow**, which makes candles and burns as fuel.
+- *Story:* feed stock. It is the only thing the Sealers brought here that was meant to be eaten.
+
+**Trapjaw** (cut this first). Buried in soft ground with a ring of loose soil above it. It closes on whatever runs across and holds it for the others. You beat it by looking at the ground, or by throwing
+something onto it. It overlaps the Stilt, since both punish running, so it only earns its place if the planet has large open mud or sand.
+
+### For the Planet 5 session
+
+- **The boss should be the exam.** One keeper that never got sent, in the main pen, that changes sense as the fight goes on: it hears, then feels movement, then smells blood. Every answer the player learned outside is used
+  once inside. The name to beat is **the Dam**, the old word for a mother animal.
+- **Let it know your song** (wild idea 39). If you ever played a tune on note blocks on Earth, something very large hums it in the trees when you land. The Wardens passed it down through the rock.
+- **A boss for free, if you want one early.** Cataclysm's Ancient Remnant, the skeleton of a huge long-tailed beast, is in the pack and nothing spawns it (its pyramid is switched off). Standing in the main pen it could be the Dam's bones until we build the Dam. It is already
+  counted as a boss by our Armor rules, and it would need its own health row like the other four.
+- **What the breeds ask of the land:** broken tree cover with open clearings (Kite against the rest), tall trunks (Stilt), water that crosses paths (Gaunt), herds in the clearings (Tallow). A closed forest or an open plain kills half the design.
+- **It works in any of your three pitches** as long as the planet has cover and open ground. If your pitch has no trees, tell the main session and the Stilt's disguise changes to rock.
+- **Order to build:** Wardhound and Tallow first (one hunter and its prey already show the idea), then Gaunt, Kite, Stilt.
+
+---
+
+## 2. Earth
+
+Earth already has the most mobs, so a new one has to do something vanilla's do not. Nearly all of vanilla's attack *you*. None goes for your light, turns your animals, or minds that you came back from the dead.
+
+**Earth should get worse because of what you did.** The lore already says so: every gate you light undoes a lock, and the rot leaks further (`what-the-warden-keeps.md`, "The horror"). So these arrive as gates are lit, and a
+player who has lit nothing plays the Earth they know.
+
+| Mob | Its job, which nothing else here has | From | Tier, first health and hit | Make it how | Size |
+|---|---|---|---|---|---|
+| **Snuffer** | Attacks your light | 1 gate lit | swarm, 10 health, 2 physical | our own | S |
+| **Rotted herd** | Attacks your animals, and teaches that gold wards the rot | 2 gates | light, 20 health, 4 physical | our own, on the game's cow, sheep and pig shapes with our textures | S |
+| **Illusioner** | The raider who lies to your eyes | 2 gates | medium, 32 health, arrows | **reuse**: it is in vanilla, finished, and nothing spawns it | S |
+| **Remnant** | Brings back what dying cost you, and frightens you doing it | 3 gates | none (never fights), 20 health | our own, on the player's shape and your own skin | S |
+
+**Snuffer.** A small, long-armed, hunched thing that walks on its knuckles.
+- *Behaves:* it creeps up to a torch at night, takes it, and carries it off into the dark. It never opens chests and never breaks what you built. Look at it and it freezes, then bolts.
+- *You beat it:* look at it, keep a cat, or use lanterns, which it cannot lift. Kill it and you get every torch it took.
+- *Drops:* what it stole, and a little glowstone dust, which on Earth only witches and traders give.
+- *Story:* the Observers cannot bear to be seen, so the first thing they do near a house is put the light out. It obeys the `mobGriefing` rule, so a server can switch the stealing off.
+
+**Rotted herd.** In a field of cows, one is standing apart, facing a wall.
+- *The tell* (wild idea 25): it stands facing one way, always the same way. Turn it and it turns back. It is pointing at the hole under the Ancient City (found once per world and remembered, since that search is slow). After your third gate, it faces you.
+- *Behaves:* it hides among ordinary animals by day and bites one of them at night. A bitten animal turns in a minute unless there is gold near it.
+- *You beat it:* kill the wrong one early, hang gold in the barn, or cure an animal the way you cure a villager (weakness and a golden apple).
+- *Drops:* rotten flesh, leather, and now and then a gold nugget from an old ear tag.
+- *Story:* the rot takes people. Nobody told you it takes anything else. It teaches the Nether's rule, *wear gold*, before the player gets there, where a mistake costs a cow.
+
+**Illusioner.** An illager who blinds you, goes invisible behind four copies of himself, and shoots a bow.
+- *You beat it:* none of the four is him. Shoot back along the arrows, or let a wolf or a golem find him.
+- *Drops:* nothing today (his loot table in the game is empty), so we write one: emeralds, and a chance of one of our enchantment books.
+- *Story:* the voice's own illager, showing you things that are not there. The same trick, in person.
+- *How:* NeoForge lets a mod add a raider type to raids, so he can join the later waves with a small amount of code and no mixin.
+
+**Remnant.** Your own body, grey and wet, walking home. This is wild idea 26, "It Walked Home", and it beats the hostile ghost I had here.
+- *Behaves:* some nights after you die, there is a knock. It is you. It holds out the experience you lost, a little at a time, then walks past you to your bed, lies down, and is gone in the morning.
+- *You beat it:* you do not. It never fights. Kill it on the road and what it was carrying is lost.
+- *Story:* the gift of coming back has a price, and the Nether's wither skeletons are where it ends (`the-nether.md`). That document leaves open whether the gift is costing the player anything yet, so **this one needs your yes on the
+  story**, not only the mob.
+- *How:* it is not really simulated walking for days, which would keep chunks loaded. The game notes the death, waits, and spawns it a short way from your bed.
+- *A free look first:* the Gravestone mod already has a ghost in the dead player's skin, switched off (`spawn_ghost = false`). Turning it on for one evening shows how it feels to meet yourself.
+
+**For the zombies we already have:** wild idea 75, "The Zombies Sit Down When You Bake". Bake bread at night and the zombies outside stop and sit on the grass for as long as it is warm. The lore says a zombie is a person with nobody left inside, and this says *nearly* nobody. It needs one small
+behaviour added to vanilla's zombie, no new mob, and it gives a beginner a way through a bad night.
+
+**For the villagers, later:** wild idea 23, "The Rehearsal". Creep into a village at three in the morning and one of them is practising being you while the rest watch. Villagers are the ancients' children and you are the only human left, so the story
+already explains it: they are trying to remember how. No fight and no drop, so it comes after the real mobs.
+
+---
+
+## 3. The Moon
+
+The Moon needs new mobs more than any world we have. All three of our biome files (two Moon, one space) have empty spawn lists, and the only thing that spawns in the open is one Enderman Overhaul
+enderman. That one is rarer than we meant: we gave it the lowest weight and a spawn cost, and its own code then refuses 19 tries out of 20 and needs darkness (`EndIslandsEnderman.checkMonsterSpawnRules`, read from the jar).
+So most players have probably met nothing on the Moon but its bosses.
+
+| Mob | Its job, which nothing else here has | Tier, first health and hit | Make it how | Size |
+|---|---|---|---|---|
+| **Tender** | The guard that leaves you alone when your mark goes dark | medium, 45 health, 7 physical | our own. **Recommended first mob** | M |
+| **Gasper** | Attacks your air, not your health | light, 26 health, 2 physical and about 15 seconds of air | our own, on a humanoid shape | M |
+| **Glim** | Harmless light that leads you to helium | none (peaceful), 4 health | our own | S |
+| **Porter** (here already) | Carries the Sealers' lost record | as today | **reuse**: Enderman Overhaul's End Islands Enderman, finished as the lore describes | S |
+
+**Tender.** A waist-high keeper of stone and titanium on three legs, with one helium lamp where a face would be.
+- *Behaves:* it walks slowly round the ruins and polishes the carvings. When it sees a marked hand, the lamp turns white and it charges. Come to the Moon before lighting any gate and it ignores you, because you have no mark. **In a dust storm it stops attacking and goes back to work.** The mark on your hand already goes dark in a storm, so the clue is on
+  the screen, and a player who works it out can walk through a guarded ruin in a storm.
+- *You beat it:* the lamp is the weak point, from the front. Or wait for weather: a storm comes every two or three minutes on average and lasts one (`planet/moon.json`).
+- *Drops:* raw titanium and raw helium, which every Moon component asks for, and rarely a finished Moon component. It gives fighters another way to the materials miners dig for.
+- *Story:* the Sealers' smallest keeper, still cleaning their pictures so that somebody can read them. Killing one is a little sad, which is right for this world.
+
+**Gasper.** A colonist in the remains of a suit, bent forward, one hand out.
+- *Behaves:* it is slow, and it comes for air. Its hits take seconds off your tank. A group will gather at the wall of a sealed room and knock.
+- *The tell* (wild ideas 22 and 24): there is no sound on the Moon. Close the hatch, let the air back in, and you hear what followed you: two pairs of boots.
+- *You beat it:* fight it in the open before it reaches you, or give it what it wants. Let air out near one and it stops, breathes, lies down and does not get up. That also counts as a win, and pays the same.
+- *Drops:* gold nuggets melted from an old ward, and a chance of an oxygen tank with some air left in it. On a world where air is the clock, that is worth stopping for.
+- *Story:* the people of the burned domes. The great craters are where they lived (`the-moon.md`).
+- *Cost to know about:* the air rules live in `ascension-atmosphere`, and Tier 1 modules may not depend on each other, so this needs a small shared contract in `core` first (ADR-0011).
+
+**Glim.** A thumb-sized amber light that drifts.
+- *Behaves:* gathers near helium ore and scatters if you rush it. Follow it slowly and it goes home.
+- *What it is for:* it finds helium for people who look instead of dig. Caught in a bottle it could become the helium lamp the lore already promises, which shows hidden carvings.
+- *Story:* lamplight that got loose from the Sealers' lamps.
+
+---
+
+## 4. The Nether
+
+Vanilla's mobs cover the ground here well, and ADR-0017 kept it to those for v1. What is missing is anything that attacks the planet's own rule (wear gold), and anything that shows the player what the gift does.
+
+| Mob | Its job, which nothing else here has | Tier, first health and hit | Make it how | Size |
+|---|---|---|---|---|
+| **Returned** | Gets back up, the way you do | medium, 40 health, 8 physical and wither | our own, on the game's wither skeleton shape | S |
+| **Slagmite** | Eats metal, your gold first | swarm, 8 health, 1 physical | our own | S |
+| **Cinder eel** | Makes the lava seas dangerous to cross | heavy, 120 health, 14 magic | our own | L, last |
+
+**Returned.** A wither skeleton in the rags of a champion's armour.
+- *Behaves:* when it falls, the bones lie still for ten seconds and then it stands up, a little more burnt. It does that twice.
+- *You beat it:* finish the bones. Soul fire on them ends it, and so does a third kill. In a group, one player fights and one carries the fire.
+- *Drops:* a much better chance of a wither skeleton skull than the ordinary skeleton, only if you ended it with soul fire. Skulls gate both the Wither and Executioner's Calling.
+- *Story:* the Openers' champions had your gift (`the-nether.md`). A Sealer carving in the soul sand valley already shows a soldier falling and rising. This is him.
+
+**Slagmite.** Fist-sized lumps of hot slag that arrive in tens.
+- *Behaves:* each bite costs worn metal some durability, gold first. Lose your last gold piece and the planet's rot gets in. They also eat dropped metal.
+- *You beat it:* throw a gold nugget and they all go for it, or wear netherite, which they cannot chew and which is also a ward.
+- *Drops:* nuggets of whatever they ate, and magma cream, which the build paths use.
+- *Story:* the colony's slag fields brewing small hungry things, as `the-nether.md` already says of the deltas.
+
+**Cinder eel.** A long back that breaks the surface of the lava behind your strider.
+- *Behaves:* it hunts riders and low ships' shadows on the lava seas, and has to breach to bite.
+- *You beat it:* reach rock, then hit it when it comes up.
+- *Drops:* a hide that would need a job before we add it. Swimming in lava needs new movement code, so it is the most expensive mob in this list after the Stilt, and I would leave it until the others are in.
+
+---
+
+## 5. The End
+
+The belt has endermen, shulkers and the Dragon. Nothing here ever challenges the Elytra, which is this world's prize, and falling off the belt is safe (you drift back to space), so **this is the one world where knocking a player out of the air is fair**.
+
+| Mob | Its job, which nothing else here has | Tier, first health and hit | Make it how | Size |
+|---|---|---|---|---|
+| **Latch** | Closes your wings | light, 24 health, 4 physical | our own | M |
+| **Hollow** | Must be watched, in a world where endermen must not be | medium, 60 health, 12 physical | our own | S |
+| **Endermaptera** | Comes at you along walls and undersides | as Cataclysm made it, plus a tier tag | **reuse**: in the pack, today only in the Moon's citadels | S |
+| **The last cage** | A look at Planet 5 before you go | the Wardhound's | **reuse** of our own Wardhound | S, after it |
+
+**Latch.** A shulker that outgrew its box: pale, flat, all hooks.
+- *Behaves:* it clings under an island's edge and jumps at anything gliding past. If it lands on you, your wings fold.
+- *You beat it:* shoot it off the rock before you cross, or shake it with a rocket. On the ground it is weak.
+- *Drops:* a shulker shell, less often than a shulker does. The shells are this world's own resource (ADR-0028).
+- *Story:* the stores' locks learned to guard themselves and kept learning (`the-end.md`). This is what they learned next.
+
+**Hollow.** The outline of an enderman with nothing behind the eyes.
+- *Behaves:* it only moves while nobody is looking at it, and then it is very fast. You never see it take a step, only that it is closer.
+- *You beat it:* two players back to back, or water beside it. Still water is a mirror, and the lore already says endermen cannot bear one, so it freezes there whether you watch or not.
+- *Why it works here:* an enderman punishes looking, and this punishes looking away. Put both on one island and every fight is a new problem.
+- *Drops:* two to four ender pearls, and a chance of an End component for the build paths.
+- *Story:* a porter with no porter left in it, only what looks out. Known idea: Minecraft 1.21.4 added a mob that moves the same way (the Creaking). It is not in 1.21.1, and the reason and the counters here are ours.
+
+**Endermaptera.** Cataclysm's climbing void insect. Today it spawns only inside the Ruined Citadel on the Moon. One data file in our Cataclysm compat jar puts it on the belt's outer islands, where a thing that walks up from under the edge suits the
+place. In the story it is what lives in the cut faces of the rock.
+
+**The last cage.** The Mooring has seven open cages. Put a closed one in a rare copy, with something in it that turns its head when you make a sound. No tablet explains it. It costs nothing once the Wardhound exists.
+
+**For the endermen we already have:** wild idea 46, "The Endermen Came to Watch". A small island beside the Dragon's has rows of seats, full of endermen with their backs to you, and after the fight each holds up a block as your score. The Observers
+show through the endermen (`the-end.md`), so an audience that will not meet your eye is exactly right. One always holds up dirt. It needs one structure and one small behaviour.
+
+---
+
+## 6. How we would build our own
+
+**The first mob: the Tender.** It is the test of our own model, animation and AI, and it is the right one because:
+
+- It uses every part of the pipeline once: our own body, a glowing lamp layer, five animations (walk, polish, notice, strike, fold up), one AI rule that reads the world, data-driven spawns, a tier, loot, and a synced state to check on a dedicated server.
+- It is stone. Stiff movement reads as character on a machine and as a bug on an animal, so the first set of animations can be rough.
+- Almost nothing else lives on the Moon, so if it works or fails you see it at once.
+- It waits on nobody. Planet 5's story is not agreed yet, and the Wardhound also needs a pack.
+- Its one rule is already half on screen: the mark on your hand goes dark in storms today.
+
+The Wardhound comes second. It reuses all of that and adds hearing and a pack. *Done* for the Tender means: seen in a client walking, polishing, attacking, and going back to work when a storm arrives; seen on a dedicated server; still there after a reload; and a line in the performance log.
+
+**We do not need GeckoLib.** Checked in the game source we build against (NeoForge 21.1.249):
+
+- Minecraft itself has keyframe animation (`net.minecraft.client.animation`, `HierarchicalModel`). The Warden, the camel, the sniffer and the breeze use it.
+- NeoForge adds a loader on top that reads those animations from plain JSON files in `assets/<mod>/neoforge/animations/entity/` and reloads them with the resource packs
+  (`net.neoforged.neoforge.client.entity.animation.json.AnimationLoader`). So an animation is data, and our Python scripts can write it the way they already write textures, models and structures.
+- Hearing is the game's `VibrationSystem`, which any mob can use.
+
+**One new Tier 1 module**, `ascension-creatures`, needing only `core`. How it stays inside our rules:
+
+| Rule | How |
+|---|---|
+| Works alone, for other people (ADR-0003) | Each mob has a biome tag of its own, for example `#ascension_creatures:spawns/tender`. Ours lists the Moon as an optional entry, so the module loads without `worlds`, and any pack adds a mob to a world by adding a biome to a tag |
+| No module depends on another (ADR-0011) | Three facts mobs need from elsewhere become small contracts in `core`: how many gates are lit, whether a storm is veiling this world, and take air from this player. The first mob needs only the first two |
+| No leaks (ADR-0007) | A target or a trail is stored as a `UUID` and a short list of block positions, never a `Player` or a `Level` |
+| No scans | Hearing is event-driven. Everything that has to look around does it on a slow, staggered timer |
+| Balance | Each mob joins a tier tag, so difficulty, Armor and Magic Resist reach it with no code. Every hit is sorted physical or magic (`damage-kinds.md`) |
+| Economy | A new drop needs a use before it is added, or the ledger fails the build. That is why most mobs here drop things we already have |
+
+**What the sizes mean**
+
+| Size | Model | Animations | Behaviour | Test |
+|---|---|---|---|---|
+| S | a vanilla shape with our texture, or a handful of boxes | 0 to 3 | the game's own goals and one small rule | one client look |
+| M | our own body | 5 to 6 | one new rule, with a synced state | client, and a dedicated server |
+| L | our own, large or in several parts | 6 or more | new movement, or it holds a player | two clients on a server |
+
+Every mob also needs about four sounds. For a first version they can play the game's own sounds by name at another pitch, which copies nothing.
+
+**What balance says about health.** `tools/time-to-kill.py` run on mob-sized targets with the tiers' own Armor and Magic Resist: one legendary weapon kills a
+medium mob of 90 health in 1 to 3 seconds and a heavy one of 220 in 4 to 9, where a netherite sword needs 8 and 24. More health alone will
+not make these frightening to a geared player. That is why every one of them has a rule instead.
+
+---
+
+## 7. What the pack holds today
+
+Read from the 68 jars in `run/client/mods` and our own data on 2026-12-22. Not watched in a running game. Only two mods bring mobs (Cataclysm and Enderman Overhaul); Gravestone has one more.
+
+| World | Lives there today | Notes |
+|---|---|---|
+| **Earth** | All of vanilla's | Enderman Overhaul takes vanilla endermen out of 23 biomes (the Nether's four enderman biomes among them) and puts 11 kinds of its own on Earth |
+| | Koboleton (desert, savanna, badlands); Kobolediator and Wadjet (desert ruins); Draugr, Royal Draugr, Elite Draugr and Aptrgangr (snowy plains ruins); Amethyst Crab (lush caves); five Deeplings and the Coral Golem (deep oceans) | Cataclysm. Its Earth **bosses** are held back, but these smaller mobs are live |
+| **Moon** | End Islands Enderman, almost never; Endermaptera, Ender Golem and Ender Guardian in the citadels | |
+| **Space** | Nothing | |
+| **Nether** | Vanilla's, with four Enderman Overhaul endermen in place of vanilla's | |
+| | Ignited Berserker (fortresses); Ignited Revenant and Ignis (Burning Arena); Netherite Ministrosity and Monstrosity (Soul Black Smith) | Cataclysm |
+| **End** | Vanilla's; End Enderman and End Islands Enderman | |
+
+**In the jars, and spawned by nothing:**
+
+| Mob | Why it is unused | What I would do with it |
+|---|---|---|
+| The Harbinger (boss), The Prowler, The Watcher | Ancient Factory switched off | **Keep for Planet 7**, the war-machine world. They are machines already |
+| Ancient Remnant (boss) | Cursed Pyramid switched off | Planet 5's first boss, see section 1 |
+| Maledictus (boss) | Frosted Prison switched off | Keep for Planet 6 |
+| The Leviathan (boss), Coralssus | Sunken City switched off | Keep. They need deep water |
+| Scylla (boss), Hippocamtus, Cindaria, Clawdian, Urchinkin, Drowned Host, Symbiocto | Acropolis switched off | Keep. They need a sea |
+| Illusioner (vanilla) | The game never spawns it | Raids, see section 2 |
+| Mushroom Fields Enderman | It asks for a biome tag that no mod in the pack provides | One tag file would fix it. Low value |
+| The player's ghost (Gravestone) | Its setting is off | A free look at the Remnant's idea, see section 2 |
+| Baby Leviathan, Modern Remnant, three pet endermen | Pets, made with items | Leave |
+
+### Two faults found on the way
+
+1. **Mobs from other mods skip our balance.** Difficulty, Armor and Magic Resist go by tier tag, and besides bosses only vanilla mobs have one. Nineteen live mobs from Enderman Overhaul and nineteen from Cataclysm have none, so on Normal and Hard they stay
+   at their own health and damage with no Armor from us. In 23 biomes that includes every enderman. It fits what you said after alpha.3, that mobs are too easy. The fix is a few lines of tags.
+2. **The Moon's enderman hardly exists** (section 3). Our compat jar can replace its spawn rule.
+
+This session writes only this document, so I changed nothing.
+
+---
+
+## 8. The survey: mob mods for NeoForge 1.21.1
+
+**My pick: add none.** Reasons after the tables. Versions, dates and licences were read from Modrinth on 2026-12-22, and each name links to its page. CurseForge, where our pack is published, was not
+checked, so a mod below still needs a CurseForge page before it could go in. "One by one" says whether you can keep one mob and leave the rest; it was read from each mod's public code,
+whose main branch is not always the 1.21.1 one.
+
+| Mod | What it adds | Newest for us | Licence | One by one? |
+|---|---|---|---|---|
+| [Mowzie's Mobs](https://modrinth.com/mod/mowzies-mobs) | Foliaath, Ferrous Wroughtnaut, Frostmaw and others: few, each with one weakness to discover. The closest to how I want ours to feel | 1.8.2, 2026-03-15 | its own licence, not read | not confirmed |
+| [Alex's Mobs Continued](https://modrinth.com/mod/alexs-mobs-continued) | About 116 animals and monsters. An unofficial port; the original stopped at 1.20.1. A [second port](https://modrinth.com/mod/alexs-mobs-1.21.1) exists | 2.3.0, 2026-11-07 | GPL-3.0 | not confirmed |
+| [Alex's Caves Continued](https://modrinth.com/mod/alexs-caves-continued) | Five rare cave biomes with their creatures. Unofficial port, with a [second one](https://modrinth.com/mod/alexs-caves-unofficial-port) | 1.1.3, 2026-10-19 | LGPL-3.0 | not confirmed |
+| [Born in Chaos](https://modrinth.com/mod/borninchaos) | Many aggressive mobs, a boss, structures, weapons. Its page says it works with Better Combat | 1.7.6, 2026-06-17 | all rights reserved | **yes**, by its own game rules |
+| [Illager Invasion](https://modrinth.com/mod/illager-invasion) | Nearly a dozen illagers in raids and new structures | 21.1.6, 2025-05-03 | MIT | no spawn files found, so probably set in code |
+| [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) | Giant versions of the zombie, skeleton, creeper and enderman, plus gear | 21.1.1, 2025-11-17 | AGPL-3.0 | no spawn files found, so probably set in code |
+| [The Graveyard](https://modrinth.com/mod/the-graveyard-fabric) | Graveyards, crypts, ghouls, reapers, a boss, and 36 pages of its own lore | 4.0.1, 2026-10-27 | GPL-3.0 | **yes**, one spawn file and biome tag per mob |
+| [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul) | A creeper for each biome, from the makers of Enderman Overhaul | 4.0.6, 2025-01-04 | all rights reserved | **yes**, one spawn file per kind |
+| [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge) | Mob-vote losers: Iceologer, Wildfire, the Illusioner, crabs | 5.0.9, 2026-12-19 | CC BY-NC-ND 4.0; its page welcomes any modpack | **yes**, one biome tag per mob |
+| [Variants&Ventures](https://modrinth.com/mod/variants-and-ventures) | Zombies and skeletons by biome | 1.0.31, 2026-12-15 | CC BY-NC-ND 4.0 | **yes**, one biome tag per mob |
+| [Caverns & Chasms](https://modrinth.com/mod/caverns-and-chasms) | Deepers, Peepers and Mimes underground, with new ores | 3.1.2, 2026-12-20 | its own licence, not read | **yes**, one spawn file per mob; the ores come too |
+| [Knight Quest](https://modrinth.com/mod/knight-quest) | Hostile mobs, a three-phase boss, over 30 armour sets | 1.9.4, 2026-11-07 | GPL-3.0 | **yes**, one spawn file per mob |
+| [Goety](https://modrinth.com/mod/goety) | Necromancy, minions, structures. Really a magic mod | 3.2.4, 2026-12-15 | MIT | partly: one shared spawn file and a mob config |
+| [Bosses of Mass Destruction](https://modrinth.com/mod/bosses-of-mass-destruction-forge) | Four bosses: the Lich, the Obsidilith (End), the Gauntlet (Nether), the Void Blossom | 1.3.3, 2026-07-17 | LGPL-3.0 | through their structures, not confirmed |
+| [Aquamirae](https://modrinth.com/mod/aquamirae) | A frozen ship graveyard with deep-sea monsters and a captain boss | 7.2.13, 2026-10-17 | its own licence, not read | its page promises a setting for every feature |
+| [Deeper and Darker](https://modrinth.com/mod/deeperdarker) | More Deep Dark, and a sculk dimension under it | 1.4.1, 2026-06-05 | AGPL-3.0 | not confirmed |
+| [Fungal Infection: Spore](https://modrinth.com/mod/fungal-infectionspore) | An infection that spreads and turns mobs | 2.2.0j, 2026-06-29 | all rights reserved | not confirmed |
+| [Cave Dweller ReEvolved](https://modrinth.com/mod/cave-dweller-reevolved) | One stalker in the caves | 1.4-rc2 beta, 2026-09-11 | MIT | it is only one mob |
+| [Dangerous Mobs](https://modrinth.com/mod/dangerous-mobs) | Hostile, destructive mobs (Enemy Expansion) | 0.2.3 beta, 2026-07-02 | MIT | not confirmed |
+
+**Also there, and not for us:** animals only ([Naturalist](https://modrinth.com/mod/naturalist), [Critters and Companions](https://modrinth.com/mod/critters-and-companions), [Ribbits](https://modrinth.com/mod/ribbits), [Upgrade Aquatic](https://modrinth.com/mod/upgrade-aquatic)); whole dimensions of their
+own ([Undergarden](https://modrinth.com/mod/the-undergarden), [Eternal Starlight](https://modrinth.com/mod/eternal-starlight), [Aether](https://modrinth.com/mod/aether)); and [Iron's Spells](https://modrinth.com/mod/irons-spells-n-spellbooks), which is a separate decision for alpha.4.
+
+**No NeoForge 1.21.1 file on Modrinth:** [Ice and Fire](https://modrinth.com/mod/ice-and-fire-dragons), [Sculk Horde](https://modrinth.com/mod/sculk-horde), [Stalwart Dungeons](https://modrinth.com/mod/stalwart-dungeons), [Savage & Ravage](https://modrinth.com/mod/savage-and-ravage), [Mutant More](https://modrinth.com/mod/mutant-more), [BetterEnd](https://modrinth.com/mod/betterend), [BetterNether](https://modrinth.com/mod/betternether), [The Outer End](https://modrinth.com/mod/the-outer-end), [Endergetic](https://modrinth.com/mod/endergetic), [Blue
+Skies](https://modrinth.com/mod/blue-skies), [Meet Your Fight](https://modrinth.com/mod/meet-your-fight), [Unusual Prehistory](https://modrinth.com/mod/unusual-prehistory). The Twilight Forest and Marium's Soulslike Weaponry have no page there that I could find.
+
+### Clashes with our stack
+
+**I found one report, and I did not find enough to promise there are no others.** I searched four public trackers (Friends&Foes, The Graveyard, Deeper and Darker, Creeper Overhaul) for open reports naming Sodium, Iris or Create, and read the titles
+only. The one that matters: Deeper and Darker has an open [startup crash with Create 6.0.8.1](https://github.com/KyaniteMods/DeeperAndDarker/issues/560), reported on an older version of it (1.3.3). The trackers for Mowzie's Mobs, Mutant Monsters and
+Illager Invasion could not be searched. Nothing was installed or run. What is certain without running anything:
+
+- **Every added mob skips our balance** until we give it a tier tag, the same fault as section 7. Every added boss and weapon needs a full pass against `balance.md`.
+- **Several need libraries the pack would have to add,** such as Puzzles Lib (Illager Invasion, Mutant Monsters), Blueprint (Caverns & Chasms), Patchouli (Goety) and Fragmentum (Aquamirae).
+- **Mobs on ships are Sable's weak spot, whoever makes them.** Open reports by title: mobs [fall through a construction](https://github.com/ryanhcode/sable/issues/41), [fall off when it unloads](https://github.com/ryanhcode/sable/issues/1462), [get left behind](https://github.com/ryanhcode/sable/issues/1669), and
+  [hit from the wrong distance](https://github.com/ryanhcode/sable/issues/1257). So our own Gasper, Kite and Porter must be tested on and around a flying ship.
+
+### Taking one mob from a mod
+
+It can be done. NeoForge has a data rule, `neoforge:remove_spawns`, that takes a named mob out of any set of biomes, so a datapack can silence the ones we do not want (not tested here with these mods). What it cannot do is take away the rest of the mod: its items in JEI, its structures, its ores and its lore all stay, and each needs removing by hand.
+
+### What the licences allow
+
+- **All rights reserved, and CC BY-NC-ND:** use the mod as it is, where its author allows packs. Never copy a model, texture or sound, and never ship a changed version. Cataclysm's art and Enderman Overhaul are both in this group, so a "reskin" of their mobs means **our own drawings on top, with none of theirs in our jar**.
+- **GPL, LGPL and AGPL:** using the mod is fine. Code copied into ours would put our module under the same licence, so we do not copy.
+- **MIT:** code may be reused with credit. Our own rule still says every texture is ours.
+
+### Why none
+
+1. **None does our jobs.** The jobs in sections 1 to 5 come from things only this game has: the mark, the air tank, the gates, the storms, the Sealers' cages. No outside mob knows about them.
+2. **They bring a second story.** The Graveyard has 36 pages of its own, and Aquamirae has a tragic captain. Our story explains even vanilla's mobs, and it could not explain these.
+3. **We already carry two big mob mods we have not used up.** Section 7 lists five bosses and nine creatures of Cataclysm's that are already in the pack and switched off.
+
+**If you want one anyway,** look at **Mowzie's Mobs**, for Earth: few mobs, each a real puzzle, and its library (GeckoLib) is already in the pack. Its licence and its CurseForge terms must be read first.
