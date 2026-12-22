@@ -35,6 +35,7 @@ ORIGIN = np.array([5.5, 12.5, 8.0])
 L, F, Z = np.array([1, 1, 0]) / math.sqrt(2), np.array([-1, 1, 0]) / math.sqrt(2), np.array([0, 0, 1.0])
 
 quads = []                         # (rest 4x3, drawn 4x3, uv 4x2, arrow?)
+stout = 1.0                        # more than 1 thickens everything: the icon has to read in a slot of 16 pixels
 far = False                        # building the simpler bow that is drawn from a distance
 
 
@@ -75,6 +76,7 @@ def tube(rings, region, sides, turn=0.0, arrow=False, mirror=False):
             out.append(np.array([*(centre + normal * depth * math.cos(a)), width * math.sin(a)]) * flip)
         return out
 
+    rings = [(*r[:5], r[5] * stout, r[6] * stout) for r in rings]
     for a, b in zip(rings, rings[1:]):
         ra, rb, da, db = ring(a[1], a[2], a[5], a[6]), ring(b[1], b[2], b[5], b[6]), ring(a[3], a[4], a[5], a[6]), ring(b[3], b[4], b[5], b[6])
         centre = np.array([*((a[1] + b[1]) / 2), 0]) * flip
@@ -144,9 +146,9 @@ def fixed(points, region, sides, depth, width, steps, turn=0.0):
     tube(rings, region, sides, turn)
 
 
-def build(simple=False):
-    global far
-    far = simple
+def build(simple=False, thick=1.0):
+    global far, stout
+    far, stout = simple, thick
     quads.clear()
     limb(False)
     limb(True)
@@ -176,7 +178,7 @@ def build(simple=False):
         for a, b in ends:
             t = (b - a) / np.linalg.norm(b - a)
             n = normal(t)
-            shapes.append([[np.array([*(c + n * .1 * math.cos(q)), .1 * math.sin(q)]) for q in (math.pi / 4 + math.pi / 2 * j for j in range(5))] for c in (a, b)])
+            shapes.append([[np.array([*(c + n * .1 * stout * math.cos(q)), .1 * math.sin(q)]) for q in (math.pi / 4 + math.pi / 2 * j for j in range(5))] for c in (a, b)])
         for j in range(4):
             r, d = shapes
             quad([r[0][j], r[0][j + 1], r[1][j + 1], r[1][j]], [d[0][j], d[0][j + 1], d[1][j + 1], d[1][j]],
@@ -352,9 +354,11 @@ def picture(texture, light, size, drawn=0.0, yaw=0.0, pitch=0.0, arrow=False, li
 
 def icon(base, glow):
     """The bow from the side at 64x64, hard-edged, with a dark outline so it reads in a slot."""
+    build(thick=1.75)
     face, light = picture(base, None, 62), picture(base, glow, 62, lit="only")
+    build()
     face, light = np.pad(face, ((1, 1), (1, 1), (0, 0))), np.pad(light, ((1, 1), (1, 1), (0, 0)))
-    face[..., :3] = np.clip(face[..., :3] * 1.25 + 8, 0, 255)
+    face[..., :3] = np.clip(face[..., :3] * 1.5 + 12, 0, 255)
     solid = face[..., 3] > 0
     near = np.zeros_like(solid)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
