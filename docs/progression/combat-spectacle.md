@@ -11,15 +11,15 @@ What exists today was read from the code. The numbers in sections 4 to 6 come fr
 - **Finishers: you can grab a normal mob when your next swing would have killed it anyway.** That gives a kill you had already earned, so it costs almost nothing in balance. Never bosses, never players.
 - **First legendary to finish: Heartwood of Pallas.** Built 2026-12-22, on a branch, for you to judge. Section 7 says why it came first and what it does.
 
-## 1. Questions for Sanchit
+## 1. Six questions, all decided
 
-My pick is first in each.
+**Decided by Sanchit, 2026-12-22: the first answer in each, the one in italics.** The other answers are kept to show what was turned down.
 
 1. **Where do ultimates come from?** *Path and weapon together* (section 4). The others are one for each weapon, one for each boss heart, or one shared by the team.
 2. **How rare?** *About once per boss fight:* 80 seconds of fighting fills it, then a 5 minute rest after use. Without the rest, a long Wither fight gives two or three.
 3. **How does a finisher start?** *Sneak and right-click the mob*, so there is no new key. The other way is a key of its own.
-4. **What does a finisher give?** *A small heal (5% of your health) and a little ultimate charge*, at most every 20 seconds. Or nothing at all, only the show.
-5. **Should Heartwood's Hunt really pierce?** *Yes.* Its tooltip says the shot pierces, and no code does it. A boss dies no faster; a line of mobs does. The other way is to correct the tooltip.
+4. **What does a finisher give?** *A small heal (5% of your health) and 5% ultimate charge*, at most every 20 seconds. Or nothing at all, only the show.
+5. **Should Heartwood's Hunt really pierce?** *Yes.* Its tooltip always said the shot pierces, and now it does (section 7). A boss dies no faster; a line of mobs does. The other way is to correct the tooltip.
 6. **Vanguard's ultimate:** *one giant copy of your weapon falls on the target*, or *every swing you missed in this fight lands at once* (wild idea 94)? They deal the same damage, so this is only about which you would rather watch.
 
 ## 2. What a player sees and hears today
@@ -283,11 +283,13 @@ The sounds are made by our own script, like the art. **I cannot hear them**, so 
 
 ### Built, 2026-12-22
 
-All of the table above is built, on the branch `claude/combat-spectacle-0370c0`. No damage, target or cooldown changed, and Hunt still does not pierce (question 5). The bolt, tail and burst follow the arrow's own direction, so they stay right if it does.
+All of the table above is built, on the branch `claude/combat-spectacle-0370c0`. No number or cooldown changed.
 
 - **Hunt's size on screen:** 5 to 14 branches and 1.2 to 3.2 blocks of reach on a person-sized target, by the share of its health the hit took. Most of them lean out sideways, because the shooter stands straight in front and would not see them otherwise.
 - **More than 13 stacks:** a second ring outside the first, up to 26 thorns. Past that the ring stops growing and the stacks do not. The number itself is no longer shown anywhere.
 - **Limits:** one packet per moment and none per tick; at most 64 marked targets, 32 bolts and 24 bursts drawn at once; at most 32 particles in the first tick of a hit and 8 a tick after.
+- **Hunt pierces** (question 5): it goes through everyone in its way until it meets a block. Each pays for their own stacks, once, and gets their own burst. A boss alone takes exactly what it took before, and a boss made of parts, like
+  the Ender Dragon, is struck through one part only. As with the game's own Piercing, a raised shield does not stop it.
 - **Settings:** `cameraMotion` and `otherPlayersEffects` in `ascension_combat-client.toml`.
 - **Where:** `client/spectacle/` draws, `internal/spectacle/` names the moments, `tools/generate-combat-effects.py` and `tools/generate-combat-sounds.py` make the art and the sounds.
 - **A fault this turned up, fixed:** Heartwood and Galeforce drew the same picture in every state. Their drawn models inherited the resting model's loader, and NeoForge's layered loader keeps the first textures it is given.
@@ -300,14 +302,14 @@ All of the table above is built, on the branch `claude/combat-spectacle-0370c0`.
   it would also work without Better Combat. The animations are our own.
 - **ADR-0007:** the client remembers entity numbers, never entities. It forgets them on leaving a world, and there is a fixed ceiling on live effects.
 - **Mobs drawn by GeckoLib** do not take the veins, since they do not use the game's own mob renderer. The thorn ring works on any mob, so the count is never lost. Seen on an Enderman Overhaul enderman.
-- **Order:** Heartwood, then you see it. Then the marks from section 3, the other actives, and the passives. Ultimates and finishers come after you have picked.
+- **Order:** Heartwood, then you see it. Then the marks from section 3, the other actives, and the passives. Ultimates and finishers are approved as designed (2026-12-22) and start in a later turn.
 
 ## 9. Found on the way, not fixed
 
 Read from the code. Only the first has been looked at in a game.
 
 1. **Fixed with section 7: our three bows never showed their drawn pictures and never zoomed.** The game registers "is being drawn" for its own bow only, and we never registered ours. One fix covers Heartwood, Galeforce and Mortal Reminder, and all three were seen drawing in a client.
-2. **Hunt does not pierce** (question 5).
+2. **Fixed: Hunt did not pierce**, though its tooltip says so (question 5).
 3. **Unending Despair is drawn over 3 blocks and hits over 6.**
 4. **Riposte says "stunned"**, but the attacker is only slowed very heavily and can still hit you.
 5. **Grievous Wounds has no icon**, so a player who has it may see a missing texture.
@@ -321,8 +323,9 @@ Read from the code. Only the first has been looked at in a game.
 |---|---|
 | Read in the code | Section 2, section 9, and the drawing hooks section 8 relies on |
 | Run | `time-to-kill.py` (two new options, `--ultimates` and `--finishers`) and `check-balance.py`: 0 problems |
-| Seen on a dedicated server | 433 checks, 0 failures (`damage-checks.txt`). 12 are Heartwood's: each moment is told once, and Hunt still takes 2% of the missing health for each stack |
+| Seen on a dedicated server | 444 checks, 0 failures (`damage-checks.txt`). 23 are Heartwood's: each moment is told once, Hunt still takes 2% of the missing health for each stack, it goes through three zombies in a line, and it takes no more from a Wither or a Warden than one hit. The Ender Dragon's parts were checked without a real shot |
 | Seen in a client, shaders off | Every row of section 7 in pictures: the bow at rest, drawn and ready, 1 to 13 stacks, wilting, flight, hit, crumble, miss, night, four other mobs |
-| Seen in a client, Complementary on | The same, but before the last three fixes (each bow state's own picture, no bolt inside the shooter's view, a tail that reaches the target) |
+| Seen in a client, shaders off, after Hunt pierced | One Hunt through three husks in a line, each with its own burst, the bolt going on to the wall |
+| Seen in a client, Complementary on | The same stages of section 7, but not the piercing, and before the last three fixes (each bow state's own picture, no bolt inside the shooter's view, a tail that reaches the target) |
 | **Not seen** | A second player's view. Moving targets and a real boss. The camera kick and the narrowing view as motion: only stills were taken. The settings turned down |
 | **Not heard** | All 15 sounds. The script checked only their length, level and pitch |
