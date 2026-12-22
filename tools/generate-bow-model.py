@@ -35,6 +35,7 @@ ORIGIN = np.array([5.5, 12.5, 8.0])
 L, F, Z = np.array([1, 1, 0]) / math.sqrt(2), np.array([-1, 1, 0]) / math.sqrt(2), np.array([0, 0, 1.0])
 
 quads = []                         # (rest 4x3, drawn 4x3, uv 4x2, arrow?)
+far = False                        # building the simpler bow that is drawn from a distance
 
 
 def curve(points, t):
@@ -104,17 +105,20 @@ def plate_edges():
 def limb(mirror):
     edges, rings = plate_edges(), []
     for a, b in zip(edges, edges[1:]):
-        for k in (0, .5, 1):                 # each plate flares, and the next one starts under its lip
+        for k in (0, 1) if far else (0, .5, 1):                 # each plate flares, and the next one starts under its lip
             t = a + (b - a) * k
             g = girth(t) * (.86 + .26 * k)
             rings.append(limb_ring(t, t, g * .92, g))
-    tube(rings, LIMB, 6, mirror=mirror)
+    if far:
+        rings = rings[::2] + rings[-1:]      # one step for each plate, and no lips
+    tube(rings, LIMB, 4 if far else 6, mirror=mirror)
     # hooked claws: where on the limb, how long, how far they lean toward the tip, front or back
     for t, length, lean, side in ((.10, 3.0, .35, 1), (.27, 3.6, .75, 1), (.45, 2.6, 1.0, 1), (.36, 1.7, 1.0, -1)):
         (r, rt), (d, dt) = curve(REST, t), curve(DRAWN, t)
         out = []
-        for i in range(7):
-            k = i / 6
+        steps = 2 if far else 6
+        for i in range(steps + 1):
+            k = i / steps
             along, away = length * lean * k + length * .45 * k * k, side * (girth(t) * .5 + length * .62 * math.sin(k * 1.9))
             slope = np.array([length * lean + length * .9 * k, side * length * .62 * 1.9 * math.cos(k * 1.9)])
             slope /= np.linalg.norm(slope)
@@ -126,11 +130,13 @@ def limb(mirror):
                 return base + tan * along + nor * away, normal(direction)
             (rc, rn), (dc, dn) = place(r, rt), place(d, dt)
             out.append((k, rc, rn, dc, dn, thick * 1.15, thick * .8))
-        tube(out, CLAW, 4, mirror=mirror)
+        tube(out, CLAW, 3 if far else 4, mirror=mirror)
 
 
 def fixed(points, region, sides, depth, width, steps, turn=0.0):
     rings = []
+    if far:
+        sides, steps = 4, max(steps // 2, 2)
     for i in range(steps + 1):
         k = i / steps
         c, t = curve(points, k)
@@ -138,7 +144,10 @@ def fixed(points, region, sides, depth, width, steps, turn=0.0):
     tube(rings, region, sides, turn)
 
 
-def build():
+def build(simple=False):
+    global far
+    far = simple
+    quads.clear()
     limb(False)
     limb(True)
     swell = lambda k: .72 + .16 * math.sin(math.pi * k)
@@ -183,7 +192,7 @@ def build():
         tube(rings, region, sides, math.pi / 4, arrow=True)
     bolt([(0, -.3, .16), (1, 13.6, .14)], SHAFT, 4)
     bolt([(0, 13.0, .14), (.25, 13.7, .5), (.6, 15.2, .27), (1, 17.2, .01)], HEAD, 4)
-    for back, length in ((13.4, 1.7), (12.2, 1.3), (11.0, 1.0)):   # barbs, swept back
+    for back, length in () if far else ((13.4, 1.7), (12.2, 1.3), (11.0, 1.0)):   # barbs, swept back
         for a in range(4):
             q = math.pi / 2 * a
             d = np.array([math.cos(q), 0, math.sin(q)])
@@ -362,9 +371,29 @@ def write_json(path, data, tight=False):
     path.write_text(json.dumps(data, separators=(",", ":")) if tight else json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def as_json(glow, ready):
+    mesh = []
+    for rest, drawn, uv, arrow in quads:
+        r, d = world(rest), world(drawn)
+        one = {"rest": [round(float(c), 3) for c in r.ravel()], "uv": [round(float(c), 2) for c in uv.ravel()]}
+        if np.abs(r - d).max() > 1e-4:
+            one["drawn"] = [round(float(c), 3) for c in d.ravel()]
+        if arrow:
+            one["arrow"] = True
+        x0, y0 = np.floor(uv.min(0)).astype(int)
+        x1, y1 = np.ceil(uv.max(0)).astype(int) + 1
+        if np.maximum(glow, ready)[y0:y1, x0:x1].max() > 0:
+            one["glow"] = True
+        mesh.append(one)
+    return mesh
+
+
 def main():
-    build()
     base, glow, ready = paint()
+    if "--preview-far" in sys.argv:
+        build(simple=True)
+        Image.fromarray(picture(base, glow, 160)).save(pathlib.Path(sys.argv[-1]) / "bow-far.png")
+    build()
     if "--preview" in sys.argv:
         out = pathlib.Path(sys.argv[sys.argv.index("--preview") + 1])
         views = [picture(base, glow, 420), picture(base, glow, 420, .6, arrow=True), picture(base, ready, 420, 1, arrow=True),
@@ -386,22 +415,15 @@ def main():
     Image.fromarray(face).save(ASSETS / f"textures/item/{NAME}_icon.png", optimize=True)
     Image.fromarray(light).save(ASSETS / f"textures/item/{NAME}_icon_glow.png", optimize=True)
 
-    mesh = []
-    for rest, drawn, uv, arrow in quads:
-        r, d = world(rest), world(drawn)
-        one = {"rest": [round(float(c), 3) for c in r.ravel()], "uv": [round(float(c), 2) for c in uv.ravel()]}
-        if np.abs(r - d).max() > 1e-4:
-            one["drawn"] = [round(float(c), 3) for c in d.ravel()]
-        if arrow:
-            one["arrow"] = True
-        x0, y0 = np.floor(uv.min(0)).astype(int)
-        x1, y1 = np.ceil(uv.max(0)).astype(int) + 1
-        if np.maximum(glow, ready)[y0:y1, x0:x1].max() > 0:
-            one["glow"] = True
-        mesh.append(one)
+    mesh = as_json(glow, ready)
+    build(simple=True)
+    far_mesh = as_json(glow, ready)
+    point = lambda s, f: [round(float(c), 3) for c in world(np.array([[s, f, 0.0]]))[0]]
     where = f"ascension_combat:textures/entity/weapon/{NAME}"
     write_json(ASSETS / f"weapon_models/{NAME}.json", {"texture": where + ".png", "glow_texture": where + "_glow.png",
-               "ready_glow_texture": where + "_ready_glow.png", "texture_size": [SIZE, SIZE], "mesh": mesh}, True)
+               "ready_glow_texture": where + "_ready_glow.png", "texture_size": [SIZE, SIZE],
+               "grip": point(-2.3, 0), "string_rest": point(ARROW_S, STRING_REST), "string_drawn": point(ARROW_S, STRING_DRAWN),
+               "mesh": mesh, "far_mesh": far_mesh}, True)
 
     item = "ascension_combat:item/" + NAME
     classic = [({}, "_classic"), ({"pulling": 1}, "_pulling_0"), ({"pulling": 1, "pull": .65}, "_pulling_1"), ({"pulling": 1, "pull": .9}, "_pulling_2"),
@@ -418,7 +440,7 @@ def main():
     write_json(ASSETS / f"models/item/{NAME}_icon.json", {
         "parent": "neoforge:item/default", "loader": "neoforge:item_layers", "textures": {"layer0": item + "_icon", "layer1": item + "_icon_glow"},
         "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})
-    print(f"{NAME}: {len(quads)} quads, {sum('glow' in m for m in mesh)} of them lit")
+    print(f"{NAME}: {len(mesh)} quads, {sum('glow' in m for m in mesh)} of them lit; from far {len(far_mesh)} and {sum('glow' in m for m in far_mesh)}")
 
 
 main()

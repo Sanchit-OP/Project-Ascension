@@ -49,6 +49,11 @@ public final class WeaponModel {
     private final float[] drawnQuads;
     private final boolean[] unlit;
     private final boolean[] onlyDrawn;
+    /** The same bow with far fewer faces, for one seen from a distance, or null. */
+    private WeaponModel far;
+    private Vector3f grip;
+    private Vector3f stringRest;
+    private Vector3f stringDrawn;
 
     private WeaponModel(ResourceLocation texture, ResourceLocation glowTexture, ResourceLocation readyGlowTexture,
                         float[] quads, float[] drawnQuads, boolean[] unlit, boolean[] onlyDrawn) {
@@ -64,6 +69,23 @@ public final class WeaponModel {
     /** The emissive layer while a charged shot is ready; the usual one if the model has no other. */
     public ResourceLocation readyGlowTexture() {
         return readyGlowTexture;
+    }
+
+    WeaponModel far() {
+        return far;
+    }
+
+    /** Where the holding hand goes, in model pixels, or null if the model does not say. */
+    Vector3f grip() {
+        return grip;
+    }
+
+    Vector3f stringRest() {
+        return stringRest;
+    }
+
+    Vector3f stringDrawn() {
+        return stringDrawn;
     }
 
     float[] drawnQuads() {
@@ -121,7 +143,19 @@ public final class WeaponModel {
             onlyDrawn[boxes + i] = GsonHelper.getAsBoolean(quad, "arrow", false);
         }
         float[] flat = flatten(out);
-        return new WeaponModel(texture, glow, readyGlow, flat, mesh.isEmpty() ? flat : flatten(drawn), unlit, onlyDrawn);
+        WeaponModel model = new WeaponModel(texture, glow, readyGlow, flat, mesh.isEmpty() ? flat : flatten(drawn), unlit, onlyDrawn);
+        if (json.has("far_mesh")) {
+            JsonObject simple = json.deepCopy();
+            simple.remove("parts");
+            simple.add("mesh", simple.remove("far_mesh"));
+            model.far = parse(simple);
+        }
+        if (json.has("grip")) {
+            model.grip = vec(json, "grip");
+            model.stringRest = vec(json, "string_rest");
+            model.stringDrawn = vec(json, "string_drawn");
+        }
+        return model;
     }
 
     private static float[] flatten(List<float[]> quads) {

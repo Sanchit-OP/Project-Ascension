@@ -294,6 +294,16 @@ All of the table above is built, on the branch `claude/combat-spectacle-0370c0`.
 - **Where:** `client/spectacle/` draws, `internal/spectacle/` names the moments, `tools/generate-combat-effects.py` and `tools/generate-combat-sounds.py` make the art and the sounds.
 - **A fault this turned up, fixed:** Heartwood and Galeforce drew the same picture in every state. Their drawn models inherited the resting model's loader, and NeoForge's layered loader keeps the first textures it is given.
 
+### The smooth bow, a trial (2026-12-22)
+
+Sanchit asked for the legendaries to look less pixelated. Heartwood is the trial; the other 25 wait for his verdict.
+
+- **What it is:** a 3D bow swept along curves with a 128x128 texture, and a 64x64 icon drawn from the same model (`tools/generate-bow-model.py`). The limbs and the string bend smoothly as you draw, and the stone in the ring lights when a Hunt is ready.
+- **Comparing:** `/classicbow` in a dev client switches to the 16x16 bow and back. A released game cannot show the old one. `bow-pairs.txt` takes the pictures of both and times forty of each.
+- **Seen in a client:** first person at rest, charging and ready, third person, on the ground, in the inventory, and with Complementary on.
+- **Cost:** a frame with forty husks took 15.7 to 16.0 ms with no bows, 16.1 to 18.9 ms with old bows, and 29.4 to 31.7 ms with new ones: about 0.35 ms for each new bow. Working the corners out once for both passes did not help.
+- **Built, not seen:** a mesh of 224 faces instead of 772 for bows more than 7 blocks away, to bring that cost down, and the player's own arms in first person, one on the grip and one on the string while drawing (Sanchit: the arms were missing). Both need the next client run, and the cost needs measuring again.
+
 ## 8. How it would be built
 
 - **One small packet per moment**, never per tick: which moment, who, where, which way, how strong. Every later item adds a moment, not a packet. The server still decides all of it.
