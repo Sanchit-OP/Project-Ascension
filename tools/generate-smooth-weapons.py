@@ -610,6 +610,59 @@ def paint_endless_hunger():
     return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
 
 
+# ================================================================ Ragefang: Guinsoo's blade, shaped like a flame
+R_BLADE, R_TONGUE, R_GOLD, R_WRAP, R_GEM = (0, 0, 128, 64), (0, 64, 64, 24), (64, 64, 64, 32), (0, 88, 64, 24), (64, 96, 32, 28)
+FLAME = [sw.rgb(c) for c in ("#5a1206", "#a82a0a", "#e85a14", "#f8922a", "#ffc84a", "#fff0a0", "#fffbe6")]
+BARK = [sw.rgb(c) for c in ("#140a06", "#2a160c", "#432414", "#623820", "#8a5634")]
+
+
+def ragefang(simple=False, thick=1.0):
+    sw.begin(sw.HANDLE, simple, thick)
+    sway = lambda s: 1.05 * math.sin((s - 3.4) * .46) * min((s - 3.4) / 5, 1)
+    rows = []
+    for i in range(23):
+        k = i / 22
+        s = 3.4 + 24.6 * k
+        rows.append((s, sway(s), (1.35 + .85 * math.sin(math.pi * k ** .8) + .22 * math.sin(k * 22)) * (1 - k ** 5) + .02, .52 * (1 - k ** 3) + .02))
+    blade(rows, R_BLADE)
+    for s, side, size in ((6.2, 1, 3.0), (11.6, 1, 3.8), (17.4, 1, 3.2), (8.8, -1, 3.4), (14.6, -1, 3.9), (20.4, -1, 2.8)):   # tongues that lick up off both edges
+        edge = sway(s) + side * 1.75
+        sw.fixed([(s - 1.6, edge - side * .9), (s + .2, edge + side * .45), (s + size * .62, edge + side * .85), (s + size * 1.25, edge + side * .35)], R_TONGUE, 4,
+                 lambda k: .95 * (1 - k) ** .8 + .02, lambda k: .36 * (1 - k) + .02, 6)
+    for way in (1, -1):
+        sw.fixed([(2.5, .5 * way), (2.2, 2.0 * way), (3.0, 3.5 * way), (5.0, 4.1 * way)], R_GOLD, 6, lambda k: .85 * (1 - k) ** .7 + .02, lambda k: .66 * (1 - k) ** .7 + .02, 7)
+    shaft(1.4, 4.0, R_GOLD, lambda k: 1.15 + .2 * math.sin(math.pi * k), lambda k: .84, 3)
+    shaft(-3.6, 1.6, R_WRAP, lambda k: .60 + .10 * math.sin(math.pi * k), lambda k: .54 + .08 * math.sin(math.pi * k), 5)
+    shaft(-6.0, -3.4, R_GOLD, lambda k: .05 + .95 * math.sin(math.pi * k ** .6) ** .8 * (0 < k < 1), lambda k: .05 + .8 * math.sin(math.pi * k ** .6) ** .8 * (0 < k < 1), 6, 6)
+    sw.stone((2.7, 0), 1.2, 1.1, R_GEM)
+
+
+def paint_ragefang():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(R_BLADE)
+    side = np.minimum(v * 2 % 1, 1 - v * 2 % 1) * 2
+    lick = .10 * np.sin(u * 30 + 2 * side) + .06 * np.sin(u * 71)
+    value = .80 - .55 * np.clip(side + lick, 0, 1) + sw.grain(u.shape, .03)      # yellow at the edges, red in the middle
+    value = np.where(side < .30, .84 + .16 * (1 - side / .30), value)
+    value = np.where(np.abs(side - .32) < .025, .28, value)
+    base[at] = sw.ramp(FLAME, value)
+    core = np.clip(1 - (1 - side) / (.20 + .10 * np.sin(u * 24) ** 2), 0, 1) * (u < .9)
+    base[at] = np.where((core > .15)[..., None], sw.ramp(FLAME, .10 + .75 * core), base[at])
+    glow[at] = sw.ramp(FLAME, .25 + .45 * core) * np.where(core > .15, .45, .12 * (side < .30))[..., None]
+    at, u, v = sw.area(R_TONGUE)
+    base[at] = sw.ramp(FLAME, .30 + .58 * u + .12 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .03))
+    glow[at] = base[at] * .15
+    at, u, v = sw.area(R_GOLD)
+    base[at] = sw.ramp(GOLD, .44 + .28 * np.cos(4 * np.pi * v) + .10 * np.sin(np.pi * u) + sw.grain(u.shape, .04))
+    at, u, v = sw.area(R_WRAP)
+    wound = (u * 8 + v) % 1
+    base[at] = sw.ramp(BARK, .14 + .62 * np.sin(np.pi * wound) + sw.grain(u.shape, .05))
+    at, u, v = sw.area(R_GEM)
+    base[at] = sw.ramp(FLAME, .75 - 1.1 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
+    glow[at] = base[at] * .4
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
 # ================================================================ how each is held, and what it was before
 BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9), "thirdperson_lefthand": sw.hold([-80, -280, 40], [-1, -2, 2.5], .9),
             "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
@@ -645,6 +698,7 @@ WEAPONS = {
     "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "wraithblade": (wraithblade, paint_wraithblade, {}, long_hold(.85), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/wraithblade", "layer1": "ascension_combat:item/wraithblade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "endless_hunger": (endless_hunger, paint_endless_hunger, {}, long_hold(.75), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/endless_hunger', 'layer1': 'ascension_combat:item/endless_hunger_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
+    "ragefang": (ragefang, paint_ragefang, {}, long_hold(.8), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/ragefang', 'layer1': 'ascension_combat:item/ragefang_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
 }
 
 

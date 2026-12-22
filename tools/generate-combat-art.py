@@ -1099,7 +1099,7 @@ def write():
 
 
 BOWS_3D = ('heartwood_of_pallas', 'galeforce', 'mortal_reminder')
-SMOOTH = ('endless_hunger', 'wraithblade', 'darken_blade', 'divine_sunderer',)      # their models come from tools/generate-smooth-weapons.py; the sprite stays for the old look
+SMOOTH = ('ragefang', 'endless_hunger', 'wraithblade', 'darken_blade', 'divine_sunderer',)      # their models come from tools/generate-smooth-weapons.py; the sprite stays for the old look
 ORDER = (['veigos_blade'] + SWORDS + list(BOWS) + FLAT)
 SLOT_PARTS = {'helmet': ['head', 'hat'], 'chest': ['body', 'arms'], 'legs': ['body', 'legs'], 'feet': ['legs']}
 SLOT = dict([(n, 'helmet') for n in FLAT[:2]] + [(n, 'chest') for n in FLAT[2:4]] +

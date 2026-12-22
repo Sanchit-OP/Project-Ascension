@@ -349,6 +349,7 @@ new pictures of the items named in `SpectacleShots.COMPARED` and times forty of 
 | Darken Blade | Model, icon | **Not yet** |
 | Wraithblade | Model, icon | **Not yet** |
 | Endless Hunger | Model, icon | **Not yet** |
+| Ragefang | Model, icon | **Not yet** |
 
 **Next, in this order:** Ragefang; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
 Worn armour comes last, after Sanchit has seen the rest.
