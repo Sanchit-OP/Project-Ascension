@@ -65,7 +65,7 @@ public final class WeaponClient {
     /** The weapons made by tools/generate-smooth-weapons.py. Each can still show the 16x16 item it was, in a dev client. */
     public static List<Item> smooth() {
         return List.of(CombatContent.HEARTWOOD_OF_PALLAS.get(), CombatContent.GALEFORCE.get(), CombatContent.MORTAL_REMINDER.get(),
-                CombatContent.DIVINE_SUNDERER.get());
+                CombatContent.DIVINE_SUNDERER.get(), CombatContent.WRAITHBLADE.get(), CombatContent.DARKEN_BLADE.get());
     }
 
     private static ResourceLocation texture(String path) {
@@ -74,7 +74,7 @@ public final class WeaponClient {
 
     @SubscribeEvent
     static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(RENDERED, CombatContent.VEIGOS_BLADE.get(), CombatContent.DARKEN_BLADE.get(),
+        event.registerItem(RENDERED, CombatContent.VEIGOS_BLADE.get(),
                 CombatContent.DARIUS_AXE.get(), CombatContent.SPEAR_OF_SHOJIN.get());
         event.registerItem(RENDERED, smooth().toArray(Item[]::new));
     }

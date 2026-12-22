@@ -346,8 +346,10 @@ new pictures of the items named in `SpectacleShots.COMPARED` and times forty of 
 | Galeforce | Model, drawn shape, icon, arms | The same |
 | Mortal Reminder | Model, drawn shape, icon, arms | **Not yet** |
 | Divine Sunderer | Model, icon | First person at rest, third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+| Darken Blade | Model, icon | **Not yet** |
+| Wraithblade | Model, icon | **Not yet** |
 
-**Next, in this order:** Darken Blade, Endless Hunger, Ragefang, Wraithblade; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
+**Next, in this order:** Endless Hunger, Ragefang; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
 Worn armour comes last, after Sanchit has seen the rest.
 
 **Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands):

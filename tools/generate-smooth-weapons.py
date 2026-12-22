@@ -443,6 +443,126 @@ def paint_mortal_reminder():
     return np.clip(base, 0, 255).astype(np.uint8), glow.astype(np.uint8), None
 
 
+# ================================================================ straight blades: what the two swords share
+def blade(rows, region, sides=6):
+    """rows: (s, how far forward its middle lies, half width, half thickness). Edges front and back, flats between."""
+    if sw.far:
+        rows = rows[:1] + rows[1:-1][::2] + rows[-1:]
+    low, high, n = rows[0][0], rows[-1][0], np.array([0.0, 1.0])
+    sw.tube([((s - low) / (high - low), np.array([s, f]), n, np.array([s, f]), n, w, t) for s, f, w, t in rows], region, sides)
+
+
+def shaft(a, b, region, depth, width, steps=5, sides=8):
+    sw.fixed([(a + (b - a) * i / 4, 0.0) for i in range(5)], region, sides, depth, width, steps)
+
+
+# ================================================================ Darken Blade: Aatrox's greatsword
+K_BLADE, K_BARB, K_HILT, K_WRAP = (0, 0, 128, 72), (0, 72, 64, 24), (64, 72, 64, 24), (0, 96, 64, 24)
+K_EYE = (64, 96, 32, 24)
+DUSK = [sw.rgb(c) for c in ("#0f0f16", "#1d1d28", "#2e2e3a", "#40414f", "#55576a", "#7c7f96", "#b4b8cc")]
+CRIMSON = [sw.rgb(c) for c in ("#2a0610", "#6a0e22", "#c0203a", "#ff5060", "#ffb0a8")]
+
+
+def darken_blade(simple=False, thick=1.0):
+    sw.begin(sw.HANDLE, simple, thick)
+    blade([(3.6, 0, 2.3, .75), (5.0, 0, 3.0, .80), (9.0, .1, 3.2, .78), (14.0, .2, 3.4, .75), (19.0, .3, 3.7, .72), (24.0, .4, 4.1, .68), (28.0, .5, 4.5, .62),
+           (30.5, .7, 4.3, .56), (33.5, 1.4, 3.1, .44), (36.0, 2.3, 1.7, .28), (38.4, 3.4, .03, .02)], K_BLADE)
+    # hooked barbs down both edges, no two alike
+    for s, side, size in ((7.0, 1, 2.2), (12.4, 1, 2.9), (18.2, 1, 2.4), (24.6, 1, 3.2), (9.6, -1, 2.6), (15.6, -1, 2.2), (21.4, -1, 3.1), (27.4, -1, 2.5)):
+        edge = side * (2.7 + .055 * s)
+        sw.fixed([(s - .9, edge - side * .5), (s - .3, edge + side * size * .40), (s + size * .55, edge + side * size * .72), (s + size * 1.25, edge + side * size * .74)],
+                 K_BARB, 4, lambda k: 1.05 * (1 - k) ** .8 + .02, lambda k: .42 * (1 - k) + .02, 5)
+    for way in (1, -1):                               # the guard: two horns that rise toward the blade, and two that fall
+        sw.fixed([(2.7, .5 * way), (2.6, 2.6 * way), (3.6, 4.8 * way), (6.4, 6.3 * way)], K_HILT, 6, lambda k: 1.15 * (1 - k) ** .7 + .03, lambda k: .85 * (1 - k) ** .7 + .03, 7)
+        sw.fixed([(2.2, .6 * way), (1.3, 2.0 * way), (-.4, 3.2 * way)], K_HILT, 5, lambda k: .6 * (1 - k) + .03, lambda k: .5 * (1 - k) + .03, 4)
+    shaft(1.4, 4.4, K_HILT, lambda k: 1.5 - .3 * abs(2 * k - 1), lambda k: 1.05, 3)
+    shaft(-6.0, 1.6, K_WRAP, lambda k: .68 + .14 * math.sin(math.pi * k), lambda k: .60 + .1 * math.sin(math.pi * k), 6)
+    shaft(-9.6, -5.8, K_HILT, lambda k: .04 + 1.15 * math.sin(math.pi * k ** .55) ** .8 * (k > 0), lambda k: .04 + .9 * math.sin(math.pi * k ** .55) ** .8 * (k > 0), 6, 6)
+    sw.stone((2.9, 0), 1.5, 1.22, K_EYE)
+
+
+def paint_darken_blade():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(K_BLADE)
+    side = np.minimum(np.abs(v * 2 % 1 - 0), 1 - v * 2 % 1) * 2    # 0 at either edge, 1 in the middle of a flat
+    value = .34 + .10 * side + sw.grain(u.shape, .05)
+    value = np.where(side < .34, .52 + .42 * (1 - side * 3) + .06 * np.sin(u * 120), value)
+    value = np.where(np.abs(side - .35) < .03, .06, value)
+    scale = np.abs(((u * 9 + side * .8) % 1) - .02) < .035
+    value = np.where(scale & (side > .4), value - .2, value)
+    base[at] = sw.ramp(DUSK, value)
+    # the channel: wide at the guard, a thread at the point, with cracks that run from it to the edges
+    wide = .30 * (1 - u) ** .6 + .05
+    way = 1 - side + .05 * np.sin(u * 34) + .03 * np.sin(u * 91)
+    heat = 1 - way / wide
+    crack = (np.abs((u * 6.0 + .55 * side) % 1 - .5) < .018) & (side > .42)
+    hot = heat > 0
+    base[at] = np.where((np.abs(heat) < .25)[..., None] & ~hot[..., None], sw.ramp(DUSK, .03 + 0 * u), base[at])
+    base[at] = np.where(hot[..., None], sw.ramp(CRIMSON, .30 + .75 * heat), base[at])
+    base[at] = np.where((crack & ~hot)[..., None], sw.ramp(CRIMSON, .45 + 0 * u), base[at])
+    glow[at] = sw.ramp(CRIMSON, .35 + .6 * heat) * np.where(hot, .75, np.where(crack, .30, 0))[..., None]
+    at, u, v = sw.area(K_BARB)
+    base[at] = sw.ramp(DUSK, .28 + .55 * u + .16 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .04))
+    at, u, v = sw.area(K_HILT)
+    base[at] = sw.ramp(DUSK, .20 + .24 * np.abs(np.cos(2 * np.pi * v)) + .34 * u ** 2 + sw.grain(u.shape, .05) - np.where((u * 8) % 1 < .1, .14, 0))
+    at, u, v = sw.area(K_WRAP)
+    wound = (u * 9 + v) % 1
+    base[at] = sw.ramp(CRIMSON, .04 + .30 * np.sin(np.pi * wound) + sw.grain(u.shape, .04))
+    at, u, v = sw.area(K_EYE)
+    base[at] = sw.ramp(CRIMSON, .92 - 1.3 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
+    glow[at] = base[at] * .5
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
+# ================================================================ Wraithblade: Youmuu's ghostly longsword
+W_BLADE, W_GOLD, W_WRAP, W_GEM = (0, 0, 128, 64), (0, 64, 64, 32), (64, 64, 64, 24), (0, 96, 32, 28)
+PALE = [sw.rgb(c) for c in ("#4e5264", "#7c8296", "#a4aabc", "#c6ccda", "#e4e8f0", "#ffffff")]
+BRONZE = [sw.rgb(c) for c in ("#26160a", "#523210", "#8c5c1c", "#c08a34", "#e6bc5c", "#fff0b4")]
+GHOST = [sw.rgb(c) for c in ("#3a0a52", "#7a1ca0", "#c43ce0", "#f080ff", "#ffe0ff")]
+PLUM = [sw.rgb(c) for c in ("#0e0716", "#1f1130", "#33204c", "#4c346c", "#6e5290")]
+
+
+def wraithblade(simple=False, thick=1.0):
+    sw.begin(sw.HANDLE, simple, thick)
+    blade([(3.4, 0, 1.45, .46), (4.6, 0, 1.30, .46), (9.0, 0, 1.25, .44), (14.0, 0, 1.22, .42), (19.0, 0, 1.18, .39), (24.0, 0, 1.12, .35), (27.0, 0, .95, .30),
+           (29.0, 0, .55, .20), (30.6, 0, .02, .02)], W_BLADE)
+    for way in (1, -1):                               # the guard: a scroll each side that curls back at its end, and a leaf along the blade
+        sw.fixed([(2.6, .7 * way), (2.3, 2.4 * way), (2.9, 4.1 * way), (4.5, 4.9 * way), (5.3, 4.0 * way), (4.6, 3.3 * way)], W_GOLD, 6,
+                 lambda k: .72 - .5 * k, lambda k: .62 - .4 * k, 12)
+        sw.fixed([(3.0, .9 * way), (4.6, 1.75 * way), (6.6, 1.55 * way)], W_GOLD, 5, lambda k: .5 * (1 - k) ** .8 + .02, lambda k: .55 * (1 - k) ** .8 + .02, 5)
+        sw.fixed([(2.2, .7 * way), (1.2, 1.7 * way), (.2, 1.9 * way)], W_GOLD, 5, lambda k: .42 * (1 - k) + .02, lambda k: .42 * (1 - k) + .02, 4)
+    shaft(1.4, 4.0, W_GOLD, lambda k: 1.05 + .25 * math.sin(math.pi * k), lambda k: .80 + .1 * math.sin(math.pi * k), 4)
+    shaft(-3.6, 1.6, W_WRAP, lambda k: .58 + .10 * math.sin(math.pi * k), lambda k: .52 + .08 * math.sin(math.pi * k), 5)
+    shaft(-5.8, -3.4, W_GOLD, lambda k: .06 + 1.0 * math.sin(math.pi * min(k * .92 + .02, 1)) ** .7, lambda k: .06 + .85 * math.sin(math.pi * min(k * .92 + .02, 1)) ** .7, 6)
+    sw.stone((2.7, 0), 1.25, 1.12, W_GEM)
+
+
+def paint_wraithblade():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(W_BLADE)
+    side = np.minimum(v * 2 % 1, 1 - v * 2 % 1) * 2
+    value = .52 + .12 * np.cos(u * 7 + side) + sw.grain(u.shape, .03)
+    value = np.where(side < .34, .80 + .2 * (1 - side * 3), value)
+    value = np.where(np.abs(side - .35) < .03, .22, value)
+    hollow = (side > .72) & (u < .80)
+    value = np.where(hollow, .16 + .2 * (side - .72) / .28 + .1 * u, value)
+    base[at] = sw.ramp(PALE, value)
+    # a ghost's breath in the hollow: petals of light, thinning toward the point
+    petal = np.cos((u * 9 - .5) * 2 * np.pi) * .5 + .5
+    lit = hollow & (side > .98 - .20 * petal * (1 - .7 * u))
+    base[at] = np.where(lit[..., None], sw.ramp(GHOST, .45 + .4 * petal), base[at])
+    glow[at] = sw.ramp(GHOST, .40 + .3 * petal) * np.where(lit, .6, 0)[..., None]
+    at, u, v = sw.area(W_GOLD)
+    base[at] = sw.ramp(BRONZE, .48 + .28 * np.cos(4 * np.pi * v) + .10 * np.sin(np.pi * u) + sw.grain(u.shape, .04) - np.where((u * 6) % 1 < .07, .18, 0))
+    at, u, v = sw.area(W_WRAP)
+    wound = np.minimum((u * 7 + v) % 1, (u * 7 - v) % 1)       # crossed cord
+    base[at] = sw.ramp(PLUM, .14 + 1.1 * wound + sw.grain(u.shape, .04))
+    at, u, v = sw.area(W_GEM)
+    base[at] = sw.ramp(GHOST, .90 - 1.2 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
+    glow[at] = base[at] * .5
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
 # ================================================================ how each is held, and what it was before
 BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9), "thirdperson_lefthand": sw.hold([-80, -280, 40], [-1, -2, 2.5], .9),
             "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
@@ -475,6 +595,8 @@ WEAPONS = {
     "mortal_reminder": (mortal_reminder, paint_mortal_reminder, {"grip": (-2.2, 0), "string_rest": (2.0, M_BACK), "string_drawn": (2.0, M_FULL)},
                         BOW_HOLD, old_bow(), 1.45, 1.35),
     "divine_sunderer": (sunderer, paint_sunderer, {}, long_hold(.75), HELD("divine_sunderer"), 1.25, 1.1),
+    "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
+    "wraithblade": (wraithblade, paint_wraithblade, {}, long_hold(.85), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/wraithblade", "layer1": "ascension_combat:item/wraithblade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
 }
 
 
