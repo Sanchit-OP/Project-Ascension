@@ -1,6 +1,6 @@
 # The next wave (after 0.1.0-beta.2)
 
-Sanchit's list of 2026-12-22, split into seven sessions run from one main session. **Status: planned, nothing started.**
+Sanchit's list of 2026-12-22, split into seven sessions run from one main session. **Status: all seven started together, 2026-12-22** (Sanchit's call).
 Each session below has its own brief; the main session starts them, reads what comes back, and keeps this file current.
 
 ## The list
@@ -34,17 +34,16 @@ Each session below has its own brief; the main session starts them, reads what c
 - **Planet 5.** Decided: it is the predator world, the Sealers bred the keepers there and shipped the cages from the End's quay to it
   (`docs/lore/the-end.md`), and its position is 50,000 blocks out (`docs/technical/worlds-api.md`). Everything else is open.
 
-## The order
+## Running together
 
-A later session uses what an earlier one found, and the account is a Pro plan, so they run in waves rather than all at once.
+Sanchit's call (2026-12-22): all seven at once, to use the doubled limits and the free reset before the 25th, then slow down.
+What that changes:
 
-| Wave | Sessions | Why now |
-|---|---|---|
-| 1 | Shaders, Wild ideas, Mobs | Shaders is the riskiest and first on the list. Ideas and mobs feed Planet 5 and combat |
-| 2 | Planet 5, Combat | They start from the top ten and the mob shortlist |
-| 3 | Start screens, Voices | Voices need Planet 5's story for new lines. Start screens depend on nothing and can move earlier |
-
-The main session reads the plan's usage meter before each wave and between sessions. If the 5-hour limit is close, the next session waits.
+- **Planet 5 and Combat** wanted the wild ideas and the mob shortlist first. They start without them, and read `docs/ideas/wild-ideas.md` and
+  `docs/progression/mobs.md` before finishing if those exist by then. The main session passes on anything that lands late.
+- **Voices** starts from the tablets, bosses and mobs that exist. Planet 5's lines come after its story is agreed.
+- **Shaders, Combat and Start screens** each have a worktree and may build one proof on their own branch before the first stop.
+- **If the usage limit stops a session**, the main session continues it after the reset. So keep your document current as you go, not only at the end.
 
 **Two stops for Sanchit in every session.** First, research ends in one document with its questions, and he picks. Second, what gets
 built stays on its own branch until he has seen it in the game and says merge.
@@ -63,8 +62,12 @@ The main session builds nothing itself. It writes briefs, checks results against
 
 1. Read `CLAUDE.md`, the ADRs it needs and this file first. The architecture, performance and cadence rules there are hard.
 2. **Touch only your own files** (table below). Stage explicit paths. Never push.
-3. A research session shares the main checkout, writes only its one document, and commits nothing. A building session has its own worktree and branch.
-4. **One Minecraft client at a time on this machine**, and no voice generation while it runs. Batch changes into one run.
+3. Wild ideas, Mobs, Planet 5 and Voices share the main checkout: write only your own files, commit nothing, switch no branch (the main session
+   commits). Shaders, Combat and Start screens commit to their own branch in their own worktree.
+4. **One heavy job at a time on this machine**: a Minecraft client, a dedicated server, or voice generation. Take the lock first with
+   `mkdir E:/code/Project-Ascension/run/heavy-job.lock` (it fails if someone holds it) and write your session's name in a file `owner` inside it.
+   Remove it when the job ends, also when it failed. If it is taken, do other work and try again later. Never remove another session's lock while
+   that session is working. Batch changes into one run. Build only the module you changed, and never run `gradlew --stop`, which stops the others too.
 5. Ask Sanchit before downloading anything, and before adding a mod to the pack.
 6. All art, sound and writing is original. No copied textures, no game's or person's voice.
 7. No co-author or "generated with" line in a commit.
@@ -134,7 +137,7 @@ bright core in the End.
 **Goal.** A world with its own story, its own rule for staying alive, and one thing none of our other four worlds has.
 
 **Read.** `docs/lore/` (start at `what-the-warden-keeps.md`, then `the-end.md`), `docs/technical/new-planet-checklist.md` section 1, ADR-0018, ADR-0028,
-`docs/progression/planets.md` (its notes still describe two different Planet 5s; fix that), and the results of briefs 2 and 3.
+`docs/progression/planets.md` (its notes still describe two different Planet 5s; fix that), and the results of briefs 2 and 3 once they exist.
 
 **Do.**
 1. Write three pitches that differ in kind, not in colour. Each gives fantasy, threat, constraint, objective, prize, mastery loop, survival rule,
@@ -160,7 +163,8 @@ bright core in the End.
 
 **Stop and report** with `docs/progression/combat-spectacle.md`.
 
-**Then.** Finish one legendary completely, effect, sound, camera and all, and show it to Sanchit in the game before touching the other 25.
+**The proof.** On your own branch, finish one legendary completely: effect, sound, camera and all. Sanchit sees it in the game before the other 25 are touched.
+Ultimates and finishers are not built until he has picked a system.
 
 ## Brief 6: our start screens
 
