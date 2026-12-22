@@ -123,6 +123,8 @@ public final class DamageChecks {
             guarded(() -> checkItemAudit(server.overworld()));
         } else if (settle == 385) {
             guarded(() -> checkHeartwood(server.overworld()));
+        } else if (settle == 387) {
+            guarded(() -> checkHuntPierces(server.overworld()));
         } else if (settle == 390) {
             guarded(DamageChecks::checkAbilityKeys);
             finished = true;
@@ -1156,6 +1158,116 @@ public final class DamageChecks {
         standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         standIn.getInventory().clearContent();
         standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+    }
+
+    /**
+     * Hunt goes through a line of mobs, each paying for their own stacks once, and is worth no more against one boss than it was. The arrows
+     * here really fly: high in the air, one server tick after another.
+     */
+    private static void checkHuntPierces(ServerLevel level) {
+        log("--- Hunt pierces");
+        setPage(null, null);
+        net.minecraft.world.phys.Vec3 home = standIn.position();
+        standIn.moveTo(home.x, 220.0, home.z, 0.0f, 0.0f);
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+        ItemStack bow = new ItemStack(CombatContent.HEARTWOOD_OF_PALLAS.get());
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 16));
+        tickStandIn();
+
+        int[] stacks = {2, 0, 5};
+        List<LivingEntity> line = new java.util.ArrayList<>();
+        for (int i = 0; i < stacks.length; i++) {
+            line.add(target(level, EntityType.ZOMBIE.create(level), 4.0 + 3.0 * i, stacks[i], 0.5f));
+        }
+        float missing = line.get(0).getMaxHealth() * 0.5f;
+        connection.forget();
+        float[] lost = fly(loose(level, bow, 35), line);
+        log("three zombies in a line lost " + lost[0] + ", " + lost[1] + " and " + lost[2] + " of " + line.get(0).getMaxHealth());
+        expect("a Hunt strikes all three", lost[0] > 0.0f && lost[1] > 0.0f && lost[2] > 0.0f, true);
+        expectNear("the first pays for its own 2 stacks", lost[0] - lost[1], missing * 0.04f);
+        expectNear("the third pays for its own 5", lost[2] - lost[1], missing * 0.10f);
+        expectCount("each hit that spends stacks is told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT).size(), 2);
+        lost = fly(loose(level, bow, 20), line);
+        expect("an ordinary arrow still stops in the first", lost[0] > 0.0f && lost[1] == 0.0f && lost[2] == 0.0f, true);
+        line.forEach(net.minecraft.world.entity.Entity::discard);
+
+        // One boss: the whole flight through its body is one hit, worth the ordinary arrow and its stacks, no more.
+        for (EntityType<? extends LivingEntity> type : List.of(EntityType.WITHER, EntityType.WARDEN)) {
+            String name = type.getDescription().getString();
+            standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+            LivingEntity boss = target(level, type.create(level), 5.0, 0, 0.6f);
+            float ordinary = fly(loose(level, bow, 20), List.of(boss))[0];
+            boss.setHealth(boss.getMaxHealth() * 0.6f);
+            stack(level, boss, 9); // and the ordinary arrow's own: ten
+            float magic = (float) com.ascension.combat.internal.mechanics.DefenseFormula.multiplier(boss.getAttributeValue(CombatAttributes.MAGIC_RESIST));
+            connection.forget();
+            float hunted = fly(loose(level, bow, 35), List.of(boss))[0];
+            log(name + ": an ordinary arrow took " + ordinary + ", a Hunt on ten stacks " + hunted + " of " + boss.getMaxHealth());
+            expectNear("a Hunt through the " + name + " is worth one hit: the arrow and 20% of the missing health after Magic Resist", hunted,
+                    ordinary + boss.getMaxHealth() * 0.4f * 0.2f * magic);
+            expectCount("told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT).size(), 1);
+            if (type == EntityType.WITHER) {
+                boss.setHealth(boss.getMaxHealth() * 0.4f);
+                log("below half its health the Wither loses " + fly(loose(level, bow, 20), List.of(boss))[0] + " to an arrow (the game's own rule)");
+            }
+            boss.discard();
+        }
+
+        // A boss made of parts: the arrow may meet several, and only the first counts.
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+        var dragon = EntityType.ENDER_DRAGON.create(level);
+        var arrow = loose(level, bow, 35);
+        var parts = dragon.getSubEntities();
+        expect("the Dragon's first part is struck", net.neoforged.neoforge.event.EventHooks.onProjectileImpact(arrow,
+                new net.minecraft.world.phys.EntityHitResult(parts[2])), false);
+        expect("and no other part of it by the same arrow", net.neoforged.neoforge.event.EventHooks.onProjectileImpact(arrow,
+                new net.minecraft.world.phys.EntityHitResult(parts[0])), true);
+        arrow.discard();
+
+        standIn.moveTo(home);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        standIn.getInventory().clearContent();
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+    }
+
+    /** A mob that hangs still in front of the stand-in, this far away, with this many stacks and this share of its health left. */
+    private static LivingEntity target(ServerLevel level, LivingEntity mob, double away, int stacks, float healthLeft) {
+        ((net.minecraft.world.entity.Mob) mob).setNoAi(true);
+        mob.setNoGravity(true);
+        mob.moveTo(standIn.getX(), standIn.getY(), standIn.getZ() + away, 180.0f, 0.0f);
+        level.addFreshEntity(mob);
+        if (mob instanceof Zombie) {
+            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        }
+        mob.setHealth(mob.getMaxHealth() * healthLeft);
+        stack(level, mob, stacks);
+        return mob;
+    }
+
+    private static void stack(ServerLevel level, LivingEntity mob, int stacks) {
+        for (int i = 0; i < stacks; i++) {
+            mob.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).refresh(Integer.MAX_VALUE, level.getGameTime() + 100L);
+        }
+    }
+
+    /** Lets an arrow fly straight ahead for eight ticks, and says what each of these lost to it. */
+    private static float[] fly(net.minecraft.world.entity.projectile.AbstractArrow arrow, List<LivingEntity> mobs) {
+        float[] lost = new float[mobs.size()];
+        for (int i = 0; i < lost.length; i++) {
+            mobs.get(i).invulnerableTime = 0;
+            lost[i] = mobs.get(i).getHealth();
+        }
+        arrow.setCritArrow(false); // a critical arrow's extra damage is random
+        arrow.setDeltaMovement(0.0, 0.0, 3.0);
+        for (int tick = 0; tick < 8 && !arrow.isRemoved(); tick++) {
+            arrow.tick();
+        }
+        arrow.discard();
+        for (int i = 0; i < lost.length; i++) {
+            lost[i] -= mobs.get(i).getHealth();
+        }
+        return lost;
     }
 
     private static List<com.ascension.combat.internal.net.SpectaclePayload> cues(com.ascension.combat.internal.spectacle.SpectacleCue cue) {

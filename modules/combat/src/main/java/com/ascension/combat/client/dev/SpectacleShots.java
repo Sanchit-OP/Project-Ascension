@@ -91,6 +91,7 @@ public final class SpectacleShots {
         if (brief) {
             add(5, () -> shoot("0-bow-at-rest"));
             hunts();
+            line();
             for (String bow : new String[] {"galeforce", "mortal_reminder"}) {
                 add(30, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + bow));
                 add(1, () -> shoot("0-" + bow + "-at-rest"));
@@ -172,6 +173,34 @@ public final class SpectacleShots {
         add(2, () -> shoot("6-line-up"));
         add(2, SpectacleShots::ownEyes);
         add(20, SpectacleShots::freshTarget);
+    }
+
+    /** Three husks in a line, six stacks each, and one Hunt through them all. */
+    private static void line() {
+        add(30, () -> {
+            freshTarget();
+            summon("minecraft:husk", TARGET.x, TARGET.z - 3.5);
+            summon("minecraft:husk", TARGET.x, TARGET.z + 3.5);
+        });
+        add(37, () -> holding = true);
+        add(1, () -> {
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            var dimension = Minecraft.getInstance().level.dimension();
+            server.execute(() -> server.getLevel(dimension).getEntities(EntityType.HUSK, e -> true).forEach(husk -> {
+                for (int i = 0; i < 6; i++) {
+                    husk.getData(CombatAttachments.HEARTWOOD_CORRUPTION).refresh(Integer.MAX_VALUE, husk.level().getGameTime() + 100L);
+                }
+                husk.setHealth(husk.getMaxHealth() * 0.6f);
+                new SpectaclePayload(SpectacleCue.CORRUPTION, husk.getId(), -1, husk.position(), Vec3.ZERO, 1.0f, 6).sendAround(husk);
+            }));
+        });
+        add(4, () -> lookAt(TARGET.add(8.5, 3.2, -4.5), TARGET.add(0.0, 1.0, 0.0)));
+        add(1, () -> holding = false);
+        for (int i = 1; i <= 10; i++) {
+            int tick = i;
+            add(0, () -> shoot("7-line-" + (tick < 10 ? "0" : "") + tick));
+        }
+        add(20, SpectacleShots::ownEyes);
     }
 
     private static void hunts() {

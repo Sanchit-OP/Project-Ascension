@@ -116,7 +116,7 @@ final class HuntBolts {
             } else if (arrow != null) {
                 bolt.seen = true;
                 bolt.tail.add(arrow.position());
-                if (bolt.tail.size() > TAIL_POINTS) {
+                while (bolt.tail.size() > TAIL_POINTS) { // more than one over when it has gone through somebody
                     bolt.tail.remove(0);
                 }
             } else if (bolt.seen || now >= bolt.bornAt + WAIT_TICKS) {

@@ -12,6 +12,7 @@ import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -23,8 +24,10 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -109,6 +112,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * ding, the six soul particles and the "Corruption: 7" text are gone: every moment is now one
  * {@link SpectaclePayload} to whoever can see it, and {@code client.spectacle} draws the thorns.
  * No number and no target changed with it.
+ *
+ * <p><b>Hunt pierces, 2026-12-22</b> (Sanchit; the tooltip always said so). A Hunt goes through everyone in its way until it meets a
+ * block, and each of them pays for their own stacks, once. A boss alone takes exactly what it did before: vanilla never lets a piercing
+ * arrow strike the same entity twice, and {@link #onProjectileImpact} adds the same rule for a boss made of parts. As with vanilla's
+ * Piercing, a raised shield does not stop it.
  */
 public final class HeartwoodOfPallasEffects {
 
@@ -134,6 +142,9 @@ public final class HeartwoodOfPallasEffects {
      * "how many stacks equal a 100% missing-HP execute" -- 100 means 10 stacks is a 10% execute.
      */
     private static final float STACK_PERCENT_DIVISOR = 100.0f / 2.0f;   // 2% of the missing health per stack
+
+    /** Everyone in the way: the most the game's own piercing can count to. */
+    private static final byte HUNT_PIERCE = Byte.MAX_VALUE;
 
     private HeartwoodOfPallasEffects() {
     }
@@ -213,14 +224,39 @@ public final class HeartwoodOfPallasEffects {
 
         if (shooter.getData(CombatAttachments.HEARTWOOD_CHARGE_PENDING).consume()) {
             arrow.getData(CombatAttachments.HEARTWOOD_CHARGED_ARROW).arm();
+            pierce(arrow);
             // Reaches the client a moment before the arrow itself does, since the arrow is not tracked yet: the client waits for its id.
             new SpectaclePayload(SpectacleCue.HUNT_LOOSE, arrow.getId(), shooter.getId(), arrow.position(), direction(arrow), 1.0f, 0)
                     .sendAround(shooter);
         }
     }
 
-    /** A Hunt that lands in the world: the stacks stay on their target, and the dead thorns say where the shot went. */
+    /**
+     * Makes this arrow go through whoever it hits. The game sets that only from an enchantment, through a private method, so the arrow is given
+     * back its own saved data with that one number changed, as it would be when a chunk loads.
+     */
+    private static void pierce(AbstractArrow arrow) {
+        CompoundTag data = new CompoundTag();
+        arrow.addAdditionalSaveData(data);
+        data.putByte("PierceLevel", HUNT_PIERCE);
+        arrow.readAdditionalSaveData(data);
+    }
+
+    /**
+     * A Hunt that lands in the world: the stacks stay on their target, and the dead thorns say where the shot went. A Hunt that meets a second
+     * part of a creature it has already struck goes on without hurting it again.
+     */
     private static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (event.getProjectile() instanceof AbstractArrow arrow
+                && !arrow.level().isClientSide()
+                && event.getRayTraceResult() instanceof EntityHitResult struck
+                && struck.getEntity() instanceof PartEntity<?> part
+                && arrow.getData(CombatAttachments.HEARTWOOD_CHARGED_ARROW).isArmed()
+                && !arrow.getData(CombatAttachments.HEARTWOOD_HUNT_STRUCK).add(part.getParent().getId())) {
+            event.setCanceled(true);
+            return;
+        }
+
         if (event.getProjectile() instanceof AbstractArrow arrow
                 && !arrow.level().isClientSide()
                 && event.getRayTraceResult() instanceof BlockHitResult hit
