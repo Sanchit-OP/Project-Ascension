@@ -1,0 +1,197 @@
+# The next wave (after 0.1.0-beta.2)
+
+Sanchit's list of 2026-12-22, split into seven sessions run from one main session. **Status: planned, nothing started.**
+Each session below has its own brief; the main session starts them, reads what comes back, and keeps this file current.
+
+## The list
+
+| # | Idea | In one line | First result |
+|---|---|---|---|
+| 1 | Our own shaders | Ours from zero, made for our worlds, since the packs we ship break them | A proof, then go or no-go |
+| 2 | Wild ideas | An agent told to invent without limits, and a second one that sorts | 100 raw ideas and a top ten |
+| 3 | New mobs and monsters | What to add for Planet 5, and to freshen the worlds we have | A shortlist per world |
+| 4 | Planet 5 | Lore, design, and the one thing no other world of ours has | Three pitches, one recommended |
+| 5 | Combat spectacle | Abilities that look as good as they work, ultimates, grabs and finishers | A design, then one item finished |
+| 6 | Our start screens | From the first loading window to the pause menu, in our design | Mock-ups to choose from |
+| 7 | Voices | Text turned into speech for the tablets, NPCs, mobs and bosses | Samples of three voices |
+
+"The next part" is read as Planet 5, the predator world (ADR-0028), because the mob idea says a new planet will use it.
+
+## What we know already (checked 2026-12-22)
+
+- **Shaders.** The faults on record are toothed planet edges and an amber haze for the Moon's sky (`pack/launch/KNOWN_ISSUES.md`);
+  ships have never been looked at. The Iris in the pack does read `dimension.properties`, the file that lets a shader pack give a
+  modded world its own look. The Complementary licences forbid changing those packs, so ours starts from nothing. Some faults may
+  sit in our own renderers (`modules/worlds/.../client/`), and fixing those helps every shader pack.
+- **Voices.** The machine has an RTX 4060 Laptop with 8 GB, 24 GB of RAM, Python 3.12 and ffmpeg. The lore already has a speaker:
+  "the voice", the Observers lying in Tacita's name on the tablets of the Moon, the Nether and the End.
+- **Start screens.** The first window is NeoForge's, set by `earlyWindowProvider` in `fml.toml`; other mods for 1.21.1 replace it, so
+  it can be done. The title theme exists. There is no title screen, loading screen or menu of ours.
+- **Combat.** The abilities are server logic. The only effects drawn by our own code are the beam on a dropped legendary and the
+  magic-hit tint; about twenty abilities and runes send the game's own particles, and the combat module has no particle of its own. The pack already carries player-animation-lib (for Better Combat).
+- **Mobs.** We have no mob of our own. The pack has Cataclysm (its Earth bosses are held for later planets), Enderman Overhaul and
+  GeckoLib.
+- **Planet 5.** Decided: it is the predator world, the Sealers bred the keepers there and shipped the cages from the End's quay to it
+  (`docs/lore/the-end.md`), and its position is 50,000 blocks out (`docs/technical/worlds-api.md`). Everything else is open.
+
+## The order
+
+A later session uses what an earlier one found, and the account is a Pro plan, so they run in waves rather than all at once.
+
+| Wave | Sessions | Why now |
+|---|---|---|
+| 1 | Shaders, Wild ideas, Mobs | Shaders is the riskiest and first on the list. Ideas and mobs feed Planet 5 and combat |
+| 2 | Planet 5, Combat | They start from the top ten and the mob shortlist |
+| 3 | Start screens, Voices | Voices need Planet 5's story for new lines. Start screens depend on nothing and can move earlier |
+
+The main session reads the plan's usage meter before each wave and between sessions. If the 5-hour limit is close, the next session waits.
+
+**Two stops for Sanchit in every session.** First, research ends in one document with its questions, and he picks. Second, what gets
+built stays on its own branch until he has seen it in the game and says merge.
+
+## Who does what
+
+| Model | Used for |
+|---|---|
+| Opus 5.6, Extra effort | The seven sessions: design, lore, shader code, hard faults. The main session's reviews |
+| Sonnet 5.6 | Helpers inside a session: run builds and tests and report, sweep the code for a pattern, compare mods and licences, judge the wild ideas |
+| Haiku 5.5 | Small checks: find files, read logs, collect lists, check that links and ids exist |
+
+The main session builds nothing itself. It writes briefs, checks results against the code, brings Sanchit the decisions, and merges on his word.
+
+## Rules for every session
+
+1. Read `CLAUDE.md`, the ADRs it needs and this file first. The architecture, performance and cadence rules there are hard.
+2. **Touch only your own files** (table below). Stage explicit paths. Never push.
+3. A research session shares the main checkout, writes only its one document, and commits nothing. A building session has its own worktree and branch.
+4. **One Minecraft client at a time on this machine**, and no voice generation while it runs. Batch changes into one run.
+5. Ask Sanchit before downloading anything, and before adding a mod to the pack.
+6. All art, sound and writing is original. No copied textures, no game's or person's voice.
+7. No co-author or "generated with" line in a commit.
+8. Say what was seen in a client, what was seen on a server, and what was only compiled.
+
+| Session | Owns |
+|---|---|
+| Shaders | a new `shaders/` folder, `pack/shaderpacks/`, `modules/worlds/.../client/` renderers, `docs/technical/shaders.md` |
+| Wild ideas | `docs/ideas/wild-ideas.md` |
+| Mobs | `docs/progression/mobs.md`; later its own new module |
+| Planet 5 | `docs/lore/planet-5.md`, a new ADR, `docs/progression/planets.md`; later the planet's data |
+| Combat | `modules/combat/`, `modules/compat/bettercombat/`, `docs/progression/combat-spectacle.md` |
+| Start screens | its own new module, `design/start-screens/`, `docs/technical/start-screens.md` |
+| Voices | its own new module, `tools/voices/`, `docs/lore/voices.md` |
+
+---
+
+## Brief 1: our own shaders
+
+**Goal.** Find out whether we can make a shader pack that is ours and that our worlds look right in. If yes, build it.
+
+**Do first (the proof).**
+1. Reproduce the known faults under Complementary with the existing screenshot scripts, and find the cause of each: our renderer or the shader pack.
+   Look at Earth, space, the Moon, the Nether, the End's belt, and a Create ship.
+2. Write the smallest pack of our own that loads in Iris with no errors and draws those same scenes correctly: sun and shadow, sky, water, fog.
+   Use `dimension.properties` for the worlds. Write every line; read other packs for how the format works, never for code.
+3. Take the same screenshots with shaders off, with Complementary and with ours, and measure frame rate for each on this machine.
+4. Check what Create's renderer (Flywheel) and Distant Horizons do while the pack is on. Flywheel falls back to "off" today.
+
+**Stop and report.** The pictures side by side, the frame rates, the cause of each fault, and a go or no-go. Go means our scenes are correct,
+no shader errors, and it is no slower than Complementary. If it is a no-go, the fixes to our own renderers are still worth keeping.
+
+**Then, on a go.** One look per world, agreed with Sanchit from pictures: hard black shadows on the airless Moon, rot haze in the Nether, the belt's
+bright core in the End.
+
+## Brief 2: wild ideas
+
+**Goal.** Ideas nobody here would have had. Quantity and strangeness first, sense later.
+
+**Do.**
+1. One Opus agent at Extra effort is the dreamer. It gets one page on what the game is and nothing about what is hard. It writes 100 ideas in at
+   least ten areas (worlds, weather, bosses, ships, death, friends, sound, the voice, things that break the fourth wall, things that happen once
+   per server). It changes point of view every ten ideas: a six-year-old, a speedrunner, a horror director, a Warden, a bored streamer, a physicist.
+   It never says an idea is impossible. At least twenty must be ones it thinks are too much.
+2. One Sonnet agent is the judge. It deletes nothing. It sorts every idea into *do it*, *needs a twist* (and writes the twist), or
+   *glorious nonsense*, with a guess at the work involved.
+3. Mark which ideas fit Planet 5, mobs or combat, so those sessions can pick them up.
+
+**Done.** `docs/ideas/wild-ideas.md`: a top ten in a paragraph each, then all 100 with the judge's sort. No code.
+
+## Brief 3: new mobs and monsters
+
+**Goal.** A shortlist Sanchit can choose from: what hunts you on Planet 5, and what freshens Earth, the Moon, the Nether and the End.
+
+**Do.**
+1. Have Haiku list every mob the pack already contains and where each one spawns today, Cataclysm and Enderman Overhaul included. Say which are unused.
+2. Have Sonnet survey mob mods for NeoForge 1.21.1: what they add, licence, last update, whether mobs can be taken one by one, known clashes with our stack.
+3. For each world propose three to six mobs. Give each a job no other mob there has, how it behaves, how you beat it, what it drops and why that matters,
+   and what it is in the story (`docs/lore/what-the-warden-keeps.md`).
+4. For each, say reuse, reskin through a compat jar, or build our own, with the cost. ADR-0003 applies: a Tier 1 module cannot need GeckoLib.
+5. Name one mob to build first as the test of our own model, animation and AI pipeline.
+
+**Done.** `docs/progression/mobs.md` with the table and the questions for Sanchit. No code and no new mods.
+
+## Brief 4: Planet 5, the predator world
+
+**Goal.** A world with its own story, its own rule for staying alive, and one thing none of our other four worlds has.
+
+**Read.** `docs/lore/` (start at `what-the-warden-keeps.md`, then `the-end.md`), `docs/technical/new-planet-checklist.md` section 1, ADR-0018, ADR-0028,
+`docs/progression/planets.md` (its notes still describe two different Planet 5s; fix that), and the results of briefs 2 and 3.
+
+**Do.**
+1. Write three pitches that differ in kind, not in colour. Each gives fantasy, threat, constraint, objective, prize, mastery loop, survival rule,
+   movement, unique resource, main structure, boss, and what you see from space.
+2. Recommend one, and say plainly what in it is new for this game.
+3. For that one, outline the lore: what the cages became, what the Sealers left, what the voice lies about here, and what Planet 6 is set up to be.
+4. Say what it reuses from the Moon, the Nether and the End, and what needs new code.
+
+**Done.** `docs/lore/planet-5.md` and a proposed ADR, both awaiting Sanchit. No world is required to finish the game (ADR-0018), and that stays true.
+
+## Brief 5: combat spectacle
+
+**Goal.** The abilities already work. Make them worth watching, then add rare moments: ultimates, and grabbing a mob to finish it.
+
+**Do first (the design).**
+1. List every ability and rune effect with what the player sees and hears today. Mark the ones that show nothing.
+2. Set one visual language: what each rune path and damage kind looks like, how long an effect lasts, how much of the screen it may cover, and what
+   other players see. It must read with shaders off and on.
+3. Design ultimates: how they charge, how rare they are, which key, and whether they come from the item, the rune page or both. Compare at least three systems.
+4. Design finishers: grab a weakened normal mob and end it, with a magic version. Say what happens with bosses (never), other players, teammates, lag,
+   and being hit during it. The server decides; the animation follows. Animation goes in a Tier 2 jar, since the library is a third-party mod.
+5. Show the balance cost with `tools/time-to-kill.py`. `tools/check-balance.py` must still pass.
+
+**Stop and report** with `docs/progression/combat-spectacle.md`.
+
+**Then.** Finish one legendary completely, effect, sound, camera and all, and show it to Sanchit in the game before touching the other 25.
+
+## Brief 6: our start screens
+
+**Goal.** From double-click to standing in the world, everything looks like Project Ascension.
+
+**Scope, in the order a player meets it.** The first loading window (NeoForge's), the loading screen with the progress bar, the title screen, world select
+and create, world loading, the pause menu, death, disconnect. Settings screens keep their layout, since other mods add to them.
+
+**Do first (the design).** Two or three directions as mock-ups in `design/start-screens/`, made from our own art: the gate, the mark, our planets, the
+beta logo work. The title theme is already written, so the title screen should be cut to it. Check Mojang's rules on the logo and on brand use.
+
+**Technical.** A new Tier 1 module, with no mixins and no dependency on FancyMenu or the like (ADR-0003). A piece that needs a mixin goes in a Tier 2 jar with an ADR.
+Prove the first window early: it loads before normal mods do, and it is the likeliest piece to fail. If it does, the pack must still start.
+Mod buttons other mods add must stay reachable. Check at 1280x720, 1920x1080 and GUI scales 2 to 4.
+
+**Done.** Sanchit picks a direction from pictures, then it is built and seen from launch to world.
+
+## Brief 7: voices
+
+**Goal.** The world speaks, starting where the story already has a speaker.
+
+**Do first (samples).**
+1. Compare text-to-speech models that run on this machine and whose licence lets us ship the sound: Chatterbox and Kokoro first. Read each licence at its source.
+   XTTS v2 and Fish Audio look non-commercial, so leave them out unless the source says otherwise. Check CurseForge's rules on AI-made content.
+2. Ask Sanchit before downloading a model.
+3. Make three short samples: **the voice** reading a Moon tablet (kind, a little too kind), the one true tablet in the End (the Sealers' record, human and tired), and a
+   boss's line. Finish them with ffmpeg: room, distance, wrongness.
+
+**Rules.** Sound files are made ahead of time and shipped; the game never generates speech. No real person's or character's voice is copied. Every line has a
+subtitle and its own volume slider, and a player can turn voices off. Mobs speak rarely, with cooldowns.
+
+**Then.** Write `docs/lore/voices.md`: who speaks, when, how often, and the script. Tablets first, then bosses, then villagers and Planet 5.
+
+**Done.** Sanchit hears the samples and picks before anything goes in the game.

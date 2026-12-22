@@ -2,7 +2,7 @@
 
 Open questions only. **Settled decisions live in [`docs/decisions/`](docs/decisions/)** — check
 there before reopening anything. Milestone work in flight lives in [`plans/`](plans/) — currently
-[`plans/m3-vertical-slice.md`](plans/m3-vertical-slice.md). **What must be finished before the alpha
+[`plans/m3-vertical-slice.md`](plans/m3-vertical-slice.md). **The wave after beta.2 (seven sessions, 2026-12-22):** [`plans/next-wave.md`](plans/next-wave.md). **What must be finished before the alpha
 launch (2026-10-19):** [`plans/alpha-checklist.md`](plans/alpha-checklist.md). **Planet 4 (the End): built on branch `planet-4-end` 2026-10-20 (ADR-0028), client run pending: [`docs/technical/planet-4-client-checklist.md`](docs/technical/planet-4-client-checklist.md).** **Planet 4 (the End) session prompt:**
 [`plans/session-prompts/9-planet-4-the-end.md`](plans/session-prompts/9-planet-4-the-end.md); what every planet needs:
 [`docs/technical/new-planet-checklist.md`](docs/technical/new-planet-checklist.md).
