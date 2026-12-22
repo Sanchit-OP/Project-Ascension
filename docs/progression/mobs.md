@@ -1,6 +1,6 @@
 # New mobs and monsters
 
-**Status: a shortlist for Sanchit to choose from (2026-12-22). Nothing here is decided, built or downloaded.** Brief 3 of `plans/next-wave.md`.
+**Status: a shortlist for Sanchit to choose from (2026-12-22). Only "one breed, one sense" for Planet 5 is decided; nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
 Facts about the pack were read from its jars and the game's source, not watched in a running game.
 Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own first marks for mobs but before its judge had sorted it.
 
@@ -18,7 +18,7 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
 ## Questions for Sanchit
 
 1. **Is the Tender the first mob?** My pick is yes.
-2. **Does "one breed, one sense" stand for Planet 5?** The Planet 5 session builds on it, so a no is most useful early.
+2. **Does "one breed, one sense" stand for Planet 5? Decided, yes** (Sanchit, 2026-12-22).
 3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
 4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
 5. **Which of the rest do you want?** Six are my order above. Cross out or add.
