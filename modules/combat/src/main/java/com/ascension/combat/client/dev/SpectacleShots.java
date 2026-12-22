@@ -265,8 +265,8 @@ public final class SpectacleShots {
     /** The 16x16 bow and the smooth one from the same spot, a tenth of a second apart, and then what forty of each cost to draw. */
     private static void bowPairs() {
         firstAndThirdPerson();
+        clearGround();
         add(10, () -> {
-            GalleryShots.command("kill @e[type=!player,distance=..60]");
             GalleryShots.command("summon minecraft:item " + TARGET.x + " " + TARGET.y + " " + TARGET.z
                     + " {Item:{id:\"ascension_combat:heartwood_of_pallas\",count:1},PickupDelay:32767s,Age:-32768s}");
         });
@@ -275,6 +275,9 @@ public final class SpectacleShots {
         add(5, SpectacleShots::ownEyes);
         add(20, () -> {
             menuWanted = true;
+            GalleryShots.command("gamemode survival");
+        });
+        add(20, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         });
@@ -282,6 +285,7 @@ public final class SpectacleShots {
         add(10, () -> {
             Minecraft.getInstance().setScreen(null);
             menuWanted = false;
+            GalleryShots.command("gamemode creative");
         });
 
         add(20, () -> {
@@ -299,12 +303,19 @@ public final class SpectacleShots {
             mode = "on";
             shaders(true);
         });
+        clearGround();
         add(20, SpectacleShots::freshTarget);
         firstAndThirdPerson();
         add(60, () -> {
             shaders(false);
             Minecraft.getInstance().stop();
         });
+    }
+
+    /** The dead, what they dropped, and time for the smoke to go. */
+    private static void clearGround() {
+        add(30, () -> GalleryShots.command("kill @e[type=!player,distance=..60]"));
+        add(60, () -> GalleryShots.command("kill @e[type=item,distance=..60]"));
     }
 
     private static void firstAndThirdPerson() {

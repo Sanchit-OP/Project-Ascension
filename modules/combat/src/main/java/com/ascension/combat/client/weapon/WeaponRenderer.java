@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Draws a held weapon from its {@link WeaponModel}: the model with its texture, lit like any
@@ -29,6 +31,10 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     private static WeaponRenderer instance;
     private static float bowPull;
     private static boolean bowReady;
+
+    /** Working space for one bow at a time, kept so that nothing is made each frame. Only the render thread draws. */
+    private float[] placed = new float[0];
+    private final Vector3f normal = new Vector3f();
 
     private WeaponRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -61,35 +67,59 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         }
     }
 
-    private static void drawBow(WeaponModel model, ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private void drawBow(WeaponModel model, ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        place(model, pose.last(), bowPull);
         RenderType body = RenderType.entityCutoutNoCull(model.texture());
-        drawPulled(model, pose.last(), ItemRenderer.getFoilBuffer(buffers, body, true, stack.hasFoil()), light, overlay, false);
+        send(model, ItemRenderer.getFoilBuffer(buffers, body, true, stack.hasFoil()), light, overlay, false);
         ResourceLocation glow = bowReady ? model.readyGlowTexture() : model.glowTexture();
         if (glow != null) {
-            drawPulled(model, pose.last(), buffers.getBuffer(RenderType.eyes(glow)), LightTexture.FULL_BRIGHT, overlay, true);
+            send(model, buffers.getBuffer(RenderType.eyes(glow)), LightTexture.FULL_BRIGHT, overlay, true);
         }
     }
 
-    /** The mesh somewhere between at rest and fully drawn. */
-    private static void drawPulled(WeaponModel model, PoseStack.Pose pose, VertexConsumer out, int light, int overlay, boolean onlyLit) {
+    /**
+     * Works out where every corner goes, somewhere between at rest and fully drawn, once for both passes. Vertex by vertex through the pose, as
+     * the boxes are drawn, forty bows cost 14 ms a frame.
+     */
+    private void place(WeaponModel model, PoseStack.Pose pose, float pull) {
         float[] rest = model.quads();
         float[] drawn = model.drawnQuads();
-        float pull = bowPull;
-        for (int quad = 0, i = 0; i < rest.length; quad++, i += WeaponModel.QUAD_FLOATS) {
-            if (onlyLit && model.isUnlit(quad) || pull <= 0.0f && model.isOnlyDrawn(quad)) {
+        if (placed.length < rest.length) {
+            placed = new float[rest.length];
+        }
+        Matrix4f at = pose.pose();
+        for (int i = 0; i < rest.length; i += WeaponModel.QUAD_FLOATS) {
+            for (int o = i; o < i + 20; o += 5) {
+                float x = Mth.lerp(pull, rest[o], drawn[o]) / 16f;
+                float y = Mth.lerp(pull, rest[o + 1], drawn[o + 1]) / 16f;
+                float z = Mth.lerp(pull, rest[o + 2], drawn[o + 2]) / 16f;
+                placed[o] = at.m00() * x + at.m10() * y + at.m20() * z + at.m30();
+                placed[o + 1] = at.m01() * x + at.m11() * y + at.m21() * z + at.m31();
+                placed[o + 2] = at.m02() * x + at.m12() * y + at.m22() * z + at.m32();
+            }
+            normal.set(Mth.lerp(pull, rest[i + 20], drawn[i + 20]), Mth.lerp(pull, rest[i + 21], drawn[i + 21]),
+                    Mth.lerp(pull, rest[i + 22], drawn[i + 22]));
+            pose.normal().transform(normal);
+            float length = normal.length();
+            if (length > 1.0e-6f) {
+                normal.div(length);
+            }
+            placed[i + 20] = normal.x;
+            placed[i + 21] = normal.y;
+            placed[i + 22] = normal.z;
+        }
+    }
+
+    private void send(WeaponModel model, VertexConsumer out, int light, int overlay, boolean onlyLit) {
+        float[] uv = model.quads();
+        boolean atRest = bowPull <= 0.0f;
+        for (int quad = 0, i = 0; i < uv.length; quad++, i += WeaponModel.QUAD_FLOATS) {
+            if (onlyLit && model.isUnlit(quad) || atRest && model.isOnlyDrawn(quad)) {
                 continue;
             }
-            float nx = Mth.lerp(pull, rest[i + 20], drawn[i + 20]);
-            float ny = Mth.lerp(pull, rest[i + 21], drawn[i + 21]);
-            float nz = Mth.lerp(pull, rest[i + 22], drawn[i + 22]);
             for (int o = i; o < i + 20; o += 5) {
-                out.addVertex(pose, Mth.lerp(pull, rest[o], drawn[o]) / 16f, Mth.lerp(pull, rest[o + 1], drawn[o + 1]) / 16f,
-                                Mth.lerp(pull, rest[o + 2], drawn[o + 2]) / 16f)
-                        .setColor(255, 255, 255, 255)
-                        .setUv(rest[o + 3], rest[o + 4])
-                        .setOverlay(overlay)
-                        .setLight(light)
-                        .setNormal(pose, nx, ny, nz);
+                out.addVertex(placed[o], placed[o + 1], placed[o + 2], -1, uv[o + 3], uv[o + 4], overlay, light,
+                        placed[i + 20], placed[i + 21], placed[i + 22]);
             }
         }
     }
