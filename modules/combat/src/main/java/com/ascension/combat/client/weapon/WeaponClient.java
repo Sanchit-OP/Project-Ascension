@@ -68,6 +68,11 @@ public final class WeaponClient {
                 CombatContent.DIVINE_SUNDERER.get(), CombatContent.RAGEFANG.get(), CombatContent.ENDLESS_HUNGER.get(), CombatContent.WRAITHBLADE.get(), CombatContent.DARKEN_BLADE.get());
     }
 
+    /** The worn items whose 64x64 icons come from tools/generate-sharp-icons.py; they too can show what they were, in a dev client. */
+    public static List<Item> sharpIcons() {
+        return List.of(CombatContent.MERCURY_TREADS.get(), CombatContent.NINJA_TABI.get(), CombatContent.SWIFTY.get(), CombatContent.BERSERKERS_GREAVES.get());
+    }
+
     private static ResourceLocation texture(String path) {
         return ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, path);
     }

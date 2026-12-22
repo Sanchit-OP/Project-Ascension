@@ -1069,7 +1069,7 @@ def write():
         else:
             save_model(n, m)
     for n in FLAT:
-        save_model(n, item_model('minecraft:item/generated', n, save_sprite(n, n)))
+        save_model(n + '_classic' if n in SHARP else n, item_model('minecraft:item/generated', n, save_sprite(n, n)))
     for n in BOWS:
         glow = save_sprite(bow_frame(n, None), n)
         overrides = []
@@ -1099,6 +1099,7 @@ def write():
 
 
 BOWS_3D = ('heartwood_of_pallas', 'galeforce', 'mortal_reminder')
+SHARP = ('mercury_treads', 'ninja_tabi', 'swifty', 'berserkers_greaves')   # icons from tools/generate-sharp-icons.py
 SMOOTH = ('ragefang', 'endless_hunger', 'wraithblade', 'darken_blade', 'divine_sunderer',)      # their models come from tools/generate-smooth-weapons.py; the sprite stays for the old look
 ORDER = (['veigos_blade'] + SWORDS + list(BOWS) + FLAT)
 SLOT_PARTS = {'helmet': ['head', 'hat'], 'chest': ['body', 'arms'], 'legs': ['body', 'legs'], 'feet': ['legs']}

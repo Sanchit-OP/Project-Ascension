@@ -1,6 +1,14 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "ascension_combat:item/ninja_tabi"
-  }
+    "layer0": "ascension_combat:item/ninja_tabi_icon"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/ninja_tabi_classic"
+    }
+  ]
 }

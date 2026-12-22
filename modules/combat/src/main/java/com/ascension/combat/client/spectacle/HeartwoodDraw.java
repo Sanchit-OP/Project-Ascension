@@ -65,12 +65,20 @@ public final class HeartwoodDraw {
         ItemProperties.register(CombatContent.HEARTWOOD_OF_PALLAS.get(),
                 ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "hunt_ready"),
                 (stack, level, holder, seed) -> isReady(holder, stack) ? 1.0f : 0.0f);
+        registerIconSwitch();
         // Every smooth weapon's model asks this one, just before it is drawn.
         for (Item weapon : WeaponClient.smooth()) {
             ItemProperties.register(weapon, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "classic"), (stack, level, holder, seed) -> {
                 WeaponRenderer.holdBow(isDrawing(holder, stack) ? smoothPull(holder) : 0.0f, isReady(holder, stack));
                 return classic ? 1.0f : 0.0f;
             });
+        }
+    }
+
+    private static void registerIconSwitch() {
+        for (Item worn : WeaponClient.sharpIcons()) {
+            ItemProperties.register(worn, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "classic"),
+                    (stack, level, holder, seed) -> classic ? 1.0f : 0.0f);
         }
     }
 

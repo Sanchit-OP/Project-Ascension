@@ -351,6 +351,12 @@ new pictures of the items named in `SpectacleShots.COMPARED` and times forty of 
 | Endless Hunger | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
 | Ragefang | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
 
+The worn and off-hand items keep a flat icon, now 64x64, painted by `tools/generate-sharp-icons.py`; `/classic` switches them too.
+
+| Icon | Built | Seen in a client |
+|---|---|---|
+| Mercury Treads, Ninja Tabi, Swifty, Berserkers Greaves | Yes | **Not yet** |
+
 **Next, in this order:** look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
 Worn armour comes last, after Sanchit has seen the rest.
 
