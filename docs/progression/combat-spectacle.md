@@ -5,11 +5,11 @@ What exists today was read from the code. The numbers in sections 4 to 6 come fr
 
 ## The short version
 
-- **Most of our combat is invisible.** 14 of the 20 item passives show nothing and make no sound. Of the 36 path runes, 26 draw nothing in the world. We have no sound and no particle of our own.
+- **Most of our combat is invisible.** 14 of the 20 item passives show nothing and make no sound. Of the 36 path runes, 26 draw nothing in the world. Before Heartwood (section 7) we had no sound and no particle of our own.
 - **One rule fixes most of it: show the effect on the thing it happens to.** Today nearly every effect is a puff around the player who pressed the key, and the enemy just loses health.
 - **Ultimates: your rune path decides the move, and your weapon decides how it looks.** Four moves to balance instead of eleven, and each is drawn with a giant copy of the weapon you hold. About once per boss fight.
 - **Finishers: you can grab a normal mob when your next swing would have killed it anyway.** That gives a kill you had already earned, so it costs almost nothing in balance. Never bosses, never players.
-- **First legendary to finish: Heartwood of Pallas.** Section 7 says why and what it will look like.
+- **First legendary to finish: Heartwood of Pallas.** Built 2026-12-22, on a branch, for you to judge. Section 7 says why it came first and what it does.
 
 ## 1. Questions for Sanchit
 
@@ -279,7 +279,18 @@ The material is thorn: black-violet wood with magenta light in the cracks, taken
 | **A miss** | nothing | A few dead thorns where it landed and a dull knock. The stacks stay, and now you can see that they do |
 | **Other players** | 6 souls | The ring, the veins, the bolt and the burst. Not the camera or the screen edge |
 
-The sounds would be made by our own script, like the art. **I cannot hear them**, so I can check their level and shape, but you have to say whether they are good.
+The sounds are made by our own script, like the art. **I cannot hear them**, so I can check their level and shape, but you have to say whether they are good.
+
+### Built, 2026-12-22
+
+All of the table above is built, on the branch `claude/combat-spectacle-0370c0`. No damage, target or cooldown changed, and Hunt still does not pierce (question 5). The bolt, tail and burst follow the arrow's own direction, so they stay right if it does.
+
+- **Hunt's size on screen:** 5 to 14 branches and 1.2 to 3.2 blocks of reach on a person-sized target, by the share of its health the hit took. Most of them lean out sideways, because the shooter stands straight in front and would not see them otherwise.
+- **More than 13 stacks:** a second ring outside the first, up to 26 thorns. Past that the ring stops growing and the stacks do not. The number itself is no longer shown anywhere.
+- **Limits:** one packet per moment and none per tick; at most 64 marked targets, 32 bolts and 24 bursts drawn at once; at most 32 particles in the first tick of a hit and 8 a tick after.
+- **Settings:** `cameraMotion` and `otherPlayersEffects` in `ascension_combat-client.toml`.
+- **Where:** `client/spectacle/` draws, `internal/spectacle/` names the moments, `tools/generate-combat-effects.py` and `tools/generate-combat-sounds.py` make the art and the sounds.
+- **A fault this turned up, fixed:** Heartwood and Galeforce drew the same picture in every state. Their drawn models inherited the resting model's loader, and NeoForge's layered loader keeps the first textures it is given.
 
 ## 8. How it would be built
 
@@ -288,21 +299,21 @@ The sounds would be made by our own script, like the art. **I cannot hear them**
 - **Tier 2:** only the body animation of a finisher. player-animation-lib is MIT-licensed, and Better Combat already brings it into the pack. A small jar of its own (`ascension-compat-playeranimator`) is cleaner than hiding it in the Better Combat one, because
   it would also work without Better Combat. The animations are our own.
 - **ADR-0007:** the client remembers entity numbers, never entities. It forgets them on leaving a world, and there is a fixed ceiling on live effects.
-- **Mobs drawn by GeckoLib** may not take the veins, since they do not use the game's own mob renderer. The thorn ring works on any mob, so the count is never lost. To be checked on an Enderman Overhaul enderman.
+- **Mobs drawn by GeckoLib** do not take the veins, since they do not use the game's own mob renderer. The thorn ring works on any mob, so the count is never lost. Seen on an Enderman Overhaul enderman.
 - **Order:** Heartwood, then you see it. Then the marks from section 3, the other actives, and the passives. Ultimates and finishers come after you have picked.
 
 ## 9. Found on the way, not fixed
 
-Read from the code. None has been checked in a game.
+Read from the code. Only the first has been looked at in a game.
 
-1. **Our three bows never show their drawn pictures and never zoom.** The game registers "is being drawn" for its own bow only, and we never registered ours, so the drawn frames of Heartwood, Galeforce and Mortal Reminder are never used.
-   Heartwood's fix comes with section 7. The other two are a very small change that I left alone, because you asked for one item first.
+1. **Fixed with section 7: our three bows never showed their drawn pictures and never zoomed.** The game registers "is being drawn" for its own bow only, and we never registered ours. One fix covers Heartwood, Galeforce and Mortal Reminder, and all three were seen drawing in a client.
 2. **Hunt does not pierce** (question 5).
-3. **Rocketbelt and Galeforce say "dash" and teleport.** A drawn trail would make the word true enough.
-4. **Unending Despair is drawn over 3 blocks and hits over 6.**
-5. **Riposte says "stunned"**, but the attacker is only slowed very heavily and can still hit you.
-6. **Grievous Wounds has no icon**, so a player who has it may see a missing texture.
-7. **Guardian's Wing's 5 minute rest is shown nowhere.**
+3. **Unending Despair is drawn over 3 blocks and hits over 6.**
+4. **Riposte says "stunned"**, but the attacker is only slowed very heavily and can still hit you.
+5. **Grievous Wounds has no icon**, so a player who has it may see a missing texture.
+6. **Guardian's Wing's 5 minute rest is shown nowhere.**
+
+**Not a fault:** Rocketbelt and Galeforce say "dash" and teleport. That was your decision (the note in `GaleforceEffects.java`), so it stays. All that is left to choose is whether a drawn trail should show the way you went.
 
 ## 10. What was checked
 
@@ -310,5 +321,8 @@ Read from the code. None has been checked in a game.
 |---|---|
 | Read in the code | Section 2, section 9, and the drawing hooks section 8 relies on |
 | Run | `time-to-kill.py` (two new options, `--ultimates` and `--finishers`) and `check-balance.py`: 0 problems |
-| Seen in a client | **Nothing** |
-| Built | **Nothing** in the game. Heartwood is next, on this branch |
+| Seen on a dedicated server | 433 checks, 0 failures (`damage-checks.txt`). 12 are Heartwood's: each moment is told once, and Hunt still takes 2% of the missing health for each stack |
+| Seen in a client, shaders off | Every row of section 7 in pictures: the bow at rest, drawn and ready, 1 to 13 stacks, wilting, flight, hit, crumble, miss, night, four other mobs |
+| Seen in a client, Complementary on | The same, but before the last three fixes (each bow state's own picture, no bolt inside the shooter's view, a tail that reaches the target) |
+| **Not seen** | A second player's view. Moving targets and a real boss. The camera kick and the narrowing view as motion: only stills were taken. The settings turned down |
+| **Not heard** | All 15 sounds. The script checked only their length, level and pitch |

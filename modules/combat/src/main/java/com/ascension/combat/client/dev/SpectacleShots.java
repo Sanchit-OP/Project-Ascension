@@ -41,10 +41,13 @@ public final class SpectacleShots {
     }
 
     public static void register(IEventBus gameBus) {
-        if (!DevScript.armed("spectacle-shots.txt")) {
+        if (DevScript.armed("spectacle-shots.txt")) {
+            plan(false);
+        } else if (DevScript.armed("spectacle-shots-brief.txt")) {
+            plan(true);
+        } else {
             return;
         }
-        plan();
         gameBus.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && !SCRIPT.idle()) {
@@ -61,7 +64,8 @@ public final class SpectacleShots {
         });
     }
 
-    private static void plan() {
+    /** Brief: only the bow in each of its states and one Hunt from each side, shaders off. */
+    private static void plan(boolean brief) {
         add(100, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.pauseOnLostFocus = false;
@@ -84,6 +88,19 @@ public final class SpectacleShots {
             Minecraft.getInstance().player.getInventory().selected = 0;
         });
         add(20, SpectacleShots::freshTarget);
+        if (brief) {
+            add(5, () -> shoot("0-bow-at-rest"));
+            hunts();
+            for (String bow : new String[] {"galeforce", "mortal_reminder"}) {
+                add(30, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + bow));
+                add(1, () -> shoot("0-" + bow + "-at-rest"));
+                add(30, () -> holding = true);
+                add(1, () -> shoot("0-" + bow + "-drawn"));
+                add(20, () -> holding = false);
+            }
+            add(60, () -> Minecraft.getInstance().stop());
+            return;
+        }
         everyStage();
 
         // The same bow at night with no shaders: is the light in the thorns enough, and too much?
@@ -126,33 +143,7 @@ public final class SpectacleShots {
         add(8, () -> shoot("3-wilting"));
         add(20, SpectacleShots::ownEyes);
 
-        // A Hunt on eight stacks, seen from the shooter's eyes, then the same again from the side.
-        for (int i = 0; i < 8; i++) {
-            shot(22, 9);
-        }
-        hunt("");
-        add(20, SpectacleShots::freshTarget);
-        for (int i = 0; i < 8; i++) {
-            shot(22, 9);
-        }
-        add(37, () -> holding = true);
-        add(1, () -> look(-3.2, 1.0, -7.6));
-        add(1, () -> shoot("1-ready-from-the-side"));
-        add(1, () -> look(6.6, 1.9, -5.2));
-        add(1, () -> holding = false);
-        for (int i = 1; i <= 26; i++) {
-            int tick = i;
-            boolean wanted = i <= 9 || i % 4 == 0;
-            add(0, () -> {
-                if (wanted) {
-                    shoot("4-side-" + (tick < 10 ? "0" : "") + tick);
-                }
-                if (tick == 4) {
-                    look(3.6, 1.8, -2.2); // the flight is over: closer, for the hit
-                }
-            });
-        }
-        add(5, SpectacleShots::ownEyes);
+        hunts();
 
         // A miss: at the wall behind, over the target's head.
         add(10, () -> {
@@ -183,14 +174,44 @@ public final class SpectacleShots {
         add(20, SpectacleShots::freshTarget);
     }
 
+    private static void hunts() {
+        // A Hunt on eight stacks, seen from the shooter's eyes, then the same again from the side.
+        for (int i = 0; i < 8; i++) {
+            shot(22, 9);
+        }
+        hunt("");
+        add(20, SpectacleShots::freshTarget);
+        for (int i = 0; i < 8; i++) {
+            shot(22, 9);
+        }
+        add(37, () -> holding = true);
+        add(1, () -> look(-3.2, 1.0, -7.6));
+        add(1, () -> shoot("1-ready-from-the-side"));
+        add(1, () -> look(6.6, 1.9, -5.2));
+        add(1, () -> holding = false);
+        for (int i = 1; i <= 26; i++) {
+            int tick = i;
+            boolean wanted = i <= 9 || i % 4 == 0;
+            add(0, () -> {
+                if (wanted) {
+                    shoot("4-side-" + (tick < 10 ? "0" : "") + tick);
+                }
+                if (tick == 4) {
+                    look(3.6, 1.8, -2.2); // the flight is over: closer, for the hit
+                }
+            });
+        }
+        add(5, SpectacleShots::ownEyes);
+    }
+
     /** One Hunt through the shooter's own eyes: the draw, ready, the kick, the hit and the crumble. */
     private static void hunt(String prefix) {
         add(12, () -> {
             rest();
             holding = true;
         });
-        add(12, () -> shoot(prefix + "1-draw-early"));
-        add(22, () -> shoot(prefix + "1-draw-late"));
+        add(15, () -> shoot(prefix + "1-draw-early"));
+        add(8, () -> shoot(prefix + "1-draw-late"));
         add(0, () -> shoot(prefix + "1-ready"));
         add(0, () -> holding = false);
         for (int i = 1; i <= 8; i++) {

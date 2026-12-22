@@ -1074,8 +1074,10 @@ def write():
         for st, pull in ((0, None), (1, 0.65), (2, 0.9)):
             tex = '%s_pulling_%d' % (n, st)
             save_sprite(bow_frame(n, st), tex)
-            m = {'parent': 'ascension_combat:item/' + n,
-                 'textures': item_model('minecraft:item/generated', tex, glow)['textures']}
+            # Its own loader and layers, not the parent's: NeoForge's layered loader keeps the first textures it is baked with, so models
+            # that share one by inheritance all show the same picture (every state of the two bows with a glow did, until 2026-12-22).
+            own = item_model('minecraft:item/generated', tex, glow)
+            m = {'parent': 'ascension_combat:item/' + n, **{k: own[k] for k in ('loader', 'textures', 'neoforge_data') if k in own}}
             save_model(tex, m)
             pred = {'pulling': 1} if pull is None else {'pulling': 1, 'pull': pull}
             overrides.append({'predicate': pred, 'model': 'ascension_combat:item/' + tex})

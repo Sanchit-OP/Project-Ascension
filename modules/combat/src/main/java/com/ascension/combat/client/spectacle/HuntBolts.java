@@ -93,12 +93,12 @@ final class HuntBolts {
         }
     }
 
-    /** A Hunt struck somebody at this place: any bolt whose arrow is already gone gets its tail drawn all the way there. */
-    static void struck(ClientLevel level, Vec3 at, float now) {
-        for (Map.Entry<Integer, Bolt> entry : BOLTS.entrySet()) {
-            Bolt bolt = entry.getValue();
-            if (level.getEntity(entry.getKey()) == null && !bolt.tail.isEmpty() && bolt.tail.get(bolt.tail.size() - 1).distanceToSqr(at) < 36.0) {
-                bolt.end(at, now);
+    /** A Hunt struck somebody at this place: its tail runs all the way there. The bolt ends when its arrow does, not here. */
+    static void struck(Vec3 at) {
+        for (Bolt bolt : BOLTS.values()) {
+            if (bolt.goneAt < 0.0f && bolt.tail.get(bolt.tail.size() - 1).distanceToSqr(at) < 36.0) {
+                bolt.tail.add(at);
+                return;
             }
         }
     }
@@ -137,12 +137,18 @@ final class HuntBolts {
                 continue;
             }
             way = way.normalize();
+            // It leaves from the shooter's own eye, so it grows to its size over its first blocks and never fills their view.
+            float size = SpectacleMath.clamp((float) (at.distanceTo(camera) - 2.5) / 3.0f);
+            if (size <= 0.0f) {
+                continue;
+            }
             Pass pass = glow
                     ? Pass.glow(buffers.getBuffer(RenderType.eyes(ThornMesh.BOLT_GLOW)), 1.0f)
                     : Pass.bark(buffers.getBuffer(RenderType.entityCutoutNoCull(ThornMesh.BARK)),
                             LevelRenderer.getLightColor(level, arrow.blockPosition()), 1.0f);
             pose.pushPose();
             pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+            pose.scale(size, size, size);
             bolt(pose.last(), pass, way);
             pose.popPose();
         }
@@ -186,9 +192,11 @@ final class HuntBolts {
             Entity arrow = bolt.goneAt >= 0.0f ? null : level.getEntity(entry.getKey());
             float left = bolt.goneAt < 0.0f ? 1.0f : SpectacleMath.clamp(1.0f - (now - bolt.goneAt) / FADE_TICKS);
             List<Vec3> line = new ArrayList<>(bolt.tail);
-            if (arrow != null && line.size() > 1) {
+            if (arrow != null) {
                 // The last point is where the arrow is this tick; the head of the tail must be where it is drawn this frame.
-                line.remove(line.size() - 1);
+                if (line.size() > 1) {
+                    line.remove(line.size() - 1);
+                }
                 line.add(arrow.getPosition(partial));
             }
             if (line.size() >= 2) {

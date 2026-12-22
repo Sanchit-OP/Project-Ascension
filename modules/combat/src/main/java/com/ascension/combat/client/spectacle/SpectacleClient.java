@@ -101,7 +101,7 @@ public final class SpectacleClient {
             }
             case HUNT_HIT -> {
                 CorruptionMarks.close(cue.subjectId(), now);
-                HuntBolts.struck(level, cue.position(), now);
+                HuntBolts.struck(cue.position());
                 if (subject != null) {
                     ThornBursts.hit(level, subject, cue.direction(), cue.strength(), amount, now);
                 }
