@@ -294,15 +294,9 @@ All of the table above is built, on the branch `claude/combat-spectacle-0370c0`.
 - **Where:** `client/spectacle/` draws, `internal/spectacle/` names the moments, `tools/generate-combat-effects.py` and `tools/generate-combat-sounds.py` make the art and the sounds.
 - **A fault this turned up, fixed:** Heartwood and Galeforce drew the same picture in every state. Their drawn models inherited the resting model's loader, and NeoForge's layered loader keeps the first textures it is given.
 
-### The smooth bow, a trial (2026-12-22)
+### Smooth legendaries (Sanchit, 2026-12-22)
 
-Sanchit asked for the legendaries to look less pixelated. Heartwood is the trial; the other 25 wait for his verdict.
-
-- **What it is:** a 3D bow swept along curves with a 128x128 texture, and a 64x64 icon drawn from the same model (`tools/generate-smooth-weapons.py`). The limbs and the string bend smoothly as you draw, and the stone in the ring lights when a Hunt is ready.
-- **Comparing:** `/classic` in a dev client switches to the 16x16 bow and back. A released game cannot show the old one. `bow-pairs.txt` takes the pictures of both and times forty of each.
-- **Seen in a client:** first person at rest, charging and ready, third person, on the ground, in the inventory, and with Complementary on.
-- **Cost:** a frame with forty husks took 15.7 to 16.0 ms with no bows, 16.1 to 18.9 ms with old bows, and 29.4 to 31.7 ms with new ones: about 0.35 ms for each new bow. Working the corners out once for both passes did not help.
-- **Built, not seen:** a mesh of 224 faces instead of 772 for bows more than 7 blocks away, to bring that cost down, and the player's own arms in first person, one on the grip and one on the string while drawing (Sanchit: the arms were missing). Both need the next client run, and the cost needs measuring again.
+Sanchit asked for the legendaries to look less pixelated, and after seeing Heartwood said to go on with all of them. The state of that work is section 11.
 
 ## 8. How it would be built
 
@@ -339,3 +333,33 @@ Read from the code. Only the first has been looked at in a game.
 | Seen in a client, Complementary on | The same stages of section 7, but not the piercing, and before the last three fixes (each bow state's own picture, no bolt inside the shooter's view, a tail that reaches the target) |
 | **Not seen** | A second player's view. Moving targets and a real boss. The camera kick and the narrowing view as motion: only stills were taken. The settings turned down |
 | **Not heard** | All 15 sounds. The script checked only their length, level and pitch |
+
+## 11. Smooth legendaries: done, seen and next
+
+Each weapon becomes a 3D model swept along curves with a 128x128 texture, and a 64x64 icon drawn from the same model. `tools/generate-smooth-weapons.py` has one section for each (add `--preview DIR` to see it without the game),
+`tools/smooth_weapon.py` holds what they share, and `WeaponClient.smooth()` lists them for the game. In a dev client `/classic` switches all of them to the old 16x16 items and back; a released game cannot. `bow-pairs.txt` takes old and
+new pictures of the items named in `SpectacleShots.COMPARED` and times forty of each.
+
+| Item | Built | Seen in a client |
+|---|---|---|
+| Heartwood of Pallas | Model, drawn shape, ready light, icon, the player's arms in first person | All of it, with shaders off and on, except the last change: a smaller hand on the string |
+| Galeforce | Model, drawn shape, icon, arms | The same |
+| Divine Sunderer | Model, icon | First person at rest, third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+
+**Next, in this order:** Mortal Reminder, Darken Blade, Endless Hunger, Ragefang, Wraithblade; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
+Worn armour comes last, after Sanchit has seen the rest.
+
+**Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands):
+
+| | Old | New |
+|---|---|---|
+| Heartwood of Pallas | 8.3 | 11.7 |
+| Galeforce | 8.2 | 10.6 |
+| Divine Sunderer | 7.6 | 11.3 |
+
+So a smooth weapon costs about 0.1 ms, and an old one about 0.03. It was 0.35 before all of a kind were drawn in one piece and those past 7 blocks got a lighter shape.
+
+**Open:**
+- The hand on the string has to be seen again at its new size.
+- The purple shimmer of an enchanted item lies over every legendary, old and new, and hides the new colours, most of all in the slot. Whether to keep it is Sanchit's choice.
+- The smooth weapons have not been seen with a second player, in the left hand, or while Better Combat swings them.
