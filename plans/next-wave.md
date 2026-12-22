@@ -21,7 +21,8 @@ Each session below has its own brief; the main session starts them, reads what c
 - Planet 5 is **The Hunt**, and all eight questions of its design are yes, Tacita's childhood there included. The Mirror ending is not approved by that.
   Two story pages need a small edit to match: `what-the-warden-keeps.md` (the war with the rot has to last about twenty years) and
   `the-ending-and-names.md` (the pup at the seal).
-- Legendary items less pixelated, "kinda hd" (his idea): tried on Heartwood of Pallas first, old and new side by side, before any other item.
+- Legendary items less pixelated, "kinda hd" (his idea): Heartwood of Pallas first, then all the others: held weapons,
+  icons, and worn armour last, once he has seen the rest. Each item keeps a dev switch between old and new.
 - Combat, all six picks of the design: ultimates come from the rune path and are drawn with the held weapon; 80 seconds of fighting fills one, then 5 minutes'
   rest; finishers start with sneak and right-click, never on bosses or players; a finisher gives a 5% heal and 5% charge at most every 20 seconds;
   Heartwood's Hunt pierces; Vanguard's ultimate is a giant falling weapon.
