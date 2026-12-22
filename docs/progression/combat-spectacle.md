@@ -1,0 +1,314 @@
+# Combat spectacle: abilities you can see, ultimates, finishers
+
+**Status: a design for Sanchit to choose from (2026-12-22). Nothing here is built, and nothing was run in a game.** Brief 5 of `plans/next-wave.md`.
+What exists today was read from the code. The numbers in sections 4 to 6 come from `tools/time-to-kill.py`.
+
+## The short version
+
+- **Most of our combat is invisible.** 14 of the 20 item passives show nothing and make no sound. Of the 36 path runes, 26 draw nothing in the world. We have no sound and no particle of our own.
+- **One rule fixes most of it: show the effect on the thing it happens to.** Today nearly every effect is a puff around the player who pressed the key, and the enemy just loses health.
+- **Ultimates: your rune path decides the move, and your weapon decides how it looks.** Four moves to balance instead of eleven, and each is drawn with a giant copy of the weapon you hold. About once per boss fight.
+- **Finishers: you can grab a normal mob when your next swing would have killed it anyway.** That gives a kill you had already earned, so it costs almost nothing in balance. Never bosses, never players.
+- **First legendary to finish: Heartwood of Pallas.** Section 7 says why and what it will look like.
+
+## 1. Questions for Sanchit
+
+My pick is first in each.
+
+1. **Where do ultimates come from?** *Path and weapon together* (section 4). The others are one for each weapon, one for each boss heart, or one shared by the team.
+2. **How rare?** *About once per boss fight:* 80 seconds of fighting fills it, then a 5 minute rest after use. Without the rest, a long Wither fight gives two or three.
+3. **How does a finisher start?** *Sneak and right-click the mob*, so there is no new key. The other way is a key of its own.
+4. **What does a finisher give?** *A small heal (5% of your health) and a little ultimate charge*, at most every 20 seconds. Or nothing at all, only the show.
+5. **Should Heartwood's Hunt really pierce?** *Yes.* Its tooltip says the shot pierces, and no code does it. A boss dies no faster; a line of mobs does. The other way is to correct the tooltip.
+6. **Vanguard's ultimate:** *one giant copy of your weapon falls on the target*, or *every swing you missed in this fight lands at once* (wild idea 94)? They deal the same damage, so this is only about which you would rather watch.
+
+## 2. What a player sees and hears today
+
+"Nothing" means no particle, sound, mark or message of its own. The game's own hurt flash and hearts are not counted. A *chip* is the small HUD icon only you see.
+
+### Item actives (7)
+
+All seven show something, but mostly in the wrong place.
+
+| Active | Today | What is missing |
+|---|---|---|
+| **Sunder** (Divine Sunderer) | 14 white sparks and a beacon sound when you press it | **The hit itself shows nothing**, and nothing says you are primed |
+| **Blink** (Wraithblade) | Purple motes and an enderman sound where you left | No trail and no arrival |
+| **Hunt** (Heartwood of Pallas) | An XP-orb ding when drawn; 6 soul particles on the hit, **the same as any arrow** | Everything: the shot, the flight, the payoff |
+| **Gale Dash** (Galeforce) | A puff and a firework sound, then a plain arrow | No travel, no homing look, nothing on impact |
+| **Stone Skin** (Gargoyle Stoneplate) | 25 crit sparks and golem repair | No stone, and the enemies that feed it are not marked |
+| **Rocket Jump** (Rocketbelt) | 25 flames at launch | **The burst that deals the damage is invisible and silent** |
+| **Stasis** (Zonia's Hourglass) | You rise, glow, totem particles, third person | The best of the seven. It looks like a totem, not like gold |
+
+### Item passives (20)
+
+| Shows nothing (14) | Shows something (6) |
+|---|---|
+| Veigo's Wither · Darius's Cleave · Shojin's Combo · Ragefang's Frenzy and Rage · Endless Hunger's Hunger and Bloodthirst · Wraithblade's Ghostly Edge · Protean Mask's Adaptive · Edge of Night's Spellshield and Slipstream · Collector's Looting and Execute · Sterak's Might | Darken Blade's burst (at **you**, not the target) · Mortal Reminder's wound (red swirls) · Heartwood's Corruption (6 souls and the text "Corruption: 7") · Guardian's Wing · Unending Despair (drawn at half its real radius) · Sterak's Lifeline |
+
+The other six items are boots with stats only: nothing to draw.
+
+### Runes (36, and 9 stat shards that are only numbers)
+
+| Path | Draws something in the world | Only a chip or a message | Nothing at all |
+|---|---|---|---|
+| **Vanguard** | Cadence | Conqueror's Resolve, Second Wind, Momentum, Relentless Strikes, Killing Surge, Blooded | Giant Slayer, Vein Breaker (the blocks break) |
+| **Reaver** | Ambush, Deadeye (headshots), Vanish | Predator, Drop In, Trophy Hunter | Pounce, Finishing Blow, Overkill |
+| **Aetherwright** | Starfall, Arc, Cloudstep | Gathering Charge | Scholar, Attunement, Unweave, Siphon, Quickening |
+| **Bulwark** | Brace, Pack Leader (only the save), Riposte | Plating, Deep Roots | Unbowed, Revitalize, Challenge, Overheal (golden hearts) |
+
+**Different things look the same.** The crit spark is Stone Skin, Brace, Ambush, Deadeye and an ordinary critical hit. The totem burst is both stases and a saved pet. The white rod is Sunder and Starfall.
+**Marks are missing.** An Exposed boss takes 20% more from everyone, and nobody can see it.
+
+## 3. One visual language
+
+### The five rules
+
+1. **Show it on the target.** The player gets the tell, the enemy gets the effect.
+2. **Shape says whose it is, colour says what kind, size says how much.** A bigger hit is a bigger effect, so the player can read the damage without a number.
+3. **Three beats:** a tell before, the strike, and something left behind. An effect with no tell feels random, and one with nothing left behind feels light.
+4. **A state you can use must be visible.** Stacks, marks and "primed" show in the world for as long as they last, and fade just before they run out.
+5. **Real material, not fireworks.** Dark solid shapes with light in the cracks: iron, thorn, stone, ash. No rainbow, no smoke puffs, no big glowing balls.
+
+### The four paths
+
+The colours are the ones on the rune screen. Teal stays the gateways' colour and is never used here.
+
+| Path | Colour | Shape | How it moves | Sounds like |
+|---|---|---|---|---|
+| **Vanguard** | forged gold `#EBB848` | straight cuts with hot metal in them | heavy, sparks that fall | a hammer on an anvil |
+| **Reaver** | crimson `#E2505A` | one thin slash on darkness | instant, then gone | a blade drawn, then silence |
+| **Aetherwright** | violet `#A87CF0` | points joined by lines, like the orrery | hangs, then drops | struck glass |
+| **Bulwark** | steel blue `#6EA0DC` | plates and rings | slow, closing round you | a low bell |
+
+### Damage kinds
+
+| Kind | On the target | Colour |
+|---|---|---|
+| **Physical** | a short hard cut along the swing, with chips | bone white, amber edge |
+| **Magic** | cracks of light spreading over the body | blue `#6EA8FF`, the Magic Resist colour the hurt tint already uses |
+| **True** | the outline of the target flashes once, with no colour | white on black |
+
+### How long, and how much of the screen
+
+| What | Lasts | Most of the screen it may cover |
+|---|---|---|
+| On-hit proc | 0.3 s | 5% |
+| Active, keystone | up to 1 s | 25% at its peak; the crosshair is clear again within 0.3 s |
+| Mark or stack on a mob | as long as the state | a thin ring or a surface pattern, never over the face |
+| Finisher | 1.2 s | 35% |
+| Ultimate | 2.5 s | 60% for half a second |
+
+- **Camera:** only yours moves, only for your own actions, and never more than 2 degrees. A slider turns it off, and the game's own FOV and distortion settings are obeyed.
+- **Flashes:** never full-screen, never more than three a second.
+
+### What other players see
+
+- The same shapes in the same place, because a teammate needs to see the mark on the boss. Their particle count is cut to 60%, with a slider down to 0. Marks are never cut.
+- Another player's effect never moves your camera, tints your screen or changes your FOV.
+- Beyond 48 blocks only ultimates are drawn.
+
+### Shaders off and on
+
+A shader pack replaces the game's own drawing programs. So we write none of our own and use only what the game already uses for mobs, glowing eyes and particles. **The dark solid shape must read with no glow at all**, because
+packs treat glow differently: some bloom it and some lose it. Each finished item gets the same pictures twice, shaders off and with Complementary.
+
+### Each legendary's own material
+
+One material each, so a player can tell the weapon from the effect alone. This is what the other passes would build; none starts before you have seen the first one.
+
+| Item | Material | What would be new |
+|---|---|---|
+| Veigo's Blade | pale grave mist | The bite: a pale wound that is larger the healthier the target is |
+| Darken Blade | red-hot crack in black iron | The burst splits the target, not you; the blade heats when armed |
+| Darius's Axe | split armour | Plates crack, one per stack, until bare |
+| Endless Hunger | blood drawn in threads | Threads from the wound to you, thicker as you weaken |
+| Ragefang | embers | The blade heats with speed; every third hit throws fire |
+| Spear of Shojin | jade needle | Two needles hang in the target, the third drives them through |
+| Wraithblade | torn shadow | An after-image left behind, a rip where you arrive |
+| Divine Sunderer | gold light in a cut | The primed blade glows; the hit opens a line of gold |
+| Mortal Reminder | black iron barbs | Barbs stay in the wound while healing is cut |
+| Heartwood of Pallas | thorn | Section 7 |
+| Galeforce | cut air | You are drawn along the dash; the arrow bends a line of wind |
+| Protean Mask | shifting scales | Scales close over your shoulders, one for each stack |
+| Edge of Night | black veil | A veil you can see while it is armed; it tears when it saves you |
+| Gargoyle Stoneplate | stone | You turn to stone from the feet up, more with more enemies |
+| Guardian's Wing | gold feathers | Wings close round you, and open when you rise |
+| Rocketbelt | fuel fire | A burning line along the dash and a scorched ring for the burst |
+| Collector's Pants | coin | The execute drops as one falling coin |
+| Unending Despair | cold chain | Chains reach the real 6 blocks |
+| Zonia's Hourglass | solid gold | You become a gold statue |
+| Sterak's Harness | wolf-grey rage | A shell with a heartbeat while Lifeline holds |
+
+### The runes that need a mark first
+
+1. **Exposed** (Cadence): a gold split on the target, seen by the whole team.
+2. **Overkill:** a crimson line from the kill to the mob it hit.
+3. **Ambush primed:** the weapon goes dark at the edge until you spend it.
+4. **Challenge:** a steel-blue link from the mob to you.
+5. **Arc charged:** small violet points on the weapon until the fight ends.
+
+Runes that are only numbers (Attunement, Giant Slayer, Quickening) stay silent on purpose. Showing everything shows nothing.
+
+## 4. Ultimates
+
+### Four systems compared
+
+| | How it charges | How rare | Key | Comes from | For | Against |
+|---|---|---|---|---|---|---|
+| **A. One per weapon** | damage dealt with that weapon | every boss fight | the held-item key, held down | the item | The strongest identity, closest to League | 11 moves to design and balance. Armour builds and vanilla weapons get none |
+| **B. One per boss heart** | fighting while wearing the heart item | every boss fight | a new key | the item | "The boss lends you its strength" fits our story | Only 6 items have a heart, 4 of them are not weapons, and 4 of the 6 bosses belong to Cataclysm |
+| **C. Path and weapon** (my pick) | 80 s of fighting hostile mobs | about once per boss fight | a new key | the rune path gives the move, the weapon gives the look | 4 moves, but 11 looks and more. Works with any weapon, even an iron sword | Two players on the same path share a move |
+| **D. One for the team** | everyone's fighting fills one bar | once per boss fight for the whole team | everyone presses together | neither | The best moment in a voice call | Solo it is only a slower A, and one player away from the keyboard spoils it |
+
+**Why C.** `rune-system.md` already splits the jobs: items are what kind of fighter you are, runes are how you play. An ultimate is how you play. And one renderer serves all four moves, because each is **a giant copy of the weapon in your hand**.
+Every weapon we finish later makes the ultimates look better for free.
+
+### The four moves
+
+| Path | Name | What happens (2.5 seconds) |
+|---|---|---|
+| **Vanguard** | **Last Word** | Your weapon, ten blocks long and glowing from the forge, falls on the target and stands in the ground for a moment |
+| **Reaver** | **Nobody Saw** | You vanish. Up to five enemies near you are cut in turn by copies of your weapon, and you step out behind the last |
+| **Aetherwright** | **Falling Sky** | Points of light join into the shape of your weapon overhead, then come down one by one |
+| **Bulwark** | **Hold Here** | Copies of your weapon plant themselves in a ring. Allies inside take half damage for 5 seconds, and the ring closes with a shockwave |
+
+**Idea 94** suits Last Word: every swing you missed in this fight comes back from all sides and lands together. The number of ghost weapons is the number you missed, and the damage is the same either way.
+
+### The rules
+
+- **Damage:** 8% of a boss's maximum health, as magic, so Magic Resist cuts it. Normal mobs in its area take 5 times your Attack Damage. Hold Here deals half of that, because it also protects.
+- **Charge:** fills only while you are in combat with hostile mobs, 80 seconds from empty. It is kept between fights and through logout. Death takes half. After use it rests for 5 minutes.
+- **It opens at your fifth milestone**, after the rune page's last slot, so a new player never meets it early.
+- **Several players at once:** a second ultimate on the same boss within 20 seconds deals half, the third a quarter. That also stops four of them covering the screen together.
+- **Being hit does not stop it.** You take damage as normal, except the Reaver, who cannot be targeted while gone.
+- **Other players:** teammates take nothing. If player combat is on, it deals at most 30% of a player's health.
+- **Key:** `G` in our pack. Curios uses `G` today to open its slots, which the inventory button also opens, so that one would lose its key.
+- **On screen:** one small ring by the hotbar that fills, and a single pulse when it is ready.
+
+## 5. Finishers
+
+### When you can
+
+**A mob can be finished when your next swing would kill it anyway.** A fixed line, such as "below 20% health", works badly with our weapons. The simulator says why (Normal difficulty, plain swings; `python tools/time-to-kill.py --finishers`):
+
+| | Stone, iron, netherite swords | Five legendaries, Ragefang to Darius's Axe |
+|---|---|---|
+| Swings to kill a zombie | 4 to 6 | 1 to 3 |
+| Swings to kill an enderman | 8 to 13 | 2 to 6 |
+| Pairs of weapon and mob where a swing ever leaves it under 20% | 24 of 27 | 23 of 45 |
+
+With a legendary, half of the mobs would never be "weakened": they die first. With the "next swing" rule the moment always comes, whatever you hold. A finishable mob shows a thin crack of light in your path's colour, seen only by you.
+
+### What happens
+
+1. **Sneak and right-click it**, within 3 blocks. This always aims at a mob, so it does not have the fault that killed Galeforce's old sneak and right-click.
+2. The server checks everything, then locks both of you for **1.2 seconds**. The mob stops attacking, and you stand still.
+3. At 0.8 seconds **the server kills it with your weapon's own damage**, so loot, experience, quests and on-kill runes work as they do for any kill.
+4. You heal 5% of your health and gain 5% ultimate charge. Then 20 seconds before the next one.
+
+**Two physical animations to start:** one-handed (pull in and drive through) and two-handed (hook, drop and split). The path adds its cut on top.
+
+**The magic version, Unmaking.** Used by any bow, by the weapons that deal magic, and by anyone whose primary path is Aetherwright. It reaches 8 blocks, and you do not touch the mob. It is lifted off the ground, light opens along its joints, and it comes apart
+into pieces that go out one at a time. The timing and the rules are the same.
+
+### Every awkward case
+
+| Case | What happens |
+|---|---|
+| **Bosses** | Never. The boss tier and every mod's `#c:bosses` are excluded, and our own tag can exclude more |
+| **Other players** | Never, in any setting |
+| **Teammates** | Anyone may still hit the held mob. If they kill it, they get the kill and you are let go. If two people grab at once, the first request the server reads wins |
+| **Pets, villagers, named or leashed mobs, riders** | Never |
+| **Big mobs** | Not above 2 blocks wide or 3.5 tall. A ravager is under that and allowed; an iron golem is not a hostile mob |
+| **You are hit** | You are **not** invulnerable. A hit above 15% of your health breaks the hold: the mob is freed with the health it had, and you get no reward |
+| **You die, log out, teleport or change world** | The hold ends at once and the mob is freed. The hold is never saved |
+| **Lag** | The server's clock decides. A client that hears late starts the animation part of the way in, and never makes it longer. If the packet is lost, the mob still dies on time |
+| **No animation mod** | The kill, the light and the sound still happen. Only the body movement is missing |
+| **Standing on a ship** | Not known yet. A moving ship has its own coordinates, so the first version holds the mob where it stands and does not pull it in. To be tested |
+
+### Candidates from the other two sessions
+
+None of these is picked yet, by you or by this document.
+
+- **The Returned** (mobs, the Nether) gets up again until you finish its bones. A finisher would be a natural way to keep it down.
+- **The Kite** (mobs, Planet 5) grabs *you*. While something holds you, you cannot grab.
+- **The Stilt** is six blocks tall, so it is too big to grab.
+- **Wild idea 46:** endermen gather to watch, and hold up dirt when a finisher is broken. It is a cheap joke that would only need the End.
+
+## 6. What it costs in balance
+
+`python tools/time-to-kill.py --ultimates`, in the full kit. **The strongest way to use an ultimate is to arrive with it full and keep it for the killing blow**, so these are the worst cases: how much sooner the boss dies.
+
+| What the ultimate deals | Warden | Standard boss | Wither | Verdict |
+|---|---|---|---|---|
+| **8% of the boss's health** (my pick) | 0 to 12%, mostly 6 to 8% | 0 to 9% | 0 to 13%, mostly 2 to 5% | Even everywhere |
+| 8 times your Attack Damage | 4 to 27% | 2 to 18% | 0 to 8% | A quarter off the first boss, nothing by the last |
+| 8% of the damage you have dealt | 0 to 15% | 0 to 15% | 0 to 23% | Sounds fair and is not |
+
+- **Veigo's Blade is always the one that gains most** (12%, 9%, 13%). Its bite shrinks as the boss weakens, so a finishing burst covers its weak spot. If that is too much, it is one number to lower.
+- **The gap between weapons stays where it is.** Slowest over fastest goes from 1.59 to 1.59 on the Warden, 1.59 to 1.55 at the standard boss, 2.43 to 2.41 on the Wither.
+- **A full team of four** would take about 11% of the Warden and 7% of the Wither with the halving rule. Without that rule it would be 24% and 15%.
+- **Finishers never touch a boss**, so boss times do not move. On normal mobs a finisher takes 1.2 seconds, and the swing it replaces takes 0.5 to 1.
+- **`tools/check-balance.py` passes with 0 problems.** No weapon, item or rune number changes in this design.
+
+What the simulator does not cover: Bulwark's protection, the finisher's heal, and a real fight, where people miss.
+
+## 7. The first legendary: Heartwood of Pallas
+
+**Why this one.** The gap between what it does and what it shows is the widest of the 26.
+
+- Hunt takes 2% of the target's missing health **for each stack, with no cap**. Ten stacks on a Wither at half health is a hit of about 420 before Magic Resist. It looks and sounds exactly like a normal arrow.
+- It has every kind of beat we need to prove: a stack that builds, a long draw, a projectile, an impact that must grow with the damage, and a cooldown. What works here is reused by most of the others.
+- It is a bow, so there is no sword animation in the way, and a single player can test all of it.
+
+**Runner-up:** Divine Sunderer. It is the most satisfying melee hit to fix, but it is one moment, so it would prove less.
+
+### What you would see
+
+The material is thorn: black-violet wood with magenta light in the cracks, taken from the bow's own colours.
+
+| Beat | Now | Then |
+|---|---|---|
+| **Each arrow** | 6 souls and the text "Corruption: 7" | A **thorn grows in a ring round the target**, one per stack, so you can count them. Dark veins spread over its body at 1, 4, 8 and 13 stacks. In the last 1.5 of the 5 seconds the ring wilts, so you see you are about to lose it |
+| **Drawing** | nothing | The view narrows slowly, splinters of light are pulled into the grip, the wood creaks tighter |
+| **Ready (1.75 s)** | an XP-orb ding | One heartbeat. The core of the bow lights up and stays lit while you hold |
+| **Loosing** | the normal bow sound | A deep snap, a small kick of the camera, a thin ring where the arrow left |
+| **In flight** | a plain arrow | A dark bolt with a crimson edge and a tail that fades behind it |
+| **The hit** | 6 souls | The ring closes, and **thorn branches burst out of the far side of the target**, hold for half a second and crumble to embers. The number and length of the branches follow the share of health it took |
+| **A miss** | nothing | A few dead thorns where it landed and a dull knock. The stacks stay, and now you can see that they do |
+| **Other players** | 6 souls | The ring, the veins, the bolt and the burst. Not the camera or the screen edge |
+
+The sounds would be made by our own script, like the art. **I cannot hear them**, so I can check their level and shape, but you have to say whether they are good.
+
+## 8. How it would be built
+
+- **One small packet per moment**, never per tick: which moment, who, where, which way, how strong. Every later item adds a moment, not a packet. The server still decides all of it.
+- **Tier 1** (`ascension-combat`): the drawing, particles, sounds, camera and settings, with the game's own rendering and NeoForge's events. No mixin and no third-party mod.
+- **Tier 2:** only the body animation of a finisher. player-animation-lib is MIT-licensed, and Better Combat already brings it into the pack. A small jar of its own (`ascension-compat-playeranimator`) is cleaner than hiding it in the Better Combat one, because
+  it would also work without Better Combat. The animations are our own.
+- **ADR-0007:** the client remembers entity numbers, never entities. It forgets them on leaving a world, and there is a fixed ceiling on live effects.
+- **Mobs drawn by GeckoLib** may not take the veins, since they do not use the game's own mob renderer. The thorn ring works on any mob, so the count is never lost. To be checked on an Enderman Overhaul enderman.
+- **Order:** Heartwood, then you see it. Then the marks from section 3, the other actives, and the passives. Ultimates and finishers come after you have picked.
+
+## 9. Found on the way, not fixed
+
+Read from the code. None has been checked in a game.
+
+1. **Our three bows never show their drawn pictures and never zoom.** The game registers "is being drawn" for its own bow only, and we never registered ours, so the drawn frames of Heartwood, Galeforce and Mortal Reminder are never used.
+   Heartwood's fix comes with section 7. The other two are a very small change that I left alone, because you asked for one item first.
+2. **Hunt does not pierce** (question 5).
+3. **Rocketbelt and Galeforce say "dash" and teleport.** A drawn trail would make the word true enough.
+4. **Unending Despair is drawn over 3 blocks and hits over 6.**
+5. **Riposte says "stunned"**, but the attacker is only slowed very heavily and can still hit you.
+6. **Grievous Wounds has no icon**, so a player who has it may see a missing texture.
+7. **Guardian's Wing's 5 minute rest is shown nowhere.**
+
+## 10. What was checked
+
+| | |
+|---|---|
+| Read in the code | Section 2, section 9, and the drawing hooks section 8 relies on |
+| Run | `time-to-kill.py` (two new options, `--ultimates` and `--finishers`) and `check-balance.py`: 0 problems |
+| Seen in a client | **Nothing** |
+| Built | **Nothing** in the game. Heartwood is next, on this branch |
