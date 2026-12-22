@@ -1077,13 +1077,14 @@ def write():
             # Its own loader and layers, not the parent's: NeoForge's layered loader keeps the first textures it is baked with, so models
             # that share one by inheritance all show the same picture (every state of the two bows with a glow did, until 2026-12-22).
             own = item_model('minecraft:item/generated', tex, glow)
-            m = {'parent': 'ascension_combat:item/' + n, **{k: own[k] for k in ('loader', 'textures', 'neoforge_data') if k in own}}
+            m = {'parent': 'ascension_combat:item/' + n + ('_classic' if n in BOWS_3D else ''), **{k: own[k] for k in ('loader', 'textures', 'neoforge_data') if k in own}}
             save_model(tex, m)
             pred = {'pulling': 1} if pull is None else {'pulling': 1, 'pull': pull}
             overrides.append({'predicate': pred, 'model': 'ascension_combat:item/' + tex})
-        if n == 'heartwood_of_pallas':
-            # Last, so it wins: a bow holding a ready Hunt. Its model comes from tools/generate-combat-effects.py.
-            overrides.append({'predicate': {'pulling': 1, 'ascension_combat:hunt_ready': 1}, 'model': 'ascension_combat:item/heartwood_of_pallas_ready'})
+        if n in BOWS_3D:
+            # Kept for comparison in a dev client; the item's own model, and what chooses between them, comes from tools/generate-bow-model.py.
+            save_model(n + '_classic', item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY))
+            continue
         save_model(n, item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY,
                                  overrides=overrides))
     # Veigo's sprite is drawn as 'veigos_blade' but saved as its icon's texture.
@@ -1095,6 +1096,7 @@ def write():
         img.save(os.path.join(armour_dir, '%s_layer_%d.png' % (n, layer)))
 
 
+BOWS_3D = ('heartwood_of_pallas',)
 ORDER = (['veigos_blade'] + SWORDS + list(BOWS) + FLAT)
 SLOT_PARTS = {'helmet': ['head', 'hat'], 'chest': ['body', 'arms'], 'legs': ['body', 'legs'], 'feet': ['legs']}
 SLOT = dict([(n, 'helmet') for n in FLAT[:2]] + [(n, 'chest') for n in FLAT[2:4]] +

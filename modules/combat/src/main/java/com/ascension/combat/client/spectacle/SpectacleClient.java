@@ -5,6 +5,7 @@ import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.sounds.SoundEvent;
@@ -45,6 +46,9 @@ public final class SpectacleClient {
         gameBus.addListener(SpectacleClient::onRender);
         gameBus.addListener(HeartwoodDraw::narrowView);
         gameBus.addListener(HeartwoodDraw::kickCamera);
+        if (!FMLEnvironment.production) {
+            gameBus.addListener(HeartwoodDraw::addClassicCommand);
+        }
         gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clear());
         gameBus.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) {

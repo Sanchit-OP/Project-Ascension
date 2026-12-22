@@ -13,7 +13,11 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import com.ascension.combat.client.weapon.WeaponRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.commands.Commands;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -59,7 +63,35 @@ final class HeartwoodDraw {
         }
         ItemProperties.register(CombatContent.HEARTWOOD_OF_PALLAS.get(),
                 ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "hunt_ready"),
-                (stack, level, holder, seed) -> isDrawing(holder, stack) && READY.contains(holder.getId()) ? 1.0f : 0.0f);
+                (stack, level, holder, seed) -> {
+                    boolean drawing = isDrawing(holder, stack);
+                    boolean ready = drawing && READY.contains(holder.getId());
+                    WeaponRenderer.holdBow(drawing ? smoothPull(holder) : 0.0f, ready);
+                    return ready ? 1.0f : 0.0f;
+                });
+        ItemProperties.register(CombatContent.HEARTWOOD_OF_PALLAS.get(),
+                ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "classic"), (stack, level, holder, seed) -> classic ? 1.0f : 0.0f);
+    }
+
+    /** Shows Heartwood as the 16x16 bow it was before 2026-12-22, to compare the two. Only a dev client can turn it on. */
+    private static boolean classic;
+
+    public static void showClassic(boolean on) {
+        classic = on && !FMLEnvironment.production;
+    }
+
+    /** {@code /classicbow} in a dev client: the old bow and the new one, turn about, in the same scene. */
+    static void addClassicCommand(RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("classicbow").executes(context -> {
+            showClassic(!classic);
+            return 1;
+        }));
+    }
+
+    /** The draw as the game's own bow counts its power, between ticks too, so the string moves smoothly. */
+    private static float smoothPull(LivingEntity holder) {
+        float seconds = (holder.getTicksUsingItem() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20.0f;
+        return Mth.clamp((seconds * seconds + seconds * 2.0f) / 3.0f, 0.0f, 1.0f);
     }
 
     private static List<Item> bows() {

@@ -1,5 +1,5 @@
 {
-  "parent": "ascension_combat:item/heartwood_of_pallas",
+  "parent": "ascension_combat:item/heartwood_of_pallas_classic",
   "loader": "neoforge:item_layers",
   "textures": {
     "layer0": "ascension_combat:item/heartwood_of_pallas_pulling_0",

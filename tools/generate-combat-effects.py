@@ -214,7 +214,7 @@ def main():
     core = ready_core()
     core.save(ITEM / "heartwood_of_pallas_ready_glow.png", optimize=True)
     write_json(ASSETS / "models/item/heartwood_of_pallas_ready.json", {
-        "parent": "ascension_combat:item/heartwood_of_pallas",
+        "parent": "ascension_combat:item/heartwood_of_pallas_classic",
         # Its own loader: models that inherit one share its textures (see the bows in generate-combat-art.py).
         "loader": "neoforge:item_layers",
         "textures": {"layer0": "ascension_combat:item/heartwood_of_pallas_pulling_2", "layer1": "ascension_combat:item/heartwood_of_pallas_ready_glow"},

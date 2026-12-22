@@ -21,9 +21,13 @@ import java.util.Map;
  * the same frame a JSON item model's {@code display} transforms place.
  *
  * <p>The tree is flattened once, here, at load: rendering walks a plain float array. No part moves
- * yet, so there is nothing to keep but the quads. How it is held and swung is not here: held, it
+ * in these, so there is nothing to keep but the quads. How it is held and swung is not here: held, it
  * sits in the fist like any sword (the item model's display transforms), and an animation mod
  * such as Better Combat animates the holder (ascension-compat-bettercombat).
+ *
+ * <p>A model may instead (or also) give a {@code mesh}: free quads for curved shapes, written by
+ * {@code tools/generate-bow-model.py}. Each may have a second set of corners, for the bow fully drawn, and the renderer
+ * moves between the two; some are there only while it is drawn (the arrow); and only the marked ones are drawn again for the light.
  */
 public final class WeaponModel {
     /** Per quad: four vertices of (x, y, z, u, v), then the face normal (x, y, z). */
@@ -39,12 +43,41 @@ public final class WeaponModel {
 
     private final ResourceLocation texture;
     private final ResourceLocation glowTexture;
+    private final ResourceLocation readyGlowTexture;
     private final float[] quads;
+    /** The same quads with the bow fully drawn; the same array when nothing moves. */
+    private final float[] drawnQuads;
+    private final boolean[] unlit;
+    private final boolean[] onlyDrawn;
 
-    private WeaponModel(ResourceLocation texture, ResourceLocation glowTexture, float[] quads) {
+    private WeaponModel(ResourceLocation texture, ResourceLocation glowTexture, ResourceLocation readyGlowTexture,
+                        float[] quads, float[] drawnQuads, boolean[] unlit, boolean[] onlyDrawn) {
         this.texture = texture;
         this.glowTexture = glowTexture;
+        this.readyGlowTexture = readyGlowTexture;
         this.quads = quads;
+        this.drawnQuads = drawnQuads;
+        this.unlit = unlit;
+        this.onlyDrawn = onlyDrawn;
+    }
+
+    /** The emissive layer while a charged shot is ready; the usual one if the model has no other. */
+    public ResourceLocation readyGlowTexture() {
+        return readyGlowTexture;
+    }
+
+    float[] drawnQuads() {
+        return drawnQuads;
+    }
+
+    /** Whether this quad has nothing on it that glows, so that the second pass can leave it out. */
+    boolean isUnlit(int quad) {
+        return unlit[quad];
+    }
+
+    /** Whether this quad is there only while the bow is being drawn. */
+    boolean isOnlyDrawn(int quad) {
+        return onlyDrawn[quad];
     }
 
     public ResourceLocation texture() {
@@ -68,14 +101,69 @@ public final class WeaponModel {
         float texW = size.get(0).getAsFloat();
         float texH = size.get(1).getAsFloat();
         List<float[]> out = new ArrayList<>();
-        for (JsonElement part : GsonHelper.getAsJsonArray(json, "parts")) {
+        for (JsonElement part : GsonHelper.getAsJsonArray(json, "parts", new JsonArray())) {
             addPart(part.getAsJsonObject(), new Matrix4f(), texW, texH, out);
         }
-        float[] flat = new float[out.size() * QUAD_FLOATS];
-        for (int i = 0; i < out.size(); i++) {
-            System.arraycopy(out.get(i), 0, flat, i * QUAD_FLOATS, QUAD_FLOATS);
+        ResourceLocation readyGlow = json.has("ready_glow_texture")
+                ? ResourceLocation.parse(GsonHelper.getAsString(json, "ready_glow_texture")) : glow;
+        JsonArray mesh = GsonHelper.getAsJsonArray(json, "mesh", new JsonArray());
+        int boxes = out.size();
+        boolean[] unlit = new boolean[boxes + mesh.size()];
+        boolean[] onlyDrawn = new boolean[boxes + mesh.size()];
+        List<float[]> drawn = new ArrayList<>(out);
+        for (int i = 0; i < mesh.size(); i++) {
+            JsonObject quad = mesh.get(i).getAsJsonObject();
+            float[] uv = floats(quad, "uv", 8);
+            float[] rest = meshQuad(floats(quad, "rest", 12), uv, texW, texH);
+            out.add(rest);
+            drawn.add(quad.has("drawn") ? meshQuad(floats(quad, "drawn", 12), uv, texW, texH) : rest);
+            unlit[boxes + i] = !GsonHelper.getAsBoolean(quad, "glow", false);
+            onlyDrawn[boxes + i] = GsonHelper.getAsBoolean(quad, "arrow", false);
         }
-        return new WeaponModel(texture, glow, flat);
+        float[] flat = flatten(out);
+        return new WeaponModel(texture, glow, readyGlow, flat, mesh.isEmpty() ? flat : flatten(drawn), unlit, onlyDrawn);
+    }
+
+    private static float[] flatten(List<float[]> quads) {
+        float[] flat = new float[quads.size() * QUAD_FLOATS];
+        for (int i = 0; i < quads.size(); i++) {
+            System.arraycopy(quads.get(i), 0, flat, i * QUAD_FLOATS, QUAD_FLOATS);
+        }
+        return flat;
+    }
+
+    private static float[] floats(JsonObject json, String key, int count) {
+        JsonArray array = GsonHelper.getAsJsonArray(json, key);
+        if (array.size() != count) {
+            throw new IllegalArgumentException(key + " needs " + count + " numbers, has " + array.size());
+        }
+        float[] out = new float[count];
+        for (int i = 0; i < count; i++) {
+            out[i] = array.get(i).getAsFloat();
+        }
+        return out;
+    }
+
+    private static float[] meshQuad(float[] corners, float[] uv, float texW, float texH) {
+        float[] q = new float[QUAD_FLOATS];
+        Vector3f[] p = new Vector3f[4];
+        for (int i = 0; i < 4; i++) {
+            p[i] = new Vector3f(corners[i * 3], corners[i * 3 + 1], corners[i * 3 + 2]);
+            q[i * 5] = p[i].x;
+            q[i * 5 + 1] = p[i].y;
+            q[i * 5 + 2] = p[i].z;
+            q[i * 5 + 3] = uv[i * 2] / texW;
+            q[i * 5 + 4] = uv[i * 2 + 1] / texH;
+        }
+        // across the diagonals: right for a flat quad, and still right when two corners meet in a point
+        Vector3f n = new Vector3f(p[2]).sub(p[0]).cross(new Vector3f(p[3]).sub(p[1]));
+        if (n.lengthSquared() > 1e-12f) {
+            n.normalize();
+        }
+        q[20] = n.x;
+        q[21] = n.y;
+        q[22] = n.z;
+        return q;
     }
 
     private static void addPart(JsonObject part, Matrix4f parent, float texW, float texH, List<float[]> out) {

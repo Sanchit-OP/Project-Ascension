@@ -1,78 +1,37 @@
 {
-  "parent": "neoforge:item/default",
-  "loader": "neoforge:item_layers",
-  "textures": {
-    "layer0": "ascension_combat:item/heartwood_of_pallas",
-    "layer1": "ascension_combat:item/heartwood_of_pallas_glow"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_combat:item/heartwood_of_pallas_3d"
   },
-  "neoforge_data": {
-    "layers": {
-      "1": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      }
-    }
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        -80,
-        260,
-        -40
-      ],
-      "translation": [
-        -1,
-        -2,
-        2.5
-      ]
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/heartwood_of_pallas_icon"
     },
-    "thirdperson_lefthand": {
-      "rotation": [
-        -80,
-        -280,
-        40
-      ],
-      "translation": [
-        -1,
-        -2,
-        2.5
-      ]
+    "ground": {
+      "parent": "ascension_combat:item/heartwood_of_pallas_icon"
     },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        -90,
-        25
-      ],
-      "translation": [
-        1.13,
-        3.2,
-        1.13
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        90,
-        -25
-      ],
-      "translation": [
-        1.13,
-        3.2,
-        1.13
-      ]
+    "fixed": {
+      "parent": "ascension_combat:item/heartwood_of_pallas_icon"
     }
   },
   "overrides": [
     {
       "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/heartwood_of_pallas_classic"
+    },
+    {
+      "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1
       },
       "model": "ascension_combat:item/heartwood_of_pallas_pulling_0"
     },
     {
       "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1,
         "pull": 0.65
       },
@@ -80,6 +39,7 @@
     },
     {
       "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1,
         "pull": 0.9
       },
@@ -87,6 +47,7 @@
     },
     {
       "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1,
         "ascension_combat:hunt_ready": 1
       },
