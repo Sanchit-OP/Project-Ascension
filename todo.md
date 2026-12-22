@@ -116,6 +116,13 @@ See the register or the linked doc for reasoning:
 
 ## Pack-level polish
 
+- **Two map mods, one should go** (Sanchit, 2026-12-22). The pack carries Xaero's Minimap and World Map, and FTB Chunks with a map and
+  minimap of its own, so players see two minimaps. `KNOWN_ISSUES.md` says FTB's minimap is off, but that was only ever set in the Ascension Dev
+  instance: no released zip (alpha.3, beta.1, beta.2) ships a setting for it. Two ways, his pick:
+  - **Remove FTB Chunks** (proposed) from the pack and the server pack. Lost with it: chunk claims, which protect a base, and teammates shown on the map at any
+    distance (Xaero's shows only players near you). Existing claims stop working, so tell players before the update.
+  - **Keep it for claims** and ship `config/ftbchunks-client.snbt` with `minimap.enabled: false`. Someone who already has that file keeps two minimaps until they change it.
+  Either way: `KNOWN_ISSUES.md`, the CurseForge description, `controls.md`, `teams.md` and `pack-extras.md` name FTB Chunks.
 - **First-launch defaults for players.** The dev build seeds `options.txt` via
   `seedDevGameOptions`, but that only covers our run directories. The shipped pack should
   ship the same defaults so players never see the accessibility onboarding prompt before the
