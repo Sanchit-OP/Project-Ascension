@@ -9,8 +9,8 @@ Each session below has its own brief; the main session starts them, reads what c
 |---|---|---|---|
 | Wild ideas | Done | `docs/ideas/wild-ideas.md` | Sanchit reading it |
 | Mobs | Done | `docs/progression/mobs.md` | His pick of the first mob (the Tender is proposed) and of the rest |
-| Planet 5 | Design done | `docs/lore/planet-5.md`, ADR-0036 (Proposed) | His pick of a pitch, then the other questions at its top |
-| Combat | Building Heartwood of Pallas | `docs/progression/combat-spectacle.md` on `claude/combat-spectacle-0370c0` | The proof, then his look at it in the game |
+| Planet 5 | Design agreed, nothing built | `docs/lore/planet-5.md`, ADR-0036 (Accepted) | His go for a rough test of the chase: a flat world, a river, wolves as stand-ins |
+| Combat | Heartwood finished and its shot pierces; now a sharper model of the bow as a trial | `docs/progression/combat-spectacle.md` and the code on `claude/combat-spectacle-0370c0` | His look at it in the game, then ultimates, finishers and the other 25 items |
 | Shaders | Paused to save usage | A first pack, a photo script and the causes of five faults, on `claude/own-shaders-dd12f9`, partly uncommitted | A go to continue: the end of its picture run must be redone |
 | Start screens | Paused to save usage | Nothing saved yet | A go to continue |
 | Voices | Paused to save usage | `tools/voices/finish.py` | A go to continue, then a yes to a model download |
@@ -18,6 +18,10 @@ Each session below has its own brief; the main session starts them, reads what c
 **Decided by Sanchit, 2026-12-22**
 
 - Planet 5's predators each hunt by one sense ("one breed, one sense").
+- Planet 5 is **The Hunt**, and all eight questions of its design are yes, Tacita's childhood there included. The Mirror ending is not approved by that.
+  Two story pages need a small edit to match: `what-the-warden-keeps.md` (the war with the rot has to last about twenty years) and
+  `the-ending-and-names.md` (the pup at the seal).
+- Legendary items less pixelated, "kinda hd" (his idea): tried on Heartwood of Pallas first, old and new side by side, before any other item.
 - Combat, all six picks of the design: ultimates come from the rune path and are drawn with the held weapon; 80 seconds of fighting fills one, then 5 minutes'
   rest; finishers start with sneak and right-click, never on bosses or players; a finisher gives a 5% heal and 5% charge at most every 20 seconds;
   Heartwood's Hunt pierces; Vanguard's ultimate is a giant falling weapon.
