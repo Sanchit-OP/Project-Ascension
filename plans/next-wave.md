@@ -9,7 +9,7 @@ Each session below has its own brief; the main session starts them, reads what c
 |---|---|---|---|
 | Wild ideas | Done | `docs/ideas/wild-ideas.md` | Sanchit reading it |
 | Mobs | Done | `docs/progression/mobs.md` | His pick of the first mob (the Tender is proposed) and of the rest |
-| Planet 5 | Design agreed, nothing built | `docs/lore/planet-5.md`, ADR-0036 (Accepted) | His go for a rough test of the chase: a flat world, a river, wolves as stand-ins |
+| Planet 5 | **Parked** (Sanchit, 2026-12-22): design agreed, nothing built | `docs/lore/planet-5.md`, ADR-0036 (Accepted) | His word to pick it up again. The first step would be a rough test of the chase: a flat world, a river, wolves as stand-ins |
 | Combat | Heartwood finished and its shot pierces; now a sharper model of the bow as a trial | `docs/progression/combat-spectacle.md` and the code on `claude/combat-spectacle-0370c0` | His look at it in the game, then ultimates, finishers and the other 25 items |
 | Shaders | Paused to save usage | A first pack, a photo script and the causes of five faults, on `claude/own-shaders-dd12f9`, partly uncommitted | A go to continue: the end of its picture run must be redone |
 | Start screens | Paused to save usage | Nothing saved yet | A go to continue |
