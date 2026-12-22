@@ -1,35 +1,28 @@
 # Planet 5, the predator world
 
-**Status: three pitches, one recommended, and an outline of its story (2026-12-22). Only question 3 is decided; nothing is built.** Brief 4 of
-`plans/next-wave.md`. The proposed decision is [ADR-0036](../decisions/0036-planet-5-hunts-you.md). Read with `what-the-warden-keeps.md`,
+**Status: the design and the story outline are agreed (Sanchit, 2026-12-22). Nothing is built.** Brief 4 of
+`plans/next-wave.md`. The decision is [ADR-0036](../decisions/0036-planet-5-hunts-you.md). Read with `what-the-warden-keeps.md`,
 `the-end.md`, `the-mark.md` and `the-ending-and-names.md`. The animals are in `docs/progression/mobs.md` section 1.
 
-**The recommendation in three sentences.** Our other worlds are places: they do the same thing whether you are careful or stupid. Planet 5
+**The design in three sentences.** Our other worlds are places: they do the same thing whether you are careful or stupid. Planet 5
 keeps track of you, follows your trail, and sends something after you. What it hunts is the mark on your hand, so every gate you have lit
 makes it worse.
 
-## Questions for Sanchit
+## What Sanchit decided (2026-12-22)
 
-Each one has the answer I would give. A plain "yes to all" is enough to start building.
+All eight questions this page opened with are answered. What is still open is in section 8.
 
-1. **Which pitch?** *The Hunt* (the world tracks you), *The Walking Country* (the land is giant animals and you live on their backs), or *The
-   Litter* (you raise one of the animals). Section 2 has all three. **I recommend The Hunt.**
-2. **Is it right that the animals hunt the mark?** With no gates lit, they walk up, smell your hand and leave. With four lit, they come from far
-   off. So the world is gentlest for someone who flies there first, and hardest for someone who did what the tablets said. **I recommend yes.**
-   It is the strongest idea here, and it means going further makes one world harder.
-3. **One breed, one sense: decided, yes** (Sanchit, 2026-12-22). One animal hears, one sees movement, one smells blood, one sees from above, and
-   hiding from one exposes you to another. Only The Hunt leans on it; another pitch would have to be made to fit it.
-4. **The boss was a child's pet, and it was told to stay.** The boss bar says *The Devourer*. The name on its collar is *Pip*. It has waited at a
-   door for longer than there have been villagers, because nobody came back to tell it to stop. **I recommend yes.** It is sad as well as
-   frightening, and it rests on something every player has done: told a dog to sit and never come back.
-5. **Did Tacita grow up here?** She would be the child. It explains her name (*the silent one*), why the Warden is blind, and why silence keeps you
-   alive in the Deep Dark. It is new history for her, so it needs your word. **I recommend yes.** The alternative is an unnamed child.
-6. **Can you end it without killing Pip?** You could give it the order it is waiting for. Either way you get the key. **I recommend yes, built
-   second:** the fight first, the other way after.
-7. **Do you take a pup home?** It would warn you of danger on every world. At the end it would stand between you and the seal if you go to open
-   it, because that is what it was bred to do. **I recommend yes, built last.**
-8. **The name on the gate screen.** The tablets would call this world *The Garden*. **I recommend showing that name.** You read it, land in a black
-   forest, and learn how much a kind word from the voice is worth.
+1. **The Hunt** is the design. The world tracks you. The other two pitches stay in section 2 for the record.
+2. **The animals hunt the mark.** With no gates lit they walk up, smell your hand and leave. With four lit they come from far off. The world is
+   gentlest for someone who flies there first, and hardest for someone who did what the tablets said.
+3. **One breed, one sense.** One animal hears, one sees movement, one smells blood, one sees from above, and hiding from one exposes you to another.
+4. **The boss was a child's pet, and it was told to stay.** The boss bar says *The Devourer*. The name on its collar is *Pip*.
+5. **The child was Tacita.** She grew up here. It explains her name (*the silent one*), why the Warden is blind, and why silence keeps you alive in
+   the Deep Dark.
+6. **You can end it without killing Pip,** by giving it the order it is waiting for. Either way you get the key. Built second: the fight comes first.
+7. **You can take a pup home.** It warns you of danger on every world, and at the end it stands between you and the seal if you go to open it.
+   Built last.
+8. **The gate screen calls this world *The Garden*,** the voice's name for it.
 
 ---
 
@@ -168,7 +161,7 @@ same for players who cannot hear it, with an optional icon.
 
 ## 4. The lore, in outline
 
-An outline only. If it is agreed, the prose and the tablets come after, as they did for the End.
+An outline only, agreed on 2026-12-22. The prose and the tablets come after it, as they did for the End.
 
 ### What it explains that every player already knows
 
@@ -196,8 +189,7 @@ Each of these is true in Minecraft 1.21.1, checked in its code or data.
 5. The child held up a mirror. The thing inside Pip saw itself, and for a moment it let go. The grown-ups did not understand what they had seen.
    They put out Pip's eyes. The child never spoke again, and after that they called her **Tacita**, the silent one.
 6. So nothing was given every sense again. **One breed, one sense**, so that there was only one thing to lie to. Hearing worked best. Years later
-   Tacita took the last blind pup of that line to the blue world herself, and it became the Warden. *(If question 3 is a no, this beat says only that
-   everything bred after Pip was blind.)*
+   Tacita took the last blind pup of that line to the blue world herself, and it became the Warden.
 7. When the road closed, the caged ones came back from the belt. The forge world had stopped answering, and the handlers went to find out
    why. Before they left they opened every cage, so nothing would starve. They told Pip to stay. They said they would be back.
 
@@ -355,7 +347,7 @@ Read from the code on 2026-12-22. Sizes are the Mobs session's: S small, M one n
    sounds. One evening of play answers the only question that matters: is being followed exciting, or annoying?
 2. **The land,** with Minecraft's own trees recoloured, the posts, the Kennels, the gate, the ship's way in and out.
 3. **The first two animals** (the hearing hound and the herd it hunts), then Pip.
-4. **Tablets, carvings, the house,** once the story is agreed.
+4. **Tablets, carvings, the house,** from the agreed outline.
 5. **Hide armour, the glove, the horns.** Then letting Pip go. Then the pup.
 
 If Pip is late, Cataclysm's *Ancient Remnant* can stand in while we test. It is in the pack, and today it appears nowhere because we hold its pyramid back.
@@ -373,6 +365,8 @@ If Pip is late, Cataclysm's *Ancient Remnant* can stand in while we test. It is 
 
 ## 8. Not settled here
 
+- **Whether the Mirror ending exists.** The child's drawing points at it, but `the-ending-and-names.md` still lists the endings as open. If it is dropped,
+  the drawing still shows what happened to Pip.
 - Numbers: how far, how long, how many. They come from the first test.
 - Where the boss sits on the balance ladder. Above the Dragon's 4,550 health, set with `tools/time-to-kill.py`.
 - What finishes hide armour at Planet 6, and which build path wants Pip's heart.

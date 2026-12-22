@@ -33,7 +33,7 @@ Defines the role of each planet in the progression route.
 | Moon | Vacuum: the oxygen step, two keepers, the first repaired return gate | Moon | Built |
 | Planet 3 | The real Nether, opened to the sky: wear gold against the rot, netherite (ADR-0017) | Planet 3 | Built |
 | Planet 4 | The End as an asteroid belt: no floor, the Ender Dragon, the Elytra (ADR-0028) | new | Built |
-| Planet 5 | The predator world: it hunts you; new armor material, short of its full potential | Planet 4 | Proposed design ([ADR-0036](../decisions/0036-planet-5-hunts-you.md), [`planet-5.md`](../lore/planet-5.md)) |
+| Planet 5 | The predator world: it hunts you; new armor material, short of its full potential | Planet 4 | Designed, not built ([ADR-0036](../decisions/0036-planet-5-hunts-you.md), [`planet-5.md`](../lore/planet-5.md)) |
 | Planet 6 | The forge world: an ancient megastructure whose dormant forge brings that armor to its full potential | Planet 5 | An idea |
 | Planet 7 | The war-machine world: industrial machines are the threat, firearms the prize | Planet 6 | An idea |
 | Planet 8+ | Not defined | Planet 7+ | Nothing |
@@ -57,7 +57,7 @@ Defines the role of each planet in the progression route.
   `plans/m3-vertical-slice.md` under M3.3.
 - **Planet 4 is the End** (ADR-0028, 2026-10-20), breathable, with its gate in the Dragon's exit portal.
 - **Planet 5 is the predator world.** The Sealers bred the keepers there (`docs/lore/the-end.md`). It gives an armor material that is
-  taken from what hunts you. The proposed rule is "do not be followed"; the design fields are in ADR-0036 and wait for Sanchit.
+  taken from what hunts you. Sanchit chose *The Hunt* (2026-12-22): the rule is "do not be followed". The design fields are in ADR-0036.
 - **Planet 6 is the forge world:** an ancient megastructure with a dormant forge that must be powered on. Waking it brings Planet 5's armor to its
   full potential. That is a reward for having been to both, not a lock on either (ADR-0018).
 - **Planet 7 is the war-machine world:** the industrialization and firearms step, with industrial war machines as the primary threat.
