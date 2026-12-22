@@ -77,6 +77,7 @@ public final class AscensionCombat {
         // Vanilla clamps Max Health at 1,024; the bosses need more (ADR-0027).
         com.ascension.combat.internal.mobs.HealthCeiling.register(modBus);
         CombatMobEffects.register(modBus);
+        com.ascension.combat.internal.spectacle.SpectacleContent.register(modBus);
         // Every item's stats, from data (docs/technical/item-stats.md, ADR-0019).
         StatSystem.register(modBus, NeoForge.EVENT_BUS);
         modBus.addListener(CombatNetwork::register);
@@ -103,6 +104,7 @@ public final class AscensionCombat {
             com.ascension.combat.client.stat.MechanicTooltips.register(NeoForge.EVENT_BUS);
             com.ascension.combat.client.LegendaryBeams.register(NeoForge.EVENT_BUS);
             com.ascension.combat.client.LibraryClient.register(modBus);
+            com.ascension.combat.client.spectacle.SpectacleClient.register(modBus, NeoForge.EVENT_BUS);
         }
 
         // Shared mitigation formula (docs/technical/combat-api.md section 3) -- registered before

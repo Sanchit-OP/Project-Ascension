@@ -1,0 +1,153 @@
+package com.ascension.combat.client.spectacle;
+
+import com.ascension.combat.internal.CombatClientConfig;
+import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+
+/**
+ * Turns a moment the server names into something to see and hear (docs/progression/combat-spectacle.md). Each {@link SpectaclePayload} arrives once
+ * and starts an effect that then runs on this client's own clock.
+ *
+ * <p>Nothing here holds an entity or a level: effects remember network ids and positions, every list has a ceiling, and all of it is dropped when
+ * the level goes (ADR-0007). Only the game's own render types are used, so a shader pack draws these as it draws a mob.
+ */
+public final class SpectacleClient {
+
+    static final double MAX_DISTANCE_SQR = 48.0 * 48.0;
+
+    /** This client's own count of ticks. The level's game time can jump when the server corrects it; an effect half grown must not. */
+    private static int clock;
+
+    private SpectacleClient() {
+    }
+
+    public static void register(IEventBus modBus, IEventBus gameBus) {
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(HeartwoodDraw::registerItemPictures));
+        modBus.addListener(ThornParticle::registerProviders);
+        modBus.addListener((EntityRenderersEvent.AddLayers event) -> CorruptionVeins.addToEveryMob(event));
+        gameBus.addListener((ClientTickEvent.Post event) -> tick());
+        gameBus.addListener(SpectacleClient::onRender);
+        gameBus.addListener(HeartwoodDraw::narrowView);
+        gameBus.addListener(HeartwoodDraw::kickCamera);
+        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clear());
+        gameBus.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel().isClientSide()) {
+                clear();
+            }
+        });
+    }
+
+    static float now(float partial) {
+        return clock + partial;
+    }
+
+    private static void clear() {
+        CorruptionMarks.clear();
+        ThornBursts.clear();
+        HuntBolts.clear();
+        HeartwoodDraw.clear();
+    }
+
+    public static void receive(SpectaclePayload cue) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null || mc.player == null) {
+            return;
+        }
+        float now = clock;
+        boolean mine = cue.otherId() == mc.player.getId();
+        float amount = mine ? 1.0f : CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue();
+        Entity subject = level.getEntity(cue.subjectId());
+        switch (cue.cue()) {
+            case HUNT_READY -> {
+                if (subject != null) {
+                    HeartwoodDraw.ready(level, subject);
+                }
+            }
+            case HUNT_LOOSE -> {
+                HuntBolts.loose(cue.subjectId(), cue.position(), cue.direction(), now);
+                play(level, cue.position(), SpectacleContent.HEARTWOOD_LOOSE.get(), 1.0f, 1.0f);
+                if (mine) {
+                    HeartwoodDraw.kick(now);
+                }
+            }
+            case HUNT_MISS -> {
+                HuntBolts.land(cue.subjectId());
+                ThornBursts.miss(level, cue.position(), cue.direction(), amount, now);
+                play(level, cue.position(), SpectacleContent.HEARTWOOD_MISS.get(), 1.0f, 1.0f);
+            }
+            case CORRUPTION -> {
+                CorruptionMarks.set(cue, now);
+                if (cue.otherId() >= 0) {
+                    // Each thorn a little higher than the last, so the ear can count too.
+                    play(level, cue.position(), SpectacleContent.HEARTWOOD_THORN.get(), 0.6f, 0.8f + 0.04f * Math.min(cue.count(), 13));
+                }
+            }
+            case HUNT_HIT -> {
+                CorruptionMarks.close(cue.subjectId(), now);
+                if (subject != null) {
+                    ThornBursts.hit(level, subject, cue.direction(), cue.strength(), amount, now);
+                }
+                play(level, cue.position(), SpectacleContent.HEARTWOOD_BURST.get(), 0.8f + 0.6f * cue.strength(), 1.1f - 0.3f * cue.strength());
+            }
+        }
+    }
+
+    static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+        level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch, false);
+    }
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || mc.isPaused()) {
+            return;
+        }
+        clock++;
+        HeartwoodDraw.tick(mc.level, mc.player);
+        CorruptionMarks.tick(mc.level, clock);
+        HuntBolts.tick(mc.level, clock);
+        ThornBursts.tick(mc.level, clock);
+    }
+
+    private static void onRender(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES
+                || CorruptionMarks.isEmpty() && ThornBursts.isEmpty() && HuntBolts.isEmpty()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null) {
+            return;
+        }
+        Vec3 camera = event.getCamera().getPosition();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float now = now(Mth.clamp(partial, 0.0f, 1.0f));
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        // All the wood, then all the light in it: a buffer can only be filled one kind at a time.
+        for (boolean glow : new boolean[] {false, true}) {
+            CorruptionMarks.render(level, pose, buffers, camera, partial, now, glow);
+            ThornBursts.render(level, pose, buffers, camera, partial, now, glow);
+            HuntBolts.render(level, pose, buffers, camera, partial, glow);
+            buffers.endBatch();
+        }
+        HuntBolts.renderLight(level, pose, buffers, camera, partial, now);
+        buffers.endBatch();
+    }
+}

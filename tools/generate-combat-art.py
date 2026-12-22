@@ -1079,6 +1079,9 @@ def write():
             save_model(tex, m)
             pred = {'pulling': 1} if pull is None else {'pulling': 1, 'pull': pull}
             overrides.append({'predicate': pred, 'model': 'ascension_combat:item/' + tex})
+        if n == 'heartwood_of_pallas':
+            # Last, so it wins: a bow holding a ready Hunt. Its model comes from tools/generate-combat-effects.py.
+            overrides.append({'predicate': {'pulling': 1, 'ascension_combat:hunt_ready': 1}, 'model': 'ascension_combat:item/heartwood_of_pallas_ready'})
         save_model(n, item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY,
                                  overrides=overrides))
     # Veigo's sprite is drawn as 'veigos_blade' but saved as its icon's texture.

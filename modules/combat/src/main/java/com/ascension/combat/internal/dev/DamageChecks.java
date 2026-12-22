@@ -121,6 +121,8 @@ public final class DamageChecks {
             guarded(() -> checkRunes(server.overworld()));
         } else if (settle == 380) {
             guarded(() -> checkItemAudit(server.overworld()));
+        } else if (settle == 385) {
+            guarded(() -> checkHeartwood(server.overworld()));
         } else if (settle == 390) {
             guarded(DamageChecks::checkAbilityKeys);
             finished = true;
@@ -1087,6 +1089,97 @@ public final class DamageChecks {
             }
             expect("cataclysm:" + id + " is in the magic-attack list", BuiltInRegistries.ENTITY_TYPE.get(entityId).is(DamageKinds.MAGIC_ATTACK), true);
         }
+    }
+
+    /**
+     * What Heartwood of Pallas tells the clients (docs/progression/combat-spectacle.md section 7), and that its damage is still what the item
+     * says: ordinary arrows add one stack each, a held draw makes the next arrow a Hunt, the Hunt spends the stacks for 2% of the missing
+     * health each, and one that lands in the world says so and spends nothing.
+     */
+    private static void checkHeartwood(ServerLevel level) {
+        log("--- Heartwood of Pallas, as the clients are told it");
+        ItemStack bow = new ItemStack(CombatContent.HEARTWOOD_OF_PALLAS.get());
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 16));
+        tickStandIn();
+        Zombie target = EntityType.ZOMBIE.create(level);
+        target.setNoAi(true);
+        target.moveTo(standIn.getX() + 3.0, standIn.getY(), standIn.getZ());
+        level.addFreshEntity(target);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        target.setHealth(500.0f);
+        float magic = (float) com.ascension.combat.internal.mechanics.DefenseFormula.multiplier(target.getAttributeValue(CombatAttributes.MAGIC_RESIST));
+
+        connection.forget();
+        for (int i = 0; i < 5; i++) {
+            strike(level, target, loose(level, bow, 20));
+        }
+        // Straight to the listeners that send: a stand-in's connection may not be tracking the target, so the stacks are read from it too.
+        expectCount("five arrows leave five stacks", target.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).stacks(), 5);
+        expectCount("and none of them was a Hunt", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_LOOSE).size(), 0);
+        var stacks = cues(com.ascension.combat.internal.spectacle.SpectacleCue.CORRUPTION);
+        expectCount("each stack is told once", stacks.size(), 5);
+        if (!stacks.isEmpty()) {
+            expectCount("and the last says five", stacks.get(stacks.size() - 1).count(), 5);
+        }
+
+        connection.forget();
+        var hunt = loose(level, bow, 35);
+        expectCount("a draw of 35 ticks looses a Hunt, told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_LOOSE).size(), 1);
+        target.setHealth(500.0f);
+        float ordinary = strikeWithout(level, target, bow);
+        target.setHealth(500.0f);
+        float dealt = strike(level, target, hunt);
+        // The ordinary arrow just above added a sixth stack.
+        expectNear("the Hunt adds 2% of the missing health for each of six stacks, after Magic Resist", dealt - ordinary, 500.0f * 0.12f * magic);
+        expectCount("and spends them all", target.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).stacks(), 0);
+        var hits = cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT);
+        expectCount("the hit is told once", hits.size(), 1);
+        if (!hits.isEmpty()) {
+            expectCount("with the six stacks it spent", hits.get(0).count(), 6);
+            expectNear("and the share of the target's health it took", hits.get(0).strength(), 500.0f * 0.12f * magic / 1000.0f);
+        }
+
+        connection.forget();
+        loose(level, bow, 35);
+        expectCount("a second held draw inside the rest is an ordinary arrow", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_LOOSE).size(), 0);
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+        var stray = loose(level, bow, 35);
+        net.neoforged.neoforge.event.EventHooks.onProjectileImpact(stray, new net.minecraft.world.phys.BlockHitResult(
+                stray.position(), net.minecraft.core.Direction.UP, stray.blockPosition(), false));
+        expectCount("a Hunt that lands in the world is told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_MISS).size(), 1);
+
+        target.discard();
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        standIn.getInventory().clearContent();
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+    }
+
+    private static List<com.ascension.combat.internal.net.SpectaclePayload> cues(com.ascension.combat.internal.spectacle.SpectacleCue cue) {
+        return connection.sent(com.ascension.combat.internal.net.SpectaclePayload.class).stream().filter(p -> p.cue() == cue).toList();
+    }
+
+    /** Draws the bow for this many ticks through the game's own release, and hands back the arrow it made, stopped where it is. */
+    private static net.minecraft.world.entity.projectile.AbstractArrow loose(ServerLevel level, ItemStack bow, int ticks) {
+        bow.getItem().releaseUsing(bow, level, standIn, bow.getUseDuration(standIn) - ticks);
+        var arrows = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, standIn.getBoundingBox().inflate(4.0),
+                a -> a.getOwner() == standIn && a.tickCount == 0 && !a.isNoGravity());
+        var arrow = arrows.get(arrows.size() - 1);
+        arrow.setNoGravity(true);
+        return arrow;
+    }
+
+    /** Hits with that arrow, as the game does when one lands, and says what it cost the target. */
+    private static float strike(ServerLevel level, LivingEntity target, net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+        target.invulnerableTime = 0;
+        float before = target.getHealth();
+        target.hurt(level.damageSources().arrow(arrow, standIn), 6.0f);
+        arrow.discard();
+        return before - target.getHealth();
+    }
+
+    private static float strikeWithout(ServerLevel level, LivingEntity target, ItemStack bow) {
+        return strike(level, target, loose(level, bow, 20));
     }
 
     /**

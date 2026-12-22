@@ -20,6 +20,12 @@ public final class CombatClientConfig {
     /** How strongly the magic-hit screen tint shows, 0 (off) to 1. */
     public final ModConfigSpec.DoubleValue magicHitTint;
 
+    /** How far your own strikes move your own camera, 0 (never) to 1. */
+    public final ModConfigSpec.DoubleValue cameraMotion;
+
+    /** How many of another player's effect particles you see, 0 to 1. */
+    public final ModConfigSpec.DoubleValue otherPlayersEffects;
+
     private CombatClientConfig(ModConfigSpec.Builder builder) {
         builder.comment("What you see").push("display");
 
@@ -29,6 +35,18 @@ public final class CombatClientConfig {
                         "(blasts, fire, lightning, potions, the Warden's sonic boom...; see damage-kinds.md).",
                         "1 is the normal strength, which is already small. 0 turns it off.")
                 .defineInRange("magicHitTint", 1.0, 0.0, 1.0);
+
+        cameraMotion = builder
+                .comment(
+                        "How far your camera kicks and your view narrows for your own legendary items.",
+                        "It is never more than 2 degrees. 0 turns it off. Nobody else's attack ever moves your camera.")
+                .defineInRange("cameraMotion", 1.0, 0.0, 1.0);
+
+        otherPlayersEffects = builder
+                .comment(
+                        "How many particles you see from other players' legendary items, from 0 (none) to 1 (all of them).",
+                        "Marks on a target, such as Heartwood of Pallas's thorns, always show, because a teammate needs to see them.")
+                .defineInRange("otherPlayersEffects", 0.6, 0.0, 1.0);
 
         builder.pop();
     }

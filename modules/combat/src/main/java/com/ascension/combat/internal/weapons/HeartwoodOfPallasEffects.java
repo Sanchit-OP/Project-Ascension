@@ -10,22 +10,26 @@ import com.ascension.combat.internal.mechanics.MagicDamage;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
+import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -100,6 +104,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * to a private cooldown ({@link CombatAttachments#HEARTWOOD_CHARGE_COOLDOWN}) so the bow stays
  * fully usable, and paired it with {@link com.ascension.combat.client.AbilityCooldownDecorator},
  * which draws the identical swipe by hand from {@link AbilityCooldownSyncPayload} instead.
+ *
+ * <p><b>What a player sees, 2026-12-22</b> (docs/progression/combat-spectacle.md section 7). The orb
+ * ding, the six soul particles and the "Corruption: 7" text are gone: every moment is now one
+ * {@link SpectaclePayload} to whoever can see it, and {@code client.spectacle} draws the thorns.
+ * No number and no target changed with it.
  */
 public final class HeartwoodOfPallasEffects {
 
@@ -107,14 +116,14 @@ public final class HeartwoodOfPallasEffects {
     private static final float ON_HIT_MAGIC_DAMAGE = 4.5f;
 
     /** Catalog-specified: refreshed while the target's been hit in the last 5s. */
-    private static final long CORRUPTION_DECAY_TICKS = 100L;
+    public static final long CORRUPTION_DECAY_TICKS = 100L;
 
     /**
      * Placeholder, lowered from a literal 3x {@link BowItem#MAX_DRAW_DURATION} (60 ticks) after
      * Sanchit's first test pass found that draw unusably slow in a real fight, then raised again
      * (25 -&gt; 35) after the second pass found the shorter draw too easy to trigger by accident.
      */
-    private static final int CHARGE_THRESHOLD_TICKS = 35;
+    public static final int CHARGE_THRESHOLD_TICKS = 35;
 
     /** Placeholder -- how long after loosing a charged shot before another can be armed. */
     private static final int CHARGE_COOLDOWN_TICKS = 300;
@@ -134,6 +143,8 @@ public final class HeartwoodOfPallasEffects {
         bus.addListener(HeartwoodOfPallasEffects::onEntityJoinLevel);
         bus.addListener(HeartwoodOfPallasEffects::onDamagePre);
         bus.addListener(HeartwoodOfPallasEffects::onPlayerTick);
+        bus.addListener(HeartwoodOfPallasEffects::onProjectileImpact);
+        bus.addListener(HeartwoodOfPallasEffects::onStartTracking);
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -156,7 +167,8 @@ public final class HeartwoodOfPallasEffects {
             return;
         }
 
-        player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.6f);
+        new SpectaclePayload(SpectacleCue.HUNT_READY, player.getId(), player.getId(), player.getEyePosition(), player.getLookAngle(), 1.0f, 0)
+                .sendAround(player);
     }
 
     private static void onArrowLoose(ArrowLooseEvent event) {
@@ -201,7 +213,45 @@ public final class HeartwoodOfPallasEffects {
 
         if (shooter.getData(CombatAttachments.HEARTWOOD_CHARGE_PENDING).consume()) {
             arrow.getData(CombatAttachments.HEARTWOOD_CHARGED_ARROW).arm();
+            // Reaches the client a moment before the arrow itself does, since the arrow is not tracked yet: the client waits for its id.
+            new SpectaclePayload(SpectacleCue.HUNT_LOOSE, arrow.getId(), shooter.getId(), arrow.position(), direction(arrow), 1.0f, 0)
+                    .sendAround(shooter);
         }
+    }
+
+    /** A Hunt that lands in the world: the stacks stay on their target, and the dead thorns say where the shot went. */
+    private static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (event.getProjectile() instanceof AbstractArrow arrow
+                && !arrow.level().isClientSide()
+                && event.getRayTraceResult() instanceof BlockHitResult hit
+                && arrow.getData(CombatAttachments.HEARTWOOD_CHARGED_ARROW).isArmed()) {
+            new SpectaclePayload(SpectacleCue.HUNT_MISS, arrow.getId(), arrow.getOwner() == null ? -1 : arrow.getOwner().getId(),
+                    hit.getLocation(), Vec3.atLowerCornerOf(hit.getDirection().getNormal()), 0.0f, 0).sendAround(arrow);
+        }
+    }
+
+    /** Someone walks into sight of a target that is already corrupted: they see its thorns too. */
+    private static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (!(event.getEntity() instanceof ServerPlayer watcher) || !(event.getTarget() instanceof LivingEntity target)
+                || !target.hasData(CombatAttachments.HEARTWOOD_CORRUPTION)) {
+            return;
+        }
+
+        StackingChargeState corruption = target.getData(CombatAttachments.HEARTWOOD_CORRUPTION);
+        long left = corruption.expiresAtGameTime() - target.level().getGameTime();
+        if (corruption.stacks() > 0 && left > 0) {
+            PacketDistributor.sendToPlayer(watcher, corruptionCue(target, -1, corruption.stacks(), (float) left / CORRUPTION_DECAY_TICKS));
+        }
+    }
+
+    private static SpectaclePayload corruptionCue(LivingEntity target, int shooterId, int stacks, float timeLeft) {
+        return new SpectaclePayload(SpectacleCue.CORRUPTION, target.getId(), shooterId, target.position(), Vec3.ZERO, timeLeft, stacks);
+    }
+
+    /** Where an arrow is going, as a length of one; up if it is not moving. */
+    private static Vec3 direction(Entity arrow) {
+        Vec3 motion = arrow.getDeltaMovement();
+        return motion.lengthSqr() < 1.0e-6 ? new Vec3(0.0, 1.0, 0.0) : motion.normalize();
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
@@ -235,23 +285,19 @@ public final class HeartwoodOfPallasEffects {
                 && arrow.getData(CombatAttachments.HEARTWOOD_CHARGED_ARROW).isArmed();
         boolean executes = isCharged && corruption.stacks() > 0;
 
+        int shooterId = source.getEntity() == null ? -1 : source.getEntity().getId();
         if (executes) {
             int stacksConsumed = corruption.stacks();
             corruption.clear();
             float missingHealth = target.getMaxHealth() - target.getHealth();
             float executeDamage = missingHealth * (stacksConsumed / STACK_PERCENT_DIVISOR);
-            if (executeDamage > 0.0f) {
-                MagicDamage.apply(event, executeDamage);
-            }
+            float dealt = executeDamage > 0.0f ? MagicDamage.apply(event, executeDamage) : 0.0f;
+            Entity arrow = source.getDirectEntity();
+            new SpectaclePayload(SpectacleCue.HUNT_HIT, target.getId(), shooterId, arrow.position(), direction(arrow),
+                    Mth.clamp(dealt / target.getMaxHealth(), 0.0f, 1.0f), stacksConsumed).sendAround(target);
         } else {
             corruption.refresh(Integer.MAX_VALUE, now + CORRUPTION_DECAY_TICKS);
-        }
-
-        serverLevel.sendParticles(
-                ParticleTypes.SOUL, target.getX(), target.getY(1.0), target.getZ(), 6, 0.3, 0.3, 0.3, 0.01);
-        if (source.getEntity() instanceof ServerPlayer shooter) {
-            shooter.displayClientMessage(
-                    Component.literal("Corruption: " + corruption.stacks()), true);
+            corruptionCue(target, shooterId, corruption.stacks(), 1.0f).sendAround(target);
         }
     }
 }

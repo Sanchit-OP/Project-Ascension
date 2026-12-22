@@ -84,6 +84,13 @@
         "pull": 0.9
       },
       "model": "ascension_combat:item/heartwood_of_pallas_pulling_2"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "ascension_combat:hunt_ready": 1
+      },
+      "model": "ascension_combat:item/heartwood_of_pallas_ready"
     }
   ]
 }

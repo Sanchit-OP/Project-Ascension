@@ -1,0 +1,289 @@
+package com.ascension.combat.client.dev;
+
+import com.ascension.combat.client.ClientAbilityCooldowns;
+import com.ascension.combat.client.spectacle.SpectacleClient;
+import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.net.AbilityKey;
+import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.spectacle.SpectacleCue;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Pictures of Heartwood of Pallas in every stage, taken by the game itself: dormant unless {@code spectacle-shots.txt} is in the game directory.
+ * It holds the real use key and shoots real arrows at a real mob on a platform in the sky, once with shaders off and once with them on. The only
+ * things it fakes are the last line-up, which is shown its stacks without being shot, and the Hunt's rest, which it skips. Files:
+ * {@code screenshots/spectacle-<off|on>-<stage>.png}.
+ */
+public final class SpectacleShots {
+
+    private static final DevScript SCRIPT = new DevScript("spectacle-shots");
+    private static final int FLOOR = 180;
+    /** Where the shooter stands, and the target ten blocks south of them. */
+    private static final Vec3 SHOOTER = new Vec3(0.5, FLOOR + 1, 0.5);
+    private static final Vec3 TARGET = new Vec3(0.5, FLOOR + 1, 10.5);
+
+    private static boolean holding;
+    private static String mode = "off";
+
+    private SpectacleShots() {
+    }
+
+    public static void register(IEventBus gameBus) {
+        if (!DevScript.armed("spectacle-shots.txt")) {
+            return;
+        }
+        plan();
+        gameBus.addListener((ClientTickEvent.Post event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.screen == null) {
+                mc.options.keyUse.setDown(holding);
+            }
+            SCRIPT.tick(mc);
+        });
+    }
+
+    private static void plan() {
+        add(100, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.pauseOnLostFocus = false;
+            GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 900);
+            shaders(false);
+            for (String line : new String[] {"gamemode creative", "gamerule doMobSpawning false", "gamerule doDaylightCycle false",
+                    "gamerule doWeatherCycle false", "weather clear", "time set 2500", "difficulty normal",
+                    "tp @s " + SHOOTER.x + " " + (SHOOTER.y + 1) + " " + SHOOTER.z + " 0 0"}) {
+                GalleryShots.command(line);
+            }
+        });
+        add(100, () -> {
+            GalleryShots.command("fill -16 " + FLOOR + " -10 16 " + FLOOR + " 26 minecraft:grass_block");
+            GalleryShots.command("fill -16 " + (FLOOR + 1) + " -10 16 " + (FLOOR + 14) + " 26 minecraft:air");
+            GalleryShots.command("fill -7 " + (FLOOR + 1) + " 20 7 " + (FLOOR + 7) + " 20 minecraft:stone_bricks");
+            GalleryShots.command("clear @s");
+            GalleryShots.command("give @s minecraft:arrow 64");
+            GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:heartwood_of_pallas");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        add(20, SpectacleShots::freshTarget);
+        everyStage();
+
+        // The same bow at night with no shaders: is the light in the thorns enough, and too much?
+        add(20, () -> GalleryShots.command("time set 18000"));
+        add(20, SpectacleShots::freshTarget);
+        for (int i = 0; i < 5; i++) {
+            shot(22, 9);
+        }
+        add(3, () -> look(3.2, 1.5, -3.4));
+        add(2, () -> shoot("night-ring-5"));
+        add(2, SpectacleShots::ownEyes);
+        hunt("night-");
+        add(20, () -> GalleryShots.command("time set 2500"));
+
+        add(200, () -> {
+            mode = "on";
+            shaders(true);
+        });
+        add(20, SpectacleShots::freshTarget);
+        everyStage();
+        add(60, () -> {
+            shaders(false);
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    private static void everyStage() {
+        // Build-up: thirteen ordinary shots, looked at from close by at each step of the veins.
+        for (int i = 1; i <= 13; i++) {
+            shot(22, 7);
+            if (i == 1 || i == 4 || i == 8 || i == 13) {
+                int stacks = i;
+                add(2, () -> look(3.0, 1.5, -3.2));
+                add(1, () -> shoot("2-buildup-" + stacks));
+                add(1, SpectacleShots::ownEyes);
+            }
+        }
+        add(1, () -> shoot("2-buildup-13-own-eyes"));
+        add(70, () -> look(3.0, 1.5, -3.2));
+        add(8, () -> shoot("3-wilting"));
+        add(20, SpectacleShots::ownEyes);
+
+        // A Hunt on eight stacks, seen from the shooter's eyes, then the same again from the side.
+        for (int i = 0; i < 8; i++) {
+            shot(22, 9);
+        }
+        hunt("");
+        add(20, SpectacleShots::freshTarget);
+        for (int i = 0; i < 8; i++) {
+            shot(22, 9);
+        }
+        add(37, () -> holding = true);
+        add(1, () -> look(-3.2, 1.0, -7.6));
+        add(1, () -> shoot("1-ready-from-the-side"));
+        add(1, () -> look(9.0, 2.2, -4.2));
+        add(1, () -> holding = false);
+        for (int i = 1; i <= 26; i++) {
+            int tick = i;
+            boolean wanted = i <= 9 || i % 4 == 0;
+            add(0, () -> {
+                if (wanted) {
+                    shoot("4-side-" + (tick < 10 ? "0" : "") + tick);
+                }
+            });
+        }
+        add(5, SpectacleShots::ownEyes);
+
+        // A miss: at the wall behind, over the target's head.
+        add(10, () -> {
+            rest();
+            turn(0.0f, -7.0f);
+        });
+        add(38, () -> holding = true);
+        add(9, () -> holding = false);
+        add(1, () -> lookAt(new Vec3(2.6, FLOOR + 3.4, 15.8), new Vec3(0.5, FLOOR + 3.6, 20.0)));
+        add(6, () -> shoot("5-miss"));
+        add(5, () -> {
+            ownEyes();
+            turn(0.0f, 0.0f);
+        });
+
+        // Other bodies, shown thirteen stacks without being shot: a big one, one with no legs to speak of, and one GeckoLib draws.
+        add(30, () -> {
+            GalleryShots.command("kill @e[type=!player,distance=..60]");
+            summon("minecraft:ravager", -4.0, 9.0);
+            summon("minecraft:spider", 0.5, 8.0);
+            summon("minecraft:iron_golem", 4.0, 9.0);
+            summon("endermanoverhaul:savanna_enderman", 7.5, 9.0);
+        });
+        add(12, SpectacleShots::markEverything);
+        add(1, () -> lookAt(new Vec3(1.5, FLOOR + 4.0, 1.0), new Vec3(1.5, FLOOR + 1.6, 9.0)));
+        add(2, () -> shoot("6-line-up"));
+        add(2, SpectacleShots::ownEyes);
+        add(20, SpectacleShots::freshTarget);
+    }
+
+    /** One Hunt through the shooter's own eyes: the draw, ready, the kick, the hit and the crumble. */
+    private static void hunt(String prefix) {
+        add(12, () -> {
+            rest();
+            holding = true;
+        });
+        add(12, () -> shoot(prefix + "1-draw-early"));
+        add(13, () -> shoot(prefix + "1-draw-late"));
+        add(1, () -> shoot(prefix + "1-ready"));
+        add(0, () -> holding = false);
+        for (int i = 1; i <= 8; i++) {
+            int tick = i;
+            add(0, () -> shoot(prefix + "4-own-eyes-0" + tick));
+        }
+        add(12, () -> { });
+        add(5, () -> shoot(prefix + "4-own-eyes-crumble"));
+    }
+
+    private static void shot(int draw, int after) {
+        add(draw, () -> {
+            aim();
+            holding = true;
+        });
+        add(after, () -> holding = false);
+    }
+
+    private static void add(int waitAfter, Runnable action) {
+        SCRIPT.add(waitAfter, action);
+    }
+
+    private static void shoot(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, "spectacle-" + mode + "-" + name + ".png", mc.getMainRenderTarget(), message -> { });
+        SCRIPT.log(mode + " " + name + " at " + mc.getFps() + " fps");
+    }
+
+    /** A husk that stands still, half dead with a lot of health, so that a Hunt has something to take. */
+    private static void freshTarget() {
+        rest();
+        GalleryShots.command("kill @e[type=!player,distance=..60]");
+        GalleryShots.command("summon minecraft:husk " + TARGET.x + " " + TARGET.y + " " + TARGET.z
+                + " {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:900f,attributes:[{id:\"minecraft:generic.max_health\",base:2000}]}");
+        GalleryShots.command("tp @s " + SHOOTER.x + " " + SHOOTER.y + " " + SHOOTER.z + " 0 0");
+    }
+
+    private static void summon(String type, double x, double z) {
+        GalleryShots.command("summon " + type + " " + x + " " + (FLOOR + 1) + " " + z + " {NoAI:1b,PersistenceRequired:1b,Rotation:[200f,0f]}");
+    }
+
+    private static void markEverything() {
+        ClientLevel level = Minecraft.getInstance().level;
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof LivingEntity && entity.getType() != EntityType.PLAYER) {
+                SpectacleClient.receive(new SpectaclePayload(SpectacleCue.CORRUPTION, entity.getId(), -1, entity.position(), Vec3.ZERO, 1.0f, 13));
+            }
+        }
+    }
+
+    /** The Hunt is ready again, on both sides, without waiting its fifteen seconds. */
+    private static void rest() {
+        Minecraft mc = Minecraft.getInstance();
+        ClientAbilityCooldowns.update(AbilityKey.HEARTWOOD, 0L, 0);
+        var server = mc.getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().forEach(p -> p.removeData(CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN)));
+        }
+    }
+
+    private static void aim() {
+        turn(0.0f, 2.0f);
+    }
+
+    private static void turn(float yaw, float pitch) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        player.setYRot(yaw);
+        player.setXRot(pitch);
+    }
+
+    /** The camera at an offset from the target, looking at its middle; the player goes on shooting. */
+    private static void look(double x, double y, double z) {
+        lookAt(TARGET.add(x, y, z), TARGET.add(0.0, 1.0, z < -4.0 ? -4.0 + (z < -7.0 ? -5.0 : 1.5) : 0.0));
+    }
+
+    private static void lookAt(Vec3 from, Vec3 at) {
+        Minecraft mc = Minecraft.getInstance();
+        ArmorStand eye = new ArmorStand(mc.level, from.x, from.y, from.z);
+        eye.setPos(from.x, from.y - eye.getEyeHeight(), from.z);
+        Vec3 way = at.subtract(from);
+        float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)));
+        eye.setYRot(yaw);
+        eye.setXRot(pitch);
+        eye.setYHeadRot(yaw);
+        eye.setOldPosAndRot();
+        eye.yHeadRotO = yaw;
+        mc.setCameraEntity(eye);
+        mc.options.hideGui = true;
+    }
+
+    private static void ownEyes() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.setCameraEntity(mc.player);
+        mc.options.hideGui = false;
+    }
+
+    private static void shaders(boolean on) {
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object config = api.getMethod("getConfig").invoke(api.getMethod("getInstance").invoke(null));
+            Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(config, on);
+            SCRIPT.log("shaders " + (on ? "on" : "off"));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            SCRIPT.log("cannot switch shaders: " + e);
+        }
+    }
+}
