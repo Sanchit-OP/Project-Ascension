@@ -500,7 +500,7 @@ def paint_darken_blade():
     base[at] = np.where((np.abs(heat) < .25)[..., None] & ~hot[..., None], sw.ramp(DUSK, .03 + 0 * u), base[at])
     base[at] = np.where(hot[..., None], sw.ramp(CRIMSON, .30 + .75 * heat), base[at])
     base[at] = np.where((crack & ~hot)[..., None], sw.ramp(CRIMSON, .45 + 0 * u), base[at])
-    glow[at] = sw.ramp(CRIMSON, .35 + .6 * heat) * np.where(hot, .75, np.where(crack, .30, 0))[..., None]
+    glow[at] = sw.ramp(CRIMSON, .35 + .6 * heat) * np.where(hot, .45, np.where(crack, .30, 0))[..., None]
     at, u, v = sw.area(K_BARB)
     base[at] = sw.ramp(DUSK, .28 + .55 * u + .16 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .04))
     at, u, v = sw.area(K_HILT)
@@ -563,6 +563,53 @@ def paint_wraithblade():
     return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
 
 
+# ================================================================ Endless Hunger: a black sickle edged in gold, with a second hook below the hand
+E_BLADE, E_GOLD, E_WRAP, E_GEM = (0, 0, 128, 60), (0, 60, 64, 32), (64, 60, 64, 24), (64, 84, 32, 28)
+SOOT = [sw.rgb(c) for c in ("#08070b", "#131118", "#1f1c26", "#302b39", "#4a4356", "#786f88")]
+HUNGER = [sw.rgb(c) for c in ("#4a0420", "#9a0e40", "#e82a68", "#ff78a0", "#ffe0ea")]
+
+
+def endless_hunger(simple=False, thick=1.0):
+    sw.begin(sw.HANDLE, simple, thick)
+    sw.fixed([(3.0, .1), (6.4, -1.5), (11.0, -2.6), (16.2, -2.0), (20.8, .7), (24.0, 4.9), (25.0, 9.8), (24.0, 13.4)], E_BLADE, 6,
+             lambda k: (1.05 + 1.35 * math.sin(math.pi * min(k * 1.15, 1)) ** .8) * (1 - k ** 4) + .02, lambda k: .50 * (1 - k ** 3) + .02, 20)
+    sw.fixed([(-3.2, .0), (-5.6, .9), (-8.0, .5), (-9.6, -1.6), (-9.4, -4.4)], E_BLADE, 6,
+             lambda k: (.60 + .62 * math.sin(math.pi * k)) * (1 - k ** 4) + .02, lambda k: .40 * (1 - k ** 3) + .02, 10)
+    sw.fixed([(9.0, -4.4), (11.6, -5.6), (14.8, -5.7)], E_GOLD, 4, lambda k: .75 * (1 - k) ** .8 + .02, lambda k: .3 * (1 - k) + .02, 5)
+    for way in (1, -1):
+        sw.fixed([(2.6, .5 * way), (3.0, 1.9 * way), (4.6, 2.9 * way), (6.2, 2.5 * way)], E_GOLD, 5, lambda k: .62 * (1 - k) ** .7 + .02, lambda k: .55 * (1 - k) ** .7 + .02, 7)
+    shaft(1.6, 3.8, E_GOLD, lambda k: 1.0 + .2 * math.sin(math.pi * k), lambda k: .78, 3)
+    shaft(-3.0, 1.8, E_WRAP, lambda k: .60 + .10 * math.sin(math.pi * k), lambda k: .54 + .08 * math.sin(math.pi * k), 5)
+    shaft(-3.9, -2.8, E_GOLD, lambda k: .82 + .15 * math.sin(math.pi * k), lambda k: .70 + .1 * math.sin(math.pi * k), 3)
+    sw.stone((2.7, 0), 1.1, 1.05, E_GEM)
+
+
+def paint_endless_hunger():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(E_BLADE)
+    front = 1 - np.minimum(v, 1 - v) * 2              # 1 at the cutting edge, 0 along the back
+    value = .30 + .16 * front + .10 * np.cos(u * 20 + front * 5) + sw.grain(u.shape, .05)
+    base[at] = sw.ramp(SOOT, value)
+    back = front < .20
+    base[at] = np.where(back[..., None], sw.ramp(GOLD, .42 + .45 * (.20 - front) / .20), base[at])
+    base[at] = np.where((np.abs(front - .215) < .022)[..., None], sw.ramp(SOOT, 0 * u), base[at])
+    line = np.abs(front - .42 - .05 * np.sin(u * 30)) < .022      # a fine gold line, and hunger along the edge
+    base[at] = np.where(line[..., None], sw.ramp(GOLD, .62 + 0 * u), base[at])
+    bite = front - (.80 + .07 * np.sin(u * 46) + .04 * np.sin(u * 101))
+    hot = bite > 0
+    base[at] = np.where(hot[..., None], sw.ramp(HUNGER, .30 + 4.0 * bite), base[at])
+    glow[at] = sw.ramp(HUNGER, .3 + 3.4 * bite) * np.where(hot, .5, 0)[..., None]
+    at, u, v = sw.area(E_GOLD)
+    base[at] = sw.ramp(GOLD, .46 + .26 * np.cos(4 * np.pi * v) + .12 * np.sin(np.pi * u) + sw.grain(u.shape, .04))
+    at, u, v = sw.area(E_WRAP)
+    wound = (u * 8 + v) % 1
+    base[at] = sw.ramp(SOOT, .16 + .5 * np.sin(np.pi * wound) + sw.grain(u.shape, .05))
+    at, u, v = sw.area(E_GEM)
+    base[at] = sw.ramp(HUNGER, .92 - 1.3 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
+    glow[at] = base[at] * .45
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
 # ================================================================ how each is held, and what it was before
 BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9), "thirdperson_lefthand": sw.hold([-80, -280, 40], [-1, -2, 2.5], .9),
             "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
@@ -597,6 +644,7 @@ WEAPONS = {
     "divine_sunderer": (sunderer, paint_sunderer, {}, long_hold(.75), HELD("divine_sunderer"), 1.25, 1.1),
     "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "wraithblade": (wraithblade, paint_wraithblade, {}, long_hold(.85), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/wraithblade", "layer1": "ascension_combat:item/wraithblade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
+    "endless_hunger": (endless_hunger, paint_endless_hunger, {}, long_hold(.75), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/endless_hunger', 'layer1': 'ascension_combat:item/endless_hunger_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
 }
 
 
