@@ -342,29 +342,34 @@ new pictures of the items named in `SpectacleShots.COMPARED` and times forty of 
 
 | Item | Built | Seen in a client |
 |---|---|---|
-| Heartwood of Pallas | Model, drawn shape, ready light, icon, the player's arms in first person | All of it, with shaders off and on, except the last change: a smaller hand on the string |
+| Heartwood of Pallas | Model, drawn shape, ready light, icon, the player's arms in first person | All of it, with shaders off and on. The smaller hand on the string was seen on Mortal Reminder, which shares the code |
 | Galeforce | Model, drawn shape, icon, arms | The same |
-| Mortal Reminder | Model, drawn shape, icon, arms | **Not yet** |
+| Mortal Reminder | Model, drawn shape, icon, arms | All of it, with shaders off, and drawn in third person with shaders on |
 | Divine Sunderer | Model, icon | First person at rest, third person, on the ground, in the inventory, third person with shaders. Not while swinging |
-| Darken Blade | Model, icon | **Not yet** |
-| Wraithblade | Model, icon | **Not yet** |
-| Endless Hunger | Model, icon | **Not yet** |
-| Ragefang | Model, icon | **Not yet** |
+| Darken Blade | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+| Wraithblade | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+| Endless Hunger | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+| Ragefang | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
 
 **Next, in this order:** look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
 Worn armour comes last, after Sanchit has seen the rest.
 
-**Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands):
+**Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands for the first three, 5.6 to 6.0 in a later run for the others):
 
 | | Old | New |
 |---|---|---|
 | Heartwood of Pallas | 8.3 | 11.7 |
 | Galeforce | 8.2 | 10.6 |
 | Divine Sunderer | 7.6 | 11.3 |
+| Mortal Reminder | 6.6 | 8.8 |
+| Darken Blade | 8.2 | 8.5 |
+| Wraithblade | 6.6 | 7.8 |
+| Endless Hunger | 6.6 | 7.5 |
+| Ragefang | 6.5 | 9.4 |
 
-So a smooth weapon costs about 0.1 ms, and an old one about 0.03. It was 0.35 before all of a kind were drawn in one piece and those past 7 blocks got a lighter shape.
+So a smooth weapon costs 0.05 to 0.12 ms, and an old one 0.02 to 0.06. It was 0.35 before all of a kind were drawn in one piece and those past 7 blocks got a lighter shape.
 
 **Open:**
-- The hand on the string has to be seen again at its new size.
+- The Darken Blade reaches the top of the screen in first person. It may want to be held lower.
 - The purple shimmer of an enchanted item, which `CombatContent` gives every legendary, lies over them all, old and new, and hides the new colours, most of all in the slot. Whether to keep it is Sanchit's choice.
 - The smooth weapons have not been seen with a second player, in the left hand, or while Better Combat swings them.
