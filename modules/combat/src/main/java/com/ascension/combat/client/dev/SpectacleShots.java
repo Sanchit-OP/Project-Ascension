@@ -262,16 +262,84 @@ public final class SpectacleShots {
         add(5, () -> shoot(prefix + "4-own-eyes-crumble"));
     }
 
-    /** The 16x16 bow and the smooth one from the same spot, a tenth of a second apart, and then what forty of each cost to draw. */
+    /** The weapons to compare this time. */
+    private static final String[] COMPARED = {"heartwood_of_pallas", "galeforce", "divine_sunderer"};
+
+    /** Each 16x16 item and the smooth one from the same spot, a tenth of a second apart; what forty of each cost to draw; and one with shaders. */
     private static void bowPairs() {
-        firstAndThirdPerson();
-        clearGround();
-        add(10, () -> {
-            GalleryShots.command("summon minecraft:item " + TARGET.x + " " + TARGET.y + " " + TARGET.z
-                    + " {Item:{id:\"ascension_combat:heartwood_of_pallas\",count:1},PickupDelay:32767s,Age:-32768s}");
+        for (String item : COMPARED) {
+            compare(item);
+        }
+        add(20, () -> {
+            var options = Minecraft.getInstance().options;
+            options.enableVsync().set(false);
+            options.framerateLimit().set(260);
         });
-        add(20, () -> lookAt(TARGET.add(0.9, 1.1, -1.3), TARGET.add(0.0, 0.35, 0.0)));
-        both("ground");
+        crowd("nothing", null, false);
+        for (String item : COMPARED) {
+            crowd("old " + item, "ascension_combat:" + item, true);
+            crowd("new " + item, "ascension_combat:" + item, false);
+        }
+        crowd("nothing", null, false);
+        add(200, () -> {
+            mode = "on";
+            shaders(true);
+        });
+        clearGround();
+        for (String item : COMPARED) {
+            hand(item);
+            add(5, SpectacleShots::beside);
+            add(45, () -> holding = isBow(item));
+            both(item + "-third-use");
+            add(20, () -> holding = false);
+        }
+        add(60, () -> {
+            shaders(false);
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    private static boolean isBow(String item) {
+        return !item.equals("divine_sunderer");
+    }
+
+    private static void hand(String item) {
+        add(30, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + item));
+    }
+
+    private static void beside() {
+        lookAt(SHOOTER.add(-2.3, 1.7, 1.2), SHOOTER.add(0.0, 1.15, 0.2));
+    }
+
+    private static void compare(String item) {
+        hand(item);
+        add(20, SpectacleShots::freshTarget);
+        both(item + "-rest");
+        if (isBow(item)) {
+            add(8, () -> holding = true);
+            both(item + "-charging");
+            add(36, () -> { });
+            both(item + "-ready");
+            add(4, SpectacleShots::beside);
+            both(item + "-third-use");
+            add(30, () -> holding = false);
+        }
+        add(6, SpectacleShots::beside);
+        both(item + "-third-rest");
+        add(10, SpectacleShots::ownEyes);
+        clearGround();
+        add(20, () -> GalleryShots.command("summon minecraft:item " + TARGET.x + " " + TARGET.y + " " + TARGET.z
+                + " {Item:{id:\"ascension_combat:" + item + "\",count:1},PickupDelay:32767s,Age:-32768s}"));
+        add(5, () -> {
+            // it turns as it lies: look at its broad side
+            for (Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
+                if (entity instanceof net.minecraft.world.entity.item.ItemEntity lying) {
+                    float spin = lying.getSpin(5.0f);
+                    lookAt(TARGET.add(1.5 * Math.sin(spin), 1.0, 1.5 * Math.cos(spin)), TARGET.add(0.0, 0.35, 0.0));
+                }
+            }
+        });
+        both(item + "-ground");
         add(5, SpectacleShots::ownEyes);
         add(20, () -> {
             menuWanted = true;
@@ -281,34 +349,11 @@ public final class SpectacleShots {
             Minecraft mc = Minecraft.getInstance();
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         });
-        both("inventory");
+        both(item + "-inventory");
         add(10, () -> {
             Minecraft.getInstance().setScreen(null);
             menuWanted = false;
             GalleryShots.command("gamemode creative");
-        });
-
-        add(20, () -> {
-            var options = Minecraft.getInstance().options;
-            options.enableVsync().set(false);
-            options.framerateLimit().set(260);
-        });
-        for (int round = 1; round <= 2; round++) {
-            crowd("no bow", null, false);
-            crowd("old bow", "ascension_combat:heartwood_of_pallas", true);
-            crowd("new bow", "ascension_combat:heartwood_of_pallas", false);
-        }
-
-        add(200, () -> {
-            mode = "on";
-            shaders(true);
-        });
-        clearGround();
-        add(20, SpectacleShots::freshTarget);
-        firstAndThirdPerson();
-        add(60, () -> {
-            shaders(false);
-            Minecraft.getInstance().stop();
         });
     }
 
@@ -316,20 +361,6 @@ public final class SpectacleShots {
     private static void clearGround() {
         add(30, () -> GalleryShots.command("kill @e[type=!player,distance=..60]"));
         add(60, () -> GalleryShots.command("kill @e[type=item,distance=..60]"));
-    }
-
-    private static void firstAndThirdPerson() {
-        both("rest");
-        add(8, () -> holding = true);
-        both("charging");
-        add(36, () -> { });
-        both("ready");
-        add(4, () -> lookAt(SHOOTER.add(-2.3, 1.7, 1.2), SHOOTER.add(0.0, 1.15, 0.2)));
-        both("third-ready");
-        add(30, () -> holding = false);
-        add(20, SpectacleShots::freshTarget);
-        both("third-rest");
-        add(10, SpectacleShots::ownEyes);
     }
 
     /** Two pictures two ticks apart: the script reads the last frame drawn, so each switch gets a moment to show. */

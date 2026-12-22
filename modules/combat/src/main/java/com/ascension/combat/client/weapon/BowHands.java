@@ -41,7 +41,8 @@ final class BowHands {
             Vector3f string = new Vector3f(model.stringRest()).lerp(model.stringDrawn(), pull).div(16.0f);
             Vector3f hand = bow.transformPosition(string);
             hand.y -= 0.7f * (1.0f - Mth.clamp(pull / 0.12f, 0.0f, 1.0f)); // it reaches up as the draw begins
-            arm(arms, player, view, hand, new Vector3f(0.30f * side, -1.05f, 0.35f), buffers, light, -side);
+            // from the near edge of the view, so that it covers the string and not the target
+            arm(arms, player, view, hand, new Vector3f(1.25f * side, -0.75f, 0.30f), buffers, light, -side);
         }
     }
 

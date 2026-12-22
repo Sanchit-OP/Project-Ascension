@@ -11,7 +11,9 @@ import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import java.util.List;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -41,16 +43,28 @@ public final class WeaponClient {
     }
 
     /**
-     * Buffers of their own for the smooth bow, so that every bow in view goes to the graphics card in one piece. Without them each bow is two
-     * draws of its own, because its second texture ends the batch of its first. The light is registered after the bow it lies on.
+     * Buffers of their own for the smooth weapons, so that all of a kind in view go to the graphics card in one piece. Without them each is two
+     * draws of its own, because its second texture ends the batch of its first. The light is registered after the weapon it lies on.
      */
     @SubscribeEvent
     static void onRegisterRenderBuffers(RegisterRenderBuffersEvent event) {
-        String bow = "textures/entity/weapon/heartwood_of_pallas";
-        for (RenderType type : List.of(RenderType.entityCutoutNoCull(texture(bow + ".png")), RenderType.eyes(texture(bow + "_glow.png")),
-                RenderType.eyes(texture(bow + "_ready_glow.png")))) {
-            event.registerRenderBuffer(type, new ByteBufferBuilder(type.bufferSize()));
+        for (Item weapon : smooth()) {
+            String path = "textures/entity/weapon/" + BuiltInRegistries.ITEM.getKey(weapon).getPath();
+            keepBuffer(event, RenderType.entityCutoutNoCull(texture(path + ".png")));
+            keepBuffer(event, RenderType.eyes(texture(path + "_glow.png")));
+            if (weapon == CombatContent.HEARTWOOD_OF_PALLAS.get()) {
+                keepBuffer(event, RenderType.eyes(texture(path + "_ready_glow.png")));
+            }
         }
+    }
+
+    private static void keepBuffer(RegisterRenderBuffersEvent event, RenderType type) {
+        event.registerRenderBuffer(type, new ByteBufferBuilder(type.bufferSize()));
+    }
+
+    /** The weapons made by tools/generate-smooth-weapons.py. Each can still show the 16x16 item it was, in a dev client. */
+    public static List<Item> smooth() {
+        return List.of(CombatContent.HEARTWOOD_OF_PALLAS.get(), CombatContent.GALEFORCE.get(), CombatContent.DIVINE_SUNDERER.get());
     }
 
     private static ResourceLocation texture(String path) {
@@ -60,7 +74,7 @@ public final class WeaponClient {
     @SubscribeEvent
     static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(RENDERED, CombatContent.VEIGOS_BLADE.get(), CombatContent.DARKEN_BLADE.get(),
-                CombatContent.DARIUS_AXE.get(), CombatContent.SPEAR_OF_SHOJIN.get(),
-                CombatContent.HEARTWOOD_OF_PALLAS.get());
+                CombatContent.DARIUS_AXE.get(), CombatContent.SPEAR_OF_SHOJIN.get());
+        event.registerItem(RENDERED, smooth().toArray(Item[]::new));
     }
 }

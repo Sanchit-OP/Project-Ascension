@@ -1064,6 +1064,8 @@ def write():
         if n in HELD_3D:
             save_model(n + '_icon', m)
             save_model(n, held_3d_model(n))
+        elif n in SMOOTH:
+            save_model(n + '_classic', m)
         else:
             save_model(n, m)
     for n in FLAT:
@@ -1082,7 +1084,7 @@ def write():
             pred = {'pulling': 1} if pull is None else {'pulling': 1, 'pull': pull}
             overrides.append({'predicate': pred, 'model': 'ascension_combat:item/' + tex})
         if n in BOWS_3D:
-            # Kept for comparison in a dev client; the item's own model, and what chooses between them, comes from tools/generate-bow-model.py.
+            # Kept for comparison in a dev client; the item's own model, and what chooses between them, comes from tools/generate-smooth-weapons.py.
             save_model(n + '_classic', item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY))
             continue
         save_model(n, item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY,
@@ -1096,7 +1098,8 @@ def write():
         img.save(os.path.join(armour_dir, '%s_layer_%d.png' % (n, layer)))
 
 
-BOWS_3D = ('heartwood_of_pallas',)
+BOWS_3D = ('heartwood_of_pallas', 'galeforce')
+SMOOTH = ('divine_sunderer',)      # their models come from tools/generate-smooth-weapons.py; the sprite stays for the old look
 ORDER = (['veigos_blade'] + SWORDS + list(BOWS) + FLAT)
 SLOT_PARTS = {'helmet': ['head', 'hat'], 'chest': ['body', 'arms'], 'legs': ['body', 'legs'], 'feet': ['legs']}
 SLOT = dict([(n, 'helmet') for n in FLAT[:2]] + [(n, 'chest') for n in FLAT[2:4]] +

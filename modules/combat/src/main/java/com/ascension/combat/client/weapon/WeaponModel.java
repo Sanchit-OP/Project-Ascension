@@ -26,7 +26,7 @@ import java.util.Map;
  * such as Better Combat animates the holder (ascension-compat-bettercombat).
  *
  * <p>A model may instead (or also) give a {@code mesh}: free quads for curved shapes, written by
- * {@code tools/generate-bow-model.py}. Each may have a second set of corners, for the bow fully drawn, and the renderer
+ * {@code tools/generate-smooth-weapons.py}. Each may have a second set of corners, for the bow fully drawn, and the renderer
  * moves between the two; some are there only while it is drawn (the arrow); and only the marked ones are drawn again for the light.
  */
 public final class WeaponModel {
@@ -51,6 +51,7 @@ public final class WeaponModel {
     private final boolean[] onlyDrawn;
     /** The same bow with far fewer faces, for one seen from a distance, or null. */
     private WeaponModel far;
+    private boolean mesh;
     private Vector3f grip;
     private Vector3f stringRest;
     private Vector3f stringDrawn;
@@ -69,6 +70,11 @@ public final class WeaponModel {
     /** The emissive layer while a charged shot is ready; the usual one if the model has no other. */
     public ResourceLocation readyGlowTexture() {
         return readyGlowTexture;
+    }
+
+    /** Whether this is a smooth weapon, made of free quads, rather than of boxes. */
+    boolean isMesh() {
+        return mesh;
     }
 
     WeaponModel far() {
@@ -144,6 +150,7 @@ public final class WeaponModel {
         }
         float[] flat = flatten(out);
         WeaponModel model = new WeaponModel(texture, glow, readyGlow, flat, mesh.isEmpty() ? flat : flatten(drawn), unlit, onlyDrawn);
+        model.mesh = !mesh.isEmpty();
         if (json.has("far_mesh")) {
             JsonObject simple = json.deepCopy();
             simple.remove("parts");

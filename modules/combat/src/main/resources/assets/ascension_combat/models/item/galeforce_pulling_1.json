@@ -1,5 +1,5 @@
 {
-  "parent": "ascension_combat:item/galeforce",
+  "parent": "ascension_combat:item/galeforce_classic",
   "loader": "neoforge:item_layers",
   "textures": {
     "layer0": "ascension_combat:item/galeforce_pulling_1",

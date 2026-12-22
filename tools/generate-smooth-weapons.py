@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""The legendaries as smooth 3D weapons: geometry, 128x128 textures and 64x64 icons, one section for each weapon.
+
+    python tools/generate-smooth-weapons.py [names...] [--preview DIR]
+
+Everything is swept along curves and painted by formula, so it is original and repeatable. tools/smooth_weapon.py holds what they share. A bow has
+two shapes with the same quads, at rest and fully drawn, and the client moves between them (client/weapon/WeaponRenderer). The 16x16 item each one
+replaces stays in the game as <name>_classic, for comparison in a dev client. The likenesses are in docs/technical/combat-art-reference.md.
+"""
+import math
+import sys
+
+import numpy as np
+
+import smooth_weapon as sw
+
+# ================================================================ Heartwood of Pallas: Varus's living bow
+# --- where things are painted: x, y, width, height ---
+LIMB, GRIP, CORE, RIB = (0, 0, 128, 48), (0, 48, 48, 32), (48, 48, 32, 32), (80, 48, 48, 32)
+CLAW, SHAFT, HEAD, STRING = (0, 80, 64, 24), (64, 80, 64, 8), (64, 88, 64, 16), (0, 104, 128, 4)
+
+# --- the curves, (s, f): root to horn tip, then the same limb with the string drawn ---
+REST = [(3.2, .3), (5.0, 1.5), (7.6, 1.9), (10.2, .7), (12.2, -1.7), (13.6, -3.7), (15.1, -4.3), (16.4, -3.3), (17.0, -1.9)]
+DRAWN = [(3.2, .3), (4.9, 1.2), (7.3, .9), (9.6, -1.1), (11.1, -4.0), (12.0, -6.3), (13.3, -7.4), (14.8, -6.9), (15.7, -5.7)]
+NOCK_T = .66                       # where on the limb the string sits
+STRING_REST, STRING_DRAWN = -3.9, -12.6
+ARROW_S = 2.0                      # the arrow goes through the core, just over the hand
+PLATES = 9
+def limb_ring(t, u, depth, width):
+    (r, rt), (d, dt) = sw.curve(REST, t), sw.curve(DRAWN, t)
+    return u, r, sw.normal(rt), d, sw.normal(dt), depth, width
+
+
+def girth(t):
+    body = .62 + .5 * math.sin(math.pi * min(t / .5, 1) * .5 + .5) - .55 * t
+    return max(body * (1 - max(t - .6, 0) / .4) ** .8, .03)
+
+
+def plate_edges():
+    return [1 - (1 - i / PLATES) ** 1.12 for i in range(PLATES + 1)]
+
+
+def limb(mirror):
+    edges, rings = plate_edges(), []
+    for a, b in zip(edges, edges[1:]):
+        for k in (0, 1) if sw.far else (0, .5, 1):                 # each plate flares, and the next one starts under its lip
+            t = a + (b - a) * k
+            g = girth(t) * (.86 + .26 * k)
+            rings.append(limb_ring(t, t, g * .92, g))
+    if sw.far:
+        rings = rings[::2] + rings[-1:]      # one step for each plate, and no lips
+    sw.tube(rings, LIMB, 4 if sw.far else 6, mirror=mirror)
+    # hooked claws: where on the limb, how long, how far they lean toward the tip, front or back
+    for t, length, lean, side in ((.10, 3.0, .35, 1), (.27, 3.6, .75, 1), (.45, 2.6, 1.0, 1), (.36, 1.7, 1.0, -1)):
+        (r, rt), (d, dt) = sw.curve(REST, t), sw.curve(DRAWN, t)
+        out = []
+        steps = 2 if sw.far else 6
+        for i in range(steps + 1):
+            k = i / steps
+            along, away = length * lean * k + length * .45 * k * k, side * (girth(t) * .5 + length * .62 * math.sin(k * 1.9))
+            slope = np.array([length * lean + length * .9 * k, side * length * .62 * 1.9 * math.cos(k * 1.9)])
+            slope /= np.linalg.norm(slope)
+            thick = .44 * (1 - k) ** .75 * (length / 3) ** .5 + .015
+
+            def place(base, tan):
+                nor = sw.normal(tan)
+                direction = tan * slope[0] + nor * slope[1]
+                return base + tan * along + nor * away, sw.normal(direction)
+            (rc, rn), (dc, dn) = place(r, rt), place(d, dt)
+            out.append((k, rc, rn, dc, dn, thick * 1.15, thick * .8))
+        sw.tube(out, CLAW, 3 if sw.far else 4, mirror=mirror)
+
+
+def heartwood(simple=False, thick=1.0):
+    sw.begin(sw.BOW, simple, thick)
+    limb(False)
+    limb(True)
+    swell = lambda k: .72 + .16 * math.sin(math.pi * k)
+    sw.fixed([(-3.3, .25), (-2.2, .0), (-1.0, .0), (.5, .2)], GRIP, 8, lambda k: swell(k) * 1.05, lambda k: swell(k) * .82, 8)
+    # two ribs open round the core, one before it and one behind
+    for way in (1, -1):
+        sw.fixed([(.2, .2), (.9, .3 + 1.25 * way), (2.0, .3 + 1.75 * way), (3.0, .3 + 1.25 * way), (3.7, .5)], RIB, 6,
+              lambda k: .36 + .3 * abs(2 * k - 1) ** 2, lambda k: .5 + .3 * abs(2 * k - 1) ** 2, 10)
+    sw.stone((ARROW_S, .3), 1.3, .8, CORE)
+    sw.string(sw.curve(REST, NOCK_T)[0], sw.curve(DRAWN, NOCK_T)[0], (ARROW_S, STRING_REST), (ARROW_S, STRING_DRAWN), STRING)
+    slide = STRING_REST - STRING_DRAWN
+    sw.bolt(ARROW_S, STRING_REST, STRING_DRAWN, [(0, -.3, .16), (1, 13.6, .14)], SHAFT)
+    sw.bolt(ARROW_S, STRING_REST, STRING_DRAWN, [(0, 13.0, .14), (.25, 13.7, .5), (.6, 15.2, .27), (1, 17.2, .01)], HEAD)
+    for back, length in () if sw.far else ((13.4, 1.7), (12.2, 1.3), (11.0, 1.0)):   # barbs, swept back
+        for a in range(4):
+            q = math.pi / 2 * a
+            d = np.array([math.cos(q), 0, math.sin(q)])
+            side = np.array([-math.sin(q), 0, math.cos(q)]) * .1
+            base = np.array([ARROW_S, STRING_DRAWN + back, 0])
+            tip = base + d * length * .6 + [0, -length, 0]
+            low = base + [0, -.6, 0]
+            for face in ([base + side, tip, tip, low + side], [base - side, tip, tip, low - side], [base + side, base - side, tip, tip]):
+                x, y, w, h = CLAW
+                sw.quad([p + [0, slide, 0] for p in face], face, [(x + 6, y + 2), (x + w - 2, y + 9), (x + w - 2, y + 9), (x + 6, y + 20)],
+                     base + [0, slide, 0] - d * 3, True)
+
+
+CHITIN = [sw.rgb(c) for c in ("#0e0714", "#1c1024", "#2c1a40", "#3d2459", "#4a2a6a", "#6a3ca6", "#8a50e0", "#b98cf6")]
+VIOLET = [sw.rgb(c) for c in ("#4a2a8a", "#7a44dc", "#a878f8", "#d0b0ff", "#f6ecff")]
+BLOOD = [sw.rgb(c) for c in ("#22060f", "#4a0a22", "#86123c", "#c42a62", "#f07aa8")]
+MAGENTA = [sw.rgb(c) for c in ("#5a1450", "#a02c84", "#e050b0", "#ff9cdc", "#ffe4f6")]
+
+
+def paint_heartwood():
+    base, glow, ready = (np.zeros((sw.SIZE, sw.SIZE, 3)) for _ in range(3))
+
+    # limbs: overlapping plates, a pale lip on each, spots of light down both flanks, one vein through them
+    at, u, v = sw.area(LIMB)
+    round_ = np.cos(2 * np.pi * v)                       # 1 at the front, -1 at the back
+    flank = np.abs(np.sin(2 * np.pi * v))
+    bent = np.clip(u - .012 * (1 - flank), 0, .9999)
+    edges = np.array(plate_edges())
+    k = np.clip(np.searchsorted(edges, bent, side="right") - 1, 0, PLATES - 1)
+    inside = (bent - edges[k]) / (edges[k + 1] - edges[k])
+    value = .10 + .34 * inside ** 1.3 + .16 * np.clip(round_, 0, 1) ** 4 + .05 * flank + sw.grain(u.shape, .035)
+    value = np.where(inside > .88, .74 + .14 * np.clip(round_, 0, 1), value)
+    value = np.where(inside < .07, .02, value)
+    value += .22 * np.clip((u - .72) / .28, 0, 1)        # the horn pales toward its point
+    base[at] = sw.ramp(CHITIN, value)
+    side = np.where(v < .5, v - .25, v - .75) * 48       # texels from the middle of a flank
+    long = (inside - .5) * (edges[k + 1] - edges[k]) * 128
+    spot = 1 - np.sqrt((long / np.maximum(4.6 - 3.2 * u, 1.2)) ** 2 + (side / np.maximum(2.7 - 1.5 * u, 1.0)) ** 2)
+    lit = spot > 0
+    base[at] = np.where(lit[..., None], sw.ramp(MAGENTA, .35 + .6 * spot), base[at])
+    vein = np.exp(-((side - 1.6 * np.sin(u * 40)) / .8) ** 2) * (inside > .07)
+    base[at] = np.where(((vein > .5) & ~lit)[..., None], sw.ramp(MAGENTA, .12 + .1 * vein), base[at])
+    glow[at] = sw.ramp(MAGENTA, .2 + .7 * spot) * np.where(lit, .55, 0)[..., None]
+    ready[at] = sw.ramp(MAGENTA, .4 + .6 * np.maximum(spot, vein * .5)) * np.where(lit, .95, np.where(vein > .35, .6 * vein, 0))[..., None]
+
+    # grip: a cord wound at a slant
+    at, u, v = sw.area(GRIP)
+    wound = (u * 9 + v * 1.0) % 1
+    base[at] = sw.ramp(CHITIN, .10 + .30 * np.sin(np.pi * wound) + sw.grain(u.shape, .04) + np.where(wound < .1, -.2, 0))
+
+    # core: facets, brightest in the middle
+    at, u, v = sw.area(CORE)
+    facet = np.abs((u * 4) % 1 - .5) * 2
+    value = .8 - 1.3 * np.abs(v - .5) + .18 * (1 - facet) - .1 * ((u * 4).astype(int) % 2)
+    base[at] = sw.ramp(VIOLET, np.where(facet > .93, value + .25, value))
+    glow[at] = base[at] * .16
+    ready[at] = np.minimum(sw.ramp(MAGENTA, value + .35) * .5 + sw.ramp(VIOLET, value + .4) * .6, 255)
+
+    # ribs: plain chitin with a lit inner line toward the core
+    at, u, v = sw.area(RIB)
+    value = .16 + .3 * np.abs(np.cos(2 * np.pi * v)) + sw.grain(u.shape, .04) + .25 * np.exp(-((v % .5 - .25) / .03) ** 2)
+    base[at] = sw.ramp(CHITIN, value)
+
+    # claws: dark at the root, violet, and a bright point
+    at, u, v = sw.area(CLAW)
+    base[at] = sw.ramp(CHITIN, .12 + .62 * u ** 1.6 + .16 * np.abs(np.cos(4 * np.pi * v)) + sw.grain(u.shape, .04))
+    ready[at] = sw.ramp(MAGENTA, u)  * (np.clip(u - .55, 0, 1) * 1.1)[..., None]
+
+    at, u, v = sw.area(SHAFT)
+    base[at] = sw.ramp(BLOOD, .2 + .3 * np.abs(np.sin(u * 60 + v * 6)) + .25 * u)
+    ready[at] = sw.ramp(BLOOD, .75 + 0 * u) * (.25 + .5 * u)[..., None]
+    at, u, v = sw.area(HEAD)
+    base[at] = sw.ramp(BLOOD, .3 + .5 * u + .2 * np.abs(np.cos(4 * np.pi * v)))
+    glow[at] = sw.ramp(BLOOD, .8 + 0 * u) * .25
+    ready[at] = sw.ramp(MAGENTA, .5 + .5 * u) * .8
+    at, u, v = sw.area(STRING)
+    base[at] = sw.ramp(VIOLET, .55 + .08 * np.sin(u * 200) + 0 * v)
+    glow[at] = sw.rgb("#8a50e0") * .35
+    ready[at] = sw.rgb("#d0a0ff") * .7
+    return [np.clip(a, 0, 255).astype(np.uint8) for a in (base, glow, ready)]
+
+
+
+
+# ================================================================ Galeforce: a silver bow with limbs like swept wings
+G_LIMB, G_FEATHER, G_RISER, G_GEM = (0, 0, 128, 40), (0, 40, 128, 24), (0, 64, 64, 24), (64, 64, 24, 24)
+G_SHAFT, G_HEAD, G_STRING = (0, 90, 64, 8), (64, 90, 64, 12), (0, 104, 128, 4)
+G_REST = [(3.4, .9), (5.6, 2.9), (8.6, 3.7), (11.6, 2.3), (13.8, -.6), (15.6, -4.0), (17.6, -7.4)]
+G_DRAWN = [(3.4, .9), (5.4, 2.6), (8.1, 2.8), (10.7, .7), (12.3, -2.7), (13.4, -6.5), (14.8, -10.2)]
+G_NOCK = .84
+G_BACK, G_FULL = -4.1, -12.8
+STEEL = [sw.rgb(c) for c in ("#3c4858", "#6a788c", "#94a2b6", "#b4c0d0", "#d6e0ea", "#f0f4fa", "#ffffff")]
+NIGHT = [sw.rgb(c) for c in ("#080c18", "#101828", "#162030", "#22344e", "#345074", "#6a90b8")]
+WIND = [sw.rgb(c) for c in ("#1a5a88", "#2c9cd0", "#62d0f4", "#a8ecff", "#e8fcff")]
+
+
+def g_limb(mirror):
+    rings = []
+    steps = 6 if sw.far else 16
+    for i in range(steps + 1):
+        t = i / steps
+        (r, rt), (d, dt) = sw.curve(G_REST, t), sw.curve(G_DRAWN, t)
+        deep = (.75 + .75 * math.sin(math.pi * min(t * 1.35, 1)) ** .8) * (1 - t ** 3) + .02
+        rings.append((t, r, sw.normal(rt), d, sw.normal(dt), deep, .5 * (1 - .75 * t)))
+    sw.tube(rings, G_LIMB, 4, mirror=mirror)
+    # three long feathers, one behind the other, swept toward the tip
+    for t, length, lean in ((.10, 5.2, .55), (.29, 5.6, .80), (.48, 4.8, .97)):
+        (r, rt), (d, dt) = sw.curve(G_REST, t), sw.curve(G_DRAWN, t)
+        away = math.sqrt(1 - lean * lean) + .12
+        out, steps = [], 2 if sw.far else 5
+        for i in range(steps + 1):
+            k = i / steps
+            along, up = length * lean * k + .5 * k * k, .4 + length * away * k - 1.1 * k * k
+            slope = np.array([length * lean + k, length * away - 2.2 * k])
+            slope /= np.linalg.norm(slope)
+
+            def place(base, tan):
+                nor = sw.normal(tan)
+                return base + tan * along + nor * up, sw.normal(tan * slope[0] + nor * slope[1])
+            (rc, rn), (dc, dn) = place(r, rt), place(d, dt)
+            wide = (.35 + .5 * math.sin(math.pi * min(k * 1.6 + .2, 1))) * (1 - k ** 2.5) + .015
+            out.append((k, rc, rn, dc, dn, wide, .17 * (1 - k) + .02))
+        sw.tube(out, G_FEATHER, 4, mirror=mirror)
+
+
+def galeforce(simple=False, thick=1.0):
+    sw.begin(sw.BOW, simple, thick)
+    g_limb(False)
+    g_limb(True)
+    # the grip, then two blades that leave a gap for the arrow
+    sw.fixed([(-3.6, .8), (-2.4, .1), (-1.0, .0), (.6, .3)], G_RISER, 8, lambda k: .78 + .1 * math.sin(math.pi * k), lambda k: .62, 7)
+    for way in (1, -1):
+        sw.fixed([(.2, .3), (1.0, .4 + 1.2 * way), (2.0, .4 + 1.5 * way), (3.0, .5 + 1.2 * way), (4.0, 1.2)], G_LIMB, 4,
+                 lambda k: .34 + .34 * abs(2 * k - 1) ** 2, lambda k: .42 + .2 * abs(2 * k - 1) ** 2, 8)
+    sw.stone((4.5, 1.9), 1.0, .72, G_GEM, 6)
+    sw.stone((-4.5, 1.9), 1.0, .72, G_GEM, 6)
+    sw.string(sw.curve(G_REST, G_NOCK)[0], sw.curve(G_DRAWN, G_NOCK)[0], (2.0, G_BACK), (2.0, G_FULL), G_STRING)
+    sw.bolt(2.0, G_BACK, G_FULL, [(0, -.3, .15), (1, 14.0, .13)], G_SHAFT)
+    sw.bolt(2.0, G_BACK, G_FULL, [(0, 13.6, .12), (.3, 14.2, .62), (1, 17.4, .01)], G_HEAD)
+    if not sw.far:
+        for turn in range(4):                       # its own four feathers
+            a = math.pi / 2 * turn + math.pi / 4
+            d = np.array([math.cos(a), 0, math.sin(a)])
+            face = [np.array([2.0, G_FULL + back, 0]) + d * out for back, out in ((.4, .1), (.0, .75), (1.5, .75), (2.6, .1))]
+            x, y, w, h = G_FEATHER
+            sw.quad([p + [0, G_BACK - G_FULL, 0] for p in face], face, [(x + 4, y + 2), (x + 4, y + 10), (x + 60, y + 10), (x + 90, y + 2)],
+                    np.array([2.0, G_BACK, 0]) - d * 3, True)
+
+
+def paint_galeforce():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+
+    def blade(region, inlay):
+        """Polished steel: bright at both edges, a bevel line, and a darker hollow that the wind runs through."""
+        at, u, v = sw.area(region)
+        rise = np.abs((v * 2) % 1 - .5) * 2                  # 0 on the middle ridge, 1 at the front and back edges
+        value = .50 + .20 * np.cos(rise * 5.2) + .10 * u + sw.grain(u.shape, .03)
+        value = np.where(rise > .80, .97 - .3 * (1 - rise), value)
+        value = np.where((rise > .72) & (rise <= .80), .22, value)
+        slant = (u * 11 + rise * .9) % 1
+        value -= np.where((slant < .05) & (rise < .72), .24, 0)
+        base[at] = sw.ramp(STEEL, value)
+        if inlay:
+            hollow = rise < .26 - .12 * u
+            base[at] = np.where(hollow[..., None], sw.ramp(NIGHT, .25 + .3 * u), base[at])
+            flow = np.exp(-((rise - .10 - .05 * np.sin(u * 26)) / .055) ** 2) * hollow
+            base[at] = np.where((flow > .4)[..., None], sw.ramp(WIND, .35 + .6 * flow), base[at])
+            glow[at] = sw.ramp(WIND, .3 + .6 * flow) * np.where(flow > .4, .6, 0)[..., None]
+        else:
+            vein = np.exp(-(rise / .10) ** 2)
+            base[at] = np.where((vein > .5)[..., None], sw.ramp(STEEL, .12 + .3 * u), base[at])
+
+    blade(G_LIMB, True)
+    blade(G_FEATHER, False)
+    at, u, v = sw.area(G_RISER)
+    bands = (u * 7 + v * .5) % 1
+    base[at] = sw.ramp(NIGHT, .25 + .32 * np.sin(np.pi * bands) + sw.grain(u.shape, .04))
+    trim = (u < .06) | (u > .94)
+    base[at] = np.where(trim[..., None], sw.ramp(STEEL, .5 + .4 * np.abs(np.cos(2 * np.pi * v))), base[at])
+    at, u, v = sw.area(G_GEM)
+    facet = np.abs((u * 4) % 1 - .5) * 2
+    base[at] = sw.ramp(WIND, .85 - 1.2 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2) + np.where(facet > .9, .2, 0))
+    glow[at] = base[at] * .35
+    at, u, v = sw.area(G_SHAFT)
+    base[at] = sw.ramp(STEEL, .35 + .35 * np.abs(np.cos(2 * np.pi * v)))
+    at, u, v = sw.area(G_HEAD)
+    base[at] = sw.ramp(WIND, .35 + .6 * u)
+    glow[at] = base[at] * .55
+    at, u, v = sw.area(G_STRING)
+    base[at] = sw.ramp(WIND, .72 + .08 * np.sin(u * 200))
+    glow[at] = sw.rgb("#2c9cd0") * .3
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
+# ================================================================ Divine Sunderer: a golden half-moon on a dark shaft
+D_HEAD, D_HAFT, D_GOLD, D_GEM, D_WRAP = (0, 0, 128, 72), (0, 72, 128, 16), (0, 88, 64, 32), (64, 88, 32, 32), (96, 88, 32, 32)
+GOLD = [sw.rgb(c) for c in ("#2a1806", "#5a380c", "#9a6a18", "#cc9226", "#e8b440", "#ffe080", "#fff8d8")]
+EMERALD = [sw.rgb(c) for c in ("#04281a", "#0c5a38", "#1c8a4c", "#2ab060", "#74eaa8", "#dcffea")]
+NAVY = [sw.rgb(c) for c in ("#0a0e20", "#141a34", "#1e2648", "#33406e", "#5868a0")]
+D_EYE = 25.0                                          # where along the shaft the head is centred
+
+
+def sunderer(simple=False, thick=1.0):
+    sw.begin(sw.HANDLE, simple, thick)
+    small = thick > 1                                 # the icon: a shorter shaft, so that the head fills the slot
+    butt = -3.0 if small else -12.0
+    line = lambda a, b, n=6: [(a + (b - a) * i / n, 0.0) for i in range(n + 1)]
+    sw.fixed(line(butt, 32.0), D_HAFT, 8, lambda k: .68, lambda k: .62, 5)
+    sw.fixed(line(-3.6, 4.4), D_WRAP, 8, lambda k: .82, lambda k: .76, 3)
+    beads = [(butt, .95), (17.6, 1.05), (31.4, 1.0)] + ([] if small else [(5.0, .9), (-4.2, .9)])
+    for at, r in beads:                               # turned gold rings
+        sw.fixed(line(at - .8, at + .8), D_GOLD, 8, lambda k: r * (.72 + .42 * math.sin(math.pi * k)), lambda k: r * (.68 + .4 * math.sin(math.pi * k)), 4)
+    sw.fixed(line(butt - 2.6, butt - .4), D_GOLD, 6, lambda k: .05 + .75 * k ** .7, lambda k: .05 + .7 * k ** .7, 3)
+    sw.fixed(line(31.8, 37.0), D_GOLD, 6, lambda k: .8 * (1 - k) ** .8 + .02 + .35 * math.sin(math.pi * min(k * 2, 1)), lambda k: .5 * (1 - k) ** .8 + .02, 6)
+
+    # the half-moon: a bevelled plate bent round the shaft's head, thick inside, sharp outside
+    rings, steps = [], 10 if sw.far else 28
+    for i in range(steps + 1):
+        k = i / steps
+        a = math.radians(-104 + 208 * k)
+        c = np.array([D_EYE + 8.7 * math.sin(a), -.6 + 8.2 * math.cos(a)])
+        n = np.array([math.sin(a), math.cos(a)])
+        full = math.sin(math.pi * k)
+        rings.append((k, c + n * 1.1 * full, n, c + n * 1.1 * full, n, .05 + 3.3 * full ** .75, .03 + .80 * full ** .5))
+    sw.tube(rings, D_HEAD, 6)
+    # what holds it: a stem at the middle and two curling arms
+    sw.fixed([(D_EYE, .3), (D_EYE, 2.5), (D_EYE, 5.4)], D_GOLD, 6, lambda k: 1.5 - .5 * math.sin(math.pi * k), lambda k: .62, 4)
+    for way in (1, -1):
+        sw.fixed([(D_EYE + 2.2 * way, .2), (D_EYE + 4.6 * way, 1.5), (D_EYE + 5.6 * way, 3.6), (D_EYE + 4.6 * way, 5.8)], D_GOLD, 6,
+                 lambda k: .62 - .2 * k, lambda k: .5 - .12 * k, 7)
+        # and on the back, two short horns beside the hammer
+        sw.fixed([(D_EYE + 1.8 * way, -.3), (D_EYE + 3.2 * way, -1.9), (D_EYE + 5.4 * way, -2.6)], D_GOLD, 5,
+                 lambda k: .6 * (1 - k) ** .7 + .02, lambda k: .5 * (1 - k) ** .7 + .02, 5)
+    sw.fixed([(D_EYE, -.3), (D_EYE, -1.8), (D_EYE, -3.0), (D_EYE, -4.4)], D_GOLD, 8, lambda k: 1.05 + .75 * k ** 2, lambda k: .8 + .6 * k ** 2, 4)
+    sw.fixed([(D_EYE, -4.38), (D_EYE, -4.6)], D_GOLD, 8, lambda k: 1.8 * (1 - k) + .01, lambda k: 1.4 * (1 - k) + .01, 1)
+    sw.fixed(line(D_EYE - 2.7, D_EYE + 2.7), D_GOLD, 8, lambda k: 1.25, lambda k: 1.0, 3)
+    sw.stone((D_EYE, .0), 1.9, 1.32, D_GEM)
+
+
+def paint_sunderer():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(D_HEAD)
+    side = np.minimum(v, 1 - v) * 2                    # 0 at the cutting edge, 1 at the inner rim
+    face = np.clip((side - 1 / 3) * 3, 0, 1)           # across the flat, from the bevel to the rim
+    value = .52 + .10 * np.cos(u * 9) + .12 * (1 - face) + sw.grain(u.shape, .03)
+    value = np.where(side < 1 / 3, .72 + .28 * (1 - side * 3) - .05 * ((u * 60).astype(int) % 2), value)   # ground bright
+    value = np.where(np.abs(side - 1 / 3) < .022, .14, value)
+    value = np.where(side > 2 / 3, .34, value)
+    base[at] = sw.ramp(GOLD, value)
+    flat = (side > .37) & (side < .655)
+    swing = np.minimum(np.abs(face - .5 - .30 * np.sin(u * 4 * np.pi)), np.abs(face - .5 + .30 * np.sin(u * 4 * np.pi)))   # two bands that cross
+    taper = np.sin(np.pi * u) ** .6
+    inlay = flat & (swing < .15 * taper)
+    rim = flat & (swing < .15 * taper + .07) & ~inlay
+    base[at] = np.where(rim[..., None], sw.ramp(GOLD, .12 + 0 * u), base[at])
+    base[at] = np.where(inlay[..., None], sw.ramp(EMERALD, .78 - swing * 3.0 + .1 * np.sin(u * 50)), base[at])
+    glow[at] = sw.ramp(EMERALD, .7 - swing * 2) * np.where(inlay, .30, 0)[..., None]
+
+    at, u, v = sw.area(D_HAFT)
+    value = .30 + .22 * np.abs(np.cos(2 * np.pi * v)) + sw.grain(u.shape, .05) + .05 * np.sin(u * 90 + 9 * np.sin(v * 6))
+    base[at] = sw.ramp(NAVY, value)
+    thread = np.abs((u * 6 + v) % 1 - .5) < .035       # a gold thread winding up the shaft
+    base[at] = np.where(thread[..., None], sw.ramp(GOLD, .55 + .2 * np.cos(2 * np.pi * v)), base[at])
+    at, u, v = sw.area(D_GOLD)
+    value = .50 + .26 * np.cos(2 * np.pi * (v * 2)) + .10 * np.sin(np.pi * u) + sw.grain(u.shape, .04)
+    base[at] = sw.ramp(GOLD, np.where((u < .05) | (u > .95), .2, value))
+    at, u, v = sw.area(D_WRAP)
+    wound = (u * 8 + v) % 1
+    base[at] = sw.ramp(NAVY, .12 + .5 * np.sin(np.pi * wound) + sw.grain(u.shape, .05) - np.where(wound < .12, .2, 0))
+    at, u, v = sw.area(D_GEM)
+    facet = np.abs((u * 4) % 1 - .5) * 2
+    base[at] = sw.ramp(EMERALD, .86 - 1.1 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2) + np.where(facet > .92, .22, 0))
+    glow[at] = base[at] * .35
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
+# ================================================================ how each is held, and what it was before
+BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9), "thirdperson_lefthand": sw.hold([-80, -280, 40], [-1, -2, 2.5], .9),
+            "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
+
+
+def long_hold(scale):
+    """The game's own way of holding a sword, and in first person the way Darius's Axe is held (tools/generate-combat-models.py), whose main hand is
+    at (3.89, 3.89) from the item's middle in this frame and ours at (-4.5, -4.5)."""
+    y, z = math.radians(-50), math.radians(67.08)
+    turn = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]) @ np.array(
+        [[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
+    move = np.array([-.29, -2.1, 3.02]) + .55 * turn @ np.array([8.39, 8.39, 0])
+    first, third = sw.hold([0, -50, 67.08], move, .55), sw.hold([0, -90, 55], [0, 4, .5], scale)
+    return {"thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": first, "firstperson_lefthand": first}
+
+
+def old_bow(ready=False):
+    """What showed the 16x16 bow; tools/generate-combat-art.py and generate-combat-effects.py write those models."""
+    out = [({}, "_classic", None), ({"pulling": 1}, "_pulling_0", None), ({"pulling": 1, "pull": .65}, "_pulling_1", None),
+           ({"pulling": 1, "pull": .9}, "_pulling_2", None)]
+    return out + ([({"pulling": 1, "ascension_combat:hunt_ready": 1}, "_ready", None)] if ready else [])
+
+
+HELD = lambda name: [({}, "_classic", {"parent": "minecraft:item/handheld", "textures": {"layer0": "ascension_combat:item/" + name}})]
+WEAPONS = {
+    "heartwood_of_pallas": (heartwood, paint_heartwood, {"grip": (-2.3, 0), "string_rest": (ARROW_S, STRING_REST), "string_drawn": (ARROW_S, STRING_DRAWN)},
+                            BOW_HOLD, old_bow(True), 1.75, 1.5),
+    "galeforce": (galeforce, paint_galeforce, {"grip": (-2.2, 0), "string_rest": (2.0, G_BACK), "string_drawn": (2.0, G_FULL)},
+                  BOW_HOLD, old_bow(), 1.6, 1.1),
+    "divine_sunderer": (sunderer, paint_sunderer, {}, long_hold(.75), HELD("divine_sunderer"), 1.25, 1.1),
+}
+
+
+def main():
+    args = sys.argv[1:]
+    preview = None
+    if "--preview" in args:
+        i = args.index("--preview")
+        preview = args[i + 1]
+        del args[i:i + 2]
+    for name in args or WEAPONS:
+        build, paint, hands, display, classic, thick, bright = WEAPONS[name]
+        sw.RNG = np.random.default_rng(40)
+        sw.write(name, build, paint, hands, display, classic, thick, bright, preview)
+
+
+main()

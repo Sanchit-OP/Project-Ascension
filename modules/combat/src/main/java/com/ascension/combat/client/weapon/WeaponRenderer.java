@@ -29,12 +29,12 @@ import org.joml.Vector3f;
  */
 public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     private static WeaponRenderer instance;
-    /** Past this many blocks a bow is drawn from its simpler mesh. */
+    /** Past this many blocks a weapon is drawn from its simpler mesh. */
     private static final float FAR = 7.0f;
     private static float bowPull;
     private static boolean bowReady;
 
-    /** Working space for one bow at a time, kept so that nothing is made each frame. Only the render thread draws. */
+    /** Working space for one weapon at a time, kept so that nothing is made each frame. Only the render thread draws. */
     private float[] placed = new float[0];
     private final Vector3f normal = new Vector3f();
 
@@ -62,11 +62,11 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         if (model == null) {
             return;
         }
-        if (model.drawnQuads() == model.quads()) {
+        if (!model.isMesh()) {
             drawModel(model, pose, buffers, light, overlay);
         } else {
             boolean isFar = model.far() != null && distanceSquared(pose.last().pose()) > FAR * FAR;
-            drawBow(isFar ? model.far() : model, stack, pose, buffers, light, overlay);
+            drawMesh(isFar ? model.far() : model, stack, pose, buffers, light, overlay);
             if (context.firstPerson()) {
                 BowHands.draw(model, pose, buffers, light, context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ? 1 : -1, bowPull);
             }
@@ -78,7 +78,7 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         return at.m30() * at.m30() + at.m31() * at.m31() + at.m32() * at.m32();
     }
 
-    private void drawBow(WeaponModel model, ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private void drawMesh(WeaponModel model, ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         place(model, pose.last(), bowPull);
         RenderType body = RenderType.entityCutoutNoCull(model.texture());
         send(model, ItemRenderer.getFoilBuffer(buffers, body, true, stack.hasFoil()), light, overlay, false);
