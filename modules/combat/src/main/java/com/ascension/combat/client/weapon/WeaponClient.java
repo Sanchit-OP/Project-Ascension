@@ -70,7 +70,11 @@ public final class WeaponClient {
 
     /** The worn items whose 64x64 icons come from tools/generate-sharp-icons.py; they too can show what they were, in a dev client. */
     public static List<Item> sharpIcons() {
-        return List.of(CombatContent.MERCURY_TREADS.get(), CombatContent.NINJA_TABI.get(), CombatContent.SWIFTY.get(), CombatContent.BERSERKERS_GREAVES.get());
+        return List.of(CombatContent.MERCURY_TREADS.get(), CombatContent.NINJA_TABI.get(), CombatContent.SWIFTY.get(), CombatContent.BERSERKERS_GREAVES.get(),
+                CombatContent.WIZARDS_AGONY.get(), CombatContent.TASTED_BLOOD.get(), CombatContent.ZONIAS_HOURGLASS.get(),
+                CombatContent.GUARDIAN_WING.get(), CombatContent.GARGOYLE_STONEPLATE.get(), CombatContent.ROCKETBELT.get(),
+                CombatContent.COLLECTORS_PANTS.get(), CombatContent.UNENDING_DESPAIR.get(), CombatContent.PROTEAN_MASK.get(),
+                CombatContent.EDGE_OF_NIGHT.get(), CombatContent.STERAKS_HARNESS.get());
     }
 
     private static ResourceLocation texture(String path) {

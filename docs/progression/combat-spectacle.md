@@ -355,10 +355,9 @@ The worn and off-hand items keep a flat icon, now 64x64, painted by `tools/gener
 
 | Icon | Built | Seen in a client |
 |---|---|---|
-| Mercury Treads, Ninja Tabi, Swifty, Berserkers Greaves | Yes | **Not yet** |
+| All fifteen | Yes | **Not yet**: only in the preview picture |
 
-**Next, in this order:** look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
-Worn armour comes last, after Sanchit has seen the rest.
+**Next, in this order:** see the fifteen icons in a client, old and new; look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new weapons. Worn armour comes last, after Sanchit has seen the rest.
 
 **Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands for the first three, 5.6 to 6.0 in a later run for the others):
 
