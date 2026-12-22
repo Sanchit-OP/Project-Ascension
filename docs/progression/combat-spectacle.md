@@ -351,7 +351,7 @@ new pictures of the items named in `SpectacleShots.COMPARED` and times forty of 
 | Endless Hunger | Model, icon | **Not yet** |
 | Ragefang | Model, icon | **Not yet** |
 
-**Next, in this order:** Ragefang; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
+**Next, in this order:** look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
 Worn armour comes last, after Sanchit has seen the rest.
 
 **Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands):

@@ -263,7 +263,7 @@ public final class SpectacleShots {
     }
 
     /** The weapons to compare this time. */
-    private static final String[] COMPARED = {"heartwood_of_pallas", "galeforce", "divine_sunderer"};
+    private static final String[] COMPARED = {"mortal_reminder", "darken_blade", "wraithblade", "endless_hunger", "ragefang"};
 
     /** Each 16x16 item and the smooth one from the same spot, a tenth of a second apart; what forty of each cost to draw; and one with shaders. */
     private static void bowPairs() {
@@ -300,7 +300,7 @@ public final class SpectacleShots {
     }
 
     private static boolean isBow(String item) {
-        return !item.equals("divine_sunderer");
+        return java.util.Set.of("heartwood_of_pallas", "galeforce", "mortal_reminder").contains(item);
     }
 
     private static void hand(String item) {
