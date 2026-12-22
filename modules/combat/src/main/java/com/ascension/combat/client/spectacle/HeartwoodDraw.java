@@ -35,7 +35,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  * then adds the draw towards a Hunt: light pulled into the grip, wood creaking tighter, the view closing a little further, and a core that lights
  * when the server says the Hunt is ready. The last part never guesses: it shows what the server decided.
  */
-final class HeartwoodDraw {
+public final class HeartwoodDraw {
 
     /** The ticks of a draw at which the wood creaks, each a little higher than the last. */
     private static final int[] CREAKS = {3, 15, 26};

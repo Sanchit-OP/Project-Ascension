@@ -1,6 +1,7 @@
 package com.ascension.combat.client.dev;
 
 import com.ascension.combat.client.ClientAbilityCooldowns;
+import com.ascension.combat.client.spectacle.HeartwoodDraw;
 import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.net.AbilityKey;
@@ -36,15 +37,20 @@ public final class SpectacleShots {
     private static boolean holding;
     private static float pitch = 2.0f;
     private static String mode = "off";
+    private static boolean menuWanted;
+    private static int frames;
+    private static long framesSince;
 
     private SpectacleShots() {
     }
 
     public static void register(IEventBus gameBus) {
         if (DevScript.armed("spectacle-shots.txt")) {
-            plan(false);
+            plan(false, false);
         } else if (DevScript.armed("spectacle-shots-brief.txt")) {
-            plan(true);
+            plan(true, false);
+        } else if (DevScript.armed("bow-pairs.txt")) {
+            plan(true, true);
         } else {
             return;
         }
@@ -52,7 +58,7 @@ public final class SpectacleShots {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && !SCRIPT.idle()) {
                 // The script plays, not whoever is at the desk: no menu over the pictures, and no mouse turning the shooter.
-                if (mc.screen != null) {
+                if (mc.screen != null && !menuWanted) {
                     SCRIPT.log("closed " + mc.screen.getClass().getSimpleName());
                     mc.setScreen(null);
                 }
@@ -62,10 +68,11 @@ public final class SpectacleShots {
             }
             SCRIPT.tick(mc);
         });
+        gameBus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) -> frames++);
     }
 
     /** Brief: only the bow in each of its states and one Hunt from each side, shaders off. */
-    private static void plan(boolean brief) {
+    private static void plan(boolean brief, boolean pairs) {
         add(100, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.pauseOnLostFocus = false;
@@ -88,6 +95,10 @@ public final class SpectacleShots {
             Minecraft.getInstance().player.getInventory().selected = 0;
         });
         add(20, SpectacleShots::freshTarget);
+        if (pairs) {
+            bowPairs();
+            return;
+        }
         if (brief) {
             add(5, () -> shoot("0-bow-at-rest"));
             hunts();
@@ -249,6 +260,92 @@ public final class SpectacleShots {
         }
         add(12, () -> { });
         add(5, () -> shoot(prefix + "4-own-eyes-crumble"));
+    }
+
+    /** The 16x16 bow and the smooth one from the same spot, a tenth of a second apart, and then what forty of each cost to draw. */
+    private static void bowPairs() {
+        firstAndThirdPerson();
+        add(10, () -> {
+            GalleryShots.command("kill @e[type=!player,distance=..60]");
+            GalleryShots.command("summon minecraft:item " + TARGET.x + " " + TARGET.y + " " + TARGET.z
+                    + " {Item:{id:\"ascension_combat:heartwood_of_pallas\",count:1},PickupDelay:32767s,Age:-32768s}");
+        });
+        add(20, () -> lookAt(TARGET.add(0.9, 1.1, -1.3), TARGET.add(0.0, 0.35, 0.0)));
+        both("ground");
+        add(5, SpectacleShots::ownEyes);
+        add(20, () -> {
+            menuWanted = true;
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        both("inventory");
+        add(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            menuWanted = false;
+        });
+
+        add(20, () -> {
+            var options = Minecraft.getInstance().options;
+            options.enableVsync().set(false);
+            options.framerateLimit().set(260);
+        });
+        for (int round = 1; round <= 2; round++) {
+            crowd("no bow", null, false);
+            crowd("old bow", "ascension_combat:heartwood_of_pallas", true);
+            crowd("new bow", "ascension_combat:heartwood_of_pallas", false);
+        }
+
+        add(200, () -> {
+            mode = "on";
+            shaders(true);
+        });
+        add(20, SpectacleShots::freshTarget);
+        firstAndThirdPerson();
+        add(60, () -> {
+            shaders(false);
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    private static void firstAndThirdPerson() {
+        both("rest");
+        add(8, () -> holding = true);
+        both("charging");
+        add(36, () -> { });
+        both("ready");
+        add(4, () -> lookAt(SHOOTER.add(-2.3, 1.7, 1.2), SHOOTER.add(0.0, 1.15, 0.2)));
+        both("third-ready");
+        add(30, () -> holding = false);
+        add(20, SpectacleShots::freshTarget);
+        both("third-rest");
+        add(10, SpectacleShots::ownEyes);
+    }
+
+    /** Two pictures two ticks apart: the script reads the last frame drawn, so each switch gets a moment to show. */
+    private static void both(String name) {
+        add(2, () -> HeartwoodDraw.showClassic(true));
+        add(0, () -> shoot("pair-" + name + "-old"));
+        add(2, () -> HeartwoodDraw.showClassic(false));
+        add(0, () -> shoot("pair-" + name + "-new"));
+    }
+
+    /** Forty husks in view, and the mean time of a frame over five seconds. */
+    private static void crowd(String name, String item, boolean classic) {
+        add(60, () -> {
+            HeartwoodDraw.showClassic(classic);
+            GalleryShots.command("kill @e[type=!player,distance=..60]");
+            for (int i = 0; i < 40; i++) {
+                GalleryShots.command("summon minecraft:husk " + (TARGET.x - 5.25 + 1.5 * (i % 8)) + " " + TARGET.y + " " + (TARGET.z - 4 + 2 * (i / 8))
+                        + " {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]" + (item == null ? "" : ",HandItems:[{id:\"" + item + "\",count:1},{}]") + "}");
+            }
+        });
+        add(100, () -> {
+            frames = 0;
+            framesSince = System.nanoTime();
+        });
+        add(0, () -> SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME forty husks, %s: %.3f ms over %d frames", name,
+                (System.nanoTime() - framesSince) / 1.0e6 / frames, frames)));
+        add(1, () -> shoot("crowd-" + name.replace(' ', '-')));
     }
 
     private static void shot(int draw, int after) {
