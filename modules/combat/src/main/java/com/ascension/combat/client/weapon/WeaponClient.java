@@ -64,7 +64,8 @@ public final class WeaponClient {
 
     /** The weapons made by tools/generate-smooth-weapons.py. Each can still show the 16x16 item it was, in a dev client. */
     public static List<Item> smooth() {
-        return List.of(CombatContent.HEARTWOOD_OF_PALLAS.get(), CombatContent.GALEFORCE.get(), CombatContent.DIVINE_SUNDERER.get());
+        return List.of(CombatContent.HEARTWOOD_OF_PALLAS.get(), CombatContent.GALEFORCE.get(), CombatContent.MORTAL_REMINDER.get(),
+                CombatContent.DIVINE_SUNDERER.get());
     }
 
     private static ResourceLocation texture(String path) {

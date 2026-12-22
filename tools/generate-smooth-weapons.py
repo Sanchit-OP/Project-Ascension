@@ -363,6 +363,86 @@ def paint_sunderer():
     return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
 
 
+# ================================================================ Mortal Reminder: a steel bow with saw teeth on a crossbow's frame
+M_LIMB, M_TOOTH, M_FRAME, M_GOLD = (0, 0, 128, 48), (0, 48, 64, 16), (64, 48, 64, 32), (0, 64, 64, 16)
+M_SHAFT, M_HEAD, M_STRING = (0, 82, 64, 8), (64, 82, 64, 16), (0, 104, 128, 4)
+M_REST = [(3.0, .4), (5.2, 1.7), (8.2, 2.0), (11.0, .7), (13.4, -1.8), (15.2, -4.3), (16.2, -5.8)]
+M_DRAWN = [(3.0, .4), (5.1, 1.4), (7.9, 1.1), (10.3, -1.0), (12.1, -4.2), (13.3, -7.2), (13.9, -8.9)]
+M_NOCK = .93
+M_BACK, M_FULL = -5.0, -12.6
+IRON = [sw.rgb(c) for c in ("#1c1e26", "#343844", "#525866", "#747c8c", "#9aa2b2", "#c4cad6", "#f0f2f8")]
+FRAME = [sw.rgb(c) for c in ("#17131f", "#2a2338", "#40364f", "#594c6c", "#786a8c", "#a296b4")]
+
+
+def m_ring(t, more=1.0):
+    (r, rt), (d, dt) = sw.curve(M_REST, t), sw.curve(M_DRAWN, t)
+    return t, r, sw.normal(rt), d, sw.normal(dt), (1.02 - .62 * t) * more, (.86 - .5 * t) * more
+
+
+def m_limb(mirror):
+    steps = 6 if sw.far else 14
+    sw.tube([m_ring(i / steps) for i in range(steps + 1)] + [(*m_ring(1)[:5], .02, .02)], M_LIMB, 4 if sw.far else 6, mirror=mirror)
+    for t in (.09, .40, .68, .93):                    # gold bands
+        rings = [(k, *m_ring(t + (k - .5) * .055, more)[1:]) for k, more in ((0, .9), (.2, 1.26), (.8, 1.26), (1, .9))]
+        sw.tube(rings, M_GOLD, 4 if sw.far else 6, mirror=mirror)
+    for i in range(7):                                # saw teeth along the front, all leaning toward the tip
+        t = .16 + .115 * i
+        if min(abs(t - b) for b in (.40, .68)) < .03:
+            t += .035
+        (r, rt), (d, dt) = sw.curve(M_REST, t), sw.curve(M_DRAWN, t)
+        size, foot = 1.75 - .11 * i, (1.02 - .62 * t) * .7
+        rings = []
+        for k in (0, 1):
+            along, up = size * .75 * k, foot + size * k
+            rings.append((k, r + rt * along + sw.normal(rt) * up, rt, d + dt * along + sw.normal(dt) * up, dt, .62 * (1 - k) + .01, .26 * (1 - k) + .01))
+        sw.tube(rings, M_TOOTH, 4, mirror=mirror)
+
+
+def mortal_reminder(simple=False, thick=1.0):
+    sw.begin(sw.BOW, simple, thick)
+    m_limb(False)
+    m_limb(True)
+    sw.fixed([(-3.4, .5), (-2.2, .0), (-.8, .0), (.6, .1)], M_FRAME, 8, lambda k: .82 + .12 * math.sin(math.pi * k), lambda k: .68, 6)
+    # the frame: a rail the bolt lies on, and an open brace over it
+    sw.fixed([(1.0, -2.6), (1.05, 0.0), (1.05, 2.6), (1.0, 5.2)], M_FRAME, 4, lambda k: .5, lambda k: .62, 6, math.pi / 4)
+    sw.fixed([(1.0, 4.7), (1.0, 5.6)], M_GOLD, 4, lambda k: .72, lambda k: .85, 2, math.pi / 4)
+    sw.fixed([(1.0, -2.9), (1.0, -2.1)], M_GOLD, 4, lambda k: .66, lambda k: .8, 2, math.pi / 4)
+    for way in (1, -1):
+        sw.fixed([(1.0, .2 + 1.6 * way), (2.2, .2 + 1.9 * way), (3.2, .3 + 1.2 * way), (3.9, .9)], M_FRAME, 6, lambda k: .46, lambda k: .6, 6)
+    sw.string(sw.curve(M_REST, M_NOCK)[0], sw.curve(M_DRAWN, M_NOCK)[0], (2.0, M_BACK), (2.0, M_FULL), M_STRING)
+    sw.bolt(2.0, M_BACK, M_FULL, [(0, -.3, .2), (1, 13.4, .18)], M_SHAFT)
+    sw.bolt(2.0, M_BACK, M_FULL, [(0, 13.0, .2), (.12, 12.7, .95), (.5, 14.8, .62), (1, 17.4, .01)], M_HEAD)
+
+
+def paint_mortal_reminder():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(M_LIMB)
+    front = np.cos(2 * np.pi * v)
+    value = .46 + .20 * front + .10 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .05)
+    side = np.abs((v * 2) % 1 - .5) * 2               # 0 in the middle of a flank
+    panel = (side < .42) & ((u * 7) % 1 > .10)
+    edge = (side < .50) & ~panel & (side > .36)
+    value = np.where(panel, .22 + .16 * ((u * 7) % 1) + .05 * front, value)
+    value = np.where(edge, .78, value)
+    base[at] = sw.ramp(IRON, value)
+    rivet = panel & (np.hypot(((u * 7) % 1 - .55) * 18, side * 12) < 1.7)
+    base[at] = np.where(rivet[..., None], sw.ramp(GOLD, .62), base[at])
+    at, u, v = sw.area(M_TOOTH)
+    base[at] = sw.ramp(IRON, .38 + .6 * u + .10 * np.cos(4 * np.pi * v))
+    at, u, v = sw.area(M_FRAME)
+    groove = np.abs((u * 6 + .5 * np.abs(v - .5)) % 1 - .5) < .07
+    base[at] = sw.ramp(FRAME, .42 + .24 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .05) - np.where(groove, .28, 0))
+    at, u, v = sw.area(M_GOLD)
+    base[at] = sw.ramp(GOLD, np.where((u < .12) | (u > .88), .18, .50 + .3 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .04)))
+    at, u, v = sw.area(M_SHAFT)
+    base[at] = sw.ramp(FRAME, .35 + .3 * np.abs(np.cos(2 * np.pi * v)))
+    at, u, v = sw.area(M_HEAD)
+    base[at] = sw.ramp(IRON, .45 + .5 * u + .15 * np.cos(4 * np.pi * v))
+    at, u, v = sw.area(M_STRING)
+    base[at] = sw.ramp(IRON, .80 + .1 * np.sin(u * 200))
+    return np.clip(base, 0, 255).astype(np.uint8), glow.astype(np.uint8), None
+
+
 # ================================================================ how each is held, and what it was before
 BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9), "thirdperson_lefthand": sw.hold([-80, -280, 40], [-1, -2, 2.5], .9),
             "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
@@ -392,6 +472,8 @@ WEAPONS = {
                             BOW_HOLD, old_bow(True), 1.75, 1.5),
     "galeforce": (galeforce, paint_galeforce, {"grip": (-2.2, 0), "string_rest": (2.0, G_BACK), "string_drawn": (2.0, G_FULL)},
                   BOW_HOLD, old_bow(), 1.6, 1.1),
+    "mortal_reminder": (mortal_reminder, paint_mortal_reminder, {"grip": (-2.2, 0), "string_rest": (2.0, M_BACK), "string_drawn": (2.0, M_FULL)},
+                        BOW_HOLD, old_bow(), 1.45, 1.35),
     "divine_sunderer": (sunderer, paint_sunderer, {}, long_hold(.75), HELD("divine_sunderer"), 1.25, 1.1),
 }
 

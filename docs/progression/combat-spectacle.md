@@ -344,9 +344,10 @@ new pictures of the items named in `SpectacleShots.COMPARED` and times forty of 
 |---|---|---|
 | Heartwood of Pallas | Model, drawn shape, ready light, icon, the player's arms in first person | All of it, with shaders off and on, except the last change: a smaller hand on the string |
 | Galeforce | Model, drawn shape, icon, arms | The same |
+| Mortal Reminder | Model, drawn shape, icon, arms | **Not yet** |
 | Divine Sunderer | Model, icon | First person at rest, third person, on the ground, in the inventory, third person with shaders. Not while swinging |
 
-**Next, in this order:** Mortal Reminder, Darken Blade, Endless Hunger, Ragefang, Wraithblade; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
+**Next, in this order:** Darken Blade, Endless Hunger, Ragefang, Wraithblade; then look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new ones; then 64x64 icons for the fifteen worn and off-hand items.
 Worn armour comes last, after Sanchit has seen the rest.
 
 **Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands):
@@ -361,5 +362,5 @@ So a smooth weapon costs about 0.1 ms, and an old one about 0.03. It was 0.35 be
 
 **Open:**
 - The hand on the string has to be seen again at its new size.
-- The purple shimmer of an enchanted item lies over every legendary, old and new, and hides the new colours, most of all in the slot. Whether to keep it is Sanchit's choice.
+- The purple shimmer of an enchanted item, which `CombatContent` gives every legendary, lies over them all, old and new, and hides the new colours, most of all in the slot. Whether to keep it is Sanchit's choice.
 - The smooth weapons have not been seen with a second player, in the left hand, or while Better Combat swings them.

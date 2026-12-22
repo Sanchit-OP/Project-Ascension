@@ -1,67 +1,37 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "ascension_combat:item/mortal_reminder"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_combat:item/mortal_reminder_3d"
   },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [
-        -80,
-        260,
-        -40
-      ],
-      "translation": [
-        -1,
-        -2,
-        2.5
-      ]
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/mortal_reminder_icon"
     },
-    "thirdperson_lefthand": {
-      "rotation": [
-        -80,
-        -280,
-        40
-      ],
-      "translation": [
-        -1,
-        -2,
-        2.5
-      ]
+    "ground": {
+      "parent": "ascension_combat:item/mortal_reminder_icon"
     },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        -90,
-        25
-      ],
-      "translation": [
-        1.13,
-        3.2,
-        1.13
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        90,
-        -25
-      ],
-      "translation": [
-        1.13,
-        3.2,
-        1.13
-      ]
+    "fixed": {
+      "parent": "ascension_combat:item/mortal_reminder_icon"
     }
   },
   "overrides": [
     {
       "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/mortal_reminder_classic"
+    },
+    {
+      "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1
       },
       "model": "ascension_combat:item/mortal_reminder_pulling_0"
     },
     {
       "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1,
         "pull": 0.65
       },
@@ -69,6 +39,7 @@
     },
     {
       "predicate": {
+        "ascension_combat:classic": 1,
         "pulling": 1,
         "pull": 0.9
       },

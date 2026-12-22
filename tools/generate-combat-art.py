@@ -1098,7 +1098,7 @@ def write():
         img.save(os.path.join(armour_dir, '%s_layer_%d.png' % (n, layer)))
 
 
-BOWS_3D = ('heartwood_of_pallas', 'galeforce')
+BOWS_3D = ('heartwood_of_pallas', 'galeforce', 'mortal_reminder')
 SMOOTH = ('divine_sunderer',)      # their models come from tools/generate-smooth-weapons.py; the sprite stays for the old look
 ORDER = (['veigos_blade'] + SWORDS + list(BOWS) + FLAT)
 SLOT_PARTS = {'helmet': ['head', 'hat'], 'chest': ['body', 'arms'], 'legs': ['body', 'legs'], 'feet': ['legs']}

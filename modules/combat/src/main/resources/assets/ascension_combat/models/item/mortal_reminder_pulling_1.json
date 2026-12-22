@@ -1,5 +1,5 @@
 {
-  "parent": "ascension_combat:item/mortal_reminder",
+  "parent": "ascension_combat:item/mortal_reminder_classic",
   "textures": {
     "layer0": "ascension_combat:item/mortal_reminder_pulling_1"
   }
