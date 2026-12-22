@@ -26,7 +26,9 @@ import net.minecraft.world.phys.Vec3;
 final class HuntBolts {
 
     private static final int MAX_BOLTS = 32;
-    private static final int TAIL_POINTS = 6;
+    private static final int TAIL_POINTS = 7;
+    /** How long the tail hangs in the air once the arrow is gone. */
+    private static final int FADE_TICKS = 9;
     /** How long to wait for an arrow whose cue came first: they arrive a moment apart, never a second. */
     private static final int WAIT_TICKS = 20;
     private static final int RING_TICKS = 6;
@@ -40,10 +42,21 @@ final class HuntBolts {
         private final float bornAt;
         private final List<Vec3> tail = new ArrayList<>(TAIL_POINTS);
         private boolean seen;
-        private boolean landed;
+        /** When the arrow stopped being a Hunt in the air, or -1. */
+        private float goneAt = -1.0f;
 
-        private Bolt(float bornAt) {
+        private Bolt(float bornAt, Vec3 from) {
             this.bornAt = bornAt;
+            this.tail.add(from);
+        }
+
+        private void end(Vec3 at, float now) {
+            if (this.goneAt < 0.0f) {
+                this.goneAt = now;
+                if (at != null) {
+                    this.tail.add(at);
+                }
+            }
         }
     }
 
@@ -67,16 +80,26 @@ final class HuntBolts {
 
     static void loose(int arrowId, Vec3 position, Vec3 direction, float now) {
         if (BOLTS.size() < MAX_BOLTS) {
-            BOLTS.put(arrowId, new Bolt(now));
+            BOLTS.put(arrowId, new Bolt(now, position));
             RINGS.add(new Ring(position.add(direction.scale(1.3)), direction, now));
         }
     }
 
     /** The arrow is in the ground: it is an ordinary arrow again, and only its tail is left to fade. */
-    static void land(int arrowId) {
+    static void land(int arrowId, Vec3 at, float now) {
         Bolt bolt = BOLTS.get(arrowId);
         if (bolt != null) {
-            bolt.landed = true;
+            bolt.end(at, now);
+        }
+    }
+
+    /** A Hunt struck somebody at this place: any bolt whose arrow is already gone gets its tail drawn all the way there. */
+    static void struck(ClientLevel level, Vec3 at, float now) {
+        for (Map.Entry<Integer, Bolt> entry : BOLTS.entrySet()) {
+            Bolt bolt = entry.getValue();
+            if (level.getEntity(entry.getKey()) == null && !bolt.tail.isEmpty() && bolt.tail.get(bolt.tail.size() - 1).distanceToSqr(at) < 36.0) {
+                bolt.end(at, now);
+            }
         }
     }
 
@@ -86,23 +109,25 @@ final class HuntBolts {
             Map.Entry<Integer, Bolt> entry = it.next();
             Bolt bolt = entry.getValue();
             Entity arrow = level.getEntity(entry.getKey());
-            if (arrow != null && !bolt.landed) {
+            if (bolt.goneAt >= 0.0f) {
+                if (now >= bolt.goneAt + FADE_TICKS) {
+                    it.remove();
+                }
+            } else if (arrow != null) {
                 bolt.seen = true;
                 bolt.tail.add(arrow.position());
                 if (bolt.tail.size() > TAIL_POINTS) {
                     bolt.tail.remove(0);
                 }
-            } else if (!bolt.tail.isEmpty()) {
-                bolt.tail.remove(0);
             } else if (bolt.seen || now >= bolt.bornAt + WAIT_TICKS) {
-                it.remove();
+                bolt.end(null, now);
             }
         }
     }
 
     static void render(ClientLevel level, PoseStack pose, MultiBufferSource buffers, Vec3 camera, float partial, boolean glow) {
         for (Map.Entry<Integer, Bolt> entry : BOLTS.entrySet()) {
-            Entity arrow = entry.getValue().landed ? null : level.getEntity(entry.getKey());
+            Entity arrow = entry.getValue().goneAt >= 0.0f ? null : level.getEntity(entry.getKey());
             if (arrow == null || arrow.distanceToSqr(camera) > SpectacleClient.MAX_DISTANCE_SQR) {
                 continue;
             }
@@ -158,17 +183,16 @@ final class HuntBolts {
         pose.translate(-camera.x, -camera.y, -camera.z);
         for (Map.Entry<Integer, Bolt> entry : BOLTS.entrySet()) {
             Bolt bolt = entry.getValue();
-            Entity arrow = bolt.landed ? null : level.getEntity(entry.getKey());
+            Entity arrow = bolt.goneAt >= 0.0f ? null : level.getEntity(entry.getKey());
+            float left = bolt.goneAt < 0.0f ? 1.0f : SpectacleMath.clamp(1.0f - (now - bolt.goneAt) / FADE_TICKS);
             List<Vec3> line = new ArrayList<>(bolt.tail);
-            if (arrow != null) {
+            if (arrow != null && line.size() > 1) {
                 // The last point is where the arrow is this tick; the head of the tail must be where it is drawn this frame.
-                if (!line.isEmpty()) {
-                    line.remove(line.size() - 1);
-                }
+                line.remove(line.size() - 1);
                 line.add(arrow.getPosition(partial));
             }
             if (line.size() >= 2) {
-                tail(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(TAIL)), line, camera);
+                tail(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(TAIL)), line, camera, left);
             }
         }
         for (Ring ring : RINGS) {
@@ -177,7 +201,7 @@ final class HuntBolts {
         pose.popPose();
     }
 
-    private static void tail(PoseStack.Pose pose, VertexConsumer consumer, List<Vec3> line, Vec3 camera) {
+    private static void tail(PoseStack.Pose pose, VertexConsumer consumer, List<Vec3> line, Vec3 camera, float left) {
         int last = line.size() - 1;
         for (int i = 0; i < last; i++) {
             Vec3 from = line.get(i);
@@ -190,17 +214,18 @@ final class HuntBolts {
             across = across.normalize();
             float f0 = i / (float) last;
             float f1 = (i + 1) / (float) last;
-            tailVertex(pose, consumer, from, across.scale(0.13 * f0), f0, 0.0f, camera);
-            tailVertex(pose, consumer, from, across.scale(-0.13 * f0), f0, 1.0f, camera);
-            tailVertex(pose, consumer, to, across.scale(-0.13 * f1), f1, 1.0f, camera);
-            tailVertex(pose, consumer, to, across.scale(0.13 * f1), f1, 0.0f, camera);
+            tailVertex(pose, consumer, from, across.scale(0.16 * f0), f0, 0.0f, camera, left);
+            tailVertex(pose, consumer, from, across.scale(-0.16 * f0), f0, 1.0f, camera, left);
+            tailVertex(pose, consumer, to, across.scale(-0.16 * f1), f1, 1.0f, camera, left);
+            tailVertex(pose, consumer, to, across.scale(0.16 * f1), f1, 0.0f, camera, left);
         }
     }
 
-    private static void tailVertex(PoseStack.Pose pose, VertexConsumer consumer, Vec3 at, Vec3 aside, float along, float v, Vec3 camera) {
+    private static void tailVertex(PoseStack.Pose pose, VertexConsumer consumer, Vec3 at, Vec3 aside, float along, float v, Vec3 camera,
+            float left) {
         // Nothing near the eye: the shooter looks straight down their own tail, and it must not cover the crosshair.
         float near = SpectacleMath.clamp((float) (at.distanceTo(camera) - 2.0) / 4.0f);
-        light(pose, consumer, at.add(aside), along, v, along * along * 0.85f * near);
+        light(pose, consumer, at.add(aside), along, v, along * 0.9f * near * left);
     }
 
     private static void ring(PoseStack.Pose pose, VertexConsumer consumer, Ring ring, float now) {

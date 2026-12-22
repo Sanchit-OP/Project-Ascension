@@ -31,14 +31,14 @@ public final class SpectacleMath {
         return clamp(1.0f - ticksLeft / WILT_TICKS);
     }
 
-    /** Thorn branches for a hit that took this share of the target's health: 3 for a scratch, 12 for all of it. */
+    /** Thorn branches for a hit that took this share of the target's health: 5 for a scratch, 14 for all of it. */
     public static int branches(float share) {
-        return 3 + Math.round(9.0f * root(share));
+        return 5 + Math.round(9.0f * root(share));
     }
 
     /** How far those branches reach, in blocks, on a target this tall. */
     public static float reach(float share, float targetHeight) {
-        return (0.8f + 1.8f * root(share)) * Math.max(0.6f, Math.min(1.8f, targetHeight / 2.0f));
+        return (1.2f + 2.0f * root(share)) * Math.max(0.6f, Math.min(1.8f, targetHeight / 2.0f));
     }
 
     /** The camera's kick in degrees, this many ticks after the shot: at once, then settling. */

@@ -1098,6 +1098,7 @@ public final class DamageChecks {
      */
     private static void checkHeartwood(ServerLevel level) {
         log("--- Heartwood of Pallas, as the clients are told it");
+        setPage(null, null); // an earlier part's runes would add their own damage to some of these arrows and not to others
         ItemStack bow = new ItemStack(CombatContent.HEARTWOOD_OF_PALLAS.get());
         standIn.setItemInHand(InteractionHand.MAIN_HAND, bow);
         standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 16));
@@ -1130,14 +1131,16 @@ public final class DamageChecks {
         float ordinary = strikeWithout(level, target, bow);
         target.setHealth(500.0f);
         float dealt = strike(level, target, hunt);
-        // The ordinary arrow just above added a sixth stack.
-        expectNear("the Hunt adds 2% of the missing health for each of six stacks, after Magic Resist", dealt - ordinary, 500.0f * 0.12f * magic);
+        log("an ordinary arrow took " + ordinary + ", the Hunt " + dealt + "; Magic Resist lets " + magic + " through");
+        // World difficulty changes a mob's Max Health, so what is missing is read, not assumed. The ordinary arrow just above added a sixth stack.
+        float missing = target.getMaxHealth() - 500.0f;
+        expectNear("the Hunt adds 2% of the missing health for each of six stacks, after Magic Resist", dealt - ordinary, missing * 0.12f * magic);
         expectCount("and spends them all", target.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).stacks(), 0);
         var hits = cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT);
         expectCount("the hit is told once", hits.size(), 1);
         if (!hits.isEmpty()) {
             expectCount("with the six stacks it spent", hits.get(0).count(), 6);
-            expectNear("and the share of the target's health it took", hits.get(0).strength(), 500.0f * 0.12f * magic / 1000.0f);
+            expectNear("and the share of the target's health it took", hits.get(0).strength() * target.getMaxHealth(), missing * 0.12f * magic);
         }
 
         connection.forget();

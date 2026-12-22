@@ -114,9 +114,9 @@ final class HeartwoodDraw {
         boolean firstPerson = Minecraft.getInstance().options.getCameraType().isFirstPerson();
         // In first person the bow is drawn low on the right of the view, not where the hand is.
         Vec3 grip = firstPerson
-                ? self.getEyePosition().add(look.scale(0.9)).add(right.scale(0.28)).add(0.0, -0.22, 0.0)
+                ? self.getEyePosition().add(look.scale(0.9)).add(right.scale(0.36)).add(0.0, -0.04, 0.0)
                 : self.getEyePosition().add(look.scale(0.75)).add(0.0, -0.3, 0.0);
-        double spread = firstPerson ? 0.42 : 0.8;
+        double spread = firstPerson ? 0.30 : 0.8;
         for (int i = 0; i < count; i++) {
             Vec3 away = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(spread);
             Vec3 pull = away.scale(-1.0 / 8.0).add(self.getDeltaMovement().multiply(1.0, 0.0, 1.0));

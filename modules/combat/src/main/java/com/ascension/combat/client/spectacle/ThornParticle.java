@@ -1,6 +1,7 @@
 package com.ascension.combat.client.spectacle;
 
 import com.ascension.combat.internal.spectacle.SpectacleContent;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
@@ -34,6 +35,9 @@ final class ThornParticle extends TextureSheetParticle {
         this.hasPhysics = kind.solid();
         this.lifetime = kind == LIGHT ? kind.life() : kind.life() - 6 + this.random.nextInt(13);
         this.quadSize = kind.size() * (0.8f + 0.5f * this.random.nextFloat());
+        if (kind == LIGHT && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            this.quadSize *= 0.4f; // it is an arm's length from the eye
+        }
         if (kind.fades()) {
             setSpriteFromAge(sprites);
         } else {

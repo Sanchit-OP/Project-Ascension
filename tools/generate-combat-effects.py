@@ -99,9 +99,9 @@ def veins(stage, size=64):
             if stage >= 3 and i % 5 == 2:
                 for bx, by in crack_path(own, size, px, py, 4 + stage, heading + own.choice([-1.2, 1.2]), 0.4):
                     dark.putpixel((bx, by), BARK + (255,))
-            lit = {1: 0.35, 2: 0.5, 3: 0.65, 4: 0.8}[stage]
+            lit = {1: 0.35, 2: 0.45, 3: 0.45, 4: 0.5}[stage]
             if i < len(path) * lit and i % 7 != 6:
-                light.putpixel((px, py), (MAGENTA if own.random() < 0.3 + 0.12 * stage else shade(MAGENTA, 0.55)) + (255,))
+                light.putpixel((px, py), (MAGENTA if own.random() < 0.3 else shade(MAGENTA, 0.5)) + (255,))
     return dark, light
 
 
@@ -151,8 +151,8 @@ def dots(rows, key):
 def particles():
     key = {"w": WHITE, "l": LILAC, "m": MAGENTA, "c": CRIMSON, "r": WINE, "k": BLACK, "b": BARK, "v": VIOLET}
     return {
-        "thorn_light_0": dots(["....", ".lw.", ".ml.", "...."], key),
-        "thorn_light_1": dots(["..l.", ".lw.", ".wm.", ".m.."], key),
+        "thorn_light_0": dots([".w..", ".l..", ".l..", ".m.."], key),
+        "thorn_light_1": dots(["....", "..w.", ".l..", ".m.."], key),
         "thorn_ember_0": dots([".mm.", "mwwm", "mwcm", ".mm."], key),
         "thorn_ember_1": dots([".mc.", "cmmc", ".cmr", "...."], key),
         "thorn_ember_2": dots(["....", ".cr.", ".rr.", "...."], key),

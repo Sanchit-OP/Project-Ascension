@@ -83,7 +83,8 @@ final class ThornBursts {
         float reach = SpectacleMath.reach(share, target.getBbHeight()) + target.getBbWidth() * 0.5f;
         int count = SpectacleMath.branches(share);
         for (int i = 0; i < count; i++) {
-            grow(burst, random, way, i == 0 ? 0.08f : 0.25f + 0.62f * random.nextFloat(), reach * (i == 0 ? 1.0f : 0.55f + 0.4f * random.nextFloat()),
+            // Most lean well out to the sides: the shooter stands straight in front, and must see them past the target's own body.
+            grow(burst, random, way, i == 0 ? 0.08f : 0.40f + 0.75f * random.nextFloat(), reach * (i == 0 ? 1.0f : 0.55f + 0.4f * random.nextFloat()),
                     0.055f + 0.045f * reach);
         }
         add(burst);

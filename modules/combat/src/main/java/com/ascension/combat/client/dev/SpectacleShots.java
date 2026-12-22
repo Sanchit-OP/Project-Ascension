@@ -34,6 +34,7 @@ public final class SpectacleShots {
     private static final Vec3 TARGET = new Vec3(0.5, FLOOR + 1, 10.5);
 
     private static boolean holding;
+    private static float pitch = 2.0f;
     private static String mode = "off";
 
     private SpectacleShots() {
@@ -46,7 +47,14 @@ public final class SpectacleShots {
         plan();
         gameBus.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && mc.screen == null) {
+            if (mc.player != null && !SCRIPT.idle()) {
+                // The script plays, not whoever is at the desk: no menu over the pictures, and no mouse turning the shooter.
+                if (mc.screen != null) {
+                    SCRIPT.log("closed " + mc.screen.getClass().getSimpleName());
+                    mc.setScreen(null);
+                }
+                mc.mouseHandler.releaseMouse();
+                turn(0.0f, pitch);
                 mc.options.keyUse.setDown(holding);
             }
             SCRIPT.tick(mc);
@@ -61,10 +69,11 @@ public final class SpectacleShots {
             shaders(false);
             for (String line : new String[] {"gamemode creative", "gamerule doMobSpawning false", "gamerule doDaylightCycle false",
                     "gamerule doWeatherCycle false", "weather clear", "time set 2500", "difficulty normal",
-                    "tp @s " + SHOOTER.x + " " + (SHOOTER.y + 1) + " " + SHOOTER.z + " 0 0"}) {
+                    "execute in minecraft:overworld run tp @s " + SHOOTER.x + " " + (SHOOTER.y + 1) + " " + SHOOTER.z + " 0 0"}) {
                 GalleryShots.command(line);
             }
         });
+        add(160, () -> { });
         add(100, () -> {
             GalleryShots.command("fill -16 " + FLOOR + " -10 16 " + FLOOR + " 26 minecraft:grass_block");
             GalleryShots.command("fill -16 " + (FLOOR + 1) + " -10 16 " + (FLOOR + 14) + " 26 minecraft:air");
@@ -129,7 +138,7 @@ public final class SpectacleShots {
         add(37, () -> holding = true);
         add(1, () -> look(-3.2, 1.0, -7.6));
         add(1, () -> shoot("1-ready-from-the-side"));
-        add(1, () -> look(9.0, 2.2, -4.2));
+        add(1, () -> look(6.6, 1.9, -5.2));
         add(1, () -> holding = false);
         for (int i = 1; i <= 26; i++) {
             int tick = i;
@@ -138,6 +147,9 @@ public final class SpectacleShots {
                 if (wanted) {
                     shoot("4-side-" + (tick < 10 ? "0" : "") + tick);
                 }
+                if (tick == 4) {
+                    look(3.6, 1.8, -2.2); // the flight is over: closer, for the hit
+                }
             });
         }
         add(5, SpectacleShots::ownEyes);
@@ -145,7 +157,7 @@ public final class SpectacleShots {
         // A miss: at the wall behind, over the target's head.
         add(10, () -> {
             rest();
-            turn(0.0f, -7.0f);
+            pitch = -7.0f;
         });
         add(38, () -> holding = true);
         add(9, () -> holding = false);
@@ -153,7 +165,7 @@ public final class SpectacleShots {
         add(6, () -> shoot("5-miss"));
         add(5, () -> {
             ownEyes();
-            turn(0.0f, 0.0f);
+            pitch = 2.0f;
         });
 
         // Other bodies, shown thirteen stacks without being shot: a big one, one with no legs to speak of, and one GeckoLib draws.
@@ -178,8 +190,8 @@ public final class SpectacleShots {
             holding = true;
         });
         add(12, () -> shoot(prefix + "1-draw-early"));
-        add(13, () -> shoot(prefix + "1-draw-late"));
-        add(1, () -> shoot(prefix + "1-ready"));
+        add(22, () -> shoot(prefix + "1-draw-late"));
+        add(0, () -> shoot(prefix + "1-ready"));
         add(0, () -> holding = false);
         for (int i = 1; i <= 8; i++) {
             int tick = i;
@@ -191,7 +203,6 @@ public final class SpectacleShots {
 
     private static void shot(int draw, int after) {
         add(draw, () -> {
-            aim();
             holding = true;
         });
         add(after, () -> holding = false);
@@ -212,7 +223,7 @@ public final class SpectacleShots {
         rest();
         GalleryShots.command("kill @e[type=!player,distance=..60]");
         GalleryShots.command("summon minecraft:husk " + TARGET.x + " " + TARGET.y + " " + TARGET.z
-                + " {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:900f,attributes:[{id:\"minecraft:generic.max_health\",base:2000}]}");
+                + " {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:400f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
         GalleryShots.command("tp @s " + SHOOTER.x + " " + SHOOTER.y + " " + SHOOTER.z + " 0 0");
     }
 
@@ -239,14 +250,10 @@ public final class SpectacleShots {
         }
     }
 
-    private static void aim() {
-        turn(0.0f, 2.0f);
-    }
-
-    private static void turn(float yaw, float pitch) {
+    private static void turn(float yaw, float down) {
         LocalPlayer player = Minecraft.getInstance().player;
         player.setYRot(yaw);
-        player.setXRot(pitch);
+        player.setXRot(down);
     }
 
     /** The camera at an offset from the target, looking at its middle; the player goes on shooting. */
@@ -260,9 +267,9 @@ public final class SpectacleShots {
         eye.setPos(from.x, from.y - eye.getEyeHeight(), from.z);
         Vec3 way = at.subtract(from);
         float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
-        float pitch = (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)));
+        float down = (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)));
         eye.setYRot(yaw);
-        eye.setXRot(pitch);
+        eye.setXRot(down);
         eye.setYHeadRot(yaw);
         eye.setOldPosAndRot();
         eye.yHeadRotO = yaw;

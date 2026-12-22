@@ -26,12 +26,12 @@ class SpectacleMathTest {
 
     @Test
     void aHarderHitIsABiggerBurstAndNeverAnEndlessOne() {
-        assertEquals(3, SpectacleMath.branches(0.0f));
-        assertEquals(12, SpectacleMath.branches(1.0f));
-        assertEquals(12, SpectacleMath.branches(40.0f));
+        assertEquals(5, SpectacleMath.branches(0.0f));
+        assertEquals(14, SpectacleMath.branches(1.0f));
+        assertEquals(14, SpectacleMath.branches(40.0f));
         assertTrue(SpectacleMath.branches(0.1f) > SpectacleMath.branches(0.01f));
         assertTrue(SpectacleMath.reach(0.5f, 2.0f) > SpectacleMath.reach(0.1f, 2.0f));
-        assertTrue(SpectacleMath.reach(1.0f, 16.0f) <= 2.6f * 1.8f + 1.0e-4f);
+        assertTrue(SpectacleMath.reach(1.0f, 16.0f) <= 3.2f * 1.8f + 1.0e-4f);
     }
 
     @Test

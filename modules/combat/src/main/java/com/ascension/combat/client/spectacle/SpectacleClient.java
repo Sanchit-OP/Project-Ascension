@@ -88,7 +88,7 @@ public final class SpectacleClient {
                 }
             }
             case HUNT_MISS -> {
-                HuntBolts.land(cue.subjectId());
+                HuntBolts.land(cue.subjectId(), cue.position(), now);
                 ThornBursts.miss(level, cue.position(), cue.direction(), amount, now);
                 play(level, cue.position(), SpectacleContent.HEARTWOOD_MISS.get(), 1.0f, 1.0f);
             }
@@ -101,6 +101,7 @@ public final class SpectacleClient {
             }
             case HUNT_HIT -> {
                 CorruptionMarks.close(cue.subjectId(), now);
+                HuntBolts.struck(level, cue.position(), now);
                 if (subject != null) {
                     ThornBursts.hit(level, subject, cue.direction(), cue.strength(), amount, now);
                 }
