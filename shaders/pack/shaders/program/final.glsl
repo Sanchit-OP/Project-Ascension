@@ -18,6 +18,9 @@ const bool colortex6Clear = false;
 uniform sampler2D colortex0;
 uniform sampler2D colortex4;
 uniform sampler2D colortex6;
+#ifdef WORLD_EARTH
+uniform float sunAngle;
+#endif
 in vec2 at;
 layout(location = 0) out vec4 result;
 
@@ -119,7 +122,13 @@ void main() {
     }
 #endif
     vec3 over = max(light - GRADE_KNEE, 0.0) / (1.0 - GRADE_KNEE);
-    light = min(light, vec3(GRADE_KNEE)) + (1.0 - GRADE_KNEE) * (1.0 - exp(-over));
+    vec3 rolled = 1.0 - exp(-over);
+#ifdef WORLD_EARTH
+    // Under a high sun pale ground (sand, snow) is brighter than the short roll-off can hold and would burn to flat white. By day it is longer,
+    // and at dusk the short one stays, because it is what sets the sky on fire.
+    rolled = mix(rolled, 1.0 - pow(1.0 + over / 0.7, vec3(-0.7)), smoothstep(0.25, 0.60, sin(6.2831853 * sunAngle)));
+#endif
+    light = min(light, vec3(GRADE_KNEE)) + (1.0 - GRADE_KNEE) * rolled;
     vec3 screen = pow(light, vec3(1.0 / 2.2));
     // Half a step of noise, so a dark sky is a slope and not a staircase.
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));

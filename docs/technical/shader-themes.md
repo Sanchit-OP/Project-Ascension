@@ -34,6 +34,11 @@ old water did. The picture of the five above still shows Film's old water.
   numbers are the water lines of Film's block in `lib/theme.glsl`.
 - **Less white at the shore than Adventure has:** the full line looks drawn on in Film's soft light.
 - **Rain and snow are mended in all five themes**, because blue rain was a fault and no theme's style.
+- **Sand no longer burns out at noon, in all five.** Under a high sun it was flat white with its texture gone (every pixel at the limit in Film and
+  Adventure, 98 % in Storybook, 83 % in Clear). By day the brightest tones now roll off later and lit ground no longer glows; none is at the limit now. At
+  dusk nothing changes: Film's dusk is the same picture as before, to the pixel. Older pictures in this document show noon ground a little brighter.
+
+![Sand at noon, before and now](shaders/film-sand.jpg)
 
 ## 2. The settings
 
@@ -122,12 +127,12 @@ section 4). Colorwheel was not downloaded; that question is still open.
 
 **Film was put in motion on 2026-12-24:** three moves of the camera (down the river, over the forest, across the Moon) and two fights,
 photographed twenty times a second. Between one picture and the next the brightness of the whole frame never jumps in the camera moves, so
-nothing flickers there. Ignis, the Netherite Monstrosity, the Ender Guardian, a creeper's blast, lightning and a firework all draw as
+nothing flickers there. Ignis, the Netherite Monstrosity, the Ender Guardian, Harbinger, the Leviathan, a creeper's blast, lightning and a firework all draw as
 they should.
 
 **Rain and snow had a fault, in every theme, and it is mended.** The game paints rain dark blue and it was shown as painted; snowflakes took
 the blue of the shade. Now a drop is clear and a flake is white, and both take the light round them: the sky by day, the sun at dusk, the
-lanterns at night (`WEATHER` in `program/gbuffers.glsl`). The five themes share this code, but only Film was looked at with it. The small splashes on the
+lanterns at night (`WEATHER` in `program/gbuffers.glsl`). Looked at in all five themes, by day, by night and in snow. The small splashes on the
 ground are still the game's blue.
 
 ![Rain and snow, before and now](shaders/film-rain.jpg)
@@ -135,8 +140,9 @@ ground are still the game's blue.
 Still open:
 
 - No person has played with any theme. The moves were judged picture by picture, not by eye at full speed.
-- A ship under way, burner flames, our own abilities' effects, the mark on the hand. Harbinger, Leviathan and the Ancient Remnant.
-- Motion, rain and fights in the other four themes. Distant Horizons' far land was looked at on Earth only.
+- A ship under way, burner flames, our own abilities' effects, the mark on the hand. Harbinger and the Leviathan draw as they should; the Ancient
+  Remnant, Maledictus and Scylla were called up but hardly showed in the picture, so they are not judged.
+- Motion and fights in the other four themes. Distant Horizons' far land was looked at on Earth only.
 - Any other graphics card.
 - **A long session.** After some 150 changes of world in 35 minutes the test client ran out of memory. The shaders were not what piled up
   (one pack and one pipeline in memory after 59 reloads): the client had kept 76 of the worlds it had left. Whether shaders play any part

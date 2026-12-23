@@ -17,6 +17,10 @@ void main() {
 #if defined WORLD_MOON || defined WORLD_SPACE
     // No air to spread light: only lamps and the sun itself glow, or the lit ground would put a haze into the black sky.
     result = vec4(c * smoothstep(1.4, 2.6, bright), 1.0);
+#elif defined WORLD_EARTH
+    // Pale ground under a high sun is lit, it is not a lamp.
+    float day = smoothstep(0.25, 0.60, sin(6.2831853 * sunAngle));
+    result = vec4(c * smoothstep(mix(0.75, 1.7, day), mix(2.4, 3.2, day), bright), 1.0);
 #else
     result = vec4(c * smoothstep(0.75, 2.4, bright), 1.0);
 #endif
