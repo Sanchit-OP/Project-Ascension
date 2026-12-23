@@ -110,6 +110,8 @@ def collect_mods():
     for name, path in our_jars():
         if name.startswith('ascension_soundtrack-'):
             skipped.append((name, 'ours, client only: a server never plays music (ADR-0034)'))
+        elif name.startswith(('ascension_firstwindow-', 'ascension_startscreens-')):
+            skipped.append((name, 'ours, client only: a server has no window (ADR-0037)'))
         else:
             keep.append((name, path))
     for name in sorted(os.listdir(mods_dir), key=str.lower):

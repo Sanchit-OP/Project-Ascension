@@ -24,8 +24,8 @@ final class Ink {
     static final int DARK = 0x1A120A;
     static final int NIGHT = 0x020409;
 
-    private static final ResourceLocation REGULAR = id("barlow_regular");
-    private static final ResourceLocation SEMIBOLD = id("barlow_semibold");
+    private static final ResourceLocation REGULAR = id("regular");
+    private static final ResourceLocation SEMIBOLD = id("semibold");
     /** The size both fonts are declared with; everything else is scaled from it. */
     private static final float DECLARED = 10;
     /** From the top of a line to the middle of its capitals, at that size. */

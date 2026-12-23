@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Entry point for {@code ascension_startscreens} (ADR-0036): First Light, from the second part of loading to the pause
+ * Entry point for {@code ascension_startscreens} (ADR-0037): First Light, from the second part of loading to the pause
  * menu. Client only. The very first window opens before any mod exists and is its own jar, {@code ascension_firstwindow}.
  */
 @Mod(value = AscensionStartScreens.MOD_ID, dist = Dist.CLIENT)
