@@ -38,9 +38,9 @@ stay on: Windows Update restarted the laptop three times that morning (10:34 to 
 
 | Work | What he said | Why it looks as it does | Who |
 |---|---|---|---|
-| **Rune page and skill page** | "Very pixelated": bring them to better graphics | Icons of 14 to 30 pixels, drawn one texel to a screen pixel (`RuneKit`, `GrowthSprites`) | New session **Our screens in high detail**, started 2026-12-23 |
+| **Rune page and skill page** | "Very pixelated": bring them to better graphics | Icons of 14 to 30 pixels, drawn one texel to a screen pixel (`RuneKit`, `GrowthSprites`) | The **start-screens** session, right after First Light, on its own branch `claude/hd-screens` (brief sent 2026-12-23) |
 | **Enchantment Library** | The page and the block look "very bad"; the block should be 3D | `LibraryScreen` is flat grey fills with no texture; the block is a plain cube with two 16x16 pictures | The same session, after the two pages |
-| **Helium, then every placeholder** | "That does not look like helium" | `raw_helium.png` is orange crystals on a dark stone; the ore and the helium tank follow its colour | New session **Materials**, starts when one of tonight's sessions has finished |
+| **Helium, then every placeholder** | "That does not look like helium" | `raw_helium.png` is orange crystals on a dark stone; the ore and the helium tank follow its colour | The **shaders** session, right after the five themes, on its own branch `claude/materials` (brief sent 2026-12-23) |
 | **Drops of the new mobs in legendary recipes** | A note for when the mobs are built | No new mob is built yet; `mobs.md` already gives most of them a drop | The mobs session, with the first mob he picks |
 
 Rules for all four: old and new behind a switch, pictures old beside new, our own art only. For Materials: two or three versions of helium for him to choose from first,
