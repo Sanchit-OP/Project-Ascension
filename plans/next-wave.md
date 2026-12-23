@@ -138,6 +138,15 @@ A job that ends early takes the next one in its row at once. What is not reached
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
+**TeamsOffliner, tested 2026-12-24 (main session; a local test server without account checks, two real game windows, one "official" player whose id does not come from the name, one without an
+account; with architectury, ftb-library, ftb-teams 2101.1.11 and ftb-quests, not the whole pack)**
+
+- **Works with or without the mod:** both join, one makes a party, invites the other, the other joins by the command, and a quest one of them finishes counts for both. The party is still there after a restart.
+- **Broken without the mod, right with it:** the *official* player's own party screen. FTB Teams does not find them in its list ("Local player id ... was not found"), so the owner of a party has no button to invite or
+  to manage members, and sees a red cross instead. The player without an account has no fault either way. So it is the official players who need the mod.
+- The mod is one small client class: no network, no files. The error line in the log stays, because the mod acts after it.
+- Not tested: the Accept button by mouse, friendly fire between the two, the whole pack. The names are not safe without a login mod: on such a server anybody can take anybody's name. That comes next.
+
 **Where each session stopped, 2026-12-24 03:38, at 89% of the limit (all committed, nothing merged or pushed)**
 
 - Combat, `407e7dc`: the glow made cheaper, the dash and the shield grip built. The yew is **not in the game yet** and comes first at 5:41; the last change to the grip has never been compiled.
