@@ -34,7 +34,7 @@ DESIGN = os.path.join(art.ROOT, 'design/moon-materials')
 # dark mare, so the surface reads as one dust over both.
 REGOLITH = [(84, 83, 83), (106, 105, 104), (127, 126, 124), (147, 146, 143), (166, 165, 161), (188, 186, 181)]
 # Earth's deep band: a neutral layered grey at deepslate's brightness, where titanium spawns.
-DEEP = [(34, 34, 39), (48, 48, 54), (62, 62, 69), (78, 78, 86), (96, 96, 104), (116, 116, 124)]
+DEEP = [(38, 38, 41), (54, 54, 57), (71, 71, 74), (88, 88, 91), (106, 106, 109), (126, 126, 130)]
 # Titanium: cold silver with the blue-violet of anodised metal.
 TITAN = [(58, 58, 82), (104, 108, 140), (150, 156, 188), (196, 202, 226), (238, 242, 255)]
 TINTS = [(150, 128, 204), (112, 168, 214)]
@@ -198,25 +198,25 @@ def polished_basalt(rng):
 # --- ores ----------------------------------------------------------------------------------
 
 def deep_stone(rng):
-    """Earth's deep band, our own: horizontal strata, the way pressure lays rock down."""
-    img = new()
-    px = img.load()
-    band = [rng.uniform(-0.06, 0.06) for _ in range(16)]
-    for y in range(16):
-        band[y] = (band[y] + band[(y - 1) % 16] + band[(y + 1) % 16]) / 3
-    for y in range(16):
-        for x in range(16):
-            v = 0.45 + band[y] + rng.uniform(-0.08, 0.08)
-            px[x, y] = ramp(DEEP, v) + (255,)
-    for _ in range(6):                                    # strata streaks
-        x, y = rng.randrange(16), rng.randrange(16)
-        lit = rng.random() < 0.5
-        for i in range(rng.randrange(3, 7)):
-            nx, ny = wrap(x + i, y)
-            px[nx, ny] = (DEEP[4] if lit else DEEP[1]) + (255,)
-            if lit:
-                px[wrap(nx, ny + 1)] = DEEP[1] + (255,)
-    return img
+    """Earth's deep band, our own: beds of rock pressed flat and broken into shards, each lit along its top, dark in the gap under it. As bright as
+    the deepslate it is set in (measured: 80 of 255), or an ore would show as a dark square in the wall."""
+    fine = tile_noise(rng, 16)
+    value = [[0.0] * 16 for _ in range(16)]
+    y0 = 0
+    for tall in (3, 2, 3, 3, 2, 3):
+        x = rng.randrange(16)
+        lengths = rng.choice(((5, 4, 7), (6, 3, 3, 4), (4, 6, 6), (3, 5, 4, 4)))
+        for long in lengths:
+            tone, drop = .54 + rng.uniform(-.13, .13), rng.choice((0, 0, 1))
+            for i in range(long):
+                for k in range(tall):
+                    v = tone + (.13 if k == 0 else -.24 if k == tall - 1 else 0) - (.17 if i == long - 1 else 0) + (.04 if i == 0 else 0)
+                    at = wrap(x + i, y0 + k + (drop if i > long // 2 else 0))
+                    value[at[1]][at[0]] = v
+            x += long
+        y0 += tall
+    value = [[v + .16 * (f - .5) for v, f in zip(row, noise)] for row, noise in zip(value, fine)]
+    return paint(DEEP, level(value, .48), 12)
 
 
 # Broken plates of metal: W where the light strikes, L and s across the face, v on the side turned away, b and p the metal's own blue and violet,
