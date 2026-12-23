@@ -77,6 +77,15 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
   - Then take the pack apart in halves to find what costs most, ours first. Fix ours. For another mod: its settings first; removing, updating or adding one is his choice.
   - Report shaders apart: no shader pack beats plain Minecraft, so there the aim is to stay ahead of Complementary.
   - Every session that draws something says what it costs per frame (twelve dropped legendaries with the halo: 2.6 ms, too much, bring it under the old beam's 1.8).
+- **Main session, players without an official account on our server** (wanted by Sanchit, 2026-12-23; nothing downloaded or changed). His friend's pack, Indestructibles, does it with one
+  mod, **TeamsOffliner** (CurseForge `teamsoffliner`, by DefaultDF, NeoForge 1.21.1, one file of 3.1 KB, last update 2026-02-05). FTB Teams switches some of itself off for offline players on purpose;
+  the mod switches it on again, and its page says every offline player needs it in their own client. To settle before our server changes:
+  - **Impostors.** With `online-mode=false` nobody checks names, so anybody can join under an admin's name. A login mod is needed: look for one that still checks official
+    accounts with Mojang and asks only the others for a password (Modrinth has "Offline Login" and "mixauth"; neither has been looked at closely).
+  - **Lost progress.** Offline mode gives official players a new id, and inventory, growth, runes, team and quests are kept under the old one. The login mod should keep official ids;
+    otherwise back the world up and move the ids over. Try it on a copy of the world first.
+  - **Version.** Not known whether it works with our FTB Teams 2101.1.11. Our own modules already run with `online-mode=false` on the dev server.
+  - Minecraft's own terms expect every player to own the game: his server, his decision. The public pack need not carry the mod, only the friends who need it.
 - **Mobs session:** see "How we make mobs" in `docs/progression/mobs.md`: rough designs of the Tender first, then a list of other people's mob mods.
 - **Helium (shaders session, `claude/materials`):** Frost, for the item, the ore and the tank. Raw helium gets no look of its own in the hand: it is held like every other raw ore,
   so its glow layer in the hand goes (`raw_helium_glow.png`).
