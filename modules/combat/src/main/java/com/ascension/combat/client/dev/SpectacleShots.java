@@ -317,7 +317,7 @@ public final class SpectacleShots {
         hand("heartwood_of_pallas");
         add(20, SpectacleShots::freshTarget);
         add(12, () -> holding = true);
-        add(30, () -> shoot("hand-heartwood-charging"));
+        add(38, () -> shoot("hand-heartwood-charging"));
         add(2, () -> shoot("hand-heartwood-ready"));
         add(30, () -> holding = false);
     }
