@@ -127,12 +127,3 @@ class Painting:
         lit = cells(self.glow.astype(float))[..., 0] >= n * n / 2
         light = np.where((lit & solid)[..., None], face, 0)
         return tuple(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA') for a in (face, light))
-
-
-def strip(frames):
-    """Pictures of an animation, one under the other, as the game wants them."""
-    w, h = frames[0].size
-    out = Image.new('RGBA', (w, h * len(frames)))
-    for i, f in enumerate(frames):
-        out.paste(f, (0, i * h))
-    return out

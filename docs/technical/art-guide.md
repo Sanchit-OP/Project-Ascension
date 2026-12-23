@@ -85,7 +85,7 @@ not grains).
   ```
 - One function per texture, taking an `rng`; a fixed seed per texture in `main()`. Changing a seed
   changes the art, so review the result.
-- Hand-drawn shapes are string pixel maps with a symbol key (see `FACES` in the atmosphere script, `BIG`, `GRAINS` and `BUBBLES` in the helium script,
+- Hand-drawn shapes are string pixel maps with a symbol key (see `FACES` in the atmosphere script, `GRAINS` in the helium script,
   `TENDRIL`, `RUNES`). They are easy to read in a diff and easy to nudge one pixel at a time.
 - `main()` also writes a contact sheet (and, where useful, an in-context image) to
   `design/<topic>/`, built only from our own art so it can be committed.
@@ -194,7 +194,8 @@ emission is a block property, so it's logic's to add. Edge pixels stay out of th
 so the shape survives in a pitch-black cave.
 
 **A glowing item needs its glow twice.** The hand is lit at a slant, which greys even a full-bright layer; NeoForge's `"render_types": {"neoforge:item_unlit": [n]}`
-escapes that, but a shader pack does not draw it. So `raw_helium.json` has the glow plain on layer 1 and unlit on layer 2.
+escapes that, but a shader pack does not draw it. So give it the glow plain on layer 1 and
+unlit on layer 2 (tried on the helium vial, commit `f7a9f19`; nothing of ours needs it today).
 
 **Translucency** is `"render_type": "minecraft:translucent"` in the model; no Java needed.
 
@@ -225,7 +226,7 @@ Items may be larger than 16 pixels; ours are 32 (raw materials) or 64 (combat it
 - **Always look at it at 32 pixels as well**, the size it has in a slot.
 - **Blocks stay at 16.** A machine's face should say what the block does (a fan, a nozzle, a pipe's flange), not decorate a square.
 
-**Looks to compare are resource packs** in `design/materials/packs/`: the game's own menu switches them, nothing is added to the mod, and one scripted client
+**Looks to compare are resource packs**, kept out of the repository: the game's own menu switches them, nothing is added to the mod, and one scripted client
 run can photograph each from the same spot.
 
 ## Failures worth learning from
@@ -271,7 +272,7 @@ Values live in the scripts; these are the families and what they're for.
 | `FLECK` | gateway | blue-white | feldspar glints |
 | `TEAL` / `DULL` | gateway | network teal, lit / dormant | field, runes, keystone, key pupil, tendril glow |
 | `REGOLITH` | moon | neutral mid-grey | lunar dust |
-| `GAS`, with `GLASS`, `FROST` | helium | violet at the rim → rose → peach → cream; clear glass; rimed metal | helium: item, ore and tank |
+| `GAS`, with `FROST` | helium | violet at the rim → rose → peach → cream; rimed metal | helium: item, ore and tank |
 | `DEEP` | moon | neutral grey at deepslate's brightness | host rock for deep-band ores |
 | `TITAN` + `TINTS` | moon | silver; blue-violet anodised tints | titanium |
 | `ASH` | archive | dark red-brown | inlay stone in the murals: the ash plains (Planet 3), its dim red sun; a trace of it darkens the dead rings in *The Quiet* |
