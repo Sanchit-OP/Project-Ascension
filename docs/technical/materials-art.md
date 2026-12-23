@@ -87,8 +87,8 @@ the Warden's tendril, the one liked least. The gate, its keystone and gatestones
 
 **Seen in a client, 2026-12-24:** the Moon's ground from eye height, looking down and from a hill, in high sun, in low sun and without
 shaders. The old rows and columns are gone in all of them, and no new pattern shows. An ore wall with the game's own ores beside ours; both
-basalts in a row. **Not seen:** a whole mare of basalt from a hill (none was found near the test ground).
-Raw titanium, the ingot, the tablet, the tendril and raw helium in the hand by day, and all of them in the inventory.
+basalts in a row. Raw titanium, the ingot, the tablet, the tendril and raw helium in the hand by day, and all of them in the inventory.
+**Not seen:** a whole mare of basalt from a hill (none was found near the test ground).
 
 ![The second round, old and new](materials/second-round.jpg)
 
