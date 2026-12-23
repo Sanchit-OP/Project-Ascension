@@ -41,6 +41,7 @@ public final class WorldsScreen extends SelectWorldScreen implements Menu.TakesO
     private ResourceLocation view;
     private ResourceLocation viewBefore;
     private long viewSince;
+    private float foot;
     private float headingSize;
     private float headingY;
 
@@ -74,7 +75,8 @@ public final class WorldsScreen extends SelectWorldScreen implements Menu.TakesO
         headingY = Math.max(14 * size, 116 * sheet.unit());
         int top = Math.round(headingY + 14 * size);
         float foot = Math.min(height - 14 * size, height - 134 * sheet.unit());
-        int bottom = Math.round(foot - 14 * size);
+        int bottom = Math.round(foot - 16 * size);
+        this.foot = foot;
         int row = Math.round(38 * size);
         worlds = new WorldsList(this, minecraft, sheet, left, top, listWidth, bottom - top, row, searchBox.getValue(), before);
 
@@ -212,6 +214,9 @@ public final class WorldsScreen extends SelectWorldScreen implements Menu.TakesO
         float edge = worlds.getRight() + 30;
         Ink.bar(graphics, 0, 0, worlds.getRight() * 0.75f, height, Ink.NIGHT, 0.55f);
         Ink.shade(graphics, worlds.getRight() * 0.75f, 0, edge, height, Ink.NIGHT, 0.55f, 0);
+        float dark = foot - 10 * Math.min(sheet.size(), height / 240f);       // the actions must be read on a white Moon too
+        Ink.fall(graphics, 0, dark - 150 * sheet.unit(), width, dark, Ink.NIGHT, 0, 0.82f);
+        Ink.bar(graphics, 0, dark, width, height, Ink.NIGHT, 0.82f);
         for (Renderable part : renderables) {
             part.render(graphics, mouseX, mouseY, partialTick);
         }
@@ -225,6 +230,10 @@ public final class WorldsScreen extends SelectWorldScreen implements Menu.TakesO
 
     /** The chosen save's world, large, turning over to the next one when the choice changes. */
     private void drawView(GuiGraphics graphics) {
+        if (chosen().isEmpty() && !worlds.children().isEmpty()) {
+            Ink.picture(graphics, view, viewX(), viewY(), 1200 * sheet.unit(), 1200 * sheet.unit(), view == null ? 0 : 1);
+            return;                                   // the list was only just made; its first row is chosen in a moment
+        }
         World stop = chosen().map(this::summaryOf).map(this::stopOf).orElse(null);
         ResourceLocation wanted = stop == null ? null : stop.view();
         long now = System.nanoTime();
@@ -236,14 +245,23 @@ public final class WorldsScreen extends SelectWorldScreen implements Menu.TakesO
         float turned = Ink.smooth(0, 1, (float) ((now - viewSince) / 1e9 / TURN_SECONDS));
         float unit = sheet.unit();
         float size = 1200 * unit;
-        float x = Math.max(width / 2f + 540 * unit, worlds.getRight() + size * 0.42f) - size / 2;
-        float y = height - 520 * unit - size / 2;
+        float x = viewX();
+        float y = viewY();
         if (viewBefore != null && turned < 1) {
             Ink.picture(graphics, viewBefore, x, y - 40 * unit * turned, size, size, 1 - turned);
         }
         if (view != null) {
             Ink.picture(graphics, view, x, y + 40 * unit * (1 - turned), size, size, turned);
         }
+    }
+
+    private float viewX() {
+        float size = 1200 * sheet.unit();
+        return Math.max(width / 2f + 540 * sheet.unit(), worlds.getRight() + size * 0.42f) - size / 2;
+    }
+
+    private float viewY() {
+        return height - 520 * sheet.unit() - 600 * sheet.unit();
     }
 
     @Override

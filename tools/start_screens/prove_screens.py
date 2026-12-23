@@ -38,7 +38,7 @@ def sizes(name, settle=6):
 
 TITLE = ['title', 'shot title-first-frame', 'wait 25', 'shot title-sunrise', 'wait 60']
 RUNS = {
-    'make-world': TITLE[:1] + ['wait 60', 'click Singleplayer', 'wait 20', 'screen', 'click Create New World', 'wait 40', 'shot create',
+    'make-world': TITLE[:1] + ['wait 60', 'click Singleplayer', 'until CreateWorldScreen', 'wait 20', 'shot create',
                                'click Create New World', 'inworld', 'wait 60', 'key escape', 'wait 20', 'screen', 'inside', 'list',
                                'shot pause-first', 'click Save and Quit', 'title', 'wait 40', 'shot title-after-world', 'quit'],
     'title': TITLE + ['screen', 'list'] + sizes('title') + ['click Options', 'wait 30', 'shot options', 'inside', 'key escape',
@@ -93,6 +93,8 @@ def main():
     option = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
     wanted = [x for x in sys.argv[1:] if x in RUNS] or list(RUNS)
     bad = 0
+    if os.path.isdir(os.path.join(SAVES, BASE)) and len(wanted) > 1 and 'make-world' in wanted:
+        wanted.remove('make-world')
     for run in wanted:
         if run == 'worlds':
             make_saves()

@@ -96,6 +96,19 @@ final class Ink {
         graphics.flush();
     }
 
+    /** A rectangle that goes from one strength to another, top to bottom. */
+    static void fall(GuiGraphics graphics, float left, float top, float right, float bottom, int colour, float atTop, float atBottom) {
+        int first = FastColor.ARGB32.color(Math.round(atTop * 255), colour);
+        int second = FastColor.ARGB32.color(Math.round(atBottom * 255), colour);
+        VertexConsumer corners = graphics.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f pose = graphics.pose().last().pose();
+        corners.addVertex(pose, left, top, 0).setColor(first);
+        corners.addVertex(pose, left, bottom, 0).setColor(second);
+        corners.addVertex(pose, right, bottom, 0).setColor(second);
+        corners.addVertex(pose, right, top, 0).setColor(first);
+        graphics.flush();
+    }
+
     static void picture(GuiGraphics graphics, ResourceLocation picture, float x, float y, float width, float height, float alpha) {
         if (alpha <= 0) {
             return;

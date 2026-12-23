@@ -30,6 +30,9 @@ public final class FirstLightTitle extends TitleScreen implements TheSky.Continu
     private static final Component DISCLAIMER = Component.translatable("ascension_startscreens.not_official");
     private static final float FIRST_ROW = 21;
     private static final float ROW = 17.5f;
+    /** Between the name and the first row, at the least. */
+    private static final float GAP = 11;
+    /** One row of other mods' buttons with its heading. */
     private static final float OTHERS = 34;
 
     private final List<MenuEntry> entries = new ArrayList<>();
@@ -50,30 +53,24 @@ public final class FirstLightTitle extends TitleScreen implements TheSky.Continu
         own.clear();
         realms = null;
         Map<String, AbstractWidget> originals = Menu.byKey(children());
-        layFoot(originals);
-
-        float room = foot - sheet.nameBottom() - 6;
-        float size = Math.min(sheet.size(), room / (FIRST_ROW + (ROWS.length - 1) * ROW + OTHERS));
-        float slack = Math.max(0, room - size * (FIRST_ROW + (ROWS.length - 1) * ROW + OTHERS));
-        float y = sheet.nameBottom() + Math.min(slack * 0.7f, 90 * sheet.unit());
+        MenuEntry copyright = layFoot(originals);
         for (String key : ROWS) {
             if (!(originals.get(key) instanceof Button original)) {
                 continue;                             // another mod took it away
             }
             removeWidget(original);
-            boolean first = entries.isEmpty();
-            MenuEntry entry = Menu.entry(original, first ? MenuEntry.Look.FIRST : MenuEntry.Look.ROW);
-            float row = (first ? FIRST_ROW : ROW) * size;
-            entry.place(sheet.left(), y + row / 2, (first ? 11.5f : 9.5f) * size, row, 8 * size);
-            y += row;
+            MenuEntry entry = Menu.entry(original, entries.isEmpty() ? MenuEntry.Look.FIRST : MenuEntry.Look.ROW);
             entries.add(entry);
             own.add(addRenderableWidget(entry));
             if (key.equals("menu.online")) {
                 realms = entry;
             }
         }
-        menuBottom = y;
+        layRows(0);
         layCorner(originals);
+        if (copyright != null) {
+            own.add(addRenderableWidget(copyright));
+        }
 
         if (realmsNews == null) {
             realmsNews = new RealmsNotificationsScreen();
@@ -81,23 +78,38 @@ public final class FirstLightTitle extends TitleScreen implements TheSky.Continu
         realmsNews.init(minecraft, width, height);
     }
 
+    /** The menu between the name and the small print, as large as fits. */
+    private void layRows(float forOthers) {
+        float rows = FIRST_ROW + (entries.size() - 1) * ROW + forOthers;
+        float room = foot - sheet.nameBottom() - 4;
+        float size = Math.min(sheet.size(), room / (GAP + rows));
+        float y = sheet.nameBottom() + Math.max(GAP * size, Math.min((room - size * rows) * 0.7f, 90 * sheet.unit()));
+        for (MenuEntry entry : entries) {
+            float row = (entry.first() ? FIRST_ROW : ROW) * size;
+            entry.place(sheet.left(), y + row / 2, (entry.first() ? 11.5f : 9.5f) * size, row, 8 * size);
+            y += row;
+        }
+        menuBottom = y;
+    }
+
     /** The two lines at the bottom: what this is not, then versions on the left and Mojang's copyright on the right. */
-    private void layFoot(Map<String, AbstractWidget> originals) {
+    private MenuEntry layFoot(Map<String, AbstractWidget> originals) {
         StringJoiner lines = new StringJoiner("   ");
         BrandingControl.forEachLine(true, false, (index, line) -> lines.add(line));
         versions = Component.literal(lines.toString());
         float small = sheet.small();
         float room = sheet.right() - sheet.left();
+        MenuEntry copyright = null;
         if (originals.get("title.credits") instanceof Button original) {
             removeWidget(original);
-            MenuEntry copyright = Menu.entry(original, MenuEntry.Look.SMALL);
+            copyright = Menu.entry(original, MenuEntry.Look.SMALL);
             float needed = copyright.widthAt(small) + Ink.width(versions, small, false) + 12;
             small *= Math.min(1, room / needed);
             copyright.place(sheet.right() - copyright.widthAt(small), height - 1.4f * small, small, small * 1.5f, 0);
-            own.add(addRenderableWidget(copyright));
         }
         footSize = small;
         foot = height - 3.8f * small;
+        return copyright;
     }
 
     private float footSize;
@@ -125,6 +137,7 @@ public final class FirstLightTitle extends TitleScreen implements TheSky.Continu
     @Override
     public void place(List<AbstractWidget> others) {
         this.others = others;
+        layRows(others.isEmpty() ? 0 : OTHERS);
         float top = menuBottom + sheet.small() * 1.7f;
         Menu.flow(others, sheet.left(), top, Math.max(sheet.left() + 210, width * 0.5f), foot - 1);
     }

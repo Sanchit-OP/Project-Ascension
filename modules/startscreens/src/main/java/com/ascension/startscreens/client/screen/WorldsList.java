@@ -53,6 +53,31 @@ final class WorldsList extends WorldSelectionList {
         return getX() + width - SCROLLBAR;
     }
 
+    /** Ours is drawn in {@link #renderDecorations}; dragging it is still Minecraft's. */
+    @Override
+    protected boolean scrollbarVisible() {
+        return false;
+    }
+
+    @Override
+    protected void renderDecorations(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (getMaxScroll() <= 0) {
+            return;
+        }
+        float below = (float) (getMaxScroll() - getScrollAmount());
+        float fade = Math.min(itemHeight * 0.4f, below);
+        Ink.fall(graphics, getX(), getBottom() - fade, getX() + getRowWidth(), getBottom(), Ink.NIGHT, 0, 0.9f);
+
+        float handle = Math.min(height - 8, Math.max(32, height * (float) height / getMaxPosition()));
+        float y = getY() + (float) getScrollAmount() * (height - handle) / getMaxScroll();
+        float wide = Math.max(2 * sheet.pixel(), 0.9f * sheet.size());
+        float x = getScrollbarPosition() + (SCROLLBAR - wide) / 2f;
+        boolean pointed = mouseX >= getScrollbarPosition() && mouseX < getScrollbarPosition() + SCROLLBAR && mouseY >= getY()
+                && mouseY < getBottom();
+        Ink.bar(graphics, x, getY(), x + wide, getBottom(), Ink.DIM, 0.18f);
+        Ink.bar(graphics, x, y, x + wide, y + handle, pointed ? Ink.GOLD : Ink.DIM, pointed ? 1 : 0.75f);
+    }
+
     @Override
     protected void renderListBackground(GuiGraphics graphics) {
     }

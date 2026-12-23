@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,12 @@ public final class StartScreens {
         bus.addListener(EventPriority.LOWEST, StartScreens::opening);
         bus.addListener(EventPriority.LOWEST, StartScreens::made);
         bus.addListener(EventPriority.HIGHEST, StartScreens::background);
+        bus.addListener((RenderGuiEvent.Pre event) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.screen instanceof PausedScreen && !minecraft.getDebugOverlay().showDebugScreen()) {
+                event.setCanceled(true);              // hotbar and hearts would stand behind our words
+            }
+        });
         bus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> {
             TheSky.close();                           // nothing of the menus stays in graphics memory while playing
             ScreenParts.release();
