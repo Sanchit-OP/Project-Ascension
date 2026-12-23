@@ -123,7 +123,7 @@ final class SmoothSkillPage {
     private void layButtons() {
         screen.confirmW = Math.round(SmoothText.width(confirmWords(), 10, true)) + 16;
         screen.respecW = Math.round(SmoothText.width(respecWords(), 10, false)) + 16;
-        screen.confirmX = GrowthScreen.W - 8 - screen.confirmW;
+        screen.confirmX = GrowthScreen.W - 14 - screen.confirmW;
         screen.respecX = screen.confirmX - 4 - screen.respecW;
     }
 

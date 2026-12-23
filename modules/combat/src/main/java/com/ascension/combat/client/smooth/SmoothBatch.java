@@ -1,5 +1,6 @@
 package com.ascension.combat.client.smooth;
 
+import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.client.smooth.SmoothSheet.Piece;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -9,9 +10,12 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.io.IOException;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 
 /**
@@ -25,6 +29,8 @@ public final class SmoothBatch {
 
     private static final int WHITE = 0xFFFFFFFF;
 
+    private static ShaderInstance shader;
+
     private final SmoothSheet sheet;
     private final Matrix4f pose;
     private final BufferBuilder corners;
@@ -32,11 +38,24 @@ public final class SmoothBatch {
     private float strength = 1;
 
     private SmoothBatch(GuiGraphics graphics, SmoothSheet sheet) {
+        if (shader == null) {
+            throw new IllegalStateException("The smooth pages' shader did not load");
+        }
         graphics.flush();
         this.sheet = sheet;
         this.pose = new Matrix4f(graphics.pose().last().pose());
         this.corners = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         this.line = sheet.piece("line");
+    }
+
+    static void registerShader(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "smooth_page"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                    loaded -> shader = loaded);
+        } catch (IOException e) {                        // the pages are then drawn the old way
+            shader = null;
+        }
     }
 
     /** Draws in the space {@code graphics} is in now. */
@@ -57,7 +76,7 @@ public final class SmoothBatch {
         }
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.setShaderTexture(0, sheet.picture());
         BufferUploader.drawWithShader(mesh);
@@ -156,10 +175,10 @@ public final class SmoothBatch {
         float u = (line.u0() + line.u1()) / 2;
         int start = covering(from);
         int end = covering(to);
-        corner(x0 + nx, y0 + ny, u, line.v0(), start);
-        corner(x0 - nx, y0 - ny, u, line.v1(), start);
-        corner(x1 - nx, y1 - ny, u, line.v1(), end);
-        corner(x1 + nx, y1 + ny, u, line.v0(), end);
+        corner(x0 - nx, y0 - ny, u, line.v0(), start);
+        corner(x0 + nx, y0 + ny, u, line.v1(), start);
+        corner(x1 + nx, y1 + ny, u, line.v1(), end);
+        corner(x1 - nx, y1 - ny, u, line.v0(), end);
     }
 
     /** Part of a circle, from one angle to another in degrees, 0 to the right, clockwise. */
@@ -201,9 +220,9 @@ public final class SmoothBatch {
         return multiplied(argb, 1);
     }
 
-    /** Next to no coverage: the colour is added. Not none at all, which the shader throws away. */
+    /** No coverage at all: the colour is added to what is there. */
     private int adding(int argb) {
-        return multiplied(argb, 0.02f);
+        return multiplied(argb, 0);
     }
 
     private int multiplied(int argb, float cover) {

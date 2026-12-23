@@ -39,7 +39,8 @@ public final class SmoothPages {
     private SmoothPages() {
     }
 
-    public static void register(IEventBus gameBus) {
+    public static void register(IEventBus modBus, IEventBus gameBus) {
+        modBus.addListener(SmoothBatch::registerShader);
         gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             SHEET.release();
             LIBRARY.release();

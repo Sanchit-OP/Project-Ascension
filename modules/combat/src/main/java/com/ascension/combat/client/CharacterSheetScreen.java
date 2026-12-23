@@ -87,7 +87,7 @@ public final class CharacterSheetScreen extends Screen {
     protected void init() {
         Button.Builder button = Button.builder(Component.translatable("gui.ascension_combat.close"), btn -> this.onClose());
         if (isSmooth()) {
-            button.bounds(smooth.left() + SmoothStatPage.WIDTH - 60, smooth.top() + 4, 52, 13);
+            button.bounds(smooth.left() + SmoothStatPage.WIDTH - 66, smooth.top() + 4, 52, 13);
         } else {
             button.bounds(this.width / 2 - 50, this.height - 30, 100, 20);
         }

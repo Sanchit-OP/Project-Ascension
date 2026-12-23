@@ -67,7 +67,7 @@ final class SmoothStatPage {
         g.pose().translate(left(), top(), 0);
         SmoothBatch b = SmoothBatch.begin(g, SmoothPages.SHEET).strength(opened);
         SmoothFrame.page(b, "sky", WIDTH, HEIGHT, 19.5f);
-        SmoothFrame.button(b, WIDTH - 60, 4, 52, 13, true, false, x >= WIDTH - 60 && x < WIDTH - 8 && y >= 4 && y < 17);
+        SmoothFrame.button(b, WIDTH - 66, 4, 52, 13, true, false, x >= WIDTH - 66 && x < WIDTH - 14 && y >= 4 && y < 17);
         Row hovered = null;
         float at = FIRST;
         for (Row row : CharacterSheetScreen.ROWS) {
@@ -86,7 +86,7 @@ final class SmoothStatPage {
         b.end();
         g.drawManaged(() -> {
             SmoothText.write(g, screen.getTitle(), 12, 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
-            SmoothFrame.buttonWords(g, screen.close.getMessage(), WIDTH - 60, 4, 52, 13, true, false, opened);
+            SmoothFrame.buttonWords(g, screen.close.getMessage(), WIDTH - 66, 4, 52, 13, true, false, opened);
             float line = FIRST;
             for (Row row : CharacterSheetScreen.ROWS) {
                 line += row.gapBefore() ? GAP : 0;

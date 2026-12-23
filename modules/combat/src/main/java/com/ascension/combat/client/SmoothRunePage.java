@@ -132,7 +132,7 @@ final class SmoothRunePage {
     private void layButtons() {
         int save = Math.round(SmoothText.width(Component.translatable("gui.ascension_combat.rune_save"), 10, true)) + 16;
         int reset = Math.round(SmoothText.width(Component.translatable("gui.ascension_combat.rune_reset"), 10, false)) + 16;
-        screen.saveRect = new Rect(PANEL_W - 8 - save, 4, save, 13);
+        screen.saveRect = new Rect(PANEL_W - 14 - save, 4, save, 13);
         screen.resetRect = new Rect(screen.saveRect.x() - 4 - reset, 4, reset, 13);
     }
 

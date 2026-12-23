@@ -32,6 +32,7 @@ STAGE = ['cmd time set 6000', 'cmd gamerule doDaylightCycle false', 'cmd weather
          'cmd setblock 2 151 1 minecraft:lantern', 'cmd setblock 4 150 1 ' + SHELF, 'cmd setblock 6 150 1 minecraft:enchanting_table',
          'cmd setblock 7 150 1 minecraft:lectern', 'cmd setblock 5 150 3 ' + SHELF, 'cmd gamemode spectator', 'hud off']
 VIEWS = [('near', '5.9 150.1 5.6 160 22'), ('row', '4.5 150.2 6.4 180 14'), ('above', '4.2 151.2 4.6 197 48')]
+GRANTS = ['cmd advancement grant @s only ascension_combat:growth/' + boss for boss in ('warden', 'wither', 'ender_dragon')]
 STEPS = {
     'block': ['size 1920 1080', 'gui 4', 'close'] + STAGE + [s for name, at in VIEWS for s in ('cmd tp @s ' + at, 'wait 30', 'shot block-@-' + name)]
              + ['cmd time set 18000', 'cmd tp @s 4.5 150.2 6.4 180 14', 'wait 30', 'shot block-@-night', 'cmd time set 6000',
@@ -45,7 +46,7 @@ STEPS = {
                + [s for w, h, g in ((1920, 1080, 3), (1920, 1080, 2), (1920, 1080, 1), (854, 480, 2), (640, 480, 2))
                   for s in ('size %d %d' % (w, h), 'gui %d' % g, 'wait 5', 'shot library-@-%dx%d-gui%d' % (w, h, g))] + ['close', 'hud on'],
     'runes': ['size 1920 1080', 'gui 4', 'old runes', 'open runes', 'shot runes-old-new-player', 'new runes', 'open runes', 'shot runes-new-player',
-              'close', VANGUARD, 'old runes', 'open runes', 'shot runes-old', 'hover 130 104', 'wait 5', 'shot runes-old-card', 'new runes',
+              'close'] + GRANTS + ['wait 10', VANGUARD, 'old runes', 'open runes', 'shot runes-old', 'hover 130 104', 'wait 5', 'shot runes-old-card', 'new runes',
               'open runes', 'shot runes', 'hover 130 104', 'wait 5', 'shot runes-card', 'hover 37 87', 'wait 5', 'shot runes-card-minor',
               'hover 227 153', 'wait 5', 'shot runes-card-shard', 'hover off', 'click 98 159', 'wait 6', 'shot runes-changed',
               'click 175 35', 'wait 1', 'shot runes-turning', 'wait 8', 'shot runes-reaver-unsaved', 'click 330 11', 'close']
@@ -54,7 +55,7 @@ STEPS = {
              + [s for w, h, g in ((1920, 1080, 3), (1920, 1080, 2), (1920, 1080, 1), (1280, 720, 3), (854, 480, 2), (640, 480, 2), (700, 1000, 2))
                 for s in ('size %d %d' % (w, h), 'gui %d' % g, 'open runes', 'shot runes-%dx%d-gui%d' % (w, h, g))] + ['close'],
     'skills': ['size 1920 1080', 'gui 4', 'new skills', 'open skills', 'shot skills-new-player']
-              + ['cmd advancement grant @s only ascension_combat:growth/' + boss for boss in ('warden', 'wither', 'ender_dragon')]
+              + GRANTS
               + ['shot skills-points']
               + ['click %d %d' % at for at in ((150, 136), (156, 121), (150, 106), (165, 91), (181, 75), (178, 121))]
               + ['shot skills-six-marked', 'click 372 9', 'wait 4', 'shot skills-taking', 'wait 20', 'click 196 60', 'click 175 137', 'wait 4', 'shot skills',
@@ -67,7 +68,7 @@ STEPS = {
               'cmd item replace entity @s weapon.mainhand with diamond_sword', 'wait 10', 'old sheet', 'open sheet', 'shot sheet-old', 'time sheet-old 60',
               'new sheet', 'open sheet', 'wait 8', 'shot sheet', 'time sheet-new 60', 'point 480 460', 'wait 4', 'shot sheet-card', 'point off', 'close',
               'cmd gamemode creative'],
-    'times': ['size 1920 1080', 'gui 4', VANGUARD, 'close', 'time nothing-open 100']
+    'times': ['size 1920 1080', 'gui 4'] + GRANTS + ['wait 10', VANGUARD, 'close', 'time nothing-open 100']
              + [s for _ in range(2) for s in ('old runes', 'open runes', 'wait 20', 'time runes-old 100', 'new runes', 'open runes', 'wait 20',
                                               'time runes-new 100', 'hover 130 104', 'time runes-new-with-card 60', 'old runes', 'open runes',
                                               'hover 130 104', 'time runes-old-with-card 60', 'new runes',
@@ -117,7 +118,7 @@ def main():
     print('ended with code %s' % game.returncode)
     with open(path, encoding='utf-8', errors='replace') as f:
         for line in f:
-            if re.search(r'\[page-checks\]|smooth .* page failed|/ERROR\]|/FATAL\]|Crash report|^Caused by', line):
+            if re.search(r'\[page-checks\]|smooth .* page failed|/ERROR\]|/FATAL\]|Crash report|^Caused by', line) and 'ChunkSerializer' not in line:
                 print('  ' + line.rstrip()[:240])
 
 
