@@ -118,7 +118,11 @@ photographed twenty times a second. Between one picture and the next the brightn
 nothing flickers there. Ignis, the Netherite Monstrosity, the Ender Guardian, a creeper's blast, lightning and a firework all draw as
 they should.
 
-@@RAIN@@
+**Rain and snow had a fault, in every theme, and it is mended.** The game paints rain dark blue and it was shown as painted; snowflakes took
+the blue of the shade. Now a drop is clear and a flake is white, and both take the light round them: the sky by day, the sun at dusk, the
+lanterns at night (`WEATHER` in `program/gbuffers.glsl`). The small splashes on the ground are still the game's blue.
+
+![Rain and snow, before and now](shaders/film-rain.jpg)
 
 Still open:
 

@@ -165,14 +165,14 @@ void main() {
 #endif
 
 #ifdef WEATHER
-    // The game paints rain blue. A drop is clear and shows the light round it: the sky low down, and lamps near by. Snow is white and is lit
-    // as anything else is.
-    if (colour.b > colour.r * 1.3) {
-        vec3 dir = normalize(playerPos);
-        vec3 round = skyColour(normalize(vec3(dir.x, 0.12, dir.z)), sun) * 1.35 + skyLight(sun) * 0.12 + lampLight(lamp.x) * 0.22;
-        result = vec4(round, colour.a * 0.55);
-        return;
-    }
+    // The game paints rain blue, and flakes that have no side to turn to the sun would take the blue of the shade. A drop is clear and a flake
+    // is white, and both show the light round them: the sky low down, and lamps near by.
+    vec3 dir = normalize(playerPos);
+    vec3 round = skyColour(normalize(vec3(dir.x, 0.12, dir.z)), sun);
+    bool rain = colour.b > colour.r * 1.3;
+    result = rain ? vec4(round * 1.1 + skyLight(sun) * 0.06 + lampLight(lamp.x) * 0.3, colour.a * 0.3)
+                  : vec4(round * 1.5 + skyLight(sun) * 0.12 + lampLight(lamp.x) * 0.5, colour.a * 0.8);
+    return;
 #endif
 
 #ifdef LIT
