@@ -22,6 +22,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -51,6 +52,7 @@ import org.lwjgl.glfw.GLFW;
  *       {@code shot NAME};</li>
  *   <li>{@code window hide|show}: the game draws just the same with its window hidden, which is how it starts, so that it
  *       is in nobody's way;</li>
+ *   <li>{@code film NAME TICKS X Y Z YAW PITCH}: move the camera there in so many ticks, a picture each tick, for a clip;</li>
  *   <li>{@code fps NAME SECONDS}: frame times with nothing else going on; {@code dh on|off}: Distant Horizons;</li>
  *   <li>{@code flywheel}: log which backend Create's renderer is using; {@code quit}.</li>
  * </ul>
@@ -247,6 +249,7 @@ public final class ShaderLab {
             case "window" -> add(10, () -> window(t[1].equals("show")));
             case "wait" -> add(Integer.parseInt(t[1]), () -> { });
             case "shot" -> add(4, () -> shoot(t[1]));
+            case "film" -> film(t);
             case "fps" -> add(1, () -> sample(t[1], Double.parseDouble(t[2])));
             case "dh" -> add(20, () -> distantHorizons(t[1].equals("on")));
             case "flywheel" -> add(1, ShaderLab::flywheel);
@@ -303,6 +306,29 @@ public final class ShaderLab {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, "lab-" + name + ".png", mc.getMainRenderTarget(),
                 message -> log("shot " + name));
+    }
+
+    /** film NAME TICKS X Y Z YAW PITCH: from where the camera stands to there, one picture a tick, to be made into a clip of 20 a second. */
+    private static void film(String[] t) {
+        int ticks = Integer.parseInt(t[2]);
+        double[] to = new double[5];
+        for (int i = 0; i < to.length; i++) {
+            to[i] = Double.parseDouble(t[3 + i]);
+        }
+        Stand[] from = new Stand[1];
+        for (int i = 0; i <= ticks; i++) {
+            double along = (double) i / ticks;
+            String name = String.format(Locale.ROOT, "film-%s-%03d", t[1], i);
+            add(0, () -> {
+                if (from[0] == null) {
+                    from[0] = stand;
+                }
+                Stand a = from[0];
+                stand = new Stand(a.dimension(), Mth.lerp(along, a.x(), to[0]), Mth.lerp(along, a.y(), to[1]), Mth.lerp(along, a.z(), to[2]),
+                        (float) Mth.lerp(along, a.yaw(), to[3]), (float) Mth.lerp(along, a.pitch(), to[4]));
+                shoot(name);
+            });
+        }
     }
 
     // --- Other mods, by name ------------------------------------------------------------------------------------------

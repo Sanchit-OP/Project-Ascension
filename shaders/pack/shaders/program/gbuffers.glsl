@@ -2,6 +2,7 @@
 //   TEXTURED  it has a texture            LIT      light falls on it (else it is its own light: a planet, a beam, eyes)
 //   BLOCKS    it is made of blocks        ENTITY   it can flash red when hurt
 //   GLINT     an enchantment's shimmer    NO_AIR   distance does not fade it (a planet is behind all the air there is)
+//   WEATHER   rain and snow
 #include "/lib/world.glsl"
 #include "/lib/sky.glsl"
 #include "/lib/shadow.glsl"
@@ -161,6 +162,17 @@ void main() {
 #ifdef GLINT
     result = vec4(linear * 0.8, colour.a);
     return;
+#endif
+
+#ifdef WEATHER
+    // The game paints rain blue. A drop is clear and shows the light round it: the sky low down, and lamps near by. Snow is white and is lit
+    // as anything else is.
+    if (colour.b > colour.r * 1.3) {
+        vec3 dir = normalize(playerPos);
+        vec3 round = skyColour(normalize(vec3(dir.x, 0.12, dir.z)), sun) * 1.35 + skyLight(sun) * 0.12 + lampLight(lamp.x) * 0.22;
+        result = vec4(round, colour.a * 0.55);
+        return;
+    }
 #endif
 
 #ifdef LIT

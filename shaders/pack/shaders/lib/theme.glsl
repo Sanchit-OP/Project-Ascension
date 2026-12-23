@@ -56,10 +56,12 @@ vec3 worldTint(vec3 tone) {
     const vec3 GRADE_LIGHTS = vec3(1.10, 1.00, 0.82);
     const float GRADE_KNEE = 0.30;
     const float CORNERS = 0.34;
-    const float WATER_GAIN = 1.0;
-    const vec4 WATER_OWN = vec4(0.030, 0.170, 0.210, 0.60);
-    const float WATER_CLEAR = 0.85;
-    const float FOAM = 0.0;
+    // Adventure's turquoise. Its numbers copied straight come out green here, because this sun is warm: more blue in the water gives the same
+    // colour on screen. Less white at the shore than Adventure has.
+    const float WATER_GAIN = 1.5;
+    const vec4 WATER_OWN = vec4(0.020, 0.450, 0.740, 0.80);
+    const float WATER_CLEAR = 0.45;
+    const float FOAM = 0.3;
 #elif THEME == THEME_STORYBOOK
     // Painted: three steps of light, lilac shade, cream air, and brush and ink in the final pass.
     #define PAINTED

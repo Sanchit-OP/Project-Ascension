@@ -22,7 +22,7 @@ WORLDS = ("earth", "nether", "end", "moon", "space")
 SHADOWED = ("earth", "moon", "space")
 
 # program file -> (shared source, what it is drawing). A program not listed falls back to one that is (Iris's own table):
-# line -> basic; skytextured, clouds, beaconbeam, armor_glint, spidereyes -> textured; entities, particles, hand, weather
+# line -> basic; skytextured, clouds, beaconbeam, armor_glint, spidereyes -> textured; entities, particles, hand
 # -> textured_lit; block, damagedblock, water -> terrain.
 PROGRAMS = {
     "prepare": ("prepare", ()),
@@ -31,6 +31,7 @@ PROGRAMS = {
     "gbuffers_skytextured": ("skytextured", ()),
     "gbuffers_textured": ("gbuffers", ("TEXTURED", "NO_AIR")),
     "gbuffers_textured_lit": ("gbuffers", ("TEXTURED", "LIT")),
+    "gbuffers_weather": ("gbuffers", ("TEXTURED", "LIT", "WEATHER")),
     "gbuffers_beaconbeam": ("gbuffers", ("TEXTURED",)),
     "gbuffers_armor_glint": ("gbuffers", ("TEXTURED", "GLINT")),
     "gbuffers_spidereyes": ("gbuffers", ("TEXTURED", "ENTITY")),
@@ -53,6 +54,7 @@ PROGRAMS = {
 # Programs only some worlds have. Iris draws none where the file is missing.
 ONLY = {
     "shadow": SHADOWED,
+    "gbuffers_weather": ("earth",),
     "deferred": ("earth",),
     "composite": ("earth",),
 }
