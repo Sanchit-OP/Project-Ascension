@@ -263,12 +263,25 @@ public final class SpectacleShots {
     }
 
     /** The weapons to compare this time. */
-    private static final String[] COMPARED = {"mortal_reminder", "darken_blade", "wraithblade", "endless_hunger", "ragefang"};
+    private static final String[] COMPARED = {"veigos_blade", "darius_axe", "spear_of_shojin", "darken_blade"};
+    /** Those whose swing to look at: long blades, and one of each other kind. */
+    private static final String[] SWUNG = {"veigos_blade", "darius_axe", "spear_of_shojin", "darken_blade", "divine_sunderer", "ragefang"};
+    /** Every legendary, in the order the inventory pictures show them: worn and off-hand first, then what is held. */
+    private static final String[] ALL = {"mercury_treads", "ninja_tabi", "swifty", "berserkers_greaves", "wizards_agony", "tasted_blood", "zonias_hourglass",
+        "guardian_wing", "gargoyle_stoneplate", "rocketbelt", "collectors_pants", "unending_despair", "protean_mask", "edge_of_night", "steraks_harness",
+        "heartwood_of_pallas", "galeforce", "mortal_reminder", "divine_sunderer", "darken_blade", "wraithblade", "endless_hunger", "ragefang",
+        "veigos_blade", "darius_axe", "spear_of_shojin"};
+    private static final String ENCHANTED = "[minecraft:enchantments={levels:{\"minecraft:unbreaking\":3}}]";
 
     /** Each 16x16 item and the smooth one from the same spot, a tenth of a second apart; what forty of each cost to draw; and one with shaders. */
     private static void bowPairs() {
         for (String item : COMPARED) {
             compare(item);
+        }
+        stringHand();
+        shimmer();
+        for (String item : SWUNG) {
+            swing(item);
         }
         add(20, () -> {
             var options = Minecraft.getInstance().options;
@@ -297,6 +310,79 @@ public final class SpectacleShots {
             shaders(false);
             Minecraft.getInstance().stop();
         });
+    }
+
+    /** The hand on Heartwood's string, in first person. */
+    private static void stringHand() {
+        hand("heartwood_of_pallas");
+        add(20, SpectacleShots::freshTarget);
+        add(12, () -> holding = true);
+        add(30, () -> shoot("hand-heartwood-charging"));
+        add(2, () -> shoot("hand-heartwood-ready"));
+        add(30, () -> holding = false);
+    }
+
+    /** All 26 in the inventory, old and new, then enchanted; enchanted weapons in the hand and armour on the body. A vanilla sword shows what a shimmer is. */
+    private static void shimmer() {
+        fill("");
+        inventory(() -> both("all-inventory"));
+        fill(ENCHANTED);
+        inventory(() -> add(0, () -> shoot("enchanted-inventory")));
+        add(20, () -> GalleryShots.command("item replace entity @s armor.head with ascension_combat:protean_mask" + ENCHANTED));
+        add(1, () -> GalleryShots.command("item replace entity @s armor.chest with ascension_combat:gargoyle_stoneplate" + ENCHANTED));
+        add(1, () -> GalleryShots.command("item replace entity @s armor.legs with ascension_combat:collectors_pants" + ENCHANTED));
+        add(1, () -> GalleryShots.command("item replace entity @s armor.feet with ascension_combat:mercury_treads" + ENCHANTED));
+        for (String item : new String[] {"minecraft:diamond_sword", "ascension_combat:heartwood_of_pallas", "ascension_combat:divine_sunderer",
+            "ascension_combat:veigos_blade", "ascension_combat:darken_blade"}) {
+            String name = item.substring(item.indexOf(':') + 1);
+            add(16, () -> GalleryShots.command("item replace entity @s hotbar.0 with " + item + ENCHANTED));
+            add(4, () -> shoot("enchanted-" + name));       // its name still shows over the hotbar
+            add(4, SpectacleShots::beside);
+            add(1, () -> shoot("enchanted-" + name + "-third"));
+            add(4, SpectacleShots::ownEyes);
+        }
+        add(20, () -> GalleryShots.command("clear @s"));
+        add(5, () -> GalleryShots.command("give @s minecraft:arrow 64"));
+    }
+
+    private static void fill(String components) {
+        add(20, () -> {
+            for (int i = 0; i < ALL.length; i++) {
+                GalleryShots.command("item replace entity @s inventory." + i + " with ascension_combat:" + ALL[i] + components);
+            }
+            GalleryShots.command("item replace entity @s inventory.26 with minecraft:diamond_sword" + components);
+        });
+    }
+
+    private static void inventory(Runnable pictures) {
+        add(20, () -> {
+            menuWanted = true;
+            GalleryShots.command("gamemode survival");
+        });
+        add(20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        pictures.run();
+        add(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            menuWanted = false;
+            GalleryShots.command("gamemode creative");
+        });
+    }
+
+    /** A real attack, by its key, so whatever animates it in this client (Better Combat, if it is there) does. */
+    private static void swing(String item) {
+        hand(item);
+        for (boolean own : new boolean[] {true, false}) {
+            add(30, own ? SpectacleShots::ownEyes : SpectacleShots::beside);
+            add(3, () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+            for (int i = 0; i < 5; i++) {
+                String name = "swing-" + item + (own ? "-own-" : "-third-") + i;
+                add(2, () -> shoot(name));
+            }
+        }
+        add(10, SpectacleShots::ownEyes);
     }
 
     private static boolean isBow(String item) {
@@ -341,20 +427,6 @@ public final class SpectacleShots {
         });
         both(item + "-ground");
         add(5, SpectacleShots::ownEyes);
-        add(20, () -> {
-            menuWanted = true;
-            GalleryShots.command("gamemode survival");
-        });
-        add(20, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
-        });
-        both(item + "-inventory");
-        add(10, () -> {
-            Minecraft.getInstance().setScreen(null);
-            menuWanted = false;
-            GalleryShots.command("gamemode creative");
-        });
     }
 
     /** The dead, what they dropped, and time for the smoke to go. */
