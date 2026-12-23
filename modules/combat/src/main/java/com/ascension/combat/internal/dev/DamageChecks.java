@@ -358,6 +358,11 @@ public final class DamageChecks {
             boolean boots = armour && ((net.minecraft.world.item.ArmorItem) item).getType()
                     == net.minecraft.world.item.ArmorItem.Type.BOOTS;
             boolean relic = !sword && !bow && !armour;
+            ItemStack enchanted = stack.copy();
+            enchanted.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), 1);
+            expect(id + " never shimmers, enchanted or not", enchanted.isEnchanted() && !stack.hasFoil() && !enchanted.hasFoil(), true);
+            var name = enchanted.getHoverName().getStyle().getColor();
+            expect(id + " keeps its gold name when enchanted", name != null && name.getValue() == 0xFFB627, true);
             expect(id + " is enchantable", stack.isEnchantable(), !relic);
             if (relic) {
                 continue;
