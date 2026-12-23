@@ -3,14 +3,14 @@
 #if defined WORLD_EARTH
     #define HAS_AIR
     #define HAS_SHADOWS
-    const vec3 SUN_LIGHT = vec3(2.10, 1.90, 1.62);
-    const vec3 FLOOR_LIGHT = vec3(0.006, 0.007, 0.010);
+    const vec3 SUN_LIGHT = vec3(2.30, 2.08, 1.78);
+    const vec3 FLOOR_LIGHT = vec3(0.010, 0.012, 0.017);
     const float SHADOW_SOFTNESS = 1.6;
 #elif defined WORLD_MOON
     // No air: nothing scatters, so the sky is black at noon and a shadow gets only the light the ground throws back.
     #define HAS_SHADOWS
-    const vec3 SUN_LIGHT = vec3(2.60, 2.50, 2.36);
-    const vec3 FLOOR_LIGHT = vec3(0.010, 0.012, 0.018);
+    const vec3 SUN_LIGHT = vec3(1.55, 1.50, 1.42);
+    const vec3 FLOOR_LIGHT = vec3(0.016, 0.018, 0.024);
     const float SHADOW_SOFTNESS = 0.35;
 #elif defined WORLD_SPACE
     #define HAS_SHADOWS
@@ -60,7 +60,7 @@ vec3 keyLight(vec3 sun) {
     vec3 day = SUN_LIGHT * mix(vec3(1.0, 0.46, 0.20), vec3(1.0), smoothstep(0.02, 0.36, sun.y)) * up;
     // Phase 0 is a full moon and 4 a new one.
     float waned = 1.0 - abs(float(moonPhase) - 4.0) / 4.0;
-    vec3 night = vec3(0.045, 0.066, 0.110) * mix(1.0, 0.35, waned) * smoothstep(0.0, 0.16, -sun.y);
+    vec3 night = vec3(0.075, 0.105, 0.165) * mix(1.0, 0.35, waned) * smoothstep(0.0, 0.16, -sun.y);
     return (day + night) * (1.0 - 0.85 * rainStrength);
 #elif defined WORLD_MOON
     return SUN_LIGHT * smoothstep(-0.02, 0.03, sun.y);
@@ -72,11 +72,11 @@ vec3 keyLight(vec3 sun) {
 // Light from everywhere above: the sky on Earth, a little thrown back from the ground or from Earth on the Moon.
 vec3 skyLight(vec3 sun) {
 #if defined WORLD_EARTH
-    vec3 day = mix(vec3(0.34, 0.26, 0.26), vec3(0.42, 0.55, 0.76), smoothstep(0.0, 0.35, sun.y));
-    vec3 light = mix(vec3(0.014, 0.020, 0.036), day, smoothstep(-0.14, 0.14, sun.y));
+    vec3 day = mix(vec3(0.42, 0.33, 0.33), vec3(0.62, 0.76, 0.98), smoothstep(0.0, 0.35, sun.y));
+    vec3 light = mix(vec3(0.024, 0.033, 0.056), day, smoothstep(-0.14, 0.14, sun.y));
     return light * (1.0 - 0.35 * rainStrength);
 #elif defined WORLD_MOON
-    return mix(vec3(0.016, 0.022, 0.036), vec3(0.050, 0.050, 0.054), smoothstep(-0.05, 0.10, sun.y));
+    return mix(vec3(0.016, 0.022, 0.036), vec3(0.115, 0.112, 0.110), smoothstep(-0.05, 0.10, sun.y));
 #else
     return vec3(0.0);
 #endif

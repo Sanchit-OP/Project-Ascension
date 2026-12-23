@@ -17,5 +17,8 @@ in vec4 tint;
 layout(location = 0) out vec4 result;
 void main() {
     result = texture(gtexture, uv) * tint;
+    if (result.a < 0.1) {
+        discard;
+    }
 }
 #endif

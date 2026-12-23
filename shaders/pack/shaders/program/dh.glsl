@@ -59,7 +59,7 @@ void main() {
     }
 #endif
     if (matter == DH_BLOCK_LAVA) {
-        lit = linear * 1.9;
+        lit = linear * 1.25;
     }
     result = vec4(throughAir(lit, playerPos, sun), tint.a);
 }

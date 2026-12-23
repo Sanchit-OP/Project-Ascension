@@ -37,8 +37,8 @@ vec3 skyColour(vec3 dir, vec3 sun) {
     float day = smoothstep(-0.16, 0.18, sun.y);
     float up = max(dir.y, 0.0);
     float low = exp(-up * 5.5);
-    vec3 zenith = mix(vec3(0.0022, 0.0036, 0.0090), vec3(0.075, 0.205, 0.560), day);
-    vec3 horizon = mix(vec3(0.0085, 0.0125, 0.0270), vec3(0.430, 0.600, 0.830), day);
+    vec3 zenith = mix(vec3(0.0022, 0.0036, 0.0090), vec3(0.115, 0.270, 0.660), day);
+    vec3 horizon = mix(vec3(0.0085, 0.0125, 0.0270), vec3(0.520, 0.680, 0.900), day);
     vec3 sky = mix(zenith, horizon, low);
     // Dusk and dawn: a warm band on the sun's side, thinning upward.
     float duskiness = exp(-pow(sun.y / 0.16, 2.0));

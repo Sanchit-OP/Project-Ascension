@@ -43,6 +43,7 @@ void main() {
 
 #ifdef FRAGMENT
 uniform sampler2D gtexture;
+uniform float alphaTestRef;
 #ifdef ENTITY
 uniform vec4 entityColor;
 #endif
@@ -78,6 +79,13 @@ void main() {
 #endif
 #ifdef ENTITY
     colour.rgb = mix(colour.rgb, entityColor.rgb, entityColor.a);
+#endif
+#ifndef NO_AIR
+    // The holes in a leaf or a spark. Iris adds this test only to packs that write gl_FragData, so it is ours to do. What
+    // stands in the sky (NO_AIR) is let through however faint: a halo ends in nothing, not in an edge.
+    if (colour.a < alphaTestRef) {
+        discard;
+    }
 #endif
     vec3 linear = toLinear(colour.rgb);
     vec3 sun = sunDirection();
@@ -118,7 +126,7 @@ void main() {
     #ifdef BLOCKS
     if (kind > 1.5 && kind < 2.5) {
         // Lava lights itself.
-        result = vec4(throughAir(linear * 1.9, playerPos, sun), colour.a);
+        result = vec4(throughAir(linear * 1.25, playerPos, sun), colour.a);
         return;
     }
     #endif
