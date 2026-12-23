@@ -124,7 +124,7 @@ public final class Ultimates {
 
     /** The key was pressed. The server decides whether anything happens, and says why not. */
     public static void tryUse(ServerPlayer player) {
-        if (!UltimateConfig.ENABLED.get() || !player.isAlive() || player.isSpectator()) {
+        if (!UltimateConfig.ENABLED.get() || !player.isAlive() || player.isSpectator() || com.ascension.combat.internal.mechanics.Stasis.holds(player)) {
             return;
         }
         String refusal = refusal(player);

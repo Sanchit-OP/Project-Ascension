@@ -1,7 +1,6 @@
 package com.ascension.combat.client.dev;
 
 import com.ascension.combat.client.spectacle.HeartwoodDraw;
-import com.ascension.combat.client.spectacle.LegendaryDrops;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.net.AbilitySlot;
@@ -190,10 +189,12 @@ public final class RadianceShots {
     }
 
     private static void looks(String name, boolean everything) {
-        for (int look = everything ? LegendaryDrops.BEAM : LegendaryDrops.HALO; look <= LegendaryDrops.GROUND; look++) {
-            int shown = look;
-            add(50, () -> LegendaryDrops.show(shown));
-            add(1, () -> shoot(name + "-look" + shown));
+        add(50, () -> HeartwoodDraw.showClassic(false));
+        add(1, () -> shoot(name));
+        if (everything) {
+            add(10, () -> HeartwoodDraw.showClassic(true));
+            add(1, () -> shoot(name + "-old"));
+            add(1, () -> HeartwoodDraw.showClassic(false));
         }
     }
 
@@ -226,7 +227,7 @@ public final class RadianceShots {
         for (String time : everything ? new String[] {"day", "night"} : new String[] {"night", "day"}) {
             add(30, () -> GalleryShots.command("time set " + (time.equals("day") ? 2500 : 18000)));
             stand(PLAYER);
-            fromOutside("stasis-" + time, everything && time.equals("day") ? new int[] {1, 2, 4, 7, 12, 30, 58, 61, 63, 66, 70} : new int[] {2, 5, 30, 62});
+            fromOutside("stasis-" + time, everything && time.equals("day") ? new int[] {1, 2, 4, 7, 12, 30, 58, 60, 61, 62, 63, 64, 65, 66, 67, 68, 70} : new int[] {2, 30, 62, 64, 66});
         }
         fromInside("stasis-own", everything ? new int[] {1, 2, 3, 4, 5, 6, 8, 11, 16, 40, 55, 57, 59, 61, 63, 66} : new int[] {2, 5, 30});
         if (everything) {
@@ -239,6 +240,7 @@ public final class RadianceShots {
             // As it was: a hop of two blocks and an outline are the server's and are gone; the outline is lent back by the game's own effect.
             add(5, () -> {
                 HeartwoodDraw.showClassic(true);
+                GalleryShots.command("time set 2500");
                 GalleryShots.command("effect give @s minecraft:glowing 6 0 true");
             });
             fromOutside("stasis-day-old", new int[] {4, 30});
@@ -345,31 +347,84 @@ public final class RadianceShots {
         });
     }
 
-    /** What twelve dropped legendaries in view cost to draw, in each look, and none. */
+    /** What each thing we draw costs a frame, beside the same scene without it or with its old look. */
     private static void cost() {
         add(20, () -> {
             var options = Minecraft.getInstance().options;
             options.enableVsync().set(false);
             options.framerateLimit().set(260);
+            GalleryShots.command("time set 2500");
+            GalleryShots.command("gamemode survival");
+            strip();
             SpectacleShots.ownEyes();
         });
-        measure("nothing dropped");
+        measure("empty hands", 80);
         add(40, () -> {
+            String[] kinds = {"veigos_blade", "heartwood_of_pallas", "gargoyle_stoneplate", "steraks_harness"};
             for (int i = 0; i < 12; i++) {
-                drop("ascension_combat:veigos_blade", DROP.add(-5.0 + 3.3 * (i % 4), 0.0, -3.0 + 3.0 * (i / 4)));
+                drop("ascension_combat:" + kinds[i % 4], DROP.add(-5.0 + 3.3 * (i % 4), 0.0, -3.0 + 3.0 * (i / 4)));
             }
         });
-        for (int look = LegendaryDrops.BEAM; look <= LegendaryDrops.GROUND; look++) {
-            int shown = look;
-            add(20, () -> LegendaryDrops.show(shown));
-            measure("twelve legendaries, look " + look);
+        for (int turn = 0; turn < 2; turn++) {
+            both("twelve legendaries on the ground", 80);
         }
         clear();
-        measure("nothing dropped");
+        measure("empty hands", 80);
+        for (String weapon : new String[] {"veigos_blade", "heartwood_of_pallas", "darius_axe"}) {
+            add(20, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + weapon));
+            both(weapon + " in the own hand", 60);
+        }
+        add(20, () -> {
+            strip();
+            relic("steraks_harness");
+        });
+        both("Sterak's gauntlet on the own hand", 60);
+        stand(PLAYER);
+        add(20, () -> {
+            strip();
+            lookAt(at().add(-2.6, 1.9, 3.9), at().add(0.0, 1.0, 0.0));
+        });
+        measure("a bare player, from outside", 60);
+        for (int i = 0; i < SETS.length; i++) {
+            String set = SETS[i];
+            add(20, () -> {
+                strip();
+                dress(set);
+            });
+            both("a full set, " + (i + 1), 60);
+        }
+        add(20, () -> {
+            strip();
+            dress(SETS[0]);
+            relic("zonias_hourglass");
+            rested();
+        });
+        add(14, () -> PacketDistributor.sendToServer(new ActivateAbilityPayload(AbilitySlot.OFF_HAND)));
+        measure("the golden statue in set 1", 40);
+        add(60, () -> {
+            strip();
+            dress("protean_mask guardian_wing unending_despair berserkers_greaves");
+            rested();
+        });
+        measure("a full set with Guardian's Wing", 40);
+        add(14, () -> GalleryShots.command("damage @s 100000 minecraft:generic"));
+        measure("the statue with wings", 50);
+        add(40, () -> {
+            strip();
+            SpectacleShots.ownEyes();
+        });
+        measure("empty hands", 80);
     }
 
-    private static void measure(String name) {
-        add(100, () -> {
+    private static void both(String name, int ticks) {
+        add(10, () -> HeartwoodDraw.showClassic(true));
+        measure(name + ", old look", ticks);
+        add(10, () -> HeartwoodDraw.showClassic(false));
+        measure(name + ", new look", ticks);
+    }
+
+    private static void measure(String name, int ticks) {
+        add(ticks, () -> {
             frames = 0;
             framesSince = System.nanoTime();
         });

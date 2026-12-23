@@ -55,6 +55,7 @@ public final class SpectacleClient {
         gameBus.addListener(EventPriority.NORMAL, false, RenderLivingEvent.Post.class, Statues::afterDrawn);
         gameBus.addListener(StasisView::cameraDistance);
         gameBus.addListener(StasisView::holdKeys);
+        gameBus.addListener(StasisView::letGo);
         LegendaryDrops.register(gameBus);
         gameBus.addListener(WornRenderer::onRenderHand);
         if (!FMLEnvironment.production) {

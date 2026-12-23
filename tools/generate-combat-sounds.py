@@ -2,9 +2,9 @@
 
     python tools/generate-combat-sounds.py             write them
     python tools/generate-combat-sounds.py --report    also print each one's length, peak, loudness and where its energy sits
-    python tools/generate-combat-sounds.py --listen D  also write .mp3 files to D for a person to hear, with stasis in all three of its versions
+    python tools/generate-combat-sounds.py --listen D  also write .mp3 files to D for a person to hear, each a whole moment long
 
-Stasis has three versions to choose from (bell, clock, choir); IN_GAME says which one the game plays.
+Stasis is a bell that stops time, chosen by Sanchit from three (2026-12-23).
 
 Needs numpy, scipy and ffmpeg. Mono, so the game can place them in the world. Nobody has heard them until a person says so: the report only
 shows they are not silent, not clipped and not longer than their moment.
@@ -21,7 +21,6 @@ from scipy.signal import butter, sosfilt
 RATE = 44100
 ASSETS = Path(__file__).resolve().parent.parent / "modules/combat/src/main/resources/assets/ascension_combat"
 OUT = ASSETS / "sounds/item"
-IN_GAME = "bell"
 
 
 def time(seconds):
@@ -216,86 +215,11 @@ def bell_end(rng):
     return hall(rng, track, 1.2, 0.4)
 
 
-def tick(rng, pitch):
-    """One beat of a large clock: brass on brass."""
-    return crack(rng, 0.07, pitch, 120) * 0.8 + chime(pitch * 0.9, 0.07, 45) * 0.9
-
-
-def clock_begin(rng):
-    """A heavy gong of a chime, and under it a clock that ticks slower, and slower, and stops."""
-    track = np.zeros(int(2.4 * RATE))
-    for pitch, gain, decay in ((440.0, 1.0, 1.9), (659.3, 0.8, 2.4), (1108.7, 0.6, 3.0), (1760.0, 0.4, 4.2), (3520.0, 0.18, 6.0)):
-        put(track, chime(pitch, 2.3, decay, 1.1, 0.16), 0.0, gain)
-    t = time(0.7)
-    put(track, glide(0.7, 260, 55, 0.3) * np.exp(-t * 6), 0.0, 1.2)
-    for at, gain, pitch in ((0.10, 1.3, 2500), (0.24, 1.15, 2350), (0.46, 0.95, 2150), (0.82, 0.75, 1900), (1.4, 0.5, 1600)):
-        put(track, tick(rng, pitch), at, gain)
-    return hall(rng, track, 1.7, 0.42)
-
-
-def clock_hold(rng):
-    return looped(((440.0, 0.5, 1, 0.0), (441.5, 0.45, 1, 0.5), (659.3, 0.34, 2, 0.2), (1108.7, 0.22, 2, 0.7), (1110.5, 0.18, 1, 0.1), (1760.0, 0.12, 3, 0.4),
-                   (3520.0, 0.05, 4, 0.0), (110.0, 0.5, 1, 0.25), (111.0, 0.35, 1, 0.75)))
-
-
-def clock_end(rng):
-    """The clock starts again: ticks that run together into one bright stroke."""
-    track = np.zeros(int(1.6 * RATE))
-    for at, gain in ((0.0, 0.8), (0.11, 0.9), (0.18, 1.0), (0.225, 1.0)):
-        put(track, tick(rng, 2300 + 900 * at), at, gain)
-    for pitch, gain in ((880.0, 0.9), (1318.5, 0.8), (1760.0, 0.6), (2217.5, 0.4)):
-        put(track, chime(pitch, 1.2, 4.4, 1.0, -0.05), 0.26, gain)
-    return hall(rng, track, 1.2, 0.4)
-
-
-def voices(pitch, seconds, rng):
-    """Many voices on one note, far off, singing an open vowel."""
-    t = time(seconds)
-    track = np.zeros_like(t)
-    for _ in range(5):
-        wander = 1 + 0.004 * np.sin(2 * np.pi * rng.uniform(4.2, 5.8) * t + rng.uniform(0, 6)) + rng.uniform(-0.004, 0.004)
-        phase = 2 * np.pi * np.cumsum(pitch * wander) / RATE
-        for k in range(1, 14):
-            f = pitch * k
-            vowel = np.exp(-((f - 760) / 260) ** 2) + 0.7 * np.exp(-((f - 1220) / 300) ** 2) + 0.3 * np.exp(-((f - 2700) / 500) ** 2) + 0.05
-            track += np.sin(phase * k + rng.uniform(0, 6)) * vowel / k ** 0.3
-    return track / np.max(np.abs(track))
-
-
-def choir_begin(rng):
-    """Five small golden notes running up into one held chord, with voices behind it."""
-    track = np.zeros(int(2.5 * RATE))
-    for i, pitch in enumerate((784.0, 987.8, 1174.7, 1568.0, 2349.3)):
-        put(track, chime(pitch, 2.0, 2.9 + 0.3 * i, 1.0, 0.02), 0.036 * i, 0.62 + 0.09 * i)
-    put(track, breath_in(rng, 0.15, 2500, 12000), 0.0, 0.8)
-    t = time(2.2)
-    for pitch in (392.0, 587.3, 784.0):
-        put(track, voices(pitch, 2.2, rng) * np.minimum(1, t / 0.09) * np.exp(-t * 1.6), 0.12, 0.42)
-    t = time(0.45)
-    put(track, glide(0.45, 180, 98, 0.35) * np.exp(-t * 8), 0.15, 0.9)
-    return hall(rng, track, 2.1, 0.5)
-
-
-def choir_hold(rng):
-    track = looped(((392.0, 0.4, 1, 0.0), (393.0, 0.35, 1, 0.5), (587.3, 0.4, 2, 0.2), (588.5, 0.3, 1, 0.7), (784.0, 0.5, 1, 0.3), (785.5, 0.4, 2, 0.8), (1174.7, 0.34, 2, 0.6),
-                    (1568.0, 0.15, 3, 0.1), (196.0, 0.4, 1, 0.4)))
-    for i in range(10):
-        wrap(track, chime(rng.choice([2349.3, 3136.0, 3951.1, 4698.6]), 0.8, 7.0), LOOP * (i + rng.uniform(0, 0.7)) / 10, rng.uniform(0.06, 0.15))
-    return track
-
-
-def choir_end(rng):
-    """The same notes let fall upwards, quick and light, and the voices breathe out."""
-    track = np.zeros(int(1.6 * RATE))
-    for i, pitch in enumerate((1174.7, 1568.0, 2349.3, 3136.0)):
-        put(track, chime(pitch, 1.1, 5.0), 0.05 * i, 0.9 - 0.1 * i)
-    t = time(0.8)
-    put(track, voices(784.0, 0.8, rng) * np.minimum(1, t / 0.03) * np.exp(-t * 5.5), 0.0, 0.5)
-    put(track, band(noise(rng, 0.8), 1500, 8000) * np.minimum(1, t / 0.05) * np.exp(-t * 7), 0.0, 0.35)
-    return hall(rng, track, 1.3, 0.45)
-
-
-STASIS = {"bell": (bell_begin, bell_hold, bell_end), "clock": (clock_begin, clock_hold, clock_end), "choir": (choir_begin, choir_hold, choir_end)}
+STASIS = {
+    "begin": (bell_begin, 1, 32, 0.92),
+    "hold": (bell_hold, 1, 20, 0.42),
+    "end": (bell_end, 1, 32, 0.75),
+}
 
 HEARTWOOD = {
     # name: (maker, how many versions, how far it is heard in blocks, peak)
@@ -308,11 +232,7 @@ HEARTWOOD = {
 }
 
 
-ITEMS = {
-    "heartwood_of_pallas": HEARTWOOD,
-    "stasis": {name: (maker, 1, 32 if name != "hold" else 20, peak)
-               for name, maker, peak in zip(("begin", "hold", "end"), STASIS[IN_GAME], (0.92, 0.42, 0.75))},
-}
+ITEMS = {"heartwood_of_pallas": HEARTWOOD, "stasis": STASIS}
 
 
 def made(name, maker, version, peak, turns=False):
@@ -344,16 +264,13 @@ def listen(folder):
     """For a person's ears: stasis whole, as three seconds in the game would sound, and Heartwood's sounds one after another."""
     folder.mkdir(parents=True, exist_ok=True)
     mp3 = ("-c:a", "libmp3lame", "-b:a", "192k")
-    for letter, (version, (begin, hold, end)) in zip("ABC", STASIS.items()):
-        track = np.zeros(int(5.0 * RATE))
-        put(track, made("begin", begin, 1, 0.92), 0.2)
-        turn = made("hold", hold, 1, 0.42)
-        held = np.tile(turn, 3)[:int(3.05 * RATE)] * 0.7
-        held *= np.minimum(1, time(3.05) / 0.5) * np.minimum(1, (3.05 - time(3.05)) / 0.2)
-        put(track, held, 0.2)
-        put(track, made("end", end, 1, 0.75), 3.2)
-        describe(f"stasis {letter} {version}", track)
-        write(np.clip(track, -1, 1), folder / f"stasis-{letter}-{version}.mp3", *mp3)
+    track = np.zeros(int(5.0 * RATE))
+    put(track, made("begin", bell_begin, 1, 0.92), 0.2)
+    held = np.tile(made("hold", bell_hold, 1, 0.42), 3)[:int(3.05 * RATE)] * 0.7
+    held *= np.minimum(1, time(3.05) / 0.5) * np.minimum(1, (3.05 - time(3.05)) / 0.2)
+    put(track, held, 0.2)
+    put(track, made("end", bell_end, 1, 0.75), 3.2)
+    write(np.clip(track, -1, 1), folder / "stasis.mp3", *mp3)
     sounds = {name: [made(name, maker, v, peak) for v in range(1, versions + 1)] for name, (maker, versions, _, peak) in HEARTWOOD.items()}
     for name, takes in sounds.items():
         write(np.concatenate([np.concatenate([take, np.zeros(int(0.5 * RATE))]) for take in takes]), folder / f"heartwood-{name}.mp3", *mp3)

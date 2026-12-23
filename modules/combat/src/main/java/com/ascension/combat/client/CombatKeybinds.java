@@ -84,6 +84,11 @@ public final class CombatKeybinds {
         return "[" + key.getTranslatedKeyMessage().getString() + "]";
     }
 
+    /** The keys that set off an ability, to be let go while the player can do nothing. */
+    public static KeyMapping[] abilityKeys() {
+        return ABILITY_KEYS.values().toArray(KeyMapping[]::new);
+    }
+
     /** Whether a key press is the Open Rune Page key, so the rune screen can close on the key that opened it. */
     public static boolean isOpenRunePageKey(int keyCode, int scanCode) {
         return OPEN_RUNE_PAGE.matches(keyCode, scanCode);

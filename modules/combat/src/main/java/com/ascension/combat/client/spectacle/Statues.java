@@ -57,7 +57,12 @@ final class Statues {
     private static final int QUAD = VERTEX * 4;
     private static final int LARGEST_PICTURE = 2048;
     private static final float RELEASE_TICKS = 11.0f;
-    private static final float GILDED_TICKS = 9.0f;
+    /** How long the gold takes to run off the living player, from the head down. */
+    private static final float GILDED_TICKS = 10.0f;
+    /** How ragged its edge is: the share of a piece's time that is chance, and the size of a flake in dots of the picture. */
+    private static final float RAGGED = 0.24f;
+    private static final int FLAKE = 2;
+    private static final int EDGE = 0xFFCEF7FF;
     /** How long after its time a statue whose end never arrived is let go. */
     private static final float LOST_TICKS = 10.0f;
     private static final double SEEN_TO_SQR = 64.0 * 64.0;
@@ -66,7 +71,7 @@ final class Statues {
     private static final int[][] GOLD = {{84, 38, 6}, {158, 88, 14}, {222, 150, 36}, {252, 208, 98}, {255, 247, 206}};
 
     /** Everything drawn in one picture. {@code solid} is whole quads; {@code gleaming} those of them with no hole, which a gleam can slide over. */
-    private record Part(ResourceLocation gold, float[] solid, float[] gleaming) {
+    private record Part(Object source, DynamicTexture picture, ResourceLocation gold, float[] solid, float[] gleaming) {
     }
 
     private static final class Statue {
@@ -80,6 +85,8 @@ final class Statues {
         private float bodyYaw;
         private float height = 1.8f;
         private float releasedAt = -1.0f;
+        /** For each part, when each dot of its picture goes: 0 is at once, 255 last. Worked out when the gold starts to run. */
+        private List<byte[]> goes;
 
         private Statue(int slot, Vec3 at, float bornAt, float endsAt, boolean wings) {
             this.slot = slot;
@@ -144,7 +151,7 @@ final class Statues {
                 asBefore(level, at, 1.4f);
             }
         } else if (statue.releasedAt < 0.0f) {
-            statue.releasedAt = now;
+            letGo(statue, now);
             SpectacleClient.play(level, statue.at, SpectacleContent.STASIS_END.get(), 1.0f, 1.0f);
         }
     }
@@ -183,7 +190,10 @@ final class Statues {
             Map.Entry<Integer, Statue> entry = it.next();
             Statue statue = entry.getValue();
             if (statue.releasedAt < 0.0f && (now > statue.endsAt + LOST_TICKS || level.getEntity(entry.getKey()) == null)) {
-                statue.releasedAt = now;
+                letGo(statue, now);
+            }
+            if (statue.goes != null) {
+                run(level, statue, level.getEntity(entry.getKey()), (now + 1.0f - statue.releasedAt) / GILDED_TICKS);
             }
             if (statue.releasedAt >= 0.0f && now > statue.releasedAt + Math.max(RELEASE_TICKS, statue.wings ? GoldWings.RISE_TICKS : 0.0f)) {
                 release(statue);
@@ -192,10 +202,93 @@ final class Statues {
         }
     }
 
+    private static void letGo(Statue statue, float now) {
+        statue.releasedAt = now;
+        if (statue.parts != null) {
+            statue.goes = statue.parts.stream().map(part -> order(part, statue.height)).toList();
+        }
+    }
+
+    /** One step of the gold running off: flakes of each picture fall away, those nearest the head first, with a bright edge before the bare player. */
+    private static void run(ClientLevel level, Statue statue, Entity player, float share) {
+        for (int i = 0; i < statue.parts.size(); i++) {
+            NativeImage gold = statue.parts.get(i).picture.getPixels();
+            byte[] goes = statue.goes.get(i);
+            if (gold == null) {
+                continue;
+            }
+            int gone = Math.round(share * 255.0f);
+            int width = gold.getWidth();
+            for (int at = 0; at < goes.length; at++) {
+                int when = goes[at] & 255;
+                if (when <= gone + 22 && gold.getPixelRGBA(at % width, at / width) != 0) {
+                    gold.setPixelRGBA(at % width, at / width, when <= gone ? 0 : EDGE);
+                }
+            }
+            statue.parts.get(i).picture.upload();
+        }
+        if (player != null && share < 1.0f) {
+            double height = statue.height * (1.0 - share);
+            for (int i = 0; i < 5; i++) {
+                double angle = level.random.nextDouble() * Math.PI * 2.0;
+                level.addParticle(SpectacleContent.GILT_MOTE.get(), player.getX() + Math.cos(angle) * 0.4, player.getY() + height + 0.2 * level.random.nextDouble(),
+                        player.getZ() + Math.sin(angle) * 0.4, Math.cos(angle) * 0.03, -0.05, Math.sin(angle) * 0.03);
+            }
+        } else if (share >= 1.0f) {
+            statue.goes = null;
+        }
+    }
+
+    /** When each dot of a part's picture goes, by how high on the body it sits and a little chance. */
+    private static byte[] order(Part part, float height) {
+        NativeImage gold = part.picture.getPixels();
+        if (gold == null) {
+            return new byte[0];
+        }
+        int width = gold.getWidth();
+        int tall = gold.getHeight();
+        byte[] goes = new byte[width * tall];
+        java.util.Arrays.fill(goes, (byte) 255);
+        float[] all = part.solid;
+        for (int i = 0; i + QUAD <= all.length; i += QUAD) {
+            int b = i + VERTEX;
+            int d = i + 3 * VERTEX;
+            float u0 = all[i + 3] * width;
+            float v0 = all[i + 4] * tall;
+            float bu = all[b + 3] * width - u0;
+            float bv = all[b + 4] * tall - v0;
+            float du = all[d + 3] * width - u0;
+            float dv = all[d + 4] * tall - v0;
+            float area = bu * dv - bv * du;
+            float low = Math.min(u0, Math.min(u0 + bu, Math.min(u0 + du, u0 + bu + du)));
+            float high = Math.max(u0, Math.max(u0 + bu, Math.max(u0 + du, u0 + bu + du)));
+            float top = Math.min(v0, Math.min(v0 + bv, Math.min(v0 + dv, v0 + bv + dv)));
+            float bottom = Math.max(v0, Math.max(v0 + bv, Math.max(v0 + dv, v0 + bv + dv)));
+            for (int y = Math.max(0, (int) top); y < Math.min(tall, Math.ceil(bottom)); y++) {
+                for (int x = Math.max(0, (int) low); x < Math.min(width, Math.ceil(high)); x++) {
+                    float s = 0.5f;
+                    float t = 0.5f;
+                    if (Math.abs(area) > 1.0e-4f) {
+                        s = SpectacleMath.clamp(((x + 0.5f - u0) * dv - (y + 0.5f - v0) * du) / area);
+                        t = SpectacleMath.clamp(((y + 0.5f - v0) * bu - (x + 0.5f - u0) * bv) / area);
+                    }
+                    float up = all[i + 1] + s * (all[b + 1] - all[i + 1]) + t * (all[d + 1] - all[i + 1]);
+                    int mixed = (x / FLAKE) * 73856093 ^ (y / FLAKE) * 19349663;
+                    float chance = ((mixed ^ mixed >>> 13) * 0x5BD1E995 >>> 24) / 255.0f;
+                    float when = (1.0f - RAGGED) * (1.0f - SpectacleMath.clamp(up / (height * 1.1f))) + RAGGED * chance;
+                    int at = y * width + x;
+                    goes[at] = (byte) Math.min(goes[at] & 255, Math.round(when * 254.0f));
+                }
+            }
+        }
+        return goes;
+    }
+
     private static void release(Statue statue) {
         if (statue.parts != null) {
             statue.parts.forEach(part -> Minecraft.getInstance().getTextureManager().release(part.gold));
             statue.parts = null;
+            statue.goes = null;
         }
     }
 
@@ -230,21 +323,17 @@ final class Statues {
         event.setCanceled(true);
     }
 
-    /** For half a second after, the gold runs off the living player. */
+    /** For half a second after, the gold runs off the living player: what is left of it is drawn over them, in whatever pose they are in by now. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static void afterDrawn(RenderLivingEvent.Post event) {
         if (ours || STATUES.isEmpty()) {
             return;
         }
         Statue statue = STATUES.get(event.getEntity().getId());
-        if (statue == null || statue.releasedAt < 0.0f) {
+        if (statue == null || statue.goes == null) {
             return;
         }
-        float left = 1.0f - (SpectacleClient.now(event.getPartialTick()) - statue.releasedAt) / GILDED_TICKS;
-        if (left > 0.0f) {
-            again(event.getRenderer(), event.getEntity(), event.getPartialTick(), event.getPoseStack(),
-                    Gilding.light(event.getMultiBufferSource(), 0.95f * left * left));
-        }
+        again(event.getRenderer(), event.getEntity(), event.getPartialTick(), event.getPoseStack(), new Recast(event.getMultiBufferSource(), statue.parts));
     }
 
     private static <T extends LivingEntity> void again(LivingEntityRenderer<T, ?> renderer, T entity, float partial, PoseStack pose, MultiBufferSource into) {
@@ -325,6 +414,62 @@ final class Statues {
 
     // --- casting ---
 
+    /** Takes what a renderer draws and draws it in the gold of a statue already cast, laid a hair in front. What has no gold is left out. */
+    private record Recast(MultiBufferSource buffers, List<Part> parts) implements MultiBufferSource {
+        @Override
+        public VertexConsumer getBuffer(RenderType type) {
+            ResourceLocation picture = Gilding.picture(type).orElse(null);
+            if (picture == null) {
+                return Gilding.Nowhere.INSTANCE;
+            }
+            if (Minecraft.getInstance().getTextureManager().getTexture(picture) instanceof TextureAtlas atlas) {
+                return new Quads(atlas, this);
+            }
+            return goldOf(picture);
+        }
+
+        private VertexConsumer goldOf(Object source) {
+            for (Part part : this.parts) {
+                if (part.source.equals(source)) {
+                    return Gilding.plain(this.buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(part.gold)));
+                }
+            }
+            return Gilding.Nowhere.INSTANCE;
+        }
+    }
+
+    /** Four corners at a time, because only then is it known which picture of the atlas they belong to. */
+    private static final class Quads extends Tape {
+        private final TextureAtlas atlas;
+        private final Recast to;
+        private TextureAtlasSprite sprite;
+
+        private Quads(TextureAtlas atlas, Recast to) {
+            this.atlas = atlas;
+            this.to = to;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            super.setNormal(x, y, z); // the last thing said of a corner
+            if (this.all.size() < QUAD) {
+                return this;
+            }
+            float[] quad = this.all.toFloatArray();
+            this.all.clear();
+            this.sprite = spriteAt(this.atlas, this.sprite, (quad[3] + quad[3 + 2 * VERTEX]) / 2.0f, (quad[4] + quad[4 + 2 * VERTEX]) / 2.0f);
+            if (this.sprite != null) {
+                VertexConsumer gold = this.to.goldOf(this.sprite.contents());
+                for (int i = 0; i < QUAD; i += VERTEX) {
+                    gold.addVertex(quad[i], quad[i + 1], quad[i + 2], -1, (quad[i + 3] - this.sprite.getU0()) / (this.sprite.getU1() - this.sprite.getU0()),
+                            (quad[i + 4] - this.sprite.getV0()) / (this.sprite.getV1() - this.sprite.getV0()), OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT,
+                            quad[i + 5], quad[i + 6], quad[i + 7]);
+                }
+            }
+            return this;
+        }
+    }
+
     /** Writes down what a renderer draws, one tape for each way of drawing. */
     private static final class Recorder implements MultiBufferSource {
         private final Map<RenderType, Tape> tapes = new LinkedHashMap<>();
@@ -335,8 +480,8 @@ final class Statues {
         }
     }
 
-    private static final class Tape implements VertexConsumer {
-        private final FloatArrayList all = new FloatArrayList();
+    private static class Tape implements VertexConsumer {
+        final FloatArrayList all = new FloatArrayList();
 
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
@@ -455,11 +600,13 @@ final class Statues {
             }
         }
         List<Part> parts = new ArrayList<>();
-        for (Mould mould : moulds.values()) {
+        for (Map.Entry<Object, Mould> entry : moulds.entrySet()) {
+            Mould mould = entry.getValue();
             if (!mould.solid.isEmpty()) {
                 ResourceLocation gold = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "statue/" + slot + "_" + parts.size());
-                Minecraft.getInstance().getTextureManager().register(gold, new DynamicTexture(inGold(mould)));
-                parts.add(new Part(gold, mould.solid.toFloatArray(), mould.gleaming.toFloatArray()));
+                DynamicTexture picture = new DynamicTexture(inGold(mould));
+                Minecraft.getInstance().getTextureManager().register(gold, picture);
+                parts.add(new Part(entry.getKey(), picture, gold, mould.solid.toFloatArray(), mould.gleaming.toFloatArray()));
             }
             if (mould.fromIsOurs) {
                 mould.from.close();

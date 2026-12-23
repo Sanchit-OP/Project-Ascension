@@ -61,6 +61,11 @@ final class Gilding {
         return type -> picture(type).<VertexConsumer>map(picture -> new OneColour(buffers.getBuffer(Radiance.added(picture)), colour)).orElse(Nowhere.INSTANCE);
     }
 
+    /** In its own colours, and as bright as if it lit itself. */
+    static VertexConsumer plain(VertexConsumer to) {
+        return new OneColour(to, -1);
+    }
+
     private static int channel(float value) {
         return Math.round(SpectacleMath.clamp(value) * 255.0f);
     }

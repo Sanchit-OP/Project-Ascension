@@ -1,17 +1,23 @@
 package com.ascension.combat.client.spectacle;
 
 import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.client.CombatKeybinds;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.Input;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -32,6 +38,7 @@ public final class StasisView {
 
     private static boolean active;
     private static boolean outside;
+    private static int heldSlot;
     private static CameraType before;
     private static float startedAt;
     /** When it will end if nothing cuts it short, so that the way back in can start before that; or -1 if nobody said. */
@@ -51,6 +58,7 @@ public final class StasisView {
             }
             active = true;
             startedAt = now;
+            heldSlot = mc.player == null ? 0 : mc.player.getInventory().selected;
             outside = !before.isFirstPerson() || HeartwoodDraw.classic() || still();
             if (outside && before.isFirstPerson()) {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -58,6 +66,7 @@ public final class StasisView {
         } else if (active) {
             mc.options.setCameraType(before);
             active = false;
+            KeyMapping.setAll();                  // whoever kept a key down all the while gets it back
             endsAt = -1.0f;
             releasedAt = now;
         }
@@ -97,10 +106,36 @@ public final class StasisView {
         event.setDistance(event.getDistance() * (0.22f + 0.78f * Math.min(out, back)));
     }
 
+    /** The server refuses everything a player in stasis tries. Here the keys are let go before anything reads them, so no swing or half-eaten apple shows first. */
+    static void letGo(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!active || mc.player == null) {
+            return;
+        }
+        Options options = mc.options;
+        release(options.keyAttack, options.keyUse, options.keyDrop, options.keySwapOffhand, options.keyPickItem, options.keyInventory);
+        release(options.keyHotbarSlots);
+        release(CombatKeybinds.abilityKeys());
+        mc.player.getInventory().selected = heldSlot;
+        if (mc.screen instanceof AbstractContainerScreen<?>) {
+            mc.player.closeContainer();
+        }
+    }
+
+    private static void release(KeyMapping... keys) {
+        for (KeyMapping key : keys) {
+            key.setDown(false);
+            while (key.consumeClick()) {
+                // thrown away
+            }
+        }
+    }
+
     static void holdKeys(MovementInputUpdateEvent event) {
         if (!active) {
             return;
         }
+        event.getEntity().setDeltaMovement(Vec3.ZERO); // a mob leaning on a statue does not push it along
         Input input = event.getInput();
         input.forwardImpulse = 0.0f;
         input.leftImpulse = 0.0f;

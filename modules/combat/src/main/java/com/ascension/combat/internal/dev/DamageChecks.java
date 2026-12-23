@@ -1372,6 +1372,7 @@ public final class DamageChecks {
         expect("no walking in stasis", standIn.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0, true);
         expect("no jumping in stasis", standIn.getAttributeValue(Attributes.JUMP_STRENGTH) == 0.0, true);
         expect("no harm in stasis", hurtPlayer(level.damageSources().generic(), 10.0f) == 0.0f, true);
+        checkNothingWorks(level, true);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
         expect("leaving the game lets go: not saved invulnerable", standIn.isInvulnerable() || standIn.isNoGravity(), false);
         expect("and walking and jumping are back", standIn.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed && standIn.getAttributeValue(Attributes.JUMP_STRENGTH) == jump, true);
@@ -1380,8 +1381,119 @@ public final class DamageChecks {
         standIn.setNoGravity(true);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(standIn));
         expect("one saved invulnerable by the old stasis is freed", standIn.isInvulnerable() || standIn.isNoGravity(), false);
-        standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        checkNothingWorks(level, false);
+
+        // A bow already drawn is let down, and does not fire, the moment stasis begins.
+        standIn.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(hourglass));
         standIn.getCooldowns().removeCooldown(hourglass);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BOW));
+        standIn.startUsingItem(InteractionHand.MAIN_HAND);
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.OFF_HAND);
+        expect("a drawn bow is let down when stasis begins", standIn.isUsingItem(), false);
+        standIn.getData(com.ascension.combat.internal.CombatAttachments.ZONIAS_HOURGLASS_STASIS).clear();
+        com.ascension.combat.internal.mechanics.Stasis.exit(standIn);
+        standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        standIn.getCooldowns().removeCooldown(hourglass);
+
+        // Guardian's Wing holds its wearer just as fast.
+        ItemStack chest = standIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(CombatContent.GUARDIAN_WING.get()));
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.GUARDIAN_WING_COOLDOWN);
+        tickStandIn();
+        hurtPlayer(level.damageSources().generic(), 1.0e6f);
+        expect("Guardian's Wing holds somebody who would have died", standIn.isAlive() && com.ascension.combat.internal.mechanics.Stasis.holds(standIn), true);
+        checkNothingWorks(level, true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.GUARDIAN_WING_COOLDOWN);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        standIn.setHealth(standIn.getMaxHealth());
+    }
+
+    /**
+     * Everything a player can ask for, each asked the way the game asks it: in stasis nothing may happen ({@code held}), and out of it all of it must, or the
+     * checks would prove nothing. Leaves the hands as they were.
+     */
+    private static void checkNothingWorks(ServerLevel level, boolean held) {
+        String when = held ? "in stasis: " : "after it: ";
+        var hand = InteractionHand.MAIN_HAND;
+        ItemStack before = standIn.getMainHandItem();
+        ItemStack off = standIn.getOffhandItem();
+        var hands = standIn.gameMode;
+        var at = standIn.blockPosition().offset(2, 0, 0);
+        level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        Pig target = EntityType.PIG.create(level);
+        target.moveTo(standIn.getX() + 1.5, standIn.getY(), standIn.getZ());
+        target.setNoAi(true);
+        target.setNoGravity(true);
+        level.addFreshEntity(target);
+
+        standIn.setItemInHand(hand, ItemStack.EMPTY);
+        float health = target.getHealth();
+        standIn.attack(target);
+        expect(when + "a blow lands", target.getHealth() < health, !held);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.LEAD));
+        standIn.interactOn(target, hand);
+        expect(when + "a lead goes on a pig", target.isLeashed(), !held);
+        target.dropLeash(true, false);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE));
+        hands.useItem(standIn, level, standIn.getMainHandItem(), hand);
+        expect(when + "eating starts", standIn.isUsingItem(), !held);
+        standIn.stopUsingItem();
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BOW));
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 4));
+        hands.useItem(standIn, level, standIn.getMainHandItem(), hand);
+        expect(when + "a bow is drawn", standIn.isUsingItem(), !held);
+        standIn.stopUsingItem();
+        standIn.startUsingItem(hand);
+        expect(when + "a bow is drawn by another mod's call", standIn.isUsingItem(), !held);
+        standIn.stopUsingItem();
+        standIn.getInventory().clearOrCountMatchingItems(stack -> stack.is(net.minecraft.world.item.Items.ARROW), -1, standIn.inventoryMenu.getCraftSlots());
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.SNOWBALL, 5));
+        standIn.getCooldowns().removeCooldown(net.minecraft.world.item.Items.SNOWBALL);
+        hands.useItem(standIn, level, standIn.getMainHandItem(), hand);
+        expect(when + "a snowball is thrown", standIn.getMainHandItem().getCount() == 4, !held);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+        var face = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at.below()).add(0, 0.5, 0), net.minecraft.core.Direction.UP, at.below(), false);
+        hands.useItemOn(standIn, level, standIn.getMainHandItem(), hand, face);
+        expect(when + "a block is placed", level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.DIRT), !held);
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+        hands.destroyBlock(at);
+        expect(when + "a block is broken", level.getBlockState(at).isAir(), !held);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        standIn.drop(false);
+        expect(when + "one of three is dropped", standIn.getMainHandItem().getCount() == 2, !held);
+        standIn.drop(true);
+        expect(when + "the rest is dropped", standIn.getMainHandItem().isEmpty(), !held);
+        int lying = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, standIn.getBoundingBox().inflate(6.0),
+                item -> item.getItem().is(net.minecraft.world.item.Items.DIAMOND)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+        expect(when + "and nothing is lost or doubled", lying + standIn.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 3, true);
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, standIn.getBoundingBox().inflate(6.0)).forEach(Entity::discard);
+        standIn.getInventory().clearOrCountMatchingItems(stack -> stack.is(net.minecraft.world.item.Items.DIAMOND), -1, standIn.inventoryMenu.getCraftSlots());
+
+        expect(when + "the hands are swapped", !net.neoforged.neoforge.common.CommonHooks.onLivingSwapHandItems(standIn).isCanceled(), !held);
+
+        var chest = CombatContent.GARGOYLE_STONEPLATE.get();
+        ItemStack worn = standIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(chest));
+        standIn.getCooldowns().removeCooldown(chest);
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.CHEST);
+        expect(when + "an ability key works", standIn.getCooldowns().isOnCooldown(chest), !held);
+        standIn.getCooldowns().removeCooldown(chest);
+        standIn.setAbsorptionAmount(0.0f);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, worn);
+
+        target.discard();
+        level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        standIn.setItemInHand(hand, before);
+        standIn.setItemInHand(InteractionHand.OFF_HAND, off);
     }
 
     /** Puts one item on the stand-in in a slot and returns what it adds: Armor, Magic Resist, Max Health. */

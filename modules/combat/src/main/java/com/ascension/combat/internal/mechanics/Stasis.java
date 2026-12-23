@@ -8,12 +8,24 @@ import com.ascension.combat.internal.net.StasisSyncPayload;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -22,6 +34,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <p>"Untargetable" is invulnerable ({@link net.minecraft.world.entity.Entity#setInvulnerable}): mobs keep their target and cannot hurt it. Immobile is
  * no move speed, no jump and no gravity, so whoever is caught in the air hangs there. The camera is the player's own, so it is told by {@link StasisSyncPayload}.
+ *
+ * <p>Whoever is in it can do nothing at all (Sanchit, 2026-12-23): no attack, no drawing, using or eating, no breaking or placing, no ability, no swapping
+ * hands, no dropping. All of that is refused here, on the server; the client only stops asking, so that nothing flickers ({@code StasisView}).
  *
  * <p>What it looks like is the clients' business (docs/progression/combat-spectacle.md): the server says once that it began and for how long, and once
  * that it ended. Until 2026-12-23 it was the totem's sound and particles, the glowing outline, and a two-block hop into the air; a statue stays in the
@@ -41,6 +56,56 @@ public final class Stasis {
         bus.addListener(Stasis::onStartTracking);
         bus.addListener(Stasis::onLoggedOut);
         bus.addListener(Stasis::onLoggedIn);
+        // First of all listeners, so that no other effect counts a blow or a use that is not going to happen.
+        bus.addListener(EventPriority.HIGHEST, (AttackEntityEvent event) -> refuse(event, event.getEntity()));
+        bus.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.EntityInteract event) -> refuse(event, event.getEntity(), event::setCancellationResult));
+        bus.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.EntityInteractSpecific event) -> refuse(event, event.getEntity(), event::setCancellationResult));
+        bus.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.RightClickBlock event) -> refuse(event, event.getEntity(), event::setCancellationResult));
+        bus.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.RightClickItem event) -> refuse(event, event.getEntity(), event::setCancellationResult));
+        bus.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.LeftClickBlock event) -> refuse(event, event.getEntity()));
+        bus.addListener(EventPriority.HIGHEST, (LivingEntityUseItemEvent.Start event) -> refuse(event, event.getEntity()));
+        bus.addListener(EventPriority.HIGHEST, (LivingSwapItemsEvent.Hands event) -> refuse(event, event.getEntity()));
+        bus.addListener(EventPriority.HIGHEST, (BlockEvent.BreakEvent event) -> refuse(event, event.getPlayer()));
+        bus.addListener(EventPriority.HIGHEST, (BlockEvent.EntityPlaceEvent event) -> refuse(event, event.getEntity()));
+        bus.addListener(EventPriority.HIGHEST, Stasis::onToss);
+    }
+
+    /** Whether this player is in stasis now, by the server's clock. Always no on a client. */
+    public static boolean holds(Entity entity) {
+        return entity instanceof ServerPlayer player && ticksLeft(player) > 0;
+    }
+
+    private static void refuse(ICancellableEvent event, Entity by) {
+        if (holds(by)) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void refuse(ICancellableEvent event, Entity by, java.util.function.Consumer<InteractionResult> answer) {
+        if (holds(by)) {
+            event.setCanceled(true);
+            answer.accept(InteractionResult.FAIL);
+        }
+    }
+
+    /**
+     * Something thrown: it goes back where it came from. By the time this event comes it has already left the inventory, and cancelling alone would destroy
+     * it. Only what the player threw themself has a thrower; a gift that found no room ({@code /give}, a quest's reward) has none, and falls as ever.
+     */
+    private static void onToss(ItemTossEvent event) {
+        if (!holds(event.getPlayer()) || event.getEntity().getOwner() == null) {
+            return;
+        }
+        Inventory pockets = event.getPlayer().getInventory();
+        ItemStack thrown = event.getEntity().getItem().copy();
+        if (pockets.getSelected().isEmpty()) {
+            pockets.setItem(pockets.selected, thrown);
+            event.setCanceled(true);
+        } else if (pockets.add(thrown)) {
+            event.setCanceled(true);
+        } else {
+            event.getEntity().setItem(thrown); // no room for all of it: what is left falls
+        }
     }
 
     /** The moment it begins, for this many ticks. {@code look} is {@link SpectacleCue#STASIS_BEGIN} or {@link SpectacleCue#SECOND_LIFE_BEGIN}. */
@@ -48,13 +113,17 @@ public final class Stasis {
         applyLock(player, true);
         player.setNoGravity(true);
         player.setDeltaMovement(Vec3.ZERO);
+        player.stopUsingItem();                   // a drawn bow is let down and does not fire
         player.hurtMarked = true;                 // tells their own client, which is the one that moves them
         cue(player, look, 1.0f, (int) ticks).sendAround(player);
     }
 
-    /** Every tick while it lasts: holds the lock. */
+    /** Every tick while it lasts: holds the lock, and nothing stays open. */
     public static void tick(ServerPlayer player) {
         applyLock(player, true);
+        if (player.containerMenu != player.inventoryMenu) {
+            player.closeContainer();              // a chest that was open, or one another mod opened by its own key
+        }
     }
 
     /** The moment it ends. */

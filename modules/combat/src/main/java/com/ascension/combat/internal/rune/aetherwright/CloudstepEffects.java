@@ -72,7 +72,7 @@ public final class CloudstepEffects {
     /** The client double-jumped. Spends the airtime's extra jump if the rune is on the page and nothing forbids it. */
     public static void jump(ServerPlayer player) {
         if (Runes.active(player, ID).isEmpty() || player.onGround() || grounded(player) || player.isSpectator()
-                || DoubleJumpGuards.blocked(player)) {
+                || DoubleJumpGuards.blocked(player) || com.ascension.combat.internal.mechanics.Stasis.holds(player)) {
             return;
         }
         if (!player.getData(RuneAttachments.CLOUDSTEP.get()).spend()) {
