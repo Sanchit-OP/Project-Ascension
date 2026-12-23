@@ -88,5 +88,32 @@
         "attenuation_distance": 24
       }
     ]
+  },
+  "item.stasis.begin": {
+    "subtitle": "subtitles.ascension_combat.stasis.begin",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/stasis/begin1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.stasis.hold": {
+    "subtitle": "subtitles.ascension_combat.stasis.hold",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/stasis/hold1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "item.stasis.end": {
+    "subtitle": "subtitles.ascension_combat.stasis.end",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/stasis/end1",
+        "attenuation_distance": 32
+      }
+    ]
   }
 }
