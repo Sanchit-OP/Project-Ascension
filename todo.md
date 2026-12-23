@@ -116,6 +116,12 @@ See the register or the linked doc for reasoning:
 
 ## Pack-level polish
 
+- **The client keeps every world it leaves (found 2026-12-23, cause unknown).** A dev client that changed dimension about 150 times in 35 minutes held 76
+  `ClientLevel` and 76 `LocalPlayer` objects after a full collection (each should be 1) and 80,481 chunks, filled its 6 GB and nearly stopped. Pack reloads do not
+  leak, and the server side is right. No static field of ours holds a level or a player, so look for a listener, a lambda or an instance field, ours or another
+  mod's (Sable, Veil, Distant Horizons, Xaero, Ponder and Iris all keep something per level). Not known: whether it also happens with shaders off, and whether
+  the released betas have it. Reproduce with `ShaderLab` on `claude/own-shaders-dd12f9` (ten changes are enough to count), then follow what holds an old `LocalPlayer`.
+
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
   minimaps, because the setting that hides FTB's was only ever made in the Ascension Dev instance. Not started. To do, together with the release:
   - Take it out of the pack (`leave_out_mods` in `pack/pack.json`, or out of the instance), the server pack and the dev runs, and boot a dedicated server and a client without it.

@@ -46,6 +46,12 @@ stay on: Windows Update restarted the laptop three times that morning (10:34 to 
 Rules for all four: old and new behind a switch, pictures old beside new, our own art only. For Materials: two or three versions of helium for him to choose from first,
 because blocks stand beside vanilla's 16x16 blocks and must not look foreign there.
 
+**Waiting for his pick (sent 2026-12-23, about 21:50)**
+
+- Shader theme: Clear, Film (recommended by the shaders session), Storybook, Survival or Adventure. `docs/technical/shader-themes.md` on `claude/own-shaders-dd12f9`.
+- Dropped legendaries: halo, rays or light on the ground. The stasis sound: A bell, B clock or C choir.
+- Helium: three looks are drawn (crystal, frost, vial) on `claude/materials`, being photographed.
+
 **Decided by Sanchit, 2026-12-22**
 
 - Planet 5's predators each hunt by one sense ("one breed, one sense").
