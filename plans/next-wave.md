@@ -11,9 +11,12 @@ Each session below has its own brief; the main session starts them, reads what c
 | Mobs | Done | `docs/progression/mobs.md` | His pick of the first mob (the Tender is proposed) and of the rest |
 | Planet 5 | **Parked** (Sanchit, 2026-12-22): design agreed, nothing built | `docs/lore/planet-5.md`, ADR-0036 (Accepted) | His word to pick it up again. The first step would be a rough test of the chase: a flat world, a river, wolves as stand-ins |
 | Combat | Heartwood finished. Eight smooth weapons seen in a client, fifteen sharper icons built but unseen. Now the shimmer, Darken Blade's size and the three older models | `docs/progression/combat-spectacle.md` (section 11) and the code on `claude/combat-spectacle-0370c0` | His look at the pictures, then worn armour, ultimates, finishers and the other effects |
-| Shaders | Paused to save usage | A first pack, a photo script and the causes of five faults, on `claude/own-shaders-dd12f9`, partly uncommitted | A go to continue: the end of its picture run must be redone |
-| Start screens | Paused to save usage | Nothing saved yet | A go to continue |
+| Shaders | Running again since 2026-12-23 (Sanchit) | A first pack, a photo script and the causes of five faults, on `claude/own-shaders-dd12f9` | The end of its picture run, frame rates, then his go or no-go |
+| Start screens | Next in line: restart it when combat or shaders finishes | Read-up done, no pictures. It asks to draw three looks, The Gate, First Light and The Chart: yes to all three, that is its brief | Its mock-ups |
 | Voices | Paused to save usage | `tools/voices/finish.py` | A go to continue, then a yes to a model download |
+
+Sanchit is at work on 2026-12-23 and follows from his phone. The main session keeps at most two or three sessions going, checks the limit after each reset, and
+sends him pictures. Merges, pushes, downloads and new work wait for him.
 
 **Decided by Sanchit, 2026-12-22**
 
