@@ -1,6 +1,6 @@
 # New mobs and monsters
 
-**Status: a shortlist for Sanchit to choose from (2026-12-22). Only "one breed, one sense" for Planet 5 is decided; nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
+**Status: a shortlist for Sanchit to choose from (2026-12-22, designs and other people's mods added 2026-12-24). Decided: "one breed, one sense" for Planet 5, and the Tender as the first mob, with its direction still open. Nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
 Facts about the pack were read from its jars and the game's source, not watched in a running game.
 Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own first marks for mobs but before its judge had sorted it.
 
@@ -25,9 +25,39 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
   directions on one sheet, each from the front and the side with a player beside it for size: the waist-high keeper as written here, a taller guardian, and a large one that could be a
   boss of the Moon. With each, the movements it would need and what it would cost to make.
 
+## The Tender: three rough directions (2026-12-24)
+
+![The three directions, each from the front and the side beside a player](../../design/mobs/tender-directions.png)
+
+Drawn by `tools/render-mob-sketches.py` as box models at the game's own density, so the sizes and piece counts are true to the drawing. Shapes and sizes only: nothing is built, and no
+movement has been tried. Materials are the Moon's own (basalt, pale anorthosite, titanium) with helium's peach-to-violet light and Frost's pale metal. **Not chosen yet.**
+
+| | 1. The Tender | 2. The Doorward | 3. The Ringwright |
+|---|---|---|---|
+| **Idea** | A lantern on three legs that still cleans the old carvings | The guard in the Archive's Keeper mural, made as a door that stands up: posts for arms, a lintel for shoulders, a staff across the way | The machine that cut the Moon's gate, still carrying a ring it never finished. The Tenders are its helpers |
+| **Size** | 1 block, waist high | 3 blocks | 8 blocks to the top of the ring |
+| **Movements** | 5: walk, polish, notice you, slap, fold up | 8: stand guard, walk, sweep, thrust, block, lift the staff, stagger, fall | 11: wake, walk, stamp, cutting beam, roll the ring, call Tenders, kneel, three staggers, fall |
+| **In a fight** | Charges a marked hand. The lamp is the weak point. In a storm the mark goes dark and it goes back to work | Stops every hit from the front. Get behind it, or come in a storm, when it lifts the staff and lets you by | Break the three lamps on its ring. Tenders climb up and mend them. **A storm turns against you here:** it stops fighting, and they get a quiet minute to mend |
+| **Model** | 28 pieces | 21 pieces | 50 pieces, and a ring that comes off and rolls |
+| **New work** | One rule (mark and storm) | Blocking from one side; finding and holding a doorway | Damage by part, phases, a rolling ring that pushes players, helpers that repair, an arena, music, a boss bar, loot |
+| **Tests** | One client, a dedicated server | The same, and in every kind of ruin | Two clients on a server, and a line in the performance log |
+| **Cost** | The lowest (size M in section 6) | In between (M to L) | The highest by far (above L) |
+
+**What I would build: the Ringwright, as our first own boss, with the Tender built first.** You want our effort in bosses, and this one could only come from our game: its weapon is a gate ring
+and its weather is our storm. The Tender is not a detour on the way. The boss needs it as its helper, and it tries out the same three legs, lamp and storm rule on 28 pieces before we do it on 50. If the Tender
+looks wrong in the game, we learn that cheaply.
+
+**Leave the Doorward out for now.** It is the best tie to the old mural, but the Ender Golem already does the job of a big guard on the Moon. It could come back as the Citadel's own guard if we ever replace that boss.
+
+**What the Ringwright needs from you before anyone builds it:**
+
+- *A place.* I would give it a crater quarry of its own with a half-cut ring in the floor. It would be a third Moon boss that you may skip: it holds no key and locks nothing (ADR-0018). That is one more structure.
+- *The story.* The voice says the destroyer walled up the Moon's gate; the Sealers did it. This is the machine they did it with. That is new lore and it is not agreed.
+- *A drop.* The six boss hearts keep their place, so it needs a seventh or something of its own.
+
 ## Questions for Sanchit
 
-1. **Is the Tender the first mob?** My pick is yes.
+1. **Is the Tender the first mob? Decided, yes** (Sanchit, 2026-12-23), designs first. **Now: which of the three directions above?** My pick is 3, with 1 built first.
 2. **Does "one breed, one sense" stand for Planet 5? Decided, yes** (Sanchit, 2026-12-22).
 3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
 4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
