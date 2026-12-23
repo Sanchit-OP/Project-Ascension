@@ -147,3 +147,14 @@ Still open:
 - **A long session.** After some 150 changes of world in 35 minutes the test client ran out of memory. The shaders were not what piled up
   (one pack and one pipeline in memory after 59 reloads): the client had kept 76 of the worlds it had left. Whether shaders play any part
   in that has not been tested, and it needs its own look.
+
+## 8. Where it stands, and what comes next (2026-12-24, 3:15 am)
+
+Done and committed on `claude/own-shaders-dd12f9`, not merged: the five themes, Film as the default with Adventure's water, rain, snow and noon
+sand mended. The textures are on `claude/materials`, also done and not merged; its full build passes.
+
+Next, in this order:
+
+1. Frame rates again: they were measured before the rain and sand fixes. The full build of this branch has not been run either.
+2. The Ancient Remnant, Maledictus and Scylla in Film, called up closer and given time to wake; a ship under way.
+3. Waits for Sanchit: merging both branches, the full look of each world in Film (section 6), and Colorwheel (a download).
