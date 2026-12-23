@@ -67,6 +67,12 @@ final class Gilding {
 
     /** Passes everything on but the colour and the light, which are its own. */
     private record OneColour(VertexConsumer to, int colour) implements VertexConsumer {
+        /** All at once, which is how models are drawn: several times faster than one piece after another. */
+        @Override
+        public void addVertex(float x, float y, float z, int any, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            this.to.addVertex(x, y, z, this.colour, u, v, OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, nx, ny, nz);
+        }
+
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
             this.to.addVertex(x, y, z).setColor(this.colour).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT);

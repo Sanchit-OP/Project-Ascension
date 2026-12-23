@@ -35,8 +35,10 @@ final class GroundLight {
 
     private static final int REACH_CELLS = 5;
     private static final int SIDE = REACH_CELLS * 2 + 1;
-    /** Each block face is cut in four by four, so the light falls off in small steps and not in whole blocks. */
+    /** Each block face is cut in four by four near the light and in two by two further off, so the light falls off in small steps and not in whole blocks. */
     private static final int CUTS = 4;
+    private static final int CUTS_FAR = 2;
+    private static final float NEAR = 2.2f;
     private static final int VERTEX = 8;
     private static final float REBUILD_TICKS = 20.0f;
     private static final double MOVED_SQR = 1.0 / (16.0 * 16.0);
@@ -68,11 +70,17 @@ final class GroundLight {
         float dz = (float) (this.builtFor.z - camera.z);
         float full = strength * 255.0f;
         float[] all = this.vertices;
+        org.joml.Matrix4f at = pose.pose();
+        Vector3f up = pose.normal().transform(new Vector3f(0.0f, 1.0f, 0.0f));
         for (int i = 0; i < all.length; i += VERTEX) {
             int colour = FastColor.ARGB32.color(255, Math.min(255, (int) (all[i + 5] * full)), Math.min(255, (int) (all[i + 6] * full)),
                     Math.min(255, (int) (all[i + 7] * full)));
-            buffer.addVertex(pose, all[i] + dx, all[i + 1] + dy, all[i + 2] + dz).setColor(colour).setUv(all[i + 3], all[i + 4])
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0f, 1.0f, 0.0f);
+            float x = all[i] + dx;
+            float y = all[i + 1] + dy;
+            float z = all[i + 2] + dz;
+            buffer.addVertex(at.m00() * x + at.m10() * y + at.m20() * z + at.m30(), at.m01() * x + at.m11() * y + at.m21() * z + at.m31(),
+                    at.m02() * x + at.m12() * y + at.m22() * z + at.m32(), colour, all[i + 3], all[i + 4], OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT,
+                    up.x(), up.y(), up.z());
         }
     }
 
@@ -176,7 +184,10 @@ final class GroundLight {
             return;
         }
         boolean large = Math.abs(x[0] - x[2]) + Math.abs(y[0] - y[2]) + Math.abs(z[0] - z[2]) > 0.8f;
-        int cuts = large ? CUTS : 1;
+        float cx = (x[0] + x[2]) / 2.0f;
+        float cy = (y[0] + y[2]) / 2.0f;
+        float cz = (z[0] + z[2]) / 2.0f;
+        int cuts = !large ? 1 : cx * cx + cy * cy + cz * cz < NEAR * NEAR ? CUTS : CUTS_FAR;
         int row = cuts + 1;
         float[] grid = new float[row * row * 6];
         float brightest = 0.0f;
@@ -201,7 +212,7 @@ final class GroundLight {
                 grid[at + 5] = bright;
             }
         }
-        if (brightest < 0.008f) {
+        if (brightest < 0.02f) {
             return;
         }
         for (int a = 0; a < cuts; a++) {

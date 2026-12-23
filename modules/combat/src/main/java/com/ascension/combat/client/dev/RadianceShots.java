@@ -275,12 +275,13 @@ public final class RadianceShots {
     }
 
     private static void pictures(String name, int[] ticks) {
-        int from = 0;
-        for (int tick : ticks) {
-            int wait = tick - from;
-            from = tick;
-            add(wait - 1, () -> { });
-            add(0, () -> shoot(name + "-" + (tick < 10 ? "0" : "") + tick));
+        // The step before this one ran at tick nought, and a step that waits n runs the next one n + 1 ticks later.
+        if (ticks[0] > 1) {
+            add(ticks[0] - 2, () -> { });
+        }
+        for (int i = 0; i < ticks.length; i++) {
+            int tick = ticks[i];
+            add(i + 1 < ticks.length ? ticks[i + 1] - tick - 1 : 0, () -> shoot(name + "-" + (tick < 10 ? "0" : "") + tick));
         }
         add(30, () -> { });
     }
@@ -379,6 +380,10 @@ public final class RadianceShots {
     // --- what is worn ---
 
     private static void worn(boolean pairs, boolean onlyRelics) {
+        add(60, () -> {
+            mode = "off";
+            pack("off");
+        });
         add(10, () -> {
             GalleryShots.command("gamemode creative");
             strip();
@@ -485,6 +490,7 @@ public final class RadianceShots {
     private static void rested() {
         onServer(player -> {
             player.getCooldowns().removeCooldown(CombatContent.ZONIAS_HOURGLASS.get());
+            player.getCooldowns().removeCooldown(CombatContent.STERAKS_HARNESS.get());
             player.removeData(CombatAttachments.GUARDIAN_WING_COOLDOWN);
             player.setHealth(player.getMaxHealth());
         });

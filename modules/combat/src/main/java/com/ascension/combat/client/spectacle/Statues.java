@@ -212,6 +212,10 @@ final class Statues {
         if (statue == null || statue.releasedAt >= 0.0f) {
             return;
         }
+        Minecraft mc = Minecraft.getInstance();
+        if (player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) {
+            return; // Better Combat draws a player's own arms this way during a swing, and nothing else of them: that is no statue
+        }
         if (statue.parts == null) {
             Recorder recorder = new Recorder();
             again(event.getRenderer(), player, event.getPartialTick(), new PoseStack(), recorder);
@@ -301,11 +305,13 @@ final class Statues {
             Vec3 feet = statue.at.subtract(eye);
             Vec3 middle = feet.add(0.0, statue.height * 0.58, 0.0);
 
+            // Seen from near, as the player's own camera does, the light would drown the gold it comes from.
+            float share = 0.45f + 0.55f * SpectacleMath.clamp(((float) middle.length() - 3.0f) / 3.5f);
             statue.light.render(level, buffers, pose, eye, statue.at.add(0.0, 1.0, 0.0), 5.0f, (1.05f * breath + 0.9f * flash) * grown * left, now);
-            Radiance.facing(buffers, pose, camera, Radiance.HALO, middle, 1.55f * size * grown * swell, 0.0f, (0.6f * breath + 0.4f * flash) * left, 0.55f);
-            Radiance.facing(buffers, pose, camera, Radiance.HALO, middle, 3.3f * size * grown * swell, 0.0f, (0.26f + 0.5f * flash) * left, 0.9f);
-            Radiance.facing(buffers, pose, camera, Radiance.RAYS, middle, 2.3f * size * grown * swell, age * 0.005f, 0.85f * left, 0.6f);
-            Radiance.facing(buffers, pose, camera, Radiance.RAYS_FINE, middle, 2.9f * size * grown * swell, 1.0f - age * 0.0035f, 0.6f * breath * left, 0.7f);
+            Radiance.facing(buffers, pose, camera, Radiance.HALO, middle, 1.55f * size * grown * swell, 0.0f, (0.6f * breath + 0.4f * flash) * left * share, 0.55f);
+            Radiance.facing(buffers, pose, camera, Radiance.HALO, middle, 3.3f * size * grown * swell, 0.0f, (0.26f + 0.5f * flash) * left * share, 0.9f);
+            Radiance.facing(buffers, pose, camera, Radiance.RAYS, middle, 2.3f * size * grown * swell, age * 0.005f, 0.85f * left * share, 0.6f);
+            Radiance.facing(buffers, pose, camera, Radiance.RAYS_FINE, middle, 2.9f * size * grown * swell, 1.0f - age * 0.0035f, 0.6f * breath * left * share, 0.7f);
             Vec3 floor = feet.add(0.0, 0.03, 0.0);
             Radiance.floor(buffers, pose, statue.wings ? Radiance.RING : Radiance.DIAL, floor, 1.6f * size * grown * swell, statue.wings ? age * 0.01f : 0.0f,
                     0.95f * left);

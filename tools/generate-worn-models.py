@@ -280,7 +280,7 @@ def write_hourglass():
     where = f"ascension_combat:textures/entity/weapon/{name}"
     sw.write_json(sw.ASSETS / f"weapon_models/{name}.json", {"texture": where + ".png", "glow_texture": where + "_glow.png", "texture_size": [sw.SIZE, sw.SIZE],
                                                              "mesh": mesh, "far_mesh": far}, True)
-    third, first = sw.hold([75, 45, 0], [0, 1.5, 1.5], .55), sw.hold([0, 45, 0], [1.0, 3.2, 0], .62)
+    third, first = sw.hold([75, 45, 0], [0, 1.5, 1.5], .55), sw.hold([0, 45, 0], [1.0, 4.4, 0], .60)
     sw.write_json(sw.ASSETS / f"models/item/{name}_3d.json", {
         "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": f"ascension_combat:item/{name}_icon"},
         "display": {"thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": first, "firstperson_lefthand": first}})

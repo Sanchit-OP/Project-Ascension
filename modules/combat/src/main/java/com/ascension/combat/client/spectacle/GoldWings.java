@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 
 /**
  * The wings of Guardian's Wing: two of them, of golden feathers, that close round the statue as the killing blow lands and spread as its wearer rises.
- * Each feather goes between two places, one hanging in a cloak round the body and one fanned out behind it.
+ * Each feather goes between two places, one arched over the shoulders and held round the body, open in front, and one fanned out behind it.
  */
 final class GoldWings {
 
@@ -64,11 +64,12 @@ final class GoldWings {
     }
 
     private static void feather(VertexConsumer buffer, PoseStack.Pose pose, int side, int row, float along, float open, float here, int colour) {
-        // Closed: in a cloak round the body, from the spine (along 0) to the breast (along 1).
-        float turn = Mth.lerp(along, 168.0f, 9.0f) * Mth.DEG_TO_RAD;
-        float round = 0.5f + 0.035f * row + 0.06f * Mth.sin(along * Mth.PI);
-        Vector3f closedRoot = new Vector3f(side * Mth.sin(turn) * round, 1.62f + 0.2f * Mth.sin(along * Mth.PI) - 0.03f * row, Mth.cos(turn) * round * 0.92f);
-        Vector3f closedWay = new Vector3f(side * Mth.sin(turn) * 0.1f, -1.0f, Mth.cos(turn) * 0.1f).normalize();
+        // Closed: an arch over the shoulders, from the spine (along 0) round to the side (along 1). The front stays open, so the statue shows between them.
+        float turn = Mth.lerp(along, 166.0f, 58.0f) * Mth.DEG_TO_RAD;
+        float round = 0.40f + 0.42f * Mth.sin(along * Mth.HALF_PI) + 0.03f * row;
+        Vector3f closedRoot = new Vector3f(side * Mth.sin(turn) * round, 1.42f + 0.86f * Mth.sin(along * Mth.PI * 0.72f) - 0.04f * row, Mth.cos(turn) * round);
+        float tilt = 0.10f + 0.24f * along;
+        Vector3f closedWay = new Vector3f(side * Mth.sin(turn) * tilt, -1.0f, Mth.cos(turn) * tilt).normalize();
         Vector3f closedFlat = new Vector3f(side * Mth.cos(turn), 0.0f, -Mth.sin(turn));
 
         // Open: fanned out behind the shoulders, from hanging down by the back to pointing up and away.
@@ -84,7 +85,7 @@ final class GoldWings {
         flat.sub(new Vector3f(way).mul(flat.dot(way))).normalize();
         Vector3f face = new Vector3f(flat).cross(way).mul(side);
 
-        float length = LENGTH[row] * Mth.lerp(open, 1.28f + 0.12f * Mth.sin(along * Mth.PI), 0.85f + 0.75f * along) * here;
+        float length = LENGTH[row] * Mth.lerp(open, 1.16f + 0.52f * Mth.sin(along * Mth.PI * 0.8f), 0.85f + 0.75f * along) * here;
         float half = (row == 0 ? 0.115f : 0.1f) * (1.0f + 0.35f * open) * here;
         for (int bend = 0; bend < BENDS; bend++) {
             float from = (float) bend / BENDS;
