@@ -123,6 +123,7 @@ public final class CharacterSheetScreen extends Screen {
                 return;
             } catch (RuntimeException e) {
                 SmoothPages.failed(SmoothPages.Page.SHEET, e);
+                rebuildWidgets();                        // Close has another place on the old page
             }
         }
         super.render(guiGraphics, mouseX, mouseY, partialTick);

@@ -418,8 +418,8 @@ reading (runes with a card, 19.5 ms once and 4.8 ms the other time) while the pa
 tracked down. The library's old and new times come from two runs of the game.
 
 **Seen in a dev client (2026-12-24):** all of the above at GUI scales 1 to 4 and in windows down to 640 x 480, the cards, the four paths, taking skills,
-taking a book. **Not seen:** the pages with the whole pack's mods, on a server, and the old drawing taking over after a failure (the same mechanism was
-seen working for the start screens).
+taking a book, and the old drawing taking over on all four pages when the new one was made to fail (`check.py broken`). **Only compiled:** the stat
+sheet's Close button moving to its old place in that case. **Not seen:** the pages with the whole pack's mods, and on a server.
 
 ### The art kit, shared with growth
 
