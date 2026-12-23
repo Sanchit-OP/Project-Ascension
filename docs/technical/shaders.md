@@ -1,14 +1,38 @@
 # Our own shaders: can we, and should we
 
-<!--VERDICT-->
+**Verdict (2026-12-23): go, recommended.** Sanchit decides; nothing past this proof is built until then.
+
+| What a go needed | Result |
+|---|---|
+| Our scenes draw correctly | Yes: Earth, the Moon, space, the End's belt, the Nether, the End and a standing ship, looked at in a running client |
+| No shader errors in Iris | None, in any of the five worlds |
+| No slower than Complementary | 1.1 to 3.6 times as fast in eight scenes (section 3) |
+
+- **What we get:** a pack in which the Moon, space and the Nether look the way we drew them. Neither Complementary pack does, and their
+  licence stops us from fixing them.
+- **What we give up:** on Earth Complementary is still the prettier one, and Create's fast drawing is off under any pack (section 4).
+- **Kept either way:** the saw-toothed planets were our own renderer's fault, and that fix (commit `e6daad1`) also mends them for
+  everyone who plays with Complementary.
+- **Seen by Claude, in pictures and frame times, on one laptop.** No person has played with it yet; section 7 lists what is unseen.
 
 ## 1. The same place, three ways
 
+From the top: Earth at noon, at dusk and at night; the Moon; the starter ship in front of Earth; the End's belt; the Nether's forest and
+its lava sea; the End.
+
 ![Nine places, three ways](shaders/worlds.jpg)
+
+The ship on Earth, on the Moon and in space; 1,140 turning Create parts; a lake.
 
 ![A ship, machines and water, three ways](shaders/ships.jpg)
 
-![What a player meets: the hand, night, rain, underwater, a dust storm](shaders/player.jpg)
+Night by a lantern with an item in hand (the mobs in the first column had burned up or left by the other two; photographed again, they are
+right under ours, glowing eyes included); rain; under water in a glass tank; a dust storm on the Moon.
+
+![What a player meets, three ways](shaders/player.jpg)
+
+What I see in them: **the Moon, space and the Nether are right only in ours** (and, plainer, with shaders off). **On Earth
+Complementary is still the prettier of the two**: its dusk, its night and its leaves are richer than our first version's.
 
 ## 2. What goes wrong under Complementary, and whose fault it is
 
@@ -19,7 +43,7 @@ Read from Iris 1.8.14's and Complementary r5.9.3's code, then matched to the pic
 | Fault | Cause | Whose | Fixed for Complementary? |
 |---|---|---|---|
 | Saw teeth round a planet, a face cut like a pinwheel | The pack gives a whole triangle one corner's colour (`flat in vec4 glColor` in its `gbuffers_textured`). We shaded planets and halos by the colours of the corners, so each triangle became one flat colour | Ours: we relied on something a pack is free to change | **Yes** (commit `e6daad1`): the light is in the texture |
-| The belt's dust and the halos end in a hard edge | Iris drops texels with alpha under 0.1 in that program, and ours were faint | Ours | **Yes**, same commit: the faintness is in the colour, not the alpha |
+| The glow round the belt's core is a hard-edged disc | Texels with alpha under 0.1 are dropped, by the game's own shader as well as by the pack, so this one showed **with shaders off too** | Ours | **Yes** (`e6daad1` and the commit after this document's first numbers): faint texels are lifted just over the cut, with a colour darker by as much |
 | The Moon's ground is amber | The pack's sunlight is warm (0.65, 0.55, 0.375) and is balanced by blue light it takes from the biome's sky colour. The Moon's sky is black, so only the warm half is left | The pack's | No. A blue sky colour would balance the ground and turn the Moon's sky blue |
 | A grey haze over the Moon's horizon and across space | `dimension.world0=*`: any dimension the pack does not know gets the Overworld's sky and air | The pack's | No |
 | The Nether's red sun is missing | Its `deferred1` pass repaints every pixel with no depth in plain Nether colour, and a sky body has no depth. The same rule erased Earth from the Moon's sky in the trailer's patched copy, which used the End's program | The pack's | No |
@@ -28,38 +52,39 @@ We may not ship a changed copy of Complementary: its licence forbids it. So the 
 
 **How a pack sees what we draw.** Our planets, halos and the belt use the game's plain "coloured picture" shader. With a pack on,
 Iris swaps it for the pack's `gbuffers_textured`, the program packs write for odds and ends, and the pack is never told "this is a
-planet". So anything we draw in the sky must be right as a plain picture: one colour a draw, light in the texture, alpha one where
-it shows. `LitTextures` says so in the code.
+planet". So anything we draw in the sky must be right as a plain picture: one colour a draw, light in the texture, no
+alpha under a tenth, and nothing solid where it should be empty (a pack mixes its haze into whatever we draw). `LitTextures` says so in the code.
 
 ## 3. Frame rates
 
-Frames a second at 1920x1080, render distance 16, Distant Horizons on, RTX 4060 laptop on mains power (2026-12-23). Every mode was
-run twice in the order off, Complementary, ours, ours, Complementary, off, and the table shows the better run of each.
+Frames a second at 1920x1080, render distance 16, Distant Horizons on, RTX 4060 laptop on mains power (2026-12-23), with the pack as
+committed. Every mode ran twice in the order off, Complementary, ours, ours, Complementary, off; the table shows the better run of each.
 
 | Scene | Shaders off | Complementary Reimagined | Ours | Ours against Complementary |
 |---|---|---|---|---|
-| Earth, noon forest | 189, slowest 1% 7 ms | 67, slowest 1% 17 ms | 124, slowest 1% 10 ms | 1.8 times |
-| Earth, the starter ship | 189, slowest 1% 8 ms | 72, slowest 1% 16 ms | 121, slowest 1% 10 ms | 1.7 times |
-| Earth, 1,140 turning Create parts | 171, slowest 1% 8 ms | 47, slowest 1% 24 ms | 63, slowest 1% 19 ms | 1.3 times |
-| Moon | 331, slowest 1% 4 ms | 124, slowest 1% 10 ms | 205, slowest 1% 6 ms | 1.6 times |
-| Space, Earth ahead | 265, slowest 1% 7 ms | 106, slowest 1% 12 ms | 186, slowest 1% 9 ms | 1.7 times |
-| Space, with the ship | 276, slowest 1% 5 ms | 134, slowest 1% 10 ms | 201, slowest 1% 8 ms | 1.5 times |
-| Nether | 206, slowest 1% 6 ms | 85, slowest 1% 13 ms | 213, slowest 1% 6 ms | 2.5 times |
-| End | 239, slowest 1% 6 ms | 84, slowest 1% 14 ms | 214, slowest 1% 7 ms | 2.5 times |
+| Earth, noon forest | 332, slowest 1% 6 ms | 93, slowest 1% 14 ms | 248, slowest 1% 7 ms | 2.7 times |
+| Earth, the starter ship | 341, slowest 1% 5 ms | 113, slowest 1% 13 ms | 240, slowest 1% 7 ms | 2.1 times |
+| Earth, 1,140 turning Create parts | 349, slowest 1% 5 ms | 70, slowest 1% 19 ms | 79, slowest 1% 16 ms | 1.1 times |
+| Moon | 468, slowest 1% 4 ms | 217, slowest 1% 7 ms | 318, slowest 1% 5 ms | 1.5 times |
+| Space, Earth ahead | 307, slowest 1% 8 ms | 168, slowest 1% 10 ms | 225, slowest 1% 8 ms | 1.3 times |
+| Space, with the ship | 382, slowest 1% 4 ms | 228, slowest 1% 6 ms | 274, slowest 1% 5 ms | 1.2 times |
+| Nether | 456, slowest 1% 4 ms | 127, slowest 1% 10 ms | 461, slowest 1% 4 ms | 3.6 times |
+| End | 456, slowest 1% 4 ms | 160, slowest 1% 10 ms | 381, slowest 1% 4 ms | 2.4 times |
 
-Ours costs about a third of the frames that shaders-off has on Earth and the Moon, and next to nothing in the Nether and the End,
-where it draws no shadow map. Arriving in space is slow for about ten seconds in every mode while the world loads (130 frames a second,
-then a steady 270 with shaders off): that hit only the first run of the other two, which is why the better run is the fair one.
+**Ours is faster in every scene: 1.1 to 3.6 times.** Against shaders off it keeps 68 % of the frames or more, except among many turning
+Create parts, where it keeps 23 % (Complementary 20 %), because Create loses its fast drawing under any pack (section 4).
+Arriving in space is slow for about ten seconds while the world loads, with shaders off too; that was let pass before timing.
 
 ## 4. Flywheel, Distant Horizons and ships
 
 - **Flywheel turns itself off under any pack**, ours and Complementary alike: the log says `fell back from 'flywheel:indirect' to
   'flywheel:off'`, and the lab read its state in each mode. Create then draws moving parts one by one, the slow way. They look right
-  and still turn, but 1,140 turning shafts, cogs and motors cost our pack about half its frames (121 to 63).
+  and still turn, but 1,140 turning shafts, cogs and motors take our pack from 240 to 79 frames.
   **Colorwheel**, a separate mod, gives Flywheel a way to draw under Iris; it exists for 1.21.1 NeoForge and for the Flywheel we run
   (1.0.6), and a pack supports it by adding `clrwl_*` programs, which Complementary has. Not tried: it would be a new download.
 - **Distant Horizons works with ours.** The pack has its own `dh_terrain` and `dh_water`, so the far land has the same light and haze as
-  the near land and no seam showed. It costs ours 132 to 111 frames, Complementary 77 to 68, and shaders off 361 to 184.
+  the near land and no seam showed. With it off and on:
+  ours 286 and 240 frames, Complementary 148 and 113, shaders off 721 and 341.
 - **Ships.** The starter ship (4,275 blocks) was built, assembled by Sable and sent to the Moon and to space by our own crossing. It is lit
   with the world and casts a shadow on Earth and the Moon, under both packs. No fault of its own was found. It was standing still:
   burner flames, ropes and a moving ship were not photographed.
@@ -87,11 +112,18 @@ makes the file a player drops in).
 `ShaderLab` (`modules/worlds/.../client/dev/`) is dev-only and asleep unless `shader-lab.txt` is in the game folder. It opens the world
 `shader-world`, plays `shader-lab/plan.txt` (stand here, use this pack, photograph, time the frames) and plays it again whenever the
 file changes, so a pack can be edited while the game runs: our pack reloads in one to two seconds, Complementary in three to thirteen.
-The window is hidden while it plays, so that it is in nobody's way. <!--VISIBLE-->
+Photographs were taken with the game's window hidden, so that it was in nobody's way. **Frame times were not: a hidden window halves the
+frame rate** (125, 232 and 125 for the same view hidden, shown and hidden again), so a first round of timings was thrown away and
+everything in section 3 was timed again with the window showing.
 
 ## 7. Not checked yet
 
-<!--UNSEEN-->
+- A ship under way with a person at the helm: burner flames, ropes, the crossing itself, a cannon. Sable, Aeronautics and Simulated
+  bring shaders of their own (through Veil) for some of these. They gave no errors with our pack on, but nobody has looked at them.
+- The mark on the hand, our bosses, spell and ability effects, item beams, and the gateway's surface up close.
+- Another graphics card. Everything here is one NVIDIA laptop; AMD, Intel and a weak machine are untried.
+- The Nether's rot, thunderstorms, and Complementary with the Euphoria patches.
+- A long session: memory over an hour with the pack on.
 
 ## 8. Questions for Sanchit
 
