@@ -1,0 +1,113 @@
+"""Writes our shader pack's per-world files, and zips the pack.
+
+    python tools/build-shader-pack.py            write shaders/pack/shaders/<world>/*.vsh and *.fsh
+    python tools/build-shader-pack.py --check    fail if they are stale (nothing is written)
+    python tools/build-shader-pack.py --zip OUT  also write the pack as a zip a player can use
+
+Iris takes a world's programs from that world's folder and nowhere else, so every world needs every file. They are all the
+same few lines: which world, which stage, what is being drawn, and the one shared source (shaders/pack/shaders/program).
+Edit the shared source; run this only when a program or a world is added.
+"""
+import argparse
+import os
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PACK = os.path.join(ROOT, "shaders", "pack")
+SHADERS = os.path.join(PACK, "shaders")
+
+WORLDS = ("earth", "nether", "end", "moon", "space")
+# The worlds with a sun that crosses the sky, and so with a shadow map. The others have no shadow program: Iris then draws none.
+SHADOWED = ("earth", "moon", "space")
+
+# program file -> (shared source, what it is drawing). A program not listed falls back to one that is (Iris's own table):
+# line -> basic; skytextured, clouds, beaconbeam, armor_glint, spidereyes -> textured; entities, particles, hand, weather
+# -> textured_lit; block, damagedblock, water -> terrain.
+PROGRAMS = {
+    "prepare": ("prepare", ()),
+    "gbuffers_basic": ("gbuffers", ()),
+    "gbuffers_skybasic": ("skybasic", ()),
+    "gbuffers_skytextured": ("skytextured", ()),
+    "gbuffers_textured": ("gbuffers", ("TEXTURED", "NO_AIR")),
+    "gbuffers_textured_lit": ("gbuffers", ("TEXTURED", "LIT")),
+    "gbuffers_beaconbeam": ("gbuffers", ("TEXTURED",)),
+    "gbuffers_armor_glint": ("gbuffers", ("TEXTURED", "GLINT")),
+    "gbuffers_spidereyes": ("gbuffers", ("TEXTURED", "ENTITY")),
+    "gbuffers_lightning": ("gbuffers", ()),
+    "gbuffers_entities": ("gbuffers", ("TEXTURED", "LIT", "ENTITY")),
+    "gbuffers_block": ("gbuffers", ("TEXTURED", "LIT")),
+    "gbuffers_terrain": ("gbuffers", ("TEXTURED", "LIT", "BLOCKS")),
+    "gbuffers_water": ("gbuffers", ("TEXTURED", "LIT", "BLOCKS", "WATER")),
+    "gbuffers_damagedblock": ("gbuffers", ("TEXTURED", "NO_AIR")),
+    "dh_terrain": ("dh", ()),
+    "dh_water": ("dh", ("WATER",)),
+    "shadow": ("shadow", ()),
+    "final": ("final", ()),
+}
+
+
+def files():
+    """Every generated file: its path under shaders/pack/shaders, and its text."""
+    out = {}
+    for world in WORLDS:
+        for program, (source, drawing) in PROGRAMS.items():
+            if program == "shadow" and world not in SHADOWED:
+                continue
+            for extension, stage in (("vsh", "VERTEX"), ("fsh", "FRAGMENT")):
+                lines = ["#version 330 compatibility", f"#define WORLD_{world.upper()}", f"#define {stage}"]
+                lines += [f"#define {what}" for what in drawing]
+                lines += [f'#include "/program/{source}.glsl"', ""]
+                out[f"{world}/{program}.{extension}"] = "\n".join(lines)
+    return out
+
+
+def existing():
+    found = set()
+    for world in WORLDS:
+        folder = os.path.join(SHADERS, world)
+        if os.path.isdir(folder):
+            found.update(f"{world}/{name}" for name in os.listdir(folder))
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--zip", metavar="OUT")
+    options = parser.parse_args()
+
+    wanted = files()
+    stale = sorted(existing() - set(wanted))
+    for path, text in wanted.items():
+        full = os.path.join(SHADERS, *path.split("/"))
+        current = open(full, encoding="utf-8", newline="").read() if os.path.exists(full) else None
+        if current == text:
+            continue
+        stale.append(path)
+        if not options.check:
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+    if options.check:
+        if stale:
+            print("shader pack: stale, run python tools/build-shader-pack.py: " + ", ".join(stale[:8]))
+            return 1
+        print(f"shader pack: {len(wanted)} world files up to date")
+        return 0
+    for path in existing() - set(wanted):
+        os.remove(os.path.join(SHADERS, *path.split("/")))
+    print(f"shader pack: {len(wanted)} world files, {len(stale)} changed")
+
+    if options.zip:
+        with zipfile.ZipFile(options.zip, "w", zipfile.ZIP_DEFLATED) as z:
+            for folder, _, names in os.walk(PACK):
+                for name in sorted(names):
+                    full = os.path.join(folder, name)
+                    z.write(full, os.path.relpath(full, PACK).replace(os.sep, "/"))
+        print(f"zip: {options.zip}, {os.path.getsize(options.zip)} bytes")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
