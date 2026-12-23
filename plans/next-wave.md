@@ -50,7 +50,16 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 
 - Shader theme: Clear, Film (recommended by the shaders session), Storybook, Survival or Adventure. `docs/technical/shader-themes.md` on `claude/own-shaders-dd12f9`.
 - Dropped legendaries: halo, rays or light on the ground. The stasis sound: A bell, B clock or C choir.
-- Helium: three looks are drawn (crystal, frost, vial) on `claude/materials`, being photographed.
+- Helium: crystal, frost or vial (recommended by the shaders session, and the one in the branch). `docs/technical/materials/helium.jpg` on `claude/materials`.
+- The world leak is Create Aeronautics' (it keeps every ship it has drawn; about 80 MB for each trip out of a world with a ship in sight; both betas have it). Proposed: a small
+  teardown in `ascension-compat-sable`, no mixin and no mod update. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`.
+- Combat: should relics in the off hand work beside a two-handed weapon (Better Combat empties that hand), and may a player in stasis still attack?
+
+**Where each session stopped, 2026-12-23 22:04, at 90% of the limit (all committed, nothing merged or pushed)**
+
+- Combat, `5326989`: all six wishes built. Left: the gold should run off at the end of stasis; new wing pose seen with shaders off only; the ultimates have no key and no look.
+- Start screens, `e7ef0a7`: First Light runs in the game. Left: a run with the whole pack, a screen of ours failing while open, then the rune, skill and library pages.
+- Shaders, `claude/materials` at `f7a9f19`: helium in three looks, 42 textures redrawn. Left: the themes in motion, with bosses and effects, and in rain.
 
 **Decided by Sanchit, 2026-12-22**
 
