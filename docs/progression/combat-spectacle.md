@@ -429,6 +429,16 @@ Each has a beginning, a shimmer that loops while it lasts, and an end. `--listen
 
 A plated fist over the player's own forearm, on the off hand, whether it is held there or lies in the relic slot. The other hand's weapon is not touched. When **Lifeline** gives its shield the stone on its back bursts into red light and the whole fist glows; while the shield holds it beats like a heart.
 
+**Better Combat empties the off hand while a two-handed weapon is held** (Veigo's Blade, Darius's Axe, Spear of Shojin, Darken Blade): the mod answers "nothing"
+to whoever asks what is in it. So Sterak's Harness and Zonia's Hourglass do nothing in the off hand beside one of those four, and do not show either. In the
+**relic slot** they work beside every weapon. This was so before; it was found on 2026-12-23 while taking the pictures. It is a rule of the pack, so it is
+left as it is until Sanchit has decided.
+
+### Zonia's Hourglass, the item
+
+A smooth hourglass of gold and glass with sand that glows, held upright in the hand. Out of the relic slot it hangs at the belt.
+`tools/generate-worn-models.py zonias_hourglass` writes it.
+
 ### Worn legendaries
 
 All thirteen were flat 64x32 pictures on the game's armour boxes. Each is now a shape of its own with a 256x256 texture, on whoever wears it: players, armour stands, zombies. A child keeps the boxes, because its body has other proportions.
@@ -439,3 +449,15 @@ All thirteen were flat 64x32 pictures on the game's armour boxes. Each is now a 
 The rules of section 4 are in `internal/ultimate`: 80 seconds of fighting hostile mobs, five minutes' rest, half the charge lost with a death, the four moves, half and a quarter for the second and third on one boss within 20 seconds, at most 30% of a player's health.
 **They are off** (`ascension_combat-ultimates-server.toml`), and there is no key yet, because nothing is drawn. Their look waits until Sanchit has seen Heartwood's effects in the game.
 Two things the design left open were chosen here: with nobody to hit, nothing starts and nothing is spent; and a fourth ultimate on the same boss is halved once more.
+
+### What has been seen
+
+| | In a client | On a dedicated server |
+|---|---|---|
+| Dropped legendaries, three looks | Yes, 2026-12-23: day, night, cave, 30 blocks, shaders off | Nothing to check: only drawn |
+| Thirteen worn pieces, front and back, two full sets | Yes, 2026-12-23, shaders off | Nothing to check: only drawn |
+| Sterak's gauntlet beside a free hand and a bow | Yes, 2026-12-23 | The shield's rule, as before |
+| Stasis: locks, no harm, released at logout, old saves freed | | Yes, seven checks |
+| Ultimates' rules | Nothing to see yet | Yes, 22 checks |
+
+`damage-checks.txt` as a whole: 525 checks, no failures (2026-12-23).
