@@ -519,5 +519,12 @@
   "rune.ascension_combat.overheal.n1": "%s of all other healing is added as a shield as well",
   "rune.ascension_combat.overheal.n2": "The shield holds up to %s of your maximum health",
   "rune.ascension_combat.ambush.n2": "Primed after %s seconds without a hit, or for %s seconds after a dash, blink or pearl",
-  "rune.ascension_combat.ambush.n3": "%s more damage on a critical hit"
+  "rune.ascension_combat.ambush.n3": "%s more damage on a critical hit",
+  "message.ascension_combat.ultimate.locked": "Your ultimate opens at your team's fifth milestone",
+  "message.ascension_combat.ultimate.no_path": "Choose a rune path first: it decides your ultimate",
+  "message.ascension_combat.ultimate.busy": "Not now",
+  "message.ascension_combat.ultimate.resting": "Your ultimate is resting",
+  "message.ascension_combat.ultimate.charging": "Your ultimate is not full yet",
+  "message.ascension_combat.ultimate.no_weapon": "Hold a weapon first",
+  "message.ascension_combat.ultimate.no_target": "Nobody to use it on"
 }

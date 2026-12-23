@@ -73,6 +73,7 @@ public final class AscensionCombat {
         CombatContent.register(modBus);
         com.ascension.combat.internal.BuildPathContent.register(modBus);
         CombatAttachments.register(modBus);
+        com.ascension.combat.internal.ultimate.UltimateContent.register(modBus);
         CombatAttributes.register(modBus);
         // Vanilla clamps Max Health at 1,024; the bosses need more (ADR-0027).
         com.ascension.combat.internal.mobs.HealthCeiling.register(modBus);
@@ -90,6 +91,7 @@ public final class AscensionCombat {
         container.registerConfig(ModConfig.Type.SERVER, RuneConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, com.ascension.combat.internal.CombatClientConfig.SPEC, "ascension_combat-client.toml");
         container.registerConfig(ModConfig.Type.SERVER, com.ascension.combat.internal.mechanics.TeamConfig.SPEC, "ascension_combat-teams-server.toml");
+        container.registerConfig(ModConfig.Type.SERVER, com.ascension.combat.internal.ultimate.UltimateConfig.SPEC, "ascension_combat-ultimates-server.toml");
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> RuneCommands.register(event.getDispatcher()));
         com.ascension.combat.internal.dev.TrailerCommands.register(NeoForge.EVENT_BUS); // dev runs only
 
@@ -142,6 +144,7 @@ public final class AscensionCombat {
         UnendingDespairEffects.register(NeoForge.EVENT_BUS);
         ZoniasHourglassEffects.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.mechanics.Stasis.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.ultimate.Ultimates.register(NeoForge.EVENT_BUS);
         SterakHarnessEffects.register(NeoForge.EVENT_BUS);
         TestMagicBladeEffects.register(NeoForge.EVENT_BUS);
 

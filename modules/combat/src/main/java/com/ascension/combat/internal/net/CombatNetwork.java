@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
  * Payload registration for this module's network traffic: client-to-server packets ({@link
- * ActivateAbilityPayload}, {@link SetRunePagePayload}, {@link DoubleJumpPayload}) and server-to-client packets ({@link
+ * ActivateAbilityPayload}, {@link SetRunePagePayload}, {@link DoubleJumpPayload}, {@link UseUltimatePayload}) and server-to-client packets ({@link
  * StasisSyncPayload}, {@link RunePageSyncPayload}, {@link RunePageResultPayload}, {@link MagicHitPayload},
  * {@link SpectaclePayload}).
  *
@@ -32,7 +32,7 @@ public final class CombatNetwork {
      * Protocol version. Bump when the set of payloads or any payload's shape changes, so
      * mismatched clients are rejected at handshake rather than silently misreading a packet.
      */
-    private static final String VERSION = "9";
+    private static final String VERSION = "10";
 
     private CombatNetwork() {
     }
@@ -45,6 +45,7 @@ public final class CombatNetwork {
                 CombatNetwork::onActivateAbility);
         registrar.playToServer(SetRunePagePayload.TYPE, SetRunePagePayload.STREAM_CODEC, CombatNetwork::onSetRunePage);
         registrar.playToServer(DoubleJumpPayload.TYPE, DoubleJumpPayload.STREAM_CODEC, CombatNetwork::onDoubleJump);
+        registrar.playToServer(UseUltimatePayload.TYPE, UseUltimatePayload.STREAM_CODEC, CombatNetwork::onUseUltimate);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             registrar.playToClient(
@@ -112,6 +113,14 @@ public final class CombatNetwork {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.ascension.combat.internal.rune.aetherwright.CloudstepEffects.jump(player);
+            }
+        });
+    }
+
+    private static void onUseUltimate(UseUltimatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.ascension.combat.internal.ultimate.Ultimates.tryUse(player);
             }
         });
     }

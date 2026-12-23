@@ -127,6 +127,9 @@ public final class DamageChecks {
             guarded(() -> checkHuntPierces(server.overworld()));
         } else if (settle == 390) {
             guarded(DamageChecks::checkAbilityKeys);
+            guarded(() -> checkStasis(server.overworld()));
+            log("--- ultimates");
+            guarded(() -> com.ascension.combat.internal.ultimate.UltimateChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
             finished = true;
             log("RESULT: " + checks + " checks, " + failures + " failures");
             server.halt(false);
@@ -1349,6 +1352,36 @@ public final class DamageChecks {
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
         standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    /**
+     * Stasis (2026-12-23): caught where one stands, unable to walk, jump or be hurt, for three seconds; and somebody who leaves the game in the middle of
+     * it is not saved invulnerable.
+     */
+    private static void checkStasis(ServerLevel level) {
+        log("--- stasis");
+        var hourglass = CombatContent.ZONIAS_HOURGLASS.get();
+        standIn.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(hourglass));
+        standIn.getCooldowns().removeCooldown(hourglass);
+        tickStandIn();
+        double jump = standIn.getAttributeValue(Attributes.JUMP_STRENGTH);
+        double speed = standIn.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        var before = standIn.position();
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.OFF_HAND);
+        expect("stasis holds the player where they were", standIn.position().equals(before), true);
+        expect("no walking in stasis", standIn.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0, true);
+        expect("no jumping in stasis", standIn.getAttributeValue(Attributes.JUMP_STRENGTH) == 0.0, true);
+        expect("no harm in stasis", hurtPlayer(level.damageSources().generic(), 10.0f) == 0.0f, true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
+        expect("leaving the game lets go: not saved invulnerable", standIn.isInvulnerable() || standIn.isNoGravity(), false);
+        expect("and walking and jumping are back", standIn.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed && standIn.getAttributeValue(Attributes.JUMP_STRENGTH) == jump, true);
+        // Somebody saved that way before this was fixed is freed when they come back.
+        standIn.setInvulnerable(true);
+        standIn.setNoGravity(true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(standIn));
+        expect("one saved invulnerable by the old stasis is freed", standIn.isInvulnerable() || standIn.isNoGravity(), false);
+        standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        standIn.getCooldowns().removeCooldown(hourglass);
     }
 
     /** Puts one item on the stand-in in a slot and returns what it adds: Armor, Magic Resist, Max Health. */

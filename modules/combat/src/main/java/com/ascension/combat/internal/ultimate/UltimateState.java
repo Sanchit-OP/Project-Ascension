@@ -1,0 +1,64 @@
+package com.ascension.combat.internal.ultimate;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * A player's ultimate: how full it is and how long it still rests, which are kept through logout and death, and the one being used now, which is not.
+ * Holds entity numbers, never entities (ADR-0007).
+ */
+public final class UltimateState {
+
+    static final Codec<UltimateState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.optionalFieldOf("charge", 0).forGetter(state -> state.charge),
+            Codec.INT.optionalFieldOf("rest", 0).forGetter(state -> state.rest)).apply(instance, UltimateState::new));
+
+    int charge;
+    int rest;
+    /** The game time until which the player counts as fighting a hostile mob. */
+    long fightingUntil;
+    Cast cast;
+
+    public UltimateState() {
+        this(0, 0);
+    }
+
+    private UltimateState(int charge, int rest) {
+        this.charge = Math.clamp(charge, 0, UltimateRules.FULL);
+        this.rest = Math.clamp(rest, 0, UltimateRules.REST);
+    }
+
+    /** One use, from the key press to its last blow. */
+    static final class Cast {
+        final UltimateMove move;
+        int age;
+        /** Where it happens: the place of the target, as long as there is one. */
+        Vec3 centre;
+        int target = -1;
+        /** Who the Reaver goes to, in order. */
+        final List<Integer> path = new ArrayList<>();
+        /** How much of it each boss gets, decided at its first blow: {number, share}. */
+        final List<float[]> shares = new ArrayList<>();
+
+        Cast(UltimateMove move, Vec3 centre) {
+            this.move = move;
+            this.centre = centre;
+        }
+    }
+
+    /** On a boss: when the last ultimate first hit it, and how many came close together before that. */
+    static final class Crowd {
+        long lastAt = Long.MIN_VALUE / 2;
+        int before;
+
+        /** Another one arrives. Returns how many came just before it. */
+        int arrive(long now) {
+            before = now - lastAt <= UltimateRules.CROWDED ? before + 1 : 0;
+            lastAt = now;
+            return before;
+        }
+    }
+}
