@@ -93,3 +93,10 @@ basalts in a row. Raw titanium, the ingot, the tablet, the tendril and raw heliu
 ![The second round, old and new](materials/second-round.jpg)
 
 ![The Moon's ground, old and new](materials/moon-ground.jpg)
+
+**Decided in the night for Sanchit (2026-12-24), to be changed in the morning if wished:**
+
+- **All eight stay as drawn.** The faults named are gone in a running game: the ground shows no rows, the ores lie in the rock, and the tablet and
+  the tendril can be told apart at the size of a slot. To take one back, restore its picture from `main`, or change its drawing in the script.
+- **Tiny craters and stones in the regolith are rare** (3 pictures of 6, each seldom laid). More of them would be prettier close by, and would show as
+  dots from a hill.
