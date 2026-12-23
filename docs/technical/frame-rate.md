@@ -51,3 +51,20 @@ folder. The results are the `[framerate] SCENE` lines of the log.
   `java tools/framerate/Profile.java <file>` says whose code the drawing thread was in. The recording itself costs a few percent, so
   never compare a run that has it with one that has not.
 - **Halves:** move jars out of `mods` and run again. Everything else stays the same by construction.
+
+## Where this stands (2026-12-24, 03:40) and what comes next
+
+The numbers are in `performance-log.md`, 2026-12-24. In short, average fps: forest 211 plain, 84 to 129 as shipped, 349 to 374 without Distant Horizons.
+
+**Chosen for the night, open to change in the morning:** the shipped Distant Horizons settings stay as they are. Turning far generation off lifts the average above plain but does not stop the
+freezes, and it should hide pre-generated land until a player has been near it, which nobody has looked at. A half fix that changes what players see is not worth shipping before Sanchit has chosen.
+
+**Waits for Sanchit:** downloading Distant Horizons 3.0.3 for one measurement (recommended; take the mod out if it still freezes), or taking it out now. Also merging and pushing this branch.
+
+**Next, none of it needs him,** in this order, measured without Distant Horizons unless it says otherwise:
+
+1. What sets off the freezes, with Distant Horizons in: `glUploadMode` `SUB_DATA` and `BUFFER_STORAGE`, `enableInstancedRendering = false`, then `enableRendering = false`, which tells drawing from uploading.
+2. The millisecond a frame the End loses to plain: a recording of that one scene (`--profile`, then `Profile.java`).
+3. The other mods in halves, the two map mods (Xaero's) first: the recording had them at 5 to 11% of the drawing thread.
+4. A planet up close, before and after the `LitSphere` change, and whether the starter ship was moving in its reading.
+5. Shaders: ours against Complementary, once a Complementary pack is found on this PC or Sanchit adds one.
