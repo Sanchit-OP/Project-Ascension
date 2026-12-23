@@ -423,7 +423,7 @@ a shimmer that loops while it lasts, and an end. `--listen DIR` writes short .mp
 
 **Heartwood is being done again.** Sanchit did not like its sounds: nothing in them was a bow, least of all the draw. Its thorn and its burst were fine and stay.
 `tools/generate-bow-sounds.py` works a new draw, hold, release, flight and hit out of the physics: wood fibres and string that take up strain and slip. Three
-directions wait for him, and none is in the game before he has chosen:
+directions were made, and **Sanchit picked A, the yew, on 2026-12-24**. It is not in the game yet; until it is, the old sounds still play:
 
 | | Bow | What leads |
 |---|---|---|
@@ -505,9 +505,18 @@ Nearly all of it is the processor's work and not the graphics card's (0.02 ms fo
 
 **Open:**
 
-- Sanchit's pick among three directions for Heartwood's sounds. Nobody has heard any of ours in the game yet.
+- Heartwood's new sounds are picked (A, the yew) and not yet in the game. Nobody has heard any of ours in the game.
 - Two of the new dash checks failed on the server because the stand-in was still held in stasis by the check before. The check is mended and has not run again.
 - The items made brighter still cost 0.84 ms for twelve, although only two faces of each are drawn. Where that time goes is not found.
 - The gauntlet has twice the faces of a sword. Fewer would halve its cost.
 - A dash on a moving ship's deck, and one seen by a second real player.
 - A pale column stands behind the player in their own third-person view. It was there with the old look too, so it is not from this work; its cause is unknown.
+
+**Next, in this order** (written 2026-12-24, 3:35 am):
+
+1. **The yew into the game.** The draw becomes one sound that lasts as long as the pull (35 ticks) in place of the three creaks in `HeartwoodDraw`; the hold loops while
+   the bow is kept drawn, in place of the heartbeat; the loose, the flight and the hit follow the shot. A draw let go early stops its sound at once. Thorn and burst stay as
+   they are. B and C leave `generate-bow-sounds.py`.
+2. **One game run:** each of those sounds follows what the player does, a draw let go early included; the two mended dash checks; the gauntlet's grip on a shield. The last
+   change to that grip (three numbers in `WornRenderer`) has not been compiled either.
+3. **Cheaper:** find where the 0.84 ms for the brighter drops goes, and give the gauntlet fewer faces.
