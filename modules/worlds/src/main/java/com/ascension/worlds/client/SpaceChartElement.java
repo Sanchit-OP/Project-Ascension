@@ -218,8 +218,15 @@ final class SpaceChartElement implements HudElement {
         circle(graphics, CX + Math.round(spot[0]), CY + Math.round(spot[1]), r, alpha(opacity * 0.55F) | color[i], true);
     }
 
-    /** A one-pixel circle (the midpoint algorithm), every other pixel if {@code dotted}. No allocation. */
+    /**
+     * A one-pixel circle (the midpoint algorithm), every other pixel if {@code dotted}. Drawn as one batch: a {@code fill} on its own goes to
+     * the graphics card on its own, which made every pixel of every circle a draw call.
+     */
     private static void circle(GuiGraphics graphics, int cx, int cy, int r, int argb, boolean dotted) {
+        graphics.drawManaged(() -> plotCircle(graphics, cx, cy, r, argb, dotted));
+    }
+
+    private static void plotCircle(GuiGraphics graphics, int cx, int cy, int r, int argb, boolean dotted) {
         int px = r;
         int py = 0;
         int err = 1 - r;

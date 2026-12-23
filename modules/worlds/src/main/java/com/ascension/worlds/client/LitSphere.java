@@ -12,6 +12,7 @@ import java.util.function.DoubleBinaryOperator;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * A planet drawn as a sphere seen from outside, the one way this module draws one: hanging in a
@@ -37,6 +38,19 @@ final class LitSphere {
     /** How much daylight drowns an emissive layer: on the full-lit face it keeps 15 %. */
     private static final double EMISSIVE_DAY_DIMMING = 0.85;
 
+    /** Each segment's direction on the disc, the last one the first again. */
+    private static final float[] COS = new float[SEGMENTS + 1];
+    private static final float[] SIN = new float[SEGMENTS + 1];
+    /** The face being drawn: every point where a ring meets a segment, x, y, z and light. Four squares share a point, so it is worked out once. */
+    private static final float[] POINTS = new float[(RINGS + 1) * (SEGMENTS + 1) * 4];
+
+    static {
+        for (int segment = 0; segment <= SEGMENTS; segment++) {
+            COS[segment] = (float) Math.cos(angle(segment % SEGMENTS));
+            SIN[segment] = (float) Math.sin(angle(segment % SEGMENTS));
+        }
+    }
+
     private LitSphere() {
     }
 
@@ -48,6 +62,14 @@ final class LitSphere {
      */
     record Disc(Matrix4f pose, float[] centre, double[] direction, double[] right, double[] up,
                 double[] light, float halfSize) {
+
+        /** Where {@code (u, v)} is, through {@code pose}. */
+        void place(float u, float v, Vector3f out) {
+            pose.transformPosition(
+                    centre[0] + (float) (right[0] * u + up[0] * v) * halfSize,
+                    centre[1] + (float) (right[1] * u + up[1] * v) * halfSize,
+                    centre[2] + (float) (right[2] * u + up[2] * v) * halfSize, out);
+        }
 
         VertexConsumer vertex(BufferBuilder buffer, float u, float v) {
             return buffer.addVertex(pose,
@@ -96,16 +118,26 @@ final class LitSphere {
         RenderSystem.setShaderTexture(0, texture);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         BufferBuilder face = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        Vector3f at = new Vector3f();
+        int next = 0;
+        for (int ring = 0; ring <= RINGS; ring++) {
+            float radius = (float) ring / RINGS;
+            for (int segment = 0; segment <= SEGMENTS; segment++) {
+                float u = COS[segment] * radius;
+                float v = SIN[segment] * radius;
+                disc.place(u, v, at);
+                POINTS[next++] = at.x;
+                POINTS[next++] = at.y;
+                POINTS[next++] = at.z;
+                POINTS[next++] = (float) shade.applyAsDouble(u, v);
+            }
+        }
         for (int ring = 0; ring < RINGS; ring++) {
-            float inner = (float) ring / RINGS;
-            float outer = (float) (ring + 1) / RINGS;
             for (int segment = 0; segment < SEGMENTS; segment++) {
-                double a0 = angle(segment);
-                double a1 = angle(segment + 1);
-                facePoint(face, disc, shade, inner, a0);
-                facePoint(face, disc, shade, outer, a0);
-                facePoint(face, disc, shade, outer, a1);
-                facePoint(face, disc, shade, inner, a1);
+                facePoint(face, ring, segment);
+                facePoint(face, ring + 1, segment);
+                facePoint(face, ring + 1, segment + 1);
+                facePoint(face, ring, segment + 1);
             }
         }
         BufferUploader.drawWithShader(face.buildOrThrow());
@@ -154,12 +186,12 @@ final class LitSphere {
         RenderSystem.defaultBlendFunc();
     }
 
-    private static void facePoint(BufferBuilder buffer, Disc disc, DoubleBinaryOperator shade, float radius, double angle) {
-        float u = (float) Math.cos(angle) * radius;
-        float v = (float) Math.sin(angle) * radius;
-        float light = (float) shade.applyAsDouble(u, v);
-        disc.vertex(buffer, u, v)
-                .setUv(0.5F + 0.5F * u, 0.5F - 0.5F * v)
+    private static void facePoint(BufferBuilder buffer, int ring, int segment) {
+        int point = (ring * (SEGMENTS + 1) + segment) * 4;
+        float radius = (float) ring / RINGS;
+        float light = POINTS[point + 3];
+        buffer.addVertex(POINTS[point], POINTS[point + 1], POINTS[point + 2])
+                .setUv(0.5F + 0.5F * COS[segment] * radius, 0.5F - 0.5F * SIN[segment] * radius)
                 .setColor(light, light, light, 1.0F);
     }
 

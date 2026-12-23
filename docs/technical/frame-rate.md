@@ -24,7 +24,8 @@ the seed 20261224, so the forest, the village and its people, the Nether and the
 | workshop | 90 presses and about 200 shafts, cogwheels and flywheels turning, over the plains | no Create |
 | moon | the Moon's ground | no Moon |
 | nether_open | the pack's own open Nether, 4000 90 4000 | no |
-| ship | on the deck of the starter ship, flying | no |
+| space | beside the belt, the most our own drawing does at once | no |
+| ship | on the deck of the starter ship, its lift and engine on (`flight-checks.txt` in the game folder: `origin=600,220,-600`, `lab=true`) | no |
 
 In every scene but the ship the camera turns once around at an even speed. A reading is the average, and the average over the slowest 1% of
 frames, which is what a stutter feels like.

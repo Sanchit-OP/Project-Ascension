@@ -388,3 +388,42 @@ without: 23 of 23 after 22 trips, 28 of 28 at the end, and still all of them aft
 JEI's anvil page (`AnvilHelper.ANVIL_MENU`) kept one, the first world joined, and does not grow. This is Distant Horizons' own fault and has not been touched: the choices are in `todo.md`
 under "Pack-level polish". **Players of both betas on our server have it.** Not measured: a client without Distant Horizons on a server, or a newer
 Distant Horizons.
+
+## 2026-12-24: the pack against plain Minecraft
+
+**The question** (Sanchit): the pack should give a player more frames than plain Minecraft. **The answer: it does, by half to three quarters, once Distant Horizons is
+out of it. With Distant Horizons as we ship it, it gives fewer, and the picture freezes for 4 to 6 seconds at a time.**
+
+**Configuration:** `docs/technical/frame-rate.md` says how. One PC (Ryzen 7 7435HS, RTX 4060 Laptop, 24 GB), 1920 x 1080, render and simulation distance 12, Fancy, no clouds,
+no cap, no VSync, no shaders, G1, 6 GB limit. "Plain" is NeoForge 21.1.249 with only the measuring mod. Every version played a fresh copy of one save, one launch each,
+12 seconds a scene, two rounds. Average fps / average of the slowest 1%, round one and round two. A slowest 1% of 0 to 5 means a freeze fell in that reading.
+
+| Scene | Plain | Pack as shipped | Pack, no Distant Horizons | Distant Horizons, 2 threads at half time | Distant Horizons, far generation off | Pack without our mods |
+|---|---|---|---|---|---|---|
+| Forest | 211/99, 211/97 | 129/21, 84/2 | **349/150, 374/176** | 229/96, 111/2 | 255/105, 273/117 | 31/0, 80/1 |
+| Village | 190/101, 195/98 | 116/17, 116/19 | **275/106, 307/141** | 192/71, 200/68 | 221/91, 238/109 | 92/2, 70/1 |
+| Nether | 241/113, 260/117 | 75/1, 134/24 | **368/155, 368/152** | 261/105, 109/2 | 193/5, 93/1 | 151/24, 149/26 |
+| The End | **788/349, 789/347** | not read (see below) | 429/208, 429/207 | 124/2, 253/81 | not read | 169/25, 175/26 |
+| Fight | 224/73, 187/87 | 55/1, 123/21 | **281/128, 333/135** | 196/59, 199/64 | 144/4, 232/111 | 139/21, 137/26 |
+| Freezes in play | none | in 4 of 10 readings | none in 10 | in 3 of 10 | in 3 of 8 | in 4 of 10 |
+| Memory in use, scenes | 0.6 to 1.2 GB | 3.0 to 5.7 GB | 1.4 to 2.3 GB | 1.6 to 2.6 GB | 1.7 to 2.3 GB | 2.3 to 5.4 GB |
+| Start to title screen | 18 s, 0.4 GB | 40 s, 1.2 GB | 43 s, 1.5 GB | 38 s | 39 s | 35 s |
+
+- **Why Distant Horizons costs so much:** in "existing chunks only" mode, which we need (`optimisation-stack.md`), it still asks the save for every chunk in a 256-chunk radius, with 8 threads, and
+  makes an empty chunk for each. The recording charged those threads with about three quarters of all memory the game asked for, so the collector stops the game 8 to 18 times in 12 seconds.
+- **The freezes** are the graphics driver: the drawing thread waits inside it, the card shows 0% use, and the driver does not answer other programs either. It happened
+  with every Distant Horizons setting tried, its other upload mode (`glUploadMode = DATA`, with 2 threads) included, and in no reading without it. Which call sets it off was not found. Seen on this one PC and driver.
+- **Our own mods** are not what costs: taking all 20 out, with Distant Horizons left in, did not bring the pack back to plain.
+- **The End** is the one scene where the pack loses without Distant Horizons, by about a millisecond a frame. Not looked into. In the "as shipped" run the camera ended up in space
+  instead (a jump above the End's sky, corrected in `scenes.py`), which is how the next part was found.
+
+**Ours, found and fixed: space.** Without Distant Horizons, beside the belt: **168/85 and 191/98 before, 336/179 and 366/171 after** (5.1 to 5.8 ms a frame, now 2.6 to 2.8).
+
+- `SpaceChartElement` sent every pixel of its circles to the graphics card on its own. A circle is one batch now.
+- `LitSphere` worked out every point of a planet's face four times, once for each square that touches it. Now once. This also serves the bodies in every sky (5% of the drawing thread in the fight).
+
+**Scenes plain Minecraft does not have,** pack without Distant Horizons, with the fix: workshop (100 presses and 9 driven rows) 318/145, 405/195; Moon 299/121, 521/259; the opened Nether from
+above 294/100, 317/106; the starter ship, from its deck, 214/52 (one reading; whether it was moving was not checked).
+
+**Not measured:** Distant Horizons once it has finished an area (every run here was a first visit), a client on a server, generational ZGC, shaders and Complementary, other graphics cards, and any
+other mod taken out on its own. Plain rounds agree within 8%, except the fight (20%). Other programs used about 10% of the processor.

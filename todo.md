@@ -127,6 +127,13 @@ See the register or the linked doc for reasoning:
     update of theirs, and it does not cover the waiting requests.
   - **Report it to Distant Horizons** and leave it until they fix it: a restart of the game clears it.
 
+- **Distant Horizons makes the pack slower than plain Minecraft (measured 2026-12-24, waits for Sanchit).** Without it the pack gives half to three quarters more frames than plain; with it, as shipped,
+  about half of plain's, and freezes of 4 to 6 seconds. Numbers: `docs/technical/performance-log.md`, 2026-12-24. The choices, which also settle the memory entry above:
+  - **Measure 3.0.3 for 1.21.1 once, and take Distant Horizons out if it still freezes (recommended).** A download. One batch: `tools/framerate`, then `WorldLeakChecks` on a server.
+  - **Take it out now.** No view past the render distance; the best numbers, and nothing else in the pack needs it (our compat jar for it goes too).
+  - **Keep it with `enableDistantGeneration = false`.** The average is above plain, the freezes stay, and pre-generated land should only show once a player has been near it (from the setting's description, not looked at).
+- **Frame rate, next** (2026-12-24): the End loses a millisecond a frame to plain and nobody knows to what; shaders against Complementary; take the other mods out in halves without Distant Horizons.
+
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
   minimaps, because the setting that hides FTB's was only ever made in the Ascension Dev instance. Not started. To do, together with the release:
   - Take it out of the pack (`leave_out_mods` in `pack/pack.json`, or out of the instance), the server pack and the dev runs, and boot a dedicated server and a client without it.

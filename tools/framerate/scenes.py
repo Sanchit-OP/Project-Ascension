@@ -18,10 +18,11 @@ RULES = ['cmd gamerule %s false' % r for r in ('doDaylightCycle', 'doWeatherCycl
 NETHER = '20 70 20'
 NETHER_OPEN = '4000 90 4000'             # ground only the pack ever makes: its own open Nether
 SHIP = (600, 220, -600)                      # flight-checks.txt in the game folder builds the starter ship here (lab=true)
+SPACE = '-10945 150 28900'                   # beside the belt, looking at it
 
 
 def on_ground(dim, spot):
-    return ['cmd execute in %s positioned %s run tp @s ~ 300 ~ 0 0' % (dim, spot), 'wait 60',
+    return ['cmd execute in %s positioned %s run tp @s ~ 200 ~ 0 0' % (dim, spot), 'wait 60',    # under every sky: above it our mods carry a player to space
             'cmd execute in %s positioned %s positioned over motion_blocking_no_leaves run tp @s ~0.5 ~0.1 ~0.5 0 0' % (dim, spot)]
 
 
@@ -55,6 +56,11 @@ def end():
 
 def moon():
     return ['cmd gamemode spectator', *on_ground('ascension_worlds:moon', '100 0 100'), 'cmd gamemode creative']
+
+
+def space():
+    """Beside the belt, the most our own drawing ever does at once."""
+    return ['cmd gamemode spectator', 'cmd execute in ascension_worlds:space run tp @s %s 0 0' % SPACE, 'wait 60']
 
 
 def fight():
@@ -95,7 +101,7 @@ def ship():
 
 
 SCENES = {'forest': (forest, 'shared'), 'village': (village, 'shared'), 'nether': (nether, 'shared'), 'end': (end, 'shared'), 'fight': (fight, 'shared'),
-          'workshop': (workshop, 'pack'), 'moon': (moon, 'pack'), 'nether_open': (nether_open, 'pack'), 'ship': (ship, 'pack')}
+          'workshop': (workshop, 'pack'), 'moon': (moon, 'pack'), 'space': (space, 'pack'), 'nether_open': (nether_open, 'pack'), 'ship': (ship, 'pack')}
 
 
 def main():
