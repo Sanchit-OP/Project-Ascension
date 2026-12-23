@@ -421,6 +421,17 @@ tracked down. The library's old and new times come from two runs of the game.
 taking a book, and the old drawing taking over on all four pages when the new one was made to fail (`check.py broken`). **Only compiled:** the stat
 sheet's Close button moving to its old place in that case. **Not seen:** the pages with the whole pack's mods, and on a server.
 
+**Chosen without Sanchit on the night of 2026-12-24, to change if he likes:**
+
+- The game behind a page is darkened instead of blurred: it costs less, and the page's edge reads more clearly.
+- The library's page has a new layout, where runes and skills kept theirs: he had chosen those two, and the library's had only been a grey list.
+- The stat sheet came along, since it opens beside these pages and looked like another game.
+- The letters are Barlow, as in First Light, instead of Minecraft's own.
+
+**Where it stands:** all on `claude/hd-screens`, not merged. **Next, in this order:** (1) the four pages with the whole pack's mods, and once on a
+dedicated server; (2) a look at the two things that are only compiled: Close on the stat sheet after a failure, and First Light's words beginning on a
+whole pixel (`claude/start-screens-f9eaf6`); (3) the library page's own time, which is no better than before: find out how much of it is the items.
+
 ### The art kit, shared with growth
 
 The night sky in a brass frame, the dial rims, the star sockets, the cards, the buttons and the
