@@ -84,7 +84,7 @@ final class SmoothLibraryPage {
         stand(b, menu.getSlot(LibraryMenu.BLANK), "blank", cost > 0 && !hasBlank && !finished);
         stand(b, menu.getSlot(LibraryMenu.OUTPUT), "tome", finished);
         if (cost > 0) {
-            b.at("xp", 174, 111);
+            b.at("xp", 169, 111);
         }
         b.at(ready ? "onward" : "onward_barred", 191, 122);
         boolean overTake = ready && screen.take.isHovered();
@@ -99,7 +99,7 @@ final class SmoothLibraryPage {
             SmoothText.write(g, words("joins"), 171, 44, 9.4f, false, SmoothText.faded(SmoothFrame.DIM, opened), 0);
             pickedWords(g, menu, picked, opened);
             if (cost > 0) {
-                SmoothText.write(g, words("cost", cost), 181, 111, 10.4f, true, pays ? SmoothFrame.GOOD : SmoothFrame.BAD, 0);
+                SmoothText.write(g, words("cost", cost), 175.5f, 111, 10.4f, true, pays ? SmoothFrame.GOOD : SmoothFrame.BAD, 0);
             }
             SmoothFrame.buttonWords(g, screen.take.getMessage(), LibraryScreen.TAKE_X, LibraryScreen.TAKE_Y, LibraryScreen.TAKE_W, LibraryScreen.TAKE_H,
                     ready, true, opened);

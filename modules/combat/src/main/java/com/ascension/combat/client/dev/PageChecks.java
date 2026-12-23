@@ -7,6 +7,9 @@ import com.ascension.combat.client.RuneScreen;
 import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.client.smooth.SmoothPages.Page;
 import com.ascension.combat.internal.enchanting.library.LibraryMenu;
+import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.rune.RuneConfig;
+import com.ascension.combat.internal.rune.RuneModifiers;
 import com.ascension.combat.internal.rune.RunePage;
 import com.ascension.combat.internal.rune.Runes;
 import java.io.IOException;
@@ -204,10 +207,12 @@ public final class PageChecks {
     private static void save(String[] words) {
         List<ResourceLocation> minors = Arrays.stream(words[3].split(",")).map(Runes::id).toList();
         List<ResourceLocation> others = words.length < 6 ? List.of() : Arrays.stream(words[5].split(",")).map(Runes::id).toList();
-        onServer(player -> {
-            Runes.save(player, new RunePage(Optional.of(path(words[1])), Optional.of(Runes.id(words[2])), minors,
+        onServer(player -> {                             // put there, not saved: a save could be refused, or cost chalk and levels
+            RuneConfig.INSTANCE.unlocks.set(RuneConfig.Unlocks.ALL);
+            player.getData(CombatAttachments.RUNE_PAGE).set(new RunePage(Optional.of(path(words[1])), Optional.of(Runes.id(words[2])), minors,
                     words.length < 6 ? Optional.empty() : Optional.of(path(words[4])), others,
                     List.of(Runes.id("shard_offence_attack_speed"), Runes.id("shard_flex_armor"), Runes.id("shard_defence_health"))));
+            RuneModifiers.refresh(player);
             Runes.sync(player);
         });
     }

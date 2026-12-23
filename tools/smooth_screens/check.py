@@ -66,7 +66,7 @@ STEPS = {
                  for s in ('size %d %d' % (w, h), 'gui %d' % g, 'open skills', 'shot skills-%dx%d-gui%d' % (w, h, g))] + ['close'],
     'sheet': ['size 1920 1080', 'gui 4', 'close', 'cmd gamemode survival', 'cmd item replace entity @s armor.chest with diamond_chestplate',
               'cmd item replace entity @s weapon.mainhand with diamond_sword', 'wait 10', 'old sheet', 'open sheet', 'shot sheet-old', 'time sheet-old 60',
-              'new sheet', 'open sheet', 'wait 8', 'shot sheet', 'time sheet-new 60', 'point 480 460', 'wait 4', 'shot sheet-card', 'point off', 'close',
+              'new sheet', 'open sheet', 'wait 8', 'shot sheet', 'time sheet-new 60', 'point 900 460', 'wait 4', 'shot sheet-card', 'point off', 'close',
               'cmd gamemode creative'],
     'times': ['size 1920 1080', 'gui 4'] + GRANTS + ['wait 10', VANGUARD, 'close', 'time nothing-open 100']
              + [s for _ in range(2) for s in ('old runes', 'open runes', 'wait 20', 'time runes-old 100', 'new runes', 'open runes', 'wait 20',

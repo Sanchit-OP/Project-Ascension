@@ -96,7 +96,7 @@ final class SmoothStatPage {
                 line += ROW;
             }
             SmoothText.write(g, Component.translatable("gui.ascension_combat.stat_sources_hint"), WIDTH / 2f, HEIGHT - 9, 9.2f, false,
-                    SmoothText.faded(SmoothFrame.FAINT, opened), 0.5f);
+                    SmoothText.faded(SmoothFrame.DIM, opened), 0.5f);
         });
         g.pose().popPose();
         if (hovered != null) {
