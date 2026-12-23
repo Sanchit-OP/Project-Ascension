@@ -22,14 +22,13 @@ render, and that render was never committed.
 
 | Texture | Look | Grounded in |
 |---|---|---|
-| `moon_regolith` | fine neutral-grey grain, a few rock fragments, two glass beads (one faintly orange) | Real lunar soil is ground rock plus impact-glass beads; Apollo 17's famous "orange soil" is one. Mid-grey, between highland and mare, so the dust reads as one surface over both. |
+| `moon_regolith` | soft neutral-grey powder in six pictures, laid at random; rarely a hand-wide crater or a few stones (redrawn 2026-12-24) | Real lunar soil is rock ground to powder by small impacts. Mid-grey, between highland and mare, so the dust reads as one surface over both. |
 | `anorthosite` | pale feldspar clasts in a thin grey matrix, rare dark grains and glints | Highland anorthosite is impact breccia: rock shattered and re-cemented. Deliberately not diorite's salt-and-pepper. |
-| `moon_basalt` | fine dark grain with vesicles (pits lit on their far rim) | Mare basalt was lava, and is full of frozen gas bubbles. Vanilla basalt's columns are a terrestrial thing. |
-| `lunar_helium_ore` | pale amber crystals in dark layered rock; **the crystals glow** | Helium is the Sun's element: named for Helios, first seen as a yellow line in the solar spectrum. Warm sunlit amber against the Moon's cold stone, and not the gateway network's teal. |
-| `titanium_ore` | silver grains with an anodised blue-violet sheen, in dark strata | Anodised titanium shows exactly those colours. |
-| `raw_helium` | three crystals rising out of a lump of host rock | |
-| `raw_titanium` | a faceted, lobed chunk with matrix pits | A raw chunk, not a smooth nugget. |
-| `titanium_ingot` | a clean bar seen from the front and a little above: lit top, mid front, shadowed end, two pixels of the raw chunk's blue-violet sheen | The smelted metal, so smooth where the raw chunk is pitted. A box in oblique view, computed from its three faces, not vanilla's diagonal ingot. Added 2026-10-12 for the titanium propeller (`docs/progression/resource-economy.md`). |
+| `moon_basalt` | dark rock full of holes, four pictures laid at random (redrawn 2026-12-24) | Mare basalt was lava, and is full of frozen gas bubbles. Vanilla basalt's columns are a terrestrial thing. |
+| `lunar_helium_ore`, `raw_helium` | helium frozen into pale, rimed metal, warm in its cracks; the ore glows (redrawn 2026-12-23) | [`materials-art.md`](materials-art.md), section 1 |
+| `titanium_ore` | plates of silver metal with an anodised blue-violet sheen, in dark strata (redrawn 2026-12-24) | Anodised titanium shows exactly those colours. |
+| `raw_titanium` | hard metal faces in a broken lump of dark rock (redrawn 2026-12-24, `generate-worlds-item-art.py`) | A raw chunk, not a smooth nugget. |
+| `titanium_ingot` | a cast bar with sloping sides, a hollow in its top and the lump's blue-violet sheen (redrawn 2026-12-24, `generate-worlds-item-art.py`) | The smelted metal, so smooth where the raw chunk is broken. Not vanilla's diagonal ingot. For the titanium propeller (`docs/progression/resource-economy.md`). |
 | `gateway_key` | a pale stone key whose bow is the gateway's floating eye, teal pupil, rune inlay down the shaft | The network's motif (`gateway-portal-design.md`), so the boss's drop and the gate it opens visibly belong together. |
 
 **One material, two finishes.** Raw anorthosite and lunar basalt use the same palettes as the

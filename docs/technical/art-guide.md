@@ -141,7 +141,9 @@ ramp. Pure white and the darkest step are accents: a specular pixel, a crack, an
 wraps. Use `tile_noise()` (a wrapping lattice), toroidal distance for Voronoi clasts, and
 `wrap()` for any feature near an edge. Then judge it tiled 8 × 8:
 
-- Regolith covers the whole planet: fine grain, a handful of features, almost no contrast.
+- Regolith covers the whole planet: fine grain, a handful of features, almost no contrast, **and more than one picture**: whatever is laid the same way
+  over a hillside shows its rows, however quiet it is. `several()` in the Moon script writes the pictures, their models and a blockstate that picks one by
+  place. Plain ones may turn four ways and be common; ones with light and shade in them must not turn. All of one ground must be equally bright (`level()`).
 - Anorthosite and basalt cover cliffs: calm clasts, few bright edges, no lines.
 - Bricks and masonry cover structures: can carry strong edges, because the repeat *is* the
   pattern.
@@ -164,7 +166,7 @@ smooth ellipse reads as a ball; a raw chunk needs lobes and facets.
 | broken rock | Voronoi clasts in a thin matrix |
 | sedimentary / deep rock | horizontal strata |
 | masonry | courses, lit top edge, dark mortar |
-| organic (the tendril) | one smooth curve, glow along the inner edge |
+| organic (the tendril) | tapering limbs from a thick stem (`Painting.limb`), light gathering at the tips |
 
 **No accidental symbols.** A plus sign or cross turned up four separate times: the first
 floating crown, the first gatestone glyph, the keystone's rays, and plus-shaped metal grains. A
@@ -238,7 +240,9 @@ run can photograph each from the same spot.
 | Helium read as copper ore | ore-in-host preview | paler, cream-amber, prism shapes |
 | Helium ore a dark square in deepslate | scratch comparison against vanilla deepslate | shared deepslate-dark host |
 | Anorthosite showed a lattice; basalt showed stripes | 8 × 8 tiling | fewer, calmer features |
-| Raw titanium a smooth ball; a notch read as legs | 12× item preview | lobed, faceted mask; filled notch |
+| Raw titanium a smooth ball; a notch read as legs; at 32 px, a quartz cluster, then a football | 12× item preview | few hard faces of dark metal, bright only along their edges, a rough outline |
+| Titanium plates round one big one: a paw print, then a flower | the ore as a vein | plates of one size, unevenly spread |
+| The tendril with round tips: a gecko's foot | 10× item preview | thin barbs that end in a point |
 | Anorthosite flecks too bright | contact sheet | flecks mixed 50 %, rarer |
 | Moon site grid shorter than the frame inside it | contract checker | pad the site to contain the frame |
 | The diamond eye as a 3-px diamond (tablet item) and as a hollow block diamond (the pylon's first cap): both read as crosses, the second as a ringed cross from any distance | 12× item preview; perspective from 64 blocks | an almond eye at 16 px; in blocks, solid lozenges (thick pale rim, dark ring, lit pupil) |
@@ -340,7 +344,8 @@ A block item's model parents its block model.
 |---|---|
 | `tools/painted_icon.py` | the painter for 32 and 64 pixel items (see "Painted items") |
 | `tools/generate-gateway-art.py` | palettes above, `bricks`, `crack`, `polished`, `pillar_side`/`pillar_top`, `chiseled`, rune and eye pixel maps, glow strips, `sheet`, `write_mcmeta`, `save` |
-| `tools/generate-moon-materials-art.py` | `ramp`, `tile_noise`, `wrap`, Voronoi breccia, `deep_stone`, `grains`, `outline_and_shade`, the importlib pattern |
+| `tools/generate-moon-materials-art.py` | `ramp`, `tile_noise`, `wrap`, Voronoi breccia, `deep_stone`, `relief` (light and shade from a height map), `paint` (few tones), `several` (one block, many pictures), `outline_and_shade`, the importlib pattern |
+| `tools/generate-worlds-item-art.py` | titanium lump and bar, the tablet, the tendril, at 32 x 32 |
 | `tools/render-structure-preview.py` | `python tools/render-structure-preview.py <frame.json> [--site <site.json>] [--out <dir>]`: isometric front-left and back-right plus a front elevation, coloured from each block's own texture |
 | `tools/generate-combat-models.py` | `Part` (`box`, `centred`, `bar`, `arc`): a held weapon modelled as parts turned to any angle; `Mat`: a painted material (ramp, bevel, grain, bands, glow); writes the `weapon_models` format `WeaponRenderer` draws, its texture and glow layer; `upright_handheld()`: vanilla's hand transforms for a model drawn upright |
 | `tools/render-item-model.py` | `python tools/render-item-model.py <ns:item/id> [--out <dir>]`: an item model in hand, first person day and night, third person, turntable, and a weapon's hold and attacks in both views (or vanilla's swing), through the game's own transforms and item lighting; `--fit` solves a first-person display |

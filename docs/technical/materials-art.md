@@ -28,7 +28,7 @@ Looked at: every texture of ours in `worlds`, `atmosphere` and `compat/create`, 
   the corner. All redrawn.
 - **Weak, 10:** the oxygen tank and the faces of the air machines, mostly squares inside squares. All redrawn.
 - **Good, the rest:** the Moon's stones and masonry, titanium, the gateway, the Archive and its 251 mural tiles, the carvings, the mark, the skies, the
-  chalk and the tomes. Left alone.
+  chalk and the tomes. Left alone then; Sanchit named eight of them for a redraw the same night (section 5).
 - **Seen in passing, not touched:** the top of the Enchantment Library (a violet square on violet) is weak too. It belongs to `combat`'s blocks, outside
   this brief.
 
@@ -46,7 +46,7 @@ Looked at: every texture of ours in `worlds`, `atmosphere` and `compat/create`, 
 - **Each heart is made of its boss:** sculk and its light, charred ribs, an eye in violet flesh, cracked end stone, netherite plates over lava, a fire in
   an iron basket.
 - **The tank is now a bottle** with a shoulder, a neck, a handle and a spout, and each of its eight sides has its own strip of the picture, so a window is
-  a window and not a smear round the whole body. The gas in it glows in the dark.
+  a window and not a smear round the whole body. The oxygen tank's glows in the dark.
 - **Colour:** peach to violet is now helium's, in place of amber. Pale metal and a warm middle keep it apart from amethyst.
 - `tools/generate-build-paths.py` no longer draws; its recipes, names and models are unchanged.
 
@@ -62,3 +62,24 @@ and emitter beside Create's andesite casing and fluid tank and a blast furnace.
 
 **Not seen:** items lying on the ground or in another player's hand, the compressor turning, a component being crafted, the pages of JEI and the quest book
 that show these items (they use the same pictures).
+
+## 5. The second round: what Sanchit named
+
+After the first sheet Sanchit asked for eight more: the Moon's rocks (regolith, basalt, polished basalt), titanium (ore, lump, bar), the tablet and
+the Warden's tendril, the one liked least. The gate, its keystone and gatestones, and all bricks and pillars stay as they are.
+
+| What | Before | Now | Script |
+|---|---|---|---|
+| Regolith | One noisy picture, laid the same way over a whole world: rows and columns showed from any hill | Six pictures of soft powder, laid at random: three plain ones that may lie any way round, and rarely one with a small crater or a few stones | `generate-moon-materials-art.py` |
+| Lunar basalt | One picture with black dots | Four pictures of rock full of frozen bubbles, each hole with a wall in shadow and a lit lip | the same |
+| Polished lunar basalt | A dark square with a bright frame | Three pictures of a honed slab: a narrow edge, a soft band of light, the cut holes as faint flecks | the same |
+| Titanium ore | A few loose bright pixels | Plates of silver metal, blue and violet where they turn from the light | the same |
+| Raw titanium | A smooth pebble | A broken lump of rock with hard metal faces | `generate-worlds-item-art.py`, 32 x 32 |
+| Titanium ingot | A plain box | A cast bar with sloping sides and the metal's own rainbow | the same |
+| Tablet | A white card | A slab of the Archive's stone, one corner lost, some of its words gone dark | the same |
+| Warden's tendril | A curved horn, "a chilli" | What a blind guard hears with: a bent stem with rows of barbs, alight at the tips and cut at the root | the same |
+
+- **Nothing but pictures changed.** Ids, recipes, drops, worldgen and numbers are what they were.
+- **No tile of one ground is brighter than another**, or neighbours would show as a chessboard from afar.
+- **Light and shade come from a height map** (`relief`), lit from the top left, in a few tones only. That is what turned noise into rock.
+<!--SEEN2-->
