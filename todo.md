@@ -116,15 +116,16 @@ See the register or the linked doc for reasoning:
 
 ## Pack-level polish
 
-- **The client keeps a world when you leave it with a ship in sight (found and traced 2026-12-23; not ours, not fixed, waits for Sanchit).** Create Aeronautics
-  1.3.2 keeps a permanent list of every ship it has drawn (`LevititeShaderManager.managers`) and only drops a ship that was marked removed. Sable 2.0.5 never marks
-  ships removed when the client changes world, so the ship keeps its world, its chunks and the old player: about 80 MB each time. Both betas have it. Shaders do not
-  matter. A normal flight does not leak, because our crossing sends the ship ahead of its crew; a gate beside a parked ship does. Aeronautics 1.3.3 and its
-  newest public code still have the fault. Numbers and the full list of holders: `docs/technical/performance-log.md`, 2026-12-23. The choices:
-  - **A small teardown in `ascension-compat-sable` (recommended, not built):** when the client drops a world (`LevelEvent.Unload`), mark that world's ships removed through
-    Sable's own public call; Aeronautics then clears its list by itself on the next tick. No mixin, no mod updated. Then count again with `WorldLeakChecks`.
-  - **Report it to Aeronautics** (their issue tracker has a similar report for the server side, number 927, but not this one) and wait for their release.
-  - **Leave it and tell players** to restart the game after long sessions of gate travel near ships.
+- **(Fixed 2026-12-24, on `claude/relaxed-hopper-69cf69`, not in either beta.) The client kept a world when you left it with a ship in sight,** about 80 MB each time, because
+  Create Aeronautics 1.3.2 keeps every ship it has drawn until the ship is marked removed. `ShipsLeftBehind` in `ascension-compat-sable` now marks them when the client drops the world
+  (Sanchit's pick). Ships left behind stay, are drawn and fly, on a dedicated server too. Aeronautics has not been told: a report to them would be Sanchit's to send.
+- **On a dedicated server the client keeps every world it leaves (found 2026-12-24; Distant Horizons', not fixed, waits for Sanchit).** With or without a ship, about 20 MB a trip, also
+  after quitting to the title screen; single-player does not have it. Distant Horizons 2.4.5-b uses the world itself as the key of a map it never clears (`ClientOnlySaveStructure`), and old
+  requests to the server for far terrain wait in its queue. Both betas have it. Numbers: `docs/technical/performance-log.md`, 2026-12-24. The choices:
+  - **Try Distant Horizons 3.0.3 for 1.21.1** (it exists; its notes do not name this fault, so count with `WorldLeakChecks` before believing it). A download and a mod update.
+  - **A small teardown in `ascension-compat-distanthorizons`:** take a world out of that map when the client drops it. It has to reach into a private field, so it can break with any
+    update of theirs, and it does not cover the waiting requests.
+  - **Report it to Distant Horizons** and leave it until they fix it: a restart of the game clears it.
 
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
   minimaps, because the setting that hides FTB's was only ever made in the Ascension Dev instance. Not started. To do, together with the release:

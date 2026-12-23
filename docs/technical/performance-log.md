@@ -354,11 +354,37 @@ sighting (76 worlds after some 150 trips) the map also held exactly 76 entries. 
 `ObjectDataCenter` (the last thing looked at) each kept one old world; Distant Horizons kept one through its chunk update queue and one
 through a worker thread's cache. That was two to four old worlds over 42 trips, with no steady climb. The last one is kept per thread, so it could be a few more.
 
-**None of the holders is ours,** and no path from a root to an old world went through a `com.ascension` class. Nothing has been fixed: the
-choices are in `todo.md` under "Pack-level polish".
+**None of the holders is ours,** and no path from a root to an old world went through a `com.ascension` class.
 
 **For players of beta.1 and beta.2** (both ship these versions of Aeronautics and Sable): affected. Each time a player leaves a world while a ship is
 drawn there (a gate beside a parked ship, or dying there and waking up in another world), about 80 MB stays until the game is closed. A normal flight does not add to it, because the
-ship goes ahead of its crew and is marked removed first. **Not measured:** a client on a dedicated server, leaving a world while someone else's
-ship stays behind, quitting to the title screen and rejoining (the same code runs, so it should leak the same way), and the memory
-cost at other render distances.
+ship goes ahead of its crew and is marked removed first.
+
+### 2026-12-24: the fix, and a second holder on servers
+
+**The fix** is ours to make without touching either mod: `ShipsLeftBehind` in `ascension-compat-sable` marks a world's ships removed when the
+client drops that world, and Aeronautics then clears its own list on its next tick. Same configuration as above, a fresh launch each,
+with the fix taken off and put back inside the launch (`WorldLeakChecks` `off` / `on`). A trip is Nether to Earth or back, with the starter
+ship in sight on Earth.
+
+| Moment | Without: worlds alive | Without: list | With: worlds alive | With: list |
+|---|---|---|---|---|
+| Single-player, 10 trips, 5 of them leaving the ship in sight | 9 | 6 | 5 | 1 |
+| Then two more times quitting to the title screen and rejoining | 9 | 8 | 2 | 1 |
+
+**It does not harm travel** (the same launches; one client): the ship left behind was there, drawn, after 10 trips and after quitting and rejoining, in
+single-player and on a dedicated server; on the server also after 45 seconds with nobody near it. It then took off from its pad, crossed into space
+with the client aboard, came back to Earth with its lift on, climbed past the sky and crossed again, its crew with it each time. The fix only
+touches the client's picture of a ship: the ship itself lives on the server, which is not told.
+
+**A second holder, on a dedicated server only:** there the client keeps **every** world it leaves, ship or no ship, with the fix or
+without: 23 of 23 after 22 trips, 28 of 28 at the end, and still all of them after quitting to the title screen. It costs about 20 MB a trip (1,806 MB with 13 worlds alive, 2,014 with
+23). A heap dump names Distant Horizons 2.4.5-b, in two places:
+
+- `ClientOnlySaveStructure.levelWrapperToFileMap`, a map with the world itself as its key. It gets an entry for every world joined on a server,
+  and nothing in that class takes one out. It alone held 4 of the 9 worlds in the dump.
+- requests to the server for far terrain (`DhClientLevel$LodRequestState`) still waiting in its work queue: 3 more.
+
+JEI's anvil page (`AnvilHelper.ANVIL_MENU`) kept one, the first world joined, and does not grow. This is Distant Horizons' own fault and has not been touched: the choices are in `todo.md`
+under "Pack-level polish". **Players of both betas on our server have it.** Not measured: a client without Distant Horizons on a server, or a newer
+Distant Horizons.
