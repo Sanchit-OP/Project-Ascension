@@ -10,13 +10,28 @@ Each session below has its own brief; the main session starts them, reads what c
 | Wild ideas | Done | `docs/ideas/wild-ideas.md` | Sanchit reading it |
 | Mobs | Done | `docs/progression/mobs.md` | His pick of the first mob (the Tender is proposed) and of the rest |
 | Planet 5 | **Parked** (Sanchit, 2026-12-22): design agreed, nothing built | `docs/lore/planet-5.md`, ADR-0036 (Accepted) | His word to pick it up again. The first step would be a rough test of the chase: a flat world, a river, wolves as stand-ins |
-| Combat | All 11 held weapons smooth, all 26 icons sharper, no shimmer: seen in a client (2026-12-23). Unseen: a second player, the left hand, the three remade weapons under shaders | `docs/progression/combat-spectacle.md` (section 11) and the code on `claude/combat-spectacle-0370c0` | His yes to the pictures, and whether Darius's Axe keeps its leap that lands flat. Then worn armour, ultimates, finishers and the other effects |
-| Shaders | Proof done and seen in a client, **go recommended** (2026-12-23) | `docs/technical/shaders.md` on `claude/own-shaders-dd12f9`: right on the Moon, in space and in the Nether, 1.1 to 3.6 times as fast as Complementary, less pretty on Earth. The planet and glow fixes (`e6daad1`, `910d467` and `98eea64`, only together) help Complementary players too | His go or no-go, and the three smaller questions in section 8 |
-| Start screens | Three looks drawn, pictures only (2026-12-23) | `design/start-screens/three-looks.png` and `docs/technical/start-screens.md` on `claude/start-screens-f9eaf6`. Replacing NeoForge's first window is read, not tried: an error in ours would stop the game from starting, so its fallback comes first | His pick: The Gate, First Light (recommended) or The Chart |
+| Combat | Weapons, icons and swings approved. Running since the evening of 2026-12-23 on his new list (below) | `docs/progression/combat-spectacle.md` (section 11) and the code on `claude/combat-spectacle-0370c0` | Pictures and sounds of the new list |
+| Shaders | Proof done; he likes the direction. Running since the evening of 2026-12-23: four or five themes of our pack to choose from | `docs/technical/shaders.md` on `claude/own-shaders-dd12f9`. The planet and glow fixes (`e6daad1`, `910d467` and `98eea64`, only together) help Complementary players too | The sheet of themes, then his pick |
+| Start screens | First Light picked. Running since the evening of 2026-12-23: the first window with its fallback, then title, world list and pause menu | `design/start-screens/` and `docs/technical/start-screens.md` on `claude/start-screens-f9eaf6` | A game that still starts when our window is broken on purpose, then pictures |
 | Voices | Paused to save usage | `tools/voices/finish.py` | A go to continue, then a yes to a model download |
 
-Sanchit is at work on 2026-12-23 and follows from his phone. The main session keeps at most two or three sessions going, checks the limit after each reset, and
-sends him pictures. Merges, pushes, downloads and new work wait for him.
+### The night run (Sanchit, 2026-12-23)
+
+The laptop works through the night. Each session works until the 5-hour meter shows 90% (95% at the very most), commits, closes its game, frees the lock and stops.
+The main session starts them again one minute after each reset: 12:41 am, then about every five hours. It can only do that while the laptop and the Claude app
+stay on: Windows Update restarted the laptop three times that morning (10:34 to 10:37), which wiped the timer. Merges, pushes, downloads and installs wait for Sanchit.
+
+**Decided by Sanchit, 2026-12-23**
+
+- Start screens: **First Light** (dictated as "the first slide"), with a fallback to NeoForge's window.
+- The new weapons, the 26 icons and Better Combat's swings are approved, the leap of Darius's Axe included.
+- Dropped legendaries: the beam seen across the map goes. The item itself glows and radiates light. He wants to see versions first.
+- Zonia's Hourglass: the effect is "very lame" today. It becomes a shining golden statue, close to how stasis feels in League, with a sound to match.
+  The sound is our own in that spirit, never Riot's recording.
+- Sterak's Harness is worn on one hand as a great fighting gauntlet, glorious and not blocky.
+- Worn legendaries: photograph them all on the player first, then bring the weak ones up to the weapons' level.
+- Shaders: Complementary and ours stay two separate packs. He wants to compare several themes of ours before choosing.
+- He wants to talk to the main session by phone, both ways, through the /call-me plugin. Not installed yet.
 
 **Decided by Sanchit, 2026-12-22**
 
