@@ -3,8 +3,10 @@
 One pack, five themes, chosen in the game: **Video Settings, Shader Packs, Ascension, Shader Pack Settings, Theme**. Complementary stays
 a separate pack beside ours. How the pack works and why we have one: [shaders.md](shaders.md).
 
-**Sanchit picks a direction from these pictures.** Nothing past them is built. Every picture is from a running client, in the same places
-with the same settings.
+**Picked (Sanchit, 2026-12-23): Film, with Adventure's water.** Film is what the pack starts in; the other four stay in the menu. The full
+look of each world (section 6) is not built. Every picture is from a running client, in the same places with the same settings.
+
+![Film's old water and the new](shaders/film-water.jpg)
 
 ![Eight places, five themes](shaders/themes.jpg)
 
@@ -20,6 +22,11 @@ with the same settings.
 
 **The same in all five, on purpose:** a black sky and grey ground on the Moon, no haze in space, the red sun in the Nether. A theme
 changes light and colour; it cannot give a world air it does not have (`lib/world.glsl` decides that, `lib/theme.glsl` cannot).
+
+**Adventure's water in Film.** Copied number for number it comes out green, because Film's sun is warm: at noon the open river measures
+0/160/158 there against 0/161/194 in Adventure. So the water itself was given more blue, and measures 10/150/177: Adventure's turquoise, a
+little deeper. The white line at the shore is about half as strong as Adventure's. At dusk and at night it darkens with the light, as the
+old water did. The picture of the five above still shows Film's old water.
 
 ## 2. The settings
 
@@ -50,6 +57,9 @@ Frames a second at 1920x1080, render distance 16, Distant Horizons on, RTX 4060 
 **Every theme is faster than Complementary in every scene: 1.1 to 3.3 times.** The five hardly differ from each other: the new passes are
 small, and what a frame costs is mostly the land itself.
 
+**Film's new water costs nothing** (2026-12-24, old, new, new, old at each place): by the river 226 and 241 before, 241 and 242 now; from
+above it 254 and 255 before, 258 and 252 now.
+
 Space is the closest race, and in the main run one reading of Storybook there fell to 178, under Complementary. So the two and Clear were timed
 again in a fresh client, in turn, five times each: Storybook 239, 256, 255, 246, 255; Clear 251, 244, 245, 261, 258; Complementary 186, 214, 220, 215, 220.
 On average that is 250, 252 and 211.
@@ -70,7 +80,7 @@ On average that is 250, 252 and 211.
 - **What a theme does not use, it does not pay for:** its passes are switched off in `shaders.properties`.
 - Every line is ours. Other packs were read for the format only.
 
-## 5. My ranking
+## 5. My ranking, before the pick
 
 1. **Film.** The most beautiful where we were weakest: its dusk and its lantern nights stand beside Complementary's, and it is still
    Minecraft's own blocks.
@@ -103,9 +113,18 @@ section 4). Colorwheel was not downloaded; that question is still open.
 
 ## 7. Not checked yet
 
-- No person has played with any theme. Everything was judged from still pictures, so ripples, shafts and ink have not been watched moving.
-- A ship under way, burner flames, bosses, spell and ability effects, the mark on the hand.
-- Rain was looked at in Survival and Adventure only, a held item in Storybook only, and Distant Horizons' far land on Earth only.
+**Film was put in motion on 2026-12-24:** three moves of the camera (down the river, over the forest, across the Moon) and two fights,
+photographed twenty times a second. Between one picture and the next the brightness of the whole frame never jumps in the camera moves, so
+nothing flickers there. Ignis, the Netherite Monstrosity, the Ender Guardian, a creeper's blast, lightning and a firework all draw as
+they should.
+
+@@RAIN@@
+
+Still open:
+
+- No person has played with any theme. The moves were judged picture by picture, not by eye at full speed.
+- A ship under way, burner flames, our own abilities' effects, the mark on the hand. Harbinger, Leviathan and the Ancient Remnant.
+- Motion, rain and fights in the other four themes. Distant Horizons' far land was looked at on Earth only.
 - Any other graphics card.
 - **A long session.** After some 150 changes of world in 35 minutes the test client ran out of memory. The shaders were not what piled up
   (one pack and one pipeline in memory after 59 reloads): the client had kept 76 of the worlds it had left. Whether shaders play any part
