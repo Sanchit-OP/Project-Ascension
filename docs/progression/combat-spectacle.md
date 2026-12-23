@@ -360,7 +360,7 @@ The worn and off-hand items keep a flat icon, now 64x64, painted by `tools/gener
 
 No legendary shimmers any more, enchanted or not (Sanchit, 2026-12-23): `CombatContent.legendary()` sets the game's own override to false. The gold name, the Legendary line and the drop beam come from elsewhere and stay. `DamageChecks` holds all 26 to it (496 checks, 0 failures, 2026-12-23), and enchanted ones were seen without it in a client, beside an enchanted vanilla sword that keeps its own.
 
-**Next:** Sanchit looks at the pictures. Then worn armour; ultimates and finishers wait too.
+**Next:** the weapons, icons and swings are approved (Sanchit, 2026-12-23), and Darius's Axe keeps its leap. Section 12 has what came after.
 
 **Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands for the first three, 5.6 to 6.0 in a later run for the others):
 
@@ -387,5 +387,55 @@ So a smooth weapon costs 0.05 to 0.12 ms, and an old one 0.02 to 0.06. It was 0.
 
 **Open:**
 - The smooth weapons have not been seen with a second player or in the left hand.
-- Darius's Axe: the second hit of its combo is Better Combat's heavy slam, a leap that leaves the player flat behind the axe for most of a second. Its data chose that in October; whether it suits the axe is Sanchit's to say.
+- Darius's Axe: the second hit of its combo is Better Combat's heavy slam, a leap that leaves the player flat behind the axe for most of a second. Its data chose that in October, and Sanchit keeps it (2026-12-23).
 - The dev client does not load `ascension-compat-bettercombat`: it is missing from the list in `modules/compat/chunky/build.gradle.kts`, so there our weapons swing the vanilla way. Players have the jar.
+
+## 12. Gold, sound and things worn (Sanchit's wishes of 2026-12-23)
+
+**Status: built. What has been seen in a client is in the table at the end of this section.**
+
+### Dropped legendaries
+
+The beam that could be seen across the map is gone. The item itself shines. Three looks wait for a choice, and `/dropglow 0-3` in a dev client switches between them:
+
+| | Look | What it is |
+|---|---|---|
+| 0 | Beam | The old one, to compare |
+| 1 | Halo (the default until one is picked) | A soft golden light round the item |
+| 2 | Rays | Slow turning rays behind it |
+| 3 | Ground | Light lying on the blocks round it |
+
+**It can still be found:** the item is drawn out to 48 blocks (the game stops at 16), and from about 12 to 96 blocks it carries a small star of light. `LegendaryDrops`, `GroundLight`.
+
+### Stasis: Zonia's Hourglass and Guardian's Wing
+
+The player turns to gold in the pose they were caught in, with their armour and what they hold, and shines: a halo, rays, a clock's dial at their feet, light on the ground, gold motes that hang still in the air. At the end the gold runs off and the motes fall.
+The player's own screen gets gold edges and the camera glides out to show the statue; with camera motion turned off in the settings it stays.
+**Guardian's Wing** is the same gold with two feathered wings that close round the player and open as they come back.
+
+- **The rules are the same:** 3 seconds, 30 seconds' rest.
+- **The player no longer rises two blocks.** A statue stays where it was caught. They cannot jump either.
+- **A bug is gone:** quitting the game in stasis saved the player invulnerable for good. Leaving now lets go, and anybody saved that way is freed at their next login.
+- **Left alone:** a player in stasis can still attack and use items. League does not allow it; it is a rule, so it is Sanchit's to change.
+
+`Statues` draws the player once, keeps what was drawn, and replays it in gold, so armour from any mod turns to gold as well. `Stasis` is the server's side.
+
+### Sound
+
+`tools/generate-combat-sounds.py` makes all of it from nothing: no recording, League's or anybody's. Stasis has three versions, and `IN_GAME` in that file picks the one in the game: **bell** (in the game now), **clock** and **choir**.
+Each has a beginning, a shimmer that loops while it lasts, and an end. `--listen DIR` writes short .mp3 files to listen to.
+
+### Sterak's Harness
+
+A plated fist over the player's own forearm, on the off hand, whether it is held there or lies in the relic slot. The other hand's weapon is not touched. When **Lifeline** gives its shield the stone on its back bursts into red light and the whole fist glows; while the shield holds it beats like a heart.
+
+### Worn legendaries
+
+All thirteen were flat 64x32 pictures on the game's armour boxes. Each is now a shape of its own with a 256x256 texture, on whoever wears it: players, armour stands, zombies. A child keeps the boxes, because its body has other proportions.
+`tools/worn_armour.py` has the shapes and the paint, `tools/generate-worn-models.py` writes them (`--preview DIR` draws them on a mannequin), and `WornArmour` hangs them on the body.
+
+### Ultimates, the server's side
+
+The rules of section 4 are in `internal/ultimate`: 80 seconds of fighting hostile mobs, five minutes' rest, half the charge lost with a death, the four moves, half and a quarter for the second and third on one boss within 20 seconds, at most 30% of a player's health.
+**They are off** (`ascension_combat-ultimates-server.toml`), and there is no key yet, because nothing is drawn. Their look waits until Sanchit has seen Heartwood's effects in the game.
+Two things the design left open were chosen here: with nobody to hit, nothing starts and nothing is spent; and a fourth ultimate on the same boss is halved once more.
