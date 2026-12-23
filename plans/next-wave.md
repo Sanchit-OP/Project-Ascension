@@ -117,6 +117,21 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 
 A job that ends early takes the next one in its row at once. What is not reached stays in this order.
 
+**Night rules (Sanchit, 2026-12-24, about 1:30 am: "dont let any session stop for the decisions. you take the decision till i am back, and watch the usage regularly")**
+
+- No session waits for an answer: it takes what it would recommend, notes it with the reason, and goes on. What it cannot choose goes to the main session, which decides.
+- Every choice made this way can be changed in the morning; the main session lists them below.
+- Not decided for him: merging, pushing, downloads, installs, new mods, deleting what others made, the real server, the free reset. Those wait on the morning list, and the session works on something else.
+- 86% of the 5-hour limit: commit and end. 90%: stopped. 95% is the hard end. Restart at 5:41 am, one minute after the reset.
+
+**Decided for Sanchit in the night**
+
+- Nothing yet.
+
+**Morning list: only he can say yes**
+
+- Nothing yet.
+
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
 Nothing at the moment.
