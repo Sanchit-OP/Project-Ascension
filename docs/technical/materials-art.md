@@ -67,7 +67,7 @@ light and without one; the tanks in the hand; the 29 components and hearts in it
 and emitter beside Create's andesite casing and fluid tank and a blast furnace.
 
 **Under a shader pack** (Complementary, a dark room): the ore and the tank glow. The item's glow did not at first: the game's unlit item layer is not drawn
-by a shader pack. The item now carries its glow twice, unlit and plain. <!--BOTH-->
+by a shader pack. The item now carries its glow twice, unlit and plain. Seen glowing both with shaders off and under Complementary.
 
 **Not seen:** items lying on the ground or in another player's hand, the compressor turning, a component being crafted, the pages of JEI and the quest book
 that show these items (they use the same pictures).
