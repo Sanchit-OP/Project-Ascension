@@ -1,18 +1,17 @@
 # Our start screens
 
-Status: **three looks drawn, 2026-12-23; waiting for Sanchit to pick one. No mod code exists.** Branch
-`claude/start-screens-f9eaf6`. Brief: "Brief 6" in [`plans/next-wave.md`](../../plans/next-wave.md).
+Status: **First Light is built and seen in a running client, 2026-12-23** (Sanchit's pick). Not merged, not yet seen by Sanchit in
+their own game. Branch `claude/start-screens-f9eaf6`. Brief: "Brief 6" in [`plans/next-wave.md`](../../plans/next-wave.md).
 
 The goal: from double-clicking the game to standing in the world, everything a player sees is ours.
 
 How sure each claim is:
 
-- **Seen**: found in a log of a real launch, or in the files of the installed pack.
+- **Seen**: found in a log or a picture of a real launch, or in the files of the installed pack.
 - **Read**: read in the source or bytecode of what we run (NeoForge 21.1.249, FML 4.0.44, ModLauncher 11.0.5,
   Minecraft 1.21.1). Nobody has run it.
-- **Plan**: our own idea. Nobody has built it.
 
-Nothing about *our* window or *our* title screen is **seen** yet. No game was started for this document.
+Everything seen was seen on one laptop (Windows 11, NVIDIA RTX 4060) in a dev client, not in a CurseForge instance.
 
 ## 1. The three looks
 
@@ -59,7 +58,8 @@ players would see our look for the last 10 seconds or so. The first window is th
 2. FML looks for an `ImmediateWindowProvider` service whose `name()` equals that line, and uses it (**read**,
    `ImmediateWindowHandler.load`). This is a supported door: no mixin, no patch.
    Two published mods for 1.21.1 use it, Simple Custom Early Loading and Slate Early Window (their web pages; we have run neither).
-3. So we ship a class named, say, `ascension`, and set that line to `ascension` in the pack's config (**plan**).
+3. So we ship a class named `ascension`, and set that line to `ascension` in the pack's config (**seen**: "Loading ImmediateWindowProvider
+   ascension").
 
 What the class has to do (**read**, `ImmediateWindowProvider`): open the window, keep it drawing while mods load, hand the
 window to Minecraft, supply the overlay for the second part of loading, report the OpenGL version, and show a message
@@ -67,49 +67,45 @@ if loading fails.
 
 **It has to be a jar of its own.** A jar in `mods/` that declares this service is loaded in an early layer and is then
 skipped as a normal mod (**read**, `TransformerDiscovererConstants`, `ModDirTransformerDiscoverer`). So: a small service jar for the first
-window, and a normal client module for the title screen and the rest. They can only share plain Java types (**plan**).
+window, and a normal client module for the title screen and the rest. They share only plain Java types (**seen**).
 
 **Why not restyle NeoForge's own window?** It draws into a fixed 854x480 picture and stretches it without smoothing, and
 the parts we would change are private (**read**, `DisplayWindow`, `NeoForgeLoadingOverlay`). It would always look blocky, and
-reaching in would break on an update. Our own window can draw at the real size of the screen (**plan**).
+reaching in would break on an update. Our own window draws at the real size of the screen (**seen**).
 
 **One continuous picture.** The same drawing code runs in the first window, in the second part of loading and behind the
-title screen, so nothing jumps between them (**plan**). FML gives no overall progress number during the first 30 seconds, only messages
-(**read**), so that part would move by how long the last launch took on this computer, and then follow the real number
-(**plan**).
+title screen, so nothing jumps between them (**seen**). FML gives no overall progress number during the first 30 seconds, only messages
+(**read**), so the sun moves by how long each step took at the last launch on this computer, and then follows Minecraft's own number.
 
 ## 4. What happens if it fails
 
-| What goes wrong | What the player gets | How sure |
+`prove_first_window.py` breaks our window in each place it can break. The game started every time (**seen**, 2026-12-23).
+
+| Broken on purpose | What the player gets | What the log says (`AscensionFirstWindow`, unless named) |
 |---|---|---|
-| Our jar is missing, or the name in the config is wrong | FML logs "Failed to find ImmediateWindowProvider", then Minecraft opens a plain window with its own loading screen | **read** |
-| Early windows are switched off in the config | The same plain start | **read** |
-| **Our code throws an error while starting** | **The game does not start.** Neither FML nor ModLauncher catches it | **read** |
+| Nothing | First Light | `Our loading window is open (533 ms)`, `Minecraft takes the window after 13319 ms: 380 frames, 0.16 ms of our thread each` |
+| An error at the start | NeoForge's window | `Our loading window failed while starting. NeoForge's takes over.` |
+| An error in the first frame, or after a second of drawing | A dark window for up to some seconds, then NeoForge's | `...can no longer draw; it stays dark until the main thread can replace it`, then `...failed while drawing. NeoForge's takes over.` |
+| An error as Minecraft takes the window | NeoForge's window from there | `...failed while handing the window to Minecraft. NeoForge's takes over.` |
+| An error after that | Minecraft's own red loading screen, then our title | `...failed while drawing. Minecraft already holds the window, so Minecraft's own loading screen shows the rest.` |
+| An error in the second part of loading | The same | `...failed while preparing the second part of loading. ...` |
+| The process killed while our window opens, as a graphics driver would | That launch dies. The next one uses NeoForge's window; the one after tries ours again | `Not opening our loading window: the last launch ended while it was opening (1 in a row; delete local\ascension\first-window-opening.txt to try again). NeoForge's is used.` |
+| Our screens switched off by the player | NeoForge's window, Minecraft's screens | `Not opening our loading window: switched off by the player in config\ascension_startscreens-client.toml. NeoForge's is used.` |
+| **Our jar missing** | No window for the first ten seconds, then Minecraft's plain one. **Not NeoForge's**: the code that would call it is in the missing jar | FML: `Failed to find ImmediateWindowProvider ascension, disabling` |
 
-The third row is the danger, so catching it is our job. The ladder we would build (**plan**):
-
-1. Everything ours sits inside a catch for every kind of error.
-2. If our window cannot open, hand every call to NeoForge's own window instead.
-3. If drawing fails later, stop drawing, keep the window, and use Minecraft's own loading screen.
-4. A crash inside a graphics driver cannot be caught. So we leave a small marker file before opening the window and remove it when
-   the title screen appears. If a launch finds the marker still there, it uses NeoForge's window.
+An error in one of the later screens (title, world list, pause) brings Minecraft's own back for that session (**read**, not broken on
+purpose yet).
 
 ## 5. Not tested
 
-Each of these needs the game, and comes after the pick:
-
-- That our provider is found and used from a jar in `mods/`, in a dev run and in a real CurseForge instance.
-- That the window passes to Minecraft cleanly beside Sodium, Iris and Distant Horizons, on NVIDIA, AMD and Intel.
-- That drawing between Minecraft's own frames leaves its OpenGL state as we found it.
-- That a small `fml.toml` shipped in the pack is filled in with the missing lines (**read**), and that a pack update replaces an
-  existing player's line. If it does not, they keep NeoForge's window, which is safe but not ours.
-- Each step of the ladder, by breaking it on purpose: no jar, wrong name, an error at the start, an error half way,
-  a killed launch.
-- macOS, where windows have stricter rules. We have no Mac to try it on.
+- A real CurseForge instance, and another graphics card (AMD, Intel).
+- That a pack update replaces the `fml.toml` line of an existing player. If it does not, they keep NeoForge's window, which is safe but not ours.
+- macOS, where windows have stricter rules, and Linux.
+- A multiplayer pause menu (server links, player reporting) and a Realms notice: we have only been in single-player.
 
 ## 6. The title screen and the others
 
-All of this is **read** for how the game works and **plan** for what we do.
+Built as described, and **seen**.
 
 - **Swapping it in.** NeoForge announces every screen before it opens (`ScreenEvent.Opening`). We swap the title screen for ours,
   written as a subclass of Minecraft's `TitleScreen`, so mods that ask "is this the title screen?" still get a yes. No mixin.
@@ -126,7 +122,8 @@ Mods in the pack that touch these screens (**seen**, by scanning the installed j
 lionfishapi, Xaero's minimap and world map, FTB Chunks (pause), Iris, Collective, Entity Culling and Distant Horizons (mixins),
 Sodium (world loading, and an early service of its own) and Sparkweave (an early service).
 
-Checks for the build: 1280x720 and 1920x1080, GUI scales 2 to 4, with and without the whole pack.
+Not shown: Minecraft's yellow splash line, and the small icon NeoForge puts on its Mods button when a mod has an update (the Mods
+page still says so).
 
 ## 7. Mojang's rules
 

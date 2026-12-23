@@ -107,6 +107,7 @@ def main():
                    folders.replace('%%', '%%'), *a.jvm, 'net.neoforged.devlaunch.Main',
                    '@' + os.path.join(built, 'clientRunProgramArgs.txt'), *a.args]
         begin = time.time()
+        print('started at %.3f' % begin)
         run = subprocess.Popen(command, cwd=game, stdout=log, stderr=subprocess.STDOUT)
         seen, last, n = [], 0.0, 0
         while run.poll() is None and time.time() - begin < a.limit:

@@ -2,7 +2,7 @@
 
     python tools/start_screens/prove_screens.py [run ...] [--wait minutes] [--host chunky]
 
-Runs: make-world (creates the save the others need), title, worlds, pause, keyboard, switch.
+Runs: make-world (creates the save the others need), title, worlds, pause, keyboard, switch; pack only when named.
 Pictures land in run/client/screenshots/start-*.png, logs in run/checks/screens-<run>/. Every widget must be whole and on
 the screen and no two may cover each other, at each window size and GUI scale.
 """
@@ -58,6 +58,9 @@ RUNS = {
                 + ['focus'] + ['key tab', 'wait 2', 'focus'] * 9 + ['shot worlds-focus', 'key escape', 'wait 10', 'screen',
                                                                    'world ' + BASE, 'inworld', 'wait 40', 'key escape', 'wait 10']
                 + ['key tab', 'wait 2', 'focus'] * 11 + ['shot pause-focus', 'quit'],
+    # with the whole pack (--host chunky): other mods' buttons, in a save of its own
+    'pack': TITLE + ['screen', 'list'] + sizes('pack-title') + ['world Riverside', 'inworld', 'wait 60', 'key escape', 'wait 20', 'screen', 'list']
+            + sizes('pack-pause') + ['quit'],
     'switch': TITLE[:1] + ['wait 60', 'click Options', 'wait 10', 'click Start screens', 'wait 5', 'key escape', 'wait 20', 'screen',
                            'shot switch-off', 'click Singleplayer', 'wait 10', 'screen', 'key escape', 'wait 10', 'click Options', 'wait 10',
                            'click Start screens', 'wait 5', 'key escape', 'wait 20', 'screen', 'quit'],
@@ -91,7 +94,7 @@ def make_saves():
 
 def main():
     option = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
-    wanted = [x for x in sys.argv[1:] if x in RUNS] or list(RUNS)
+    wanted = [x for x in sys.argv[1:] if x in RUNS] or [x for x in RUNS if x != 'pack']
     bad = 0
     if os.path.isdir(os.path.join(SAVES, BASE)) and len(wanted) > 1 and 'make-world' in wanted:
         wanted.remove('make-world')
