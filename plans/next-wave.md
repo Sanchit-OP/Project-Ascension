@@ -46,10 +46,16 @@ stay on: Windows Update restarted the laptop three times that morning (10:34 to 
 Rules for all four: old and new behind a switch, pictures old beside new, our own art only. For Materials: two or three versions of helium for him to choose from first,
 because blocks stand beside vanilla's 16x16 blocks and must not look foreign there.
 
+**Picked by Sanchit, 2026-12-23, 22:06 (first jobs after the 12:41 am restart)**
+
+- **Shaders:** Film is the default theme, with Adventure's water in it. Old water beside new in pictures, on Earth at noon, dusk and night.
+- **Combat, stasis:** sound A, the bell.
+- **Combat, Heartwood of Pallas:** "I don't like the audio at all, so we need to redo it fully." All its sounds from nothing, not a change to the ones there: two or three clearly
+  different directions for him to hear before any goes into the game.
+
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
-- Shader theme: Clear, Film (recommended by the shaders session), Storybook, Survival or Adventure. `docs/technical/shader-themes.md` on `claude/own-shaders-dd12f9`.
-- Dropped legendaries: halo, rays or light on the ground. The stasis sound: A bell, B clock or C choir.
+- Dropped legendaries: halo, rays or light on the ground.
 - Helium: crystal, frost or vial (recommended by the shaders session, and the one in the branch). `docs/technical/materials/helium.jpg` on `claude/materials`.
 - The world leak is Create Aeronautics' (it keeps every ship it has drawn; about 80 MB for each trip out of a world with a ship in sight; both betas have it). Proposed: a small
   teardown in `ascension-compat-sable`, no mixin and no mod update. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`.
