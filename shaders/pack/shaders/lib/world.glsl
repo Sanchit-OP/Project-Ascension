@@ -3,7 +3,7 @@
 #if defined WORLD_EARTH
     #define HAS_AIR
     #define HAS_SHADOWS
-    const vec3 SUN_LIGHT = vec3(2.30, 2.08, 1.78);
+    const vec3 SUN_LIGHT = vec3(1.72, 1.56, 1.34);
     const vec3 FLOOR_LIGHT = vec3(0.010, 0.012, 0.017);
     const float SHADOW_SOFTNESS = 1.6;
 #elif defined WORLD_MOON
@@ -15,7 +15,8 @@
 #elif defined WORLD_SPACE
     #define HAS_SHADOWS
     const vec3 SUN_LIGHT = vec3(2.40, 2.32, 2.20);
-    const vec3 FLOOR_LIGHT = vec3(0.035, 0.040, 0.055);
+    // Nothing out here throws light into a shadow, but a hull nobody can see is no use to a pilot.
+    const vec3 FLOOR_LIGHT = vec3(0.120, 0.128, 0.155);
     const float SHADOW_SOFTNESS = 0.35;
 #elif defined WORLD_NETHER
     // The red sun hangs still at yaw 165, 32 degrees up (ascension_sky/the_nether.json): a light with a direction, no shadow map.
@@ -72,11 +73,11 @@ vec3 keyLight(vec3 sun) {
 // Light from everywhere above: the sky on Earth, a little thrown back from the ground or from Earth on the Moon.
 vec3 skyLight(vec3 sun) {
 #if defined WORLD_EARTH
-    vec3 day = mix(vec3(0.42, 0.33, 0.33), vec3(0.62, 0.76, 0.98), smoothstep(0.0, 0.35, sun.y));
+    vec3 day = mix(vec3(0.42, 0.33, 0.33), vec3(0.58, 0.70, 0.89), smoothstep(0.0, 0.35, sun.y));
     vec3 light = mix(vec3(0.024, 0.033, 0.056), day, smoothstep(-0.14, 0.14, sun.y));
     return light * (1.0 - 0.35 * rainStrength);
 #elif defined WORLD_MOON
-    return mix(vec3(0.016, 0.022, 0.036), vec3(0.115, 0.112, 0.110), smoothstep(-0.05, 0.10, sun.y));
+    return mix(vec3(0.016, 0.022, 0.036), vec3(0.210, 0.205, 0.200), smoothstep(-0.05, 0.10, sun.y));
 #else
     return vec3(0.0);
 #endif
