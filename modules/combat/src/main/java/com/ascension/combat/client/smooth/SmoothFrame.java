@@ -114,7 +114,7 @@ public final class SmoothFrame {
         b.end();
         float in = left + 9;
         float from = top;
-        g.drawManaged(() -> {
+        SmoothText.all(g, () -> {
             float at = from + 11;
             for (FormattedCharSequence line : title) {
                 SmoothText.line(g, line, in, at, 12, PALE, 0);

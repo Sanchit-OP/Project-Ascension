@@ -99,7 +99,7 @@ final class SmoothSkillPage {
             b.line(SIDE, at, SIDE_END, at, 0.8f, 0x70000000 | SmoothFrame.BRASS & 0xFFFFFF, SmoothFrame.BRASS & 0xFFFFFF);
         }
         b.end();
-        g.drawManaged(() -> {
+        SmoothText.all(g, () -> {
             titleWords(g, marked.size(), cost, costX, opened);
             if (screen.views.isEmpty()) {
                 SmoothText.write(g, Component.translatable("growth.ascension_combat.screen.empty"), GrowthScreen.W / 2f, GrowthScreen.H / 2f, 10, false,

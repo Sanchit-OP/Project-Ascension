@@ -111,7 +111,7 @@ final class SmoothRunePage {
         }
         b.line(BLURB_X0, BLURB_Y0, BLURB_X1, BLURB_Y0, 0.9f, 0xB0000000 | SmoothFrame.BRASS & 0xFFFFFF, SmoothFrame.BRASS & 0xFFFFFF);
         b.end();
-        g.drawManaged(() -> {
+        SmoothText.all(g, () -> {
             title(g, dirty, costs, cost, opened);
             pathWords(g, primary, secondary, open, opened);
             blurb(g, runes, now, opened);
@@ -388,7 +388,7 @@ final class SmoothRunePage {
         SmoothFrame.button(b, no.x(), no.y(), no.w(), no.h(), true, true, no.contains(x, y));
         SmoothFrame.button(b, yes.x(), yes.y(), yes.w(), yes.h(), true, false, yes.contains(x, y));
         b.end();
-        g.drawManaged(() -> {
+        SmoothText.all(g, () -> {
             float at = top + 13;
             for (var line : lines) {
                 SmoothText.line(g, line, left + 10, at, 10, SmoothFrame.PLAIN, 0);

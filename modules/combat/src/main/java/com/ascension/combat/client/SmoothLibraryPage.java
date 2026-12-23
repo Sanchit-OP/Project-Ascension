@@ -92,7 +92,7 @@ final class SmoothLibraryPage {
         b.end();
 
         Component why = cost == 0 || finished ? null : !pays ? words("needs_levels", levels) : !hasBlank ? words("needs_book") : null;
-        g.drawManaged(() -> {
+        SmoothText.all(g, () -> {
             SmoothText.write(g, screen.getTitle(), 12, 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
             listWords(g, menu, held, over, opened);
             SmoothText.write(g, words("in"), 171, 33, 10.4f, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);

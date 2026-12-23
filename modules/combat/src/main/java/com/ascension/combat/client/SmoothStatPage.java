@@ -84,7 +84,7 @@ final class SmoothStatPage {
             at += ROW;
         }
         b.end();
-        g.drawManaged(() -> {
+        SmoothText.all(g, () -> {
             SmoothText.write(g, screen.getTitle(), 12, 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
             SmoothFrame.buttonWords(g, screen.close.getMessage(), WIDTH - 66, 4, 52, 13, true, false, opened);
             float line = FIRST;

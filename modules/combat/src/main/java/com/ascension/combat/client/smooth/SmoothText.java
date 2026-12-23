@@ -12,6 +12,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import org.joml.Matrix4f;
 
 /**
@@ -33,6 +34,21 @@ public final class SmoothText {
 
     private static Font font() {
         return Minecraft.getInstance().font;
+    }
+
+    /**
+     * Draws all of a page's words in one go. Meanwhile letters are sampled softly, as pictures are: Minecraft takes the nearest
+     * texel, which leaves out whole strokes where a letter's picture is a little larger than its place on the screen.
+     */
+    public static void all(GuiGraphics graphics, Runnable words) {
+        graphics.flush();
+        boolean before = NeoForgeRenderTypes.enableTextTextureLinearFiltering;
+        NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;
+        try {
+            graphics.drawManaged(words);
+        } finally {
+            NeoForgeRenderTypes.enableTextTextureLinearFiltering = before;
+        }
     }
 
     private static Component set(Component words, boolean bold, int fine) {
