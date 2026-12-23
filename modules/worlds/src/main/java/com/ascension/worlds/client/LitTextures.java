@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
  * <p><strong>Why.</strong> A shader pack replaces the shader our draws go through, and packs do two things vanilla does not:
  * they give a whole triangle one corner's colour (so shading by vertex colour turns a sphere into a pinwheel and a soft
  * halo into teeth), and they throw away any texel whose alpha is under a tenth (so a faint glow ends in a hard edge). The
- * same draw is right in both once the light is in the texel's colour and its alpha is over the cut: docs/technical/shaders.md.
+ * same draw is right in both once the light is in the texel's colour and its alpha is one: docs/technical/shaders.md.
  *
  * <p>Holds pictures only, never a level or an entity (ADR-0007). A handful of small textures, all released by
  * {@link #clear} on a resource reload, after which they are made again from the new resources as they are asked for.
@@ -82,7 +82,7 @@ final class LitTextures {
     }
 
     /**
-     * {@code texture} for adding onto what is behind it, with its faint texels kept over the cut that would drop them
+     * {@code texture} for adding onto what is behind it, with its strength in its colour and not its alpha
      * ({@link FaceLight#glowTexel}). Added to the picture it gives what the original was meant to.
      */
     static ResourceLocation glow(ResourceLocation texture) {
@@ -110,8 +110,7 @@ final class LitTextures {
                 for (int x = 0; x < HALO_WIDTH; x++) {
                     float daylight = (float) x / (HALO_WIDTH - 1);
                     float out = 1.0F - (float) y / (HALO_HEIGHT - 1);
-                    // Never quite empty: the picture is smoothed, and an empty texel beside a faint one would cut an edge.
-                    int strength = Math.max(1, Math.round(255.0F * daylight * out));
+                    int strength = Math.round(255.0F * daylight * out);
                     image.setPixelRGBA(x, y, FaceLight.glowTexel(strength << 24 | 0xFFFFFF));
                 }
             }

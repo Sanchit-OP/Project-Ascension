@@ -76,23 +76,17 @@ final class FaceLight {
         return Math.max(0.0, u * light.right + v * light.up + Math.sqrt(1.0 - r2) * light.toward);
     }
 
-    /** The least alpha a texel may have and still be drawn: the game and shader packs alike drop those under a tenth. */
-    static final int FAINTEST = 31;
-
     /**
-     * A texel of a glow that is added onto the picture, made to survive that cut: a faint one gets the least alpha that is
-     * drawn and a colour darker by as much, which adds the same light. Not an alpha of one: a pack mixes its haze into
-     * whatever is drawn, and a solid black texel would add that haze as a faint square round the glow. An empty texel
-     * stays empty.
+     * A texel of a glow that is added onto the picture, as every shader will show it: its strength moved from its alpha into
+     * its colour, which adds the same light, and an alpha of one. A faint alpha is not safe: the game drops it under a
+     * tenth, and Complementary takes a half-clear picture for campfire smoke and halves it. A texel with no light to add is
+     * left empty, since a pack mixes its haze into whatever is drawn and would show it as a square round the glow.
      */
     static int glowTexel(int texel) {
-        int alpha = texel >>> 24;
-        if (alpha == 0 || alpha >= FAINTEST) {
-            return texel;
-        }
-        float dim = (float) alpha / FAINTEST;
-        return FAINTEST << 24 | channel((texel >> 16 & 0xFF) * dim) << 16 | channel((texel >> 8 & 0xFF) * dim) << 8
-                | channel((texel & 0xFF) * dim);
+        float strength = (texel >>> 24) / 255.0F;
+        int light = channel((texel >> 16 & 0xFF) * strength) << 16 | channel((texel >> 8 & 0xFF) * strength) << 8
+                | channel((texel & 0xFF) * strength);
+        return light == 0 ? 0 : 0xFF000000 | light;
     }
 
     private static int channel(float value) {

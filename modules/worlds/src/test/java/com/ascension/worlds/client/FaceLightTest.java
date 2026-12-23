@@ -69,15 +69,20 @@ class FaceLightTest {
     }
 
     @Test
-    void aFaintGlowIsLiftedOverTheCutAndAddsTheSameLight() {
-        assertEquals(0, FaceLight.glowTexel(0x00FFFFFF) >>> 24);
-        assertEquals(0xC0804020, FaceLight.glowTexel(0xC0804020));
-        for (int alpha = 1; alpha < 40; alpha++) {
+    void aGlowAddsTheSameLightWithNoFaintAlpha() {
+        for (int alpha = 1; alpha < 256; alpha++) {
             int texel = FaceLight.glowTexel(alpha << 24 | 0xFF80FF);
-            assertTrue((texel >>> 24) >= 0.1 * 255);
-            assertEquals(alpha * 255 / 255.0, (texel & 0xFF) * (texel >>> 24) / 255.0, 0.1);
-            assertEquals(alpha * 128 / 255.0, (texel >> 8 & 0xFF) * (texel >>> 24) / 255.0, 0.1);
+            assertEquals(0xFF, texel >>> 24);
+            assertEquals(alpha, texel & 0xFF);
+            assertEquals(alpha * 128 / 255.0, texel >> 8 & 0xFF, 0.51);
         }
+    }
+
+    @Test
+    void aTexelWithNoLightToAddIsLeftEmpty() {
+        assertEquals(0, FaceLight.glowTexel(0x00FFFFFF));
+        assertEquals(0, FaceLight.glowTexel(0xFF000000));
+        assertEquals(0, FaceLight.glowTexel(0x01404040));
     }
 
     private static int[] lit(DiscLight light, int[] glow) {
