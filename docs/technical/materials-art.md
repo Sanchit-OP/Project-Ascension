@@ -82,4 +82,12 @@ the Warden's tendril, the one liked least. The gate, its keystone and gatestones
 - **Nothing but pictures changed.** Ids, recipes, drops, worldgen and numbers are what they were.
 - **No tile of one ground is brighter than another**, or neighbours would show as a chessboard from afar.
 - **Light and shade come from a height map** (`relief`), lit from the top left, in a few tones only. That is what turned noise into rock.
-<!--SEEN2-->
+- **The ore's own rock is as bright as Earth's deepslate** (measured, 80 of 255), or each ore is a dark square in the wall. It was, until a
+  client showed it.
+
+**Seen in a client, 2026-12-24:** the Moon's ground from eye height, looking down and from a hill, in high sun, in low sun and without
+shaders. The old rows and columns are gone in all of them, and no new pattern shows. An ore wall with the game's own ores beside ours; both
+basalts in a row. **Not seen:** a whole mare of basalt from a hill (none was found near the test ground).
+<!--SEEN3-->
+
+![The Moon's ground, old and new](materials/moon-ground.jpg)
