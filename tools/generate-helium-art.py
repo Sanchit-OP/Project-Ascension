@@ -324,8 +324,8 @@ HELD = {
     'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1.0, 1.0, 1.0]},
     'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.5, 0.5, 0.5]},
     'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.5, 0.5, 0.5]},
-    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.6, 0.6, 0.6]},
-    'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 0, 0], 'scale': [0.6, 0.6, 0.6]},
+    'firstperson_righthand': {'rotation': [4, 62, 0], 'translation': [-1, 4.4, 0], 'scale': [0.62, 0.62, 0.62]},
+    'firstperson_lefthand': {'rotation': [4, 242, 0], 'translation': [-1, 4.4, 0], 'scale': [0.62, 0.62, 0.62]},
 }
 
 ITEM_MODEL = {

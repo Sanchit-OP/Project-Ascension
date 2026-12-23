@@ -45,7 +45,9 @@ anything. The questions that changed decisions last time:
 
 - **What is it, really?** Lunar basalt is vesicular (frozen lava bubbles); highland anorthosite is
   impact breccia; regolith is ground rock plus glass beads; helium was discovered as a yellow
-  line in the Sun's spectrum. Real geology and physics give each texture a reason to look the way
+  line in the Sun's spectrum, and that led the first helium astray: it was drawn amber, a colour from its
+  history, when what anyone knows of helium is a colourless gas that glows peach and violet when lit.
+  Ask what a person pictures before asking what is true of it. Real geology and physics give each texture a reason to look the way
   it does, and stop it looking generic.
 - **What surrounds it?** Check `noise_settings/<planet>.json` (`default_block`, surface rules) and
   the ore's `placed_feature` height range. The Moon turned out to be *deepslate* under thin
@@ -64,7 +66,7 @@ check it against two lists:
 
 | Taken by vanilla ores | Taken by us |
 |---|---|
-| coal black · iron beige-peach · copper orange + green · gold yellow · redstone red · lapis blue · emerald green · diamond cyan · quartz white · ancient debris brown | **teal** = the gateway network (field, runes, keystone, key) · **amber-cream** = helium · **silver + blue-violet** = titanium |
+| coal black · iron beige-peach · copper orange + green · gold yellow · redstone red · lapis blue · emerald green · diamond cyan · quartz white · ancient debris brown | **teal** = the gateway network (field, runes, keystone, key) · **pale peach to violet, in clear glass** = helium · **silver + blue-violet** = titanium |
 
 An ore that reads as another ore is a gameplay bug. The first helium pass was too orange and read
 as copper. The fix was to go paler and more luminous, and give it a different *shape* (crystals,
@@ -83,7 +85,7 @@ not grains).
   ```
 - One function per texture, taking an `rng`; a fixed seed per texture in `main()`. Changing a seed
   changes the art, so review the result.
-- Hand-drawn shapes are string pixel maps with a symbol key (see `HELIUM_CRYSTALS`, `RAW_HELIUM`,
+- Hand-drawn shapes are string pixel maps with a symbol key (see `FACES` in the atmosphere script, `BIG`, `GRAINS` and `BUBBLES` in the helium script,
   `TENDRIL`, `RUNES`). They are easy to read in a diff and easy to nudge one pixel at a time.
 - `main()` also writes a contact sheet (and, where useful, an in-context image) to
   `design/<topic>/`, built only from our own art so it can be committed.
@@ -207,6 +209,22 @@ and the game turns the states with the piece, so real stairs, top slabs, facing 
   keystone glyph, the gateway key's bow.
 - **Teal** is the network's colour, so don't spend it on anything else.
 
+## Painted items
+
+Items may be larger than 16 pixels; ours are 32 (raw materials) or 64 (combat items and their components). `tools/painted_icon.py` is the painter:
+
+- Lay shapes on a fine canvas in coordinates from 0 to 64, whatever the final size. `round` and `shape` swell and are lit from the top left; `facet` is a
+  flat face with a value at one corner and another at the far one; `line` for seams and edges; `tint` lays light over what is there; `along` turns a
+  thing drawn along its own axis (every sword, axe and hammer).
+- `finish` brings it down with hard edges and a one-pixel dark outline, and gives the glow layer of everything laid with `lit=True`.
+- **Every thing needs its own silhouette.** The old components were a dozen shapes in different colours, and in a chest nobody could tell four swords
+  apart. Colour is the last thing to differ by, not the first.
+- **Always look at it at 32 pixels as well**, the size it has in a slot.
+- **Blocks stay at 16.** A machine's face should say what the block does (a fan, a nozzle, a pipe's flange), not decorate a square.
+
+**Looks to compare are resource packs** in `design/materials/packs/`: the game's own menu switches them, nothing is added to the mod, and one scripted client
+run can photograph each from the same spot.
+
 ## Failures worth learning from
 
 | What went wrong | How it was caught | Fix |
@@ -232,6 +250,11 @@ and the game turns the states with the piece, so real stairs, top slabs, facing 
 | A six-deep rubble footing under a ruin placed with `beard_thin` stood as a bare podium six above the ground | placing it with real worldgen and measuring the ground round it (`template_fit.py`) | floor at row 1: vanilla levels the ground to a piece's lowest row plus one |
 | The Nether's gate hidden by the warped forest's giant fungi, which generate after structures | the ruin rendered on generated ground, not a plain | a deep forecourt, an obelisk over the canopy with a fire in its cap, nothing planted by the site |
 | The basalt deltas' lava pools overwrote the gate frame's own cells | comparing the generated site with its file, cell by cell | logic's: generate the gate in the last step (`nether-art-format.md`, the handover) |
+| Upright crystal in the middle, a small one each side: a space shuttle | 8x preview | lean the big one, make the small ones differ |
+| Frosted seams through an ore tile read as a running animal, and it repeats in every block | the ore as a vein in its host | separate grains, no lines |
+| A glass tube with dark ends and a metal nub: a battery | 8x preview | a round foot, a narrow neck, a stopper |
+| A red ball with spikes on a stick (a mace): a virus | 3x sheet | a flanged head |
+| Two gold-rimmed ovals on the shoulders of a cloak: an owl's eyes | the item at 32 px | plates that slope down the arm |
 | A haze of 24 to 160 lost the ground from a ship at y 216 | the arrival rendered from y 216 over generated terrain | 48 to 192 |
 
 ## The palettes
@@ -245,7 +268,7 @@ Values live in the scripts; these are the families and what they're for.
 | `FLECK` | gateway | blue-white | feldspar glints |
 | `TEAL` / `DULL` | gateway | network teal, lit / dormant | field, runes, keystone, key pupil, tendril glow |
 | `REGOLITH` | moon | neutral mid-grey | lunar dust |
-| `HELIUM` | moon | amber → cream → white | helium crystals |
+| `GAS`, with `GLASS`, `FROST` | helium | violet at the rim → rose → peach → cream; clear glass; rimed metal | helium: item, ore and tank |
 | `DEEP` | moon | neutral grey at deepslate's brightness | host rock for deep-band ores |
 | `TITAN` + `TINTS` | moon | silver; blue-violet anodised tints | titanium |
 | `ASH` | archive | dark red-brown | inlay stone in the murals: the ash plains (Planet 3), its dim red sun; a trace of it darkens the dead rings in *The Quiet* |
@@ -311,6 +334,7 @@ A block item's model parents its block model.
 
 | Tool | Gives you |
 |---|---|
+| `tools/painted_icon.py` | the painter for 32 and 64 pixel items (see "Painted items") |
 | `tools/generate-gateway-art.py` | palettes above, `bricks`, `crack`, `polished`, `pillar_side`/`pillar_top`, `chiseled`, rune and eye pixel maps, glow strips, `sheet`, `write_mcmeta`, `save` |
 | `tools/generate-moon-materials-art.py` | `ramp`, `tile_noise`, `wrap`, Voronoi breccia, `deep_stone`, `grains`, `outline_and_shade`, the importlib pattern |
 | `tools/render-structure-preview.py` | `python tools/render-structure-preview.py <frame.json> [--site <site.json>] [--out <dir>]`: isometric front-left and back-right plus a front elevation, coloured from each block's own texture |
