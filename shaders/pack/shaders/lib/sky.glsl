@@ -89,7 +89,7 @@ float airAmount(float distance) {
 }
 
 vec3 underwater(vec3 sun) {
-    return vec3(0.010, 0.055, 0.085) * mix(vec3(1.0), WATER_TONE, 0.6) * (0.15 + skyLight(sun) * 2.0);
+    return mix(vec3(0.010, 0.055, 0.085), WATER_OWN.rgb * 0.17, WATER_OWN.a) * (0.15 + skyLight(sun) * 2.0);
 }
 
 // The air between the camera and a thing: its colour, and how much of the thing it hides.

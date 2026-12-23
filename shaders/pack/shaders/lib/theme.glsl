@@ -6,7 +6,8 @@
 //   DAY_, NIGHT_, DUSK_    Earth's sky: overhead and at the horizon; DUSK_HIGH is the sky over the sunset's band
 //   HAZE_AMOUNT            how fast Earth's air hides things, a block; MIST is what gathers low and in the evening
 //   SHAFTS                 sunlight seen in the air between shadows
-//   WATER_*, FOAM         its own colour, how soon depth hides the bottom (more is murkier), and white at the shore
+//   WATER_*, FOAM         the theme's own water colour and how far it takes over from the biome's (the fourth number), how much
+//                          light it gives back, how soon depth hides the bottom (more is murkier), and white at the shore
 //   LAMP_*                 lamplight: its colour, how far it spreads, how bright a lamp itself is
 //   GLOW_*                 light that spills round bright things: how much, how wide (0 tight, 1 wide)
 //   GRADE_*                the finished picture: exposure, colour strength, contrast round middle grey, tint of darks and lights
@@ -22,22 +23,24 @@
     #define TINT_KEPT 1.0
 #endif
 vec3 worldTint(vec3 tone) {
-    return mix(vec3(dot(tone, vec3(0.30, 0.55, 0.15))), tone, TINT_KEPT);
+    float strength = dot(tone, vec3(0.30, 0.55, 0.15));
+    // Pale ground under a black sky is close to white already, so a strong sun is held back there.
+    return mix(vec3(mix(1.0, strength, 0.4 + 0.6 * TINT_KEPT)), tone, TINT_KEPT);
 }
 
 #if THEME == THEME_FILM
     // Late sun and long shadows: strong warm light, cool shade, light seen in the air.
-    const vec3 SUN_TONE = vec3(1.62, 1.30, 0.86);
-    const vec3 SHADE_TONE = vec3(0.42, 0.52, 0.72);
+    const vec3 SUN_TONE = vec3(1.72, 1.26, 0.74);
+    const vec3 SHADE_TONE = vec3(0.36, 0.52, 0.70);
     const float FLOOR_GAIN = 0.8;
-    const vec3 DAY_HIGH = vec3(0.052, 0.165, 0.470);
-    const vec3 DAY_LOW = vec3(0.560, 0.640, 0.720);
+    const vec3 DAY_HIGH = vec3(0.030, 0.150, 0.330);
+    const vec3 DAY_LOW = vec3(0.860, 0.700, 0.480);
     const vec3 NIGHT_HIGH = vec3(0.0016, 0.0036, 0.0095);
     const vec3 NIGHT_LOW = vec3(0.0080, 0.0165, 0.0330);
     const vec3 DUSK_LOW = vec3(1.90, 0.56, 0.09);
     const vec3 DUSK_HIGH = vec3(0.360, 0.150, 0.210);
     const vec3 MOONLIGHT = vec3(0.070, 0.115, 0.185);
-    const float HAZE_AMOUNT = 0.00085;
+    const float HAZE_AMOUNT = 0.00105;
     const float MIST = 1.0;
     #define HAS_SHAFTS
     const float SHAFTS = 1.0;
@@ -46,21 +49,22 @@ vec3 worldTint(vec3 tone) {
     const float LAMP_SELF = 3.4;
     const float GLOW_AMOUNT = 0.85;
     const float GLOW_WIDTH = 0.55;
-    const float GRADE_LIGHT = 1.10;
+    const float GRADE_LIGHT = 0.94;
     const float GRADE_COLOUR = 1.12;
-    const float GRADE_CONTRAST = 1.20;
-    const vec3 GRADE_DARKS = vec3(0.90, 1.00, 1.12);
-    const vec3 GRADE_LIGHTS = vec3(1.05, 1.00, 0.92);
-    const float GRADE_KNEE = 0.40;
-    const float CORNERS = 0.22;
-    const vec3 WATER_TONE = vec3(0.45, 0.80, 0.62);
+    const float GRADE_CONTRAST = 1.24;
+    const vec3 GRADE_DARKS = vec3(0.84, 1.00, 1.10);
+    const vec3 GRADE_LIGHTS = vec3(1.10, 1.00, 0.82);
+    const float GRADE_KNEE = 0.30;
+    const float CORNERS = 0.34;
+    const float WATER_GAIN = 1.0;
+    const vec4 WATER_OWN = vec4(0.030, 0.170, 0.210, 0.60);
     const float WATER_CLEAR = 0.85;
     const float FOAM = 0.0;
 #elif THEME == THEME_STORYBOOK
     // Painted: three steps of light, lilac shade, cream air, and brush and ink in the final pass.
     #define PAINTED
-    const vec3 SUN_TONE = vec3(1.30, 1.20, 0.94);
-    const vec3 SHADE_TONE = vec3(1.00, 0.86, 1.34);
+    const vec3 SUN_TONE = vec3(1.14, 1.05, 0.83);
+    const vec3 SHADE_TONE = vec3(1.12, 0.98, 1.52);
     const float FLOOR_GAIN = 1.8;
     const vec3 DAY_HIGH = vec3(0.190, 0.540, 0.780);
     const vec3 DAY_LOW = vec3(1.200, 1.020, 0.740);
@@ -77,14 +81,15 @@ vec3 worldTint(vec3 tone) {
     const float LAMP_SELF = 2.0;
     const float GLOW_AMOUNT = 0.55;
     const float GLOW_WIDTH = 0.75;
-    const float GRADE_LIGHT = 1.10;
+    const float GRADE_LIGHT = 0.98;
     const float GRADE_COLOUR = 1.14;
     const float GRADE_CONTRAST = 0.94;
     const vec3 GRADE_DARKS = vec3(1.06, 0.96, 1.10);
     const vec3 GRADE_LIGHTS = vec3(1.04, 1.00, 0.93);
-    const float GRADE_KNEE = 0.60;
+    const float GRADE_KNEE = 0.45;
     const float CORNERS = 0.0;
-    const vec3 WATER_TONE = vec3(0.70, 1.30, 1.22);
+    const float WATER_GAIN = 1.2;
+    const vec4 WATER_OWN = vec4(0.050, 0.330, 0.480, 0.55);
     const float WATER_CLEAR = 0.7;
     const float FOAM = 0.7;
 #elif THEME == THEME_SURVIVAL
@@ -102,10 +107,10 @@ vec3 worldTint(vec3 tone) {
     const float HAZE_AMOUNT = 0.00550;
     const float MIST = 1.8;
     #define HAS_SHAFTS
-    const float SHAFTS = 0.45;
-    const vec3 LAMP_TONE = vec3(1.55, 0.72, 0.24);
+    const float SHAFTS = 0.32;
+    const vec3 LAMP_TONE = vec3(1.80, 0.66, 0.14);
     const float LAMP_REACH = 0.55;
-    const float LAMP_SELF = 4.0;
+    const float LAMP_SELF = 2.6;
     const float GLOW_AMOUNT = 1.0;
     const float GLOW_WIDTH = 0.9;
     const float GRADE_LIGHT = 1.0;
@@ -115,7 +120,8 @@ vec3 worldTint(vec3 tone) {
     const vec3 GRADE_LIGHTS = vec3(1.04, 1.00, 0.90);
     const float GRADE_KNEE = 0.50;
     const float CORNERS = 0.42;
-    const vec3 WATER_TONE = vec3(0.45, 0.62, 0.55);
+    const float WATER_GAIN = 0.8;
+    const vec4 WATER_OWN = vec4(0.050, 0.085, 0.075, 0.65);
     const float WATER_CLEAR = 1.9;
     const float FOAM = 0.0;
 #elif THEME == THEME_ADVENTURE
@@ -139,14 +145,15 @@ vec3 worldTint(vec3 tone) {
     const float LAMP_SELF = 2.8;
     const float GLOW_AMOUNT = 0.55;
     const float GLOW_WIDTH = 0.4;
-    const float GRADE_LIGHT = 1.08;
+    const float GRADE_LIGHT = 0.98;
     const float GRADE_COLOUR = 1.20;
     const float GRADE_CONTRAST = 1.04;
     const vec3 GRADE_DARKS = vec3(0.96, 1.00, 1.08);
     const vec3 GRADE_LIGHTS = vec3(1.02, 1.00, 0.97);
-    const float GRADE_KNEE = 0.55;
+    const float GRADE_KNEE = 0.42;
     const float CORNERS = 0.0;
-    const vec3 WATER_TONE = vec3(0.45, 1.75, 1.75);
+    const float WATER_GAIN = 1.5;
+    const vec4 WATER_OWN = vec4(0.012, 0.520, 0.560, 0.80);
     const float WATER_CLEAR = 0.45;
     const float FOAM = 0.55;
 #else
@@ -172,7 +179,8 @@ vec3 worldTint(vec3 tone) {
     #define NO_GRADE
     const float GRADE_KNEE = 0.55;
     const float CORNERS = 0.0;
-    const vec3 WATER_TONE = vec3(1.0);
+    const float WATER_GAIN = 1.0;
+    const vec4 WATER_OWN = vec4(0.0);
     const float WATER_CLEAR = 0.8;
     const float FOAM = 0.0;
 #endif

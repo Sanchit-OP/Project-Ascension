@@ -37,7 +37,7 @@ vec3 brushed(vec2 texel) {
     vec2 spread[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0));
     for (int y = -2; y <= 2; y++) {
         for (int x = -2; x <= 2; x++) {
-            vec3 c = texture(colortex0, at + vec2(x, y) * 1.7 * texel).rgb;
+            vec3 c = texture(colortex0, at + vec2(x, y) * 2.3 * texel).rgb;
             float l = luma(c);
             l = l / (0.25 + l);
             vec2 m = vec2(l, l * l);
@@ -61,7 +61,7 @@ vec3 brushed(vec2 texel) {
 
 // Ink where the depth breaks. Depth as stored runs straight across any flat face, so only real edges bend it.
 float ink(vec2 texel, float here) {
-    vec2 w = texel * 1.4;
+    vec2 w = texel * 1.8;
     float l = texture(depthtex0, at - vec2(w.x, 0.0)).r;
     float r = texture(depthtex0, at + vec2(w.x, 0.0)).r;
     float d = texture(depthtex0, at - vec2(0.0, w.y)).r;
@@ -69,7 +69,7 @@ float ink(vec2 texel, float here) {
     float nearest = min(here, min(min(l, r), min(u, d)));
     float bend = (abs(l + r - 2.0 * here) + abs(u + d - 2.0 * here)) / max(1.0 - nearest, 1.0e-6);
     float away = 2.0 * near * far / (far + near - (nearest * 2.0 - 1.0) * (far - near));
-    return smoothstep(0.10, 0.45, bend) * (1.0 - smoothstep(50.0, 130.0, away));
+    return smoothstep(0.08, 0.36, bend) * (1.0 - smoothstep(70.0, 190.0, away));
 }
 #endif
 
@@ -98,11 +98,25 @@ void main() {
 #endif
 #ifndef NO_GRADE
     light *= GRADE_LIGHT;
-    light = max(mix(vec3(luma(light)), light, GRADE_COLOUR), 0.0);
+    // A theme that drains colour leaves it in fire and lamps, and in the Nether, whose red is the place itself.
+    float grey = luma(light);
+    float strength = GRADE_COLOUR < 1.0 ? mix(GRADE_COLOUR, 1.0, smoothstep(0.35, 1.1, max(light.r, max(light.g, light.b)))) : GRADE_COLOUR;
+    #if defined WORLD_NETHER
+    strength = max(strength, 0.92);
+    #endif
+    light = max(mix(vec3(grey), light, strength), 0.0);
     light = 0.18 * pow(light / 0.18, vec3(GRADE_CONTRAST));
     light *= mix(worldTint(GRADE_LIGHTS), GRADE_DARKS, 1.0 / (1.0 + 7.0 * luma(light)));
     vec2 corner = at - 0.5;
     light *= 1.0 - CORNERS * smoothstep(0.10, 0.52, dot(corner, corner) * 1.05);
+#endif
+#ifdef PAINTED
+    // Few tones: lightness goes in soft steps, colour stays.
+    float tone = pow(max(luma(light), 1.0e-5), 1.0 / 2.2) * 9.0;
+    float stepped = (floor(tone) + smoothstep(0.20, 0.80, fract(tone))) / 9.0;
+    if (!sky) {
+        light *= mix(1.0, pow(stepped, 2.2) / pow(tone / 9.0, 2.2), 0.75);
+    }
 #endif
     vec3 over = max(light - GRADE_KNEE, 0.0) / (1.0 - GRADE_KNEE);
     light = min(light, vec3(GRADE_KNEE)) + (1.0 - GRADE_KNEE) * (1.0 - exp(-over));

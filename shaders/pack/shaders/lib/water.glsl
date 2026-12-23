@@ -2,7 +2,7 @@
 
 // Light the water itself gives back, by its biome's tint.
 vec3 waterBody(vec3 linearTint, vec3 light) {
-    return linearTint * vec3(0.165, 0.231, 0.253) * WATER_TONE * light;
+    return mix(linearTint, WATER_OWN.rgb, WATER_OWN.a) * vec3(0.165, 0.231, 0.253) * WATER_GAIN * light;
 }
 
 float mirrorAmount(float facingUs) {

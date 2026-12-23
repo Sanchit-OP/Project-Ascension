@@ -40,14 +40,16 @@ void main() {
         vec3 clip = bendShadow((shadowProjection * (shadowModelView * vec4(p, 1.0))).xyz) * 0.5 + 0.5;
         float height = p.y + cameraPosition.y - 63.0;
         float low = MIST * (0.35 + 1.65 * evening) * exp(-max(height, 0.0) / 28.0);
-        sum += texture(shadowtex1, clip) * width * (1.0 + low);
+        // Under water light is lost within a few blocks.
+        float left = isEyeInWater == 1 ? exp(-distance * 0.07) : 1.0 + low;
+        sum += texture(shadowtex1, clip) * width * left;
     }
     // Haze throws light mostly onward: bright toward the sun, faint with it behind you.
     float toward = max(dot(dir, key), 0.0);
-    float phase = 0.10 + 0.35 * toward * toward + 1.1 * pow(toward, 10.0);
+    float phase = 0.10 + 0.40 * toward * toward + 0.9 * pow(toward, 26.0);
     float open = smoothstep(0.0, 0.4, float(eyeBrightnessSmooth.y) / 240.0);
-    float thick = isEyeInWater == 1 ? 0.010 : 0.0021 * SHAFTS * HAZE_SETTING * mix(0.35, 1.0, open);
-    vec3 tone = isEyeInWater == 1 ? vec3(0.20, 0.75, 0.80) : vec3(1.0);
+    float thick = isEyeInWater == 1 ? 0.007 : 0.0021 * SHAFTS * HAZE_SETTING * mix(0.35, 1.0, open);
+    vec3 tone = isEyeInWater == 1 ? vec3(0.25, 0.65, 0.80) : vec3(1.0);
     result = vec4(light * tone * phase * (1.0 - exp(-sum * thick)), 1.0);
 }
 #endif
