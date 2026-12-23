@@ -4,6 +4,7 @@ import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.client.CharacterSheetScreen;
 import com.ascension.combat.client.GrowthScreen;
 import com.ascension.combat.client.RuneScreen;
+import com.ascension.combat.client.smooth.SmoothBatch;
 import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.client.smooth.SmoothPages.Page;
 import com.ascension.combat.internal.enchanting.library.LibraryMenu;
@@ -53,6 +54,7 @@ import org.lwjgl.opengl.GL33C;
  * cmd give @s stick                 a server command
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
  * press | point 300 420 | point off    the library's Take; the pointer, in the window's own pixels
+ * break                               the smooth drawing fails for the rest of the run
  * hud off                           everything drawn over the world
  * wait 20 | shot name | time name 100    ticks; a picture; frame times over so many ticks
  * quit
@@ -157,6 +159,7 @@ public final class PageChecks {
                     }
                 }
             }
+            case "break" -> SmoothBatch.breakForCheck();  // every smooth page fails from here on: the old ones must take over
             case "press" -> {                            // the library's button, as a click would
                 if (mc.player.containerMenu instanceof LibraryMenu menu) {
                     mc.gameMode.handleInventoryButtonClick(menu.containerId, menu.catalog().size());
@@ -238,6 +241,7 @@ public final class PageChecks {
         if (meter != null) {
             meter.end();
         }
+        event.getGuiGraphics().flush();                  // the words of a tooltip are still waiting to be drawn
         photograph();
     }
 

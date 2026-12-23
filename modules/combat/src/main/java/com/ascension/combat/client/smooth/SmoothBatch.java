@@ -48,6 +48,11 @@ public final class SmoothBatch {
         this.line = sheet.piece("line");
     }
 
+    /** For client/dev/PageChecks: from here on every page fails as it would without its shader. */
+    public static void breakForCheck() {
+        shader = null;
+    }
+
     static void registerShader(RegisterShadersEvent event) {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),

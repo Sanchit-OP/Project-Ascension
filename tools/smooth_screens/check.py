@@ -1,7 +1,7 @@
 """Plays the smooth pages in a dev client, photographs them beside the old ones and times both (client/dev/PageChecks).
 --old only names the library's pictures: they show whatever is built.
 
-    python tools/smooth_screens/check.py runes|skills|sheet|library|block|times ... [--old] [--wait minutes] [--limit seconds]
+    python tools/smooth_screens/check.py runes|skills|sheet|library|block|times|broken ... [--old] [--wait minutes] [--limit seconds]
 
 Prepare once: gradlew :modules:combat:prepareClientRun :modules:combat:createLaunchScripts :modules:combat:classes -PnoDevMods
 and copy a test world to run/client/saves/runes-test. Pictures land in run/client/screenshots/page-*.png, the log in
@@ -40,11 +40,12 @@ STEPS = {
                 'cmd fill -6 150 -6 14 153 12 ascension_combat:enchantment_library', 'wait 80', 'time 1596-libraries-@- 100', 'shot block-@-many',
                 'cmd fill -6 150 -6 14 153 12 minecraft:air', 'hud on'],
     'library': ['size 1920 1080', 'gui 4', 'close'] + STAGE + ['cmd gamemode creative', 'cmd clear @s', 'cmd tp @s 4 150 3 180 10', 'cmd give @s diamond_sword',
-                'cmd give @s book 12', 'cmd give @s enchanted_book', 'cmd xp set @s 30 levels', 'library 4 150 1', 'shot library-@-', 'pick minecraft:sharpness',
-                'pick minecraft:unbreaking', 'pick minecraft:looting', 'slot 1 minecraft:book', 'shot library-@-picked', 'time library-@- 100', 'point 300 420', 'wait 4', 'shot library-@-over', 'point off', 'press', 'wait 6',
+                'cmd give @s book 12', 'cmd give @s enchanted_book', 'cmd xp set @s 30 levels', 'point 5 5', 'library 4 150 1', 'shot library-@-', 'pick minecraft:sharpness',
+                'pick minecraft:unbreaking', 'pick minecraft:looting', 'slot 1 minecraft:book', 'shot library-@-picked', 'time library-@- 100', 'point 480 420', 'wait 4', 'shot library-@-over', 'point 948 536', 'wait 4',
+                'shot library-@-tooltip', 'point 5 5', 'press', 'wait 6',
                 'shot library-@-taken']
                + [s for w, h, g in ((1920, 1080, 3), (1920, 1080, 2), (1920, 1080, 1), (854, 480, 2), (640, 480, 2))
-                  for s in ('size %d %d' % (w, h), 'gui %d' % g, 'wait 5', 'shot library-@-%dx%d-gui%d' % (w, h, g))] + ['close', 'hud on'],
+                  for s in ('size %d %d' % (w, h), 'gui %d' % g, 'wait 5', 'shot library-@-%dx%d-gui%d' % (w, h, g))] + ['close', 'point off', 'hud on'],
     'runes': ['size 1920 1080', 'gui 4', 'old runes', 'open runes', 'shot runes-old-new-player', 'new runes', 'open runes', 'shot runes-new-player',
               'close'] + GRANTS + ['wait 10', VANGUARD, 'old runes', 'open runes', 'shot runes-old', 'hover 130 104', 'wait 5', 'shot runes-old-card', 'new runes',
               'open runes', 'shot runes', 'hover 130 104', 'wait 5', 'shot runes-card', 'hover 37 87', 'wait 5', 'shot runes-card-minor',
@@ -68,6 +69,8 @@ STEPS = {
               'cmd item replace entity @s weapon.mainhand with diamond_sword', 'wait 10', 'old sheet', 'open sheet', 'shot sheet-old', 'time sheet-old 60',
               'new sheet', 'open sheet', 'wait 8', 'shot sheet', 'time sheet-new 60', 'point 900 460', 'wait 4', 'shot sheet-card', 'point off', 'close',
               'cmd gamemode creative'],
+    'broken': ['size 1920 1080', 'gui 4', 'close', VANGUARD, 'break', 'open runes', 'wait 5', 'shot broken-runes', 'open skills', 'wait 5', 'shot broken-skills',
+               'open sheet', 'wait 5', 'shot broken-sheet', 'close', 'library 4 150 1', 'wait 5', 'shot broken-library', 'close'],
     'times': ['size 1920 1080', 'gui 4'] + GRANTS + ['wait 10', VANGUARD, 'close', 'time nothing-open 100']
              + [s for _ in range(2) for s in ('old runes', 'open runes', 'wait 20', 'time runes-old 100', 'new runes', 'open runes', 'wait 20',
                                               'time runes-new 100', 'hover 130 104', 'time runes-new-with-card 60', 'old runes', 'open runes',

@@ -384,6 +384,43 @@ a sky map of constellations; commit `3773f06`). He chose the orrery. The mockups
   pitched per path, a heavier one for a keystone, a dull note when refused, a seal on Save.
 - **Opened with R**, bound by default (growth's tree takes K).
 
+### Drawn smooth (2026-12-24)
+
+![The rune page](../../design/smooth-screens/in-game/runes.jpg)
+
+Sanchit found the page "very pixelated" (2026-12-23). The layout, the words, the sounds and everything a player can do are the same; only
+the drawing changed, and the skill page, the Enchantment Library and the stat sheet changed with it.
+
+- **Art:** `tools/smooth_screens/` gives every icon, socket, dial and frame as geometry, lights it as brass, iron or glass, and makes it
+  small last: 20 to 30 texels where the old icons had 14 to 30 in all. `build.py` writes two pictures with an index each,
+  `textures/gui/smooth/pages` and `library`. Icons keep their meaning and their colours. The lettering is Barlow, as on the start screens.
+- **Drawing:** `client/smooth/`. `SmoothSheet` reads a picture away from the render thread when a page is first opened, keeps smaller copies of it
+  so that nothing flickers at any GUI scale, and gives the memory back a minute after the last page is closed. `SmoothBatch` draws all
+  shapes of a page in one call; the words follow in a second pass. `SmoothRunePage` places them where `RuneScreen` says.
+- **Behind the page** the game is darkened, no longer blurred: the blur cost more than the page.
+- **If the smooth drawing fails** for any reason, the log says so and the old drawing takes over until the game is restarted. To compare them, start
+  the game with `-Dascension.oldPages=runes,skills,library,sheet` or `all`.
+- **Checking:** `python tools/smooth_screens/check.py runes skills sheet library block times` plays the pages in a dev client, photographs
+  them at every size and times old and new; `compare.py` puts them beside each other.
+
+**What a page costs** (dev client without other mods, 1920 x 1080 at GUI scale 4, 2026-12-24; milliseconds a frame spent on the page alone):
+
+| Page | Our thread, old | Our thread, new | Graphics card, old | Graphics card, new |
+|---|---|---|---|---|
+| Runes, all chosen | 4.4 | 0.40 | 2.8 | 0.12 |
+| Runes with a card open | 9.2 | 0.69 | 7.6 | 0.14 |
+| Skills | 6.4 | 0.62 | 5.0 | 0.12 |
+| Stats | 0.87 | 0.57 | 0.66 | 0.08 |
+| Enchantment Library, with its items | 1.78 | 1.86 | 0.40 | 0.34 |
+
+In frames a second: runes 110 to 238, skills 87 to 230, and 282 with nothing open. Each was measured twice in one run and agreed, but for one whole-frame
+reading (runes with a card, 19.5 ms once and 4.8 ms the other time) while the page's own time stayed the same: something else on the machine, not
+tracked down. The library's old and new times come from two runs of the game.
+
+**Seen in a dev client (2026-12-24):** all of the above at GUI scales 1 to 4 and in windows down to 640 x 480, the cards, the four paths, taking skills,
+taking a book. **Not seen:** the pages with the whole pack's mods, on a server, and the old drawing taking over after a failure (the same mechanism was
+seen working for the start screens).
+
 ### The art kit, shared with growth
 
 The night sky in a brass frame, the dial rims, the star sockets, the cards, the buttons and the
