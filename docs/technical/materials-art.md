@@ -12,16 +12,16 @@ ancients' fuel and their light. All three looks keep that glow; what differs is 
 
 | Look | The idea | A name that would fit it better |
 |---|---|---|
-| **Crystal** (in the branch now) | Gas sealed in clear crystal, its glow drifting up and down inside | Helium Crystal |
+| **Crystal** | Gas sealed in clear crystal, its glow drifting up and down inside | Raw Helium Crystal, as it is called today |
 | **Frost** | Helium frozen into a pale, rimed metal, still warm in its cracks | Frozen Helium |
-| **Vial** | Round pockets of gas in the rock; you carry it home in a glass vial of the ancients | Vial of Helium, from a Helium Pocket |
+| **Vial** (in the branch now, my pick) | Round pockets of gas in the rock; you carry it home in a glass vial of the ancients | Vial of Helium, from a Helium Pocket |
 
 <!--PICK-->
 
 Item ids, recipes and numbers are the same in all three. The names are proposals; nothing was renamed.
 
 **To see another look in a client:** copy a folder from `design/materials/packs/` into `resourcepacks/` and switch it on in the game's own menu. There are
-three: `helium-frost`, `helium-vial`, and `old-look`, which brings back everything as it was before. **To make another look the real one:** change
+three: `helium-crystal`, `helium-frost`, and `old-look`, which brings back everything as it was before. **To make another look the real one:** change
 `CHOSEN` in `tools/generate-helium-art.py` and run it.
 
 ## 2. The audit

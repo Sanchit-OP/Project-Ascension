@@ -25,7 +25,7 @@ import painted_icon as art
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CHOSEN = 'crystal'
+CHOSEN = 'vial'
 PACKS = os.path.join(ROOT, 'design', 'materials', 'packs')
 
 _spec = importlib.util.spec_from_file_location('moon_art', os.path.join(HERE, 'generate-moon-materials-art.py'))
@@ -59,8 +59,8 @@ def prism(p, foot, length, w, angle, phase):
     p.facet(at((0, 0), (a, -w), (a, w)), GLASS, .12, .40)
     (x, y), = at((length * (.46 + .15 * math.sin(phase)), w * .10 * math.cos(phase)))
     inner = p.mask(at((a * .6, 0), (a, -w * .80), (b, -w * .80), (length - w * .5, 0), (b, w * .80), (a, w * .80)))
-    p.tint(inner, VIOLET, .62 * p.blob(x, y, length * .28, w * .95, angle), lit=.30)
-    p.tint(inner, ROSE, .80 * p.blob(x, y, length * .26, w * .74, angle))
+    p.tint(inner, VIOLET, .92 * p.blob(x, y, length * .36, w * 1.1, angle), lit=.34)
+    p.tint(inner, ROSE, .95 * p.blob(x, y, length * .29, w * .80, angle))
     p.tint(inner, PEACH, .98 * p.blob(x, y, length * .20, w * .58, angle))
     p.tint(inner, CREAM, 1.0 * p.blob(x, y, length * .13, w * .40, angle))
     p.line(at((a, -m), (b, -m), (length, 0)), .9, GLASS, .90, inside=whole)
@@ -150,7 +150,7 @@ def crystal_ore(k):
                     continue
                 at = (x0 + x, y0 + y)
                 if c == '*':
-                    colour = gas(.66 + .30 * math.sin(t + turn - y * 5 / h))
+                    colour = gas(.76 + .22 * math.sin(t + turn - y * 5 / h))
                     light.putpixel(at, colour + (255,))
                 else:
                     colour = KEY[c if not flip else {'w': 'g', 'g': 'w' if y < 2 else 'g'}.get(c, c)]
@@ -158,7 +158,7 @@ def crystal_ore(k):
     return face, light
 
 
-GRAINS = [['..ffd.', '.fwwfd', 'fwW*wd', 'fw**fd', '.dfwd.', '..dd..'], ['.fwf.', 'fW*wd', 'fw*fd', '.ddd.'], ['.ff.', 'fW*d', '.dd.'], ['fw', 'wd']]
+GRAINS = [['..ffd.', '.fw*fd', 'fW**wd', 'fw**fd', '.d*wd.', '..dd..'], ['.fwf.', 'fW*wd', 'f**fd', '.ddd.'], ['.ff.', 'fW*d', '.dd.'], ['fw', 'wd']]
 
 
 def frost_ore(k):
@@ -331,7 +331,9 @@ HELD = {
 ITEM_MODEL = {
     'parent': 'minecraft:item/generated', 'loader': 'neoforge:item_layers',
     'textures': {'layer0': 'ascension_worlds:item/raw_helium', 'layer1': 'ascension_worlds:item/raw_helium_glow'},
-    'neoforge_data': {'layers': {'1': {'block_light': 14, 'sky_light': 14, 'ambient_occlusion': False}}}}
+    # Unlit, or the hand's slanting light would grey the glow although it is at full brightness.
+    'render_types': {'neoforge:item_unlit': [1]},
+    'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}}
 
 
 # ---- writing ----------------------------------------------------------------------------------------------------------------------------

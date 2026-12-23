@@ -5,11 +5,16 @@
     "layer0": "ascension_worlds:item/raw_helium",
     "layer1": "ascension_worlds:item/raw_helium_glow"
   },
+  "render_types": {
+    "neoforge:item_unlit": [
+      1
+    ]
+  },
   "neoforge_data": {
     "layers": {
       "1": {
-        "block_light": 14,
-        "sky_light": 14,
+        "block_light": 15,
+        "sky_light": 15,
         "ambient_occlusion": false
       }
     }
