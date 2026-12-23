@@ -10,9 +10,9 @@ Each session below has its own brief; the main session starts them, reads what c
 | Wild ideas | Done | `docs/ideas/wild-ideas.md` | Sanchit reading it |
 | Mobs | Done | `docs/progression/mobs.md` | His pick of the first mob (the Tender is proposed) and of the rest |
 | Planet 5 | **Parked** (Sanchit, 2026-12-22): design agreed, nothing built | `docs/lore/planet-5.md`, ADR-0036 (Accepted) | His word to pick it up again. The first step would be a rough test of the chase: a flat world, a river, wolves as stand-ins |
-| Combat | Heartwood finished. Eight smooth weapons seen in a client, fifteen sharper icons built but unseen. Now the shimmer, Darken Blade's size and the three older models | `docs/progression/combat-spectacle.md` (section 11) and the code on `claude/combat-spectacle-0370c0` | His look at the pictures, then worn armour, ultimates, finishers and the other effects |
-| Shaders | Running again since 2026-12-23 (Sanchit) | A first pack, a photo script and the causes of five faults, on `claude/own-shaders-dd12f9` | The end of its picture run, frame rates, then his go or no-go |
-| Start screens | Next in line: restart it when combat or shaders finishes | Read-up done, no pictures. It asks to draw three looks, The Gate, First Light and The Chart: yes to all three, that is its brief | Its mock-ups |
+| Combat | Eight smooth weapons seen in a client. Built and in their client run: no shimmer, a smaller Darken Blade, the three older weapons remade, 26 sharper icons | `docs/progression/combat-spectacle.md` (section 11) and the code on `claude/combat-spectacle-0370c0` | The run's pictures and his look at them, then worn armour, ultimates, finishers and the other effects |
+| Shaders | Proof done, **go recommended** (2026-12-23). One small glow fix waits for its look in a client | `docs/technical/shaders.md` on `claude/own-shaders-dd12f9`: right on the Moon, in space and in the Nether, 1.1 to 3.6 times as fast as Complementary, less pretty on Earth. The planet-edge fix there (`e6daad1`, `910d467`) helps Complementary players too | His go or no-go, and the three smaller questions in section 8 |
+| Start screens | Running since 2026-12-23: drawing three looks, The Gate, First Light and The Chart | Read-up done | Its pictures, then his pick |
 | Voices | Paused to save usage | `tools/voices/finish.py` | A go to continue, then a yes to a model download |
 
 Sanchit is at work on 2026-12-23 and follows from his phone. The main session keeps at most two or three sessions going, checks the limit after each reset, and
