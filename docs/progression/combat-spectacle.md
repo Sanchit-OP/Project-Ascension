@@ -411,7 +411,7 @@ The beam that could be seen across the map is gone. The item itself shines. Thre
 
 The player turns to gold in the pose they were caught in, with their armour and what they hold, and shines: a halo, rays, a clock's dial at their feet, light on the ground, gold motes that hang still in the air. At the end the gold runs off and the motes fall.
 The player's own screen gets gold edges and the camera glides out to show the statue; with camera motion turned off in the settings it stays.
-**Guardian's Wing** is the same gold with two feathered wings that close round the player and open as they come back.
+**Guardian's Wing** is the same gold with two feathered wings that arch behind the player while it lasts and open wide as they come back.
 
 - **The rules are the same:** 3 seconds, 30 seconds' rest.
 - **The player no longer rises two blocks.** A statue stays where it was caught. They cannot jump either.
@@ -454,10 +454,21 @@ Two things the design left open were chosen here: with nobody to hit, nothing st
 
 | | In a client | On a dedicated server |
 |---|---|---|
-| Dropped legendaries, three looks | Yes, 2026-12-23: day, night, cave, 30 blocks, shaders off | Nothing to check: only drawn |
+| Dropped legendaries, three looks | Yes, 2026-12-23: day, night, cave, 30 blocks; shaders off, Complementary, our own pack | Nothing to check: only drawn |
 | Thirteen worn pieces, front and back, two full sets | Yes, 2026-12-23, shaders off | Nothing to check: only drawn |
-| Sterak's gauntlet beside a free hand and a bow | Yes, 2026-12-23 | The shield's rule, as before |
+| Stasis, from outside and through the player's own eyes; Guardian's Wing | Yes, 2026-12-23: shaders off, Complementary, our own pack. The wings' last pose with shaders off only | See the next rows |
+| Sterak's gauntlet beside a free hand, a bow and Darius's Axe; Lifeline's flare; the 3D hourglass | Yes, 2026-12-23, the flare with shaders off only | The shield's rule, as before |
 | Stasis: locks, no harm, released at logout, old saves freed | | Yes, seven checks |
 | Ultimates' rules | Nothing to see yet | Yes, 22 checks |
 
 `damage-checks.txt` as a whole: 525 checks, no failures (2026-12-23).
+
+**Cost** (dev client, 1600x900, shaders off, twelve dropped legendaries in view, one run): the halo adds 2.6 ms a frame, the rays 3.7, the light on the
+ground 3.4; the old beam added 1.8. Nothing is added when none is in view.
+
+**Open:**
+
+- Sanchit's picks: the look of a dropped legendary (the ground light is the clearest by day under every shader pack), and one of three stasis sounds.
+- When stasis ends, the gold should run off the living player for half a second (`Statues.afterDrawn`). In the pictures they are in their own colours at once.
+- A second real player's view, and the sounds in the game, are unseen and unheard.
+- A pale column stands behind the player in their own third-person view. It was there with the old look too, so it is not from this work; its cause is unknown.
