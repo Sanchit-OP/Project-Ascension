@@ -124,8 +124,10 @@ public final class PausedScreen extends PauseScreen implements Menu.TakesOthers 
         Ink.bar(graphics, 0, 0, width, height, 0x040810, 0.16f);
         Ink.shade(graphics, 0, 0, Math.max(200, 1100 * unit), height, 0x040810, 0.84f, 0);
         float words = width - Math.max(95, 440 * unit);
-        Ink.shade(graphics, words - Math.max(70, 320 * unit), 0, words, height, 0x040810, 0, 0.72f);
-        Ink.bar(graphics, words, 0, width, height, 0x040810, 0.72f);
+        float middle = words - Math.max(45, 210 * unit);
+        Ink.shade(graphics, middle - Math.max(110, 520 * unit), 0, middle, height, 0x040810, 0, 0.3f);
+        Ink.shade(graphics, middle, 0, words, height, 0x040810, 0.3f, 0.62f);
+        Ink.shade(graphics, words, 0, width, height, 0x040810, 0.62f, 0.76f);
         NeoForge.EVENT_BUS.post(new ScreenEvent.BackgroundRendered(this, graphics));
     }
 

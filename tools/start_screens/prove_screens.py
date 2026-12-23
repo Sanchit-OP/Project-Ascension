@@ -2,7 +2,7 @@
 
     python tools/start_screens/prove_screens.py [run ...] [--wait minutes] [--host chunky]
 
-Runs: make-world (creates the save the others need), title, worlds, pause, keyboard, switch; pack only when named.
+Runs: make-world (creates the save the others need), title, worlds, pause, keyboard, switch, fail; pack only when named.
 Pictures land in run/client/screenshots/start-*.png, logs in run/checks/screens-<run>/. Every widget must be whole and on
 the screen and no two may cover each other, at each window size and GUI scale.
 """
@@ -64,6 +64,8 @@ RUNS = {
     'switch': TITLE[:1] + ['wait 60', 'click Options', 'wait 10', 'click Start screens', 'wait 5', 'key escape', 'wait 20', 'screen',
                            'shot switch-off', 'click Singleplayer', 'wait 10', 'screen', 'key escape', 'wait 10', 'click Options', 'wait 10',
                            'click Start screens', 'wait 5', 'key escape', 'wait 20', 'screen', 'quit'],
+    # one of ours fails while it is open: Minecraft's own must stand there at once
+    'fail': TITLE[:1] + ['wait 60', 'screen', 'fail', 'wait 10', 'screen', 'click Singleplayer', 'wait 10', 'screen', 'quit'],
 }
 
 
@@ -105,7 +107,7 @@ def main():
                    '--wait', option('--wait', '0'), '--host', option('--host', 'startscreens'), '--steps', '; '.join(RUNS[run])]
         said = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
         lines = [x for x in said.splitlines() if '[start-screens]' in x or 'AscensionStartScreens' in x or 'ended with' in x or 'STOPPED' in x]
-        faults = [x for x in lines if 'FAIL' in x or '/ERROR]' in x or 'STOPPED' in x]
+        faults = [x for x in lines if 'FAIL' in x or '/ERROR]' in x and run != 'fail' or 'STOPPED' in x]
         bad += bool(faults) or not lines
         print('%s %s' % ('FAIL' if faults or not lines else 'PASS', run), flush=True)
         for line in lines or said.splitlines()[-15:]:

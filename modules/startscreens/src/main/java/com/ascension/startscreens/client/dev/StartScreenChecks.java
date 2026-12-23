@@ -1,5 +1,6 @@
 package com.ascension.startscreens.client.dev;
 
+import com.ascension.startscreens.client.StartScreens;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -122,6 +123,7 @@ public final class StartScreenChecks {
             }
             case "world" -> minecraft.createWorldOpenFlows().openWorld(rest, () -> LOG.error(TAG + "FAIL no world {}", rest));
             case "shot" -> shot(rest);
+            case "fail" -> StartScreens.fail(new IllegalStateException("on purpose"));
             case "quit" -> minecraft.stop();
             default -> LOG.error(TAG + "FAIL unknown step '{}'", step);
         }
