@@ -1068,40 +1068,6 @@ def orrery_glow():
     return img
 
 
-# The portable copy: a pale stone tablet, eye at its head, script below, in the outline the item
-# guide asks for (tinted toward the stone, not black).
-TABLET_ITEM = [
-    "................",
-    "....kkkkkkkk....",
-    "...kLLLLLLLLk...",
-    "..kLllleeelllk..",
-    "..kLlle.o.ellk..",
-    "..kLllleeelllk..",
-    "..kLllllllllsk..",
-    "..kLl-r-rr-lsk..",
-    "..kLllllllllsk..",
-    "..kLlr-rr-r-sk..",
-    "..kLllllllllsk..",
-    "..kLl-rr-r-lsk..",
-    "..kLllllllllsk..",
-    "..kssssssssssk..",
-    "...kkkkkkkkkk...",
-    "................",
-]
-
-
-def tablet_item():
-    img = new()
-    p = img.load()
-    pal = {'k': (60, 58, 54), 'L': ANORTH[5], 'l': ANORTH[3], 's': ANORTH[1], 'e': ANORTH[1],
-           '-': ANORTH[2], 'r': TEAL[3], 'o': TEAL[4]}
-    for y, row in enumerate(TABLET_ITEM):
-        for x, ch in enumerate(row):
-            if ch in pal:
-                p[x, y] = pal[ch] + (255,)
-    return img
-
-
 # --- models and blockstates -------------------------------------------------------------------------
 
 def write_json(rel, obj):
@@ -1397,7 +1363,6 @@ def main():
     put('block/archive_tablet_face_glow.png', tablet_glow())
     put('block/archive_orrery_top.png', orrery_top(lit=True))
     put('block/archive_orrery_top_glow.png', orrery_glow())
-    put('item/archive_tablet.png', tablet_item())
 
     mural_models(glowing)
     stairs_models('moon_basalt_brick', f'{NS}:block/moon_basalt_bricks')
@@ -1412,7 +1377,7 @@ def main():
     mural_sheet(list(full.items()), os.path.join(DESIGN, 'murals.png'))
     in_wall(full, os.path.join(DESIGN, 'murals-in-the-hall.png'))
     blocks_preview(os.path.join(DESIGN, 'plinth-and-orrery.png'))
-    item = made['item/archive_tablet.png'].resize((192, 192), Image.NEAREST)
+    item = Image.open(os.path.join(TEX, 'item/archive_tablet.png')).resize((192, 192), Image.NEAREST)
     bg = Image.new('RGBA', item.size, (110, 110, 112, 255))
     Image.alpha_composite(bg, item).save(os.path.join(DESIGN, 'tablet-item-12x.png'))
     print(f'wrote {MURAL_TILES} mural tiles ({len(glowing)} with glow), {len(made)} other textures, models')

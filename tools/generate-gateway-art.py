@@ -382,47 +382,6 @@ def field(frames=32):
     return strip
 
 
-# --- the Warden tendril --------------------------------------------------------------------
-
-TENDRIL = [
-    "..........k.....",
-    ".........kck....",
-    ".........kwck...",
-    ".........kcck...",
-    "........kcctk...",
-    "........kcttk...",
-    ".......kcwtgk...",
-    ".......kcttgk...",
-    "......kcctgtk...",
-    ".....kcctgtk....",
-    "....kcwtgttk....",
-    "...kcttgttk.....",
-    "..kcttgttk......",
-    ".krrtttkk.......",
-    ".krrrkk.........",
-    "..kkk...........",
-]
-TENDRIL_PAL = {
-    'k': (6, 22, 27),        # outline
-    't': (17, 64, 72),       # tendril skin
-    'g': (30, 108, 116),     # lit ridge
-    'c': (58, 200, 196),     # bioluminescent tip
-    'w': (205, 255, 246),    # hottest point
-    'r': (52, 30, 36),       # torn root
-}
-
-
-def warden_tendril():
-    img = new()
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            ch = TENDRIL[y][x]
-            if ch in TENDRIL_PAL:
-                px[x, y] = TENDRIL_PAL[ch] + (255,)
-    return img
-
-
 # --- contact sheet -------------------------------------------------------------------------
 
 def sheet(items, path, scale=8):
@@ -453,7 +412,6 @@ def main():
     put('block/cracked_moon_basalt_bricks.png',
         crack(bricks(BASALT, basalt_rows, random.Random(1)), BASALT[0], BASALT[3], random.Random(2),
               [((3, 0), 9), ((11, 5), 10), ((6, 9), 6)]))
-    put('block/polished_moon_basalt.png', polished(BASALT, random.Random(3)))
     put('block/anorthosite_bricks.png', bricks(ANORTH, anorth_rows, random.Random(4), fleck=FLECK))
     put('block/cracked_anorthosite_bricks.png',
         crack(bricks(ANORTH, anorth_rows, random.Random(4), fleck=FLECK), ANORTH[0], ANORTH[4],
@@ -470,7 +428,6 @@ def main():
     write_mcmeta('block/gateway_keystone_glow.png', frametime=3, interpolate=True)
     put('block/gateway_field.png', field())
     write_mcmeta('block/gateway_field.png', frametime=2, interpolate=True)
-    put('item/warden_tendril.png', warden_tendril())
 
     sheet(list(made.items()), os.path.join(DESIGN, 'textures.png'))
     for rel in made:

@@ -1,6 +1,7 @@
-"""Authoring helper for the worlds module's raw materials: the Moon's three stones, its helium ore,
-Earth's titanium ore, their raw drops, the titanium ingot, and the gateway key. No build or runtime
-dependency.
+"""Authoring helper for the worlds module's raw materials: the Moon's stones, raw and polished, with the
+blockstates that lay several pictures of one stone at random, Earth's titanium ore, and the gateway key.
+Helium has its own script, and so have the things carried (generate-worlds-item-art.py). No build or
+runtime dependency.
 
 Run from the repository root:  python tools/generate-moon-materials-art.py
 Needs Pillow. Rewrites every PNG it owns under
@@ -15,6 +16,7 @@ Nothing is traced or sampled from vanilla or any other pack; vanilla is only the
 tone (an Earth ore that spawns in the deepslate band should sit at deepslate's brightness).
 """
 import importlib.util
+import json
 import math
 import os
 import random
@@ -30,8 +32,7 @@ DESIGN = os.path.join(art.ROOT, 'design/moon-materials')
 
 # Regolith is neither of the rocks it is ground from: a neutral grey, between pale highland and
 # dark mare, so the surface reads as one dust over both.
-REGOLITH = [(92, 91, 89), (116, 115, 112), (137, 136, 132), (154, 153, 148), (171, 170, 165),
-            (191, 190, 185)]
+REGOLITH = [(84, 83, 83), (106, 105, 104), (127, 126, 124), (147, 146, 143), (166, 165, 161), (188, 186, 181)]
 # Earth's deep band: a neutral layered grey at deepslate's brightness, where titanium spawns.
 DEEP = [(34, 34, 39), (48, 48, 54), (62, 62, 69), (78, 78, 86), (96, 96, 104), (116, 116, 124)]
 # Titanium: cold silver with the blue-violet of anodised metal.
@@ -68,24 +69,52 @@ def wrap(x, y):
 
 # --- the three stones ---------------------------------------------------------------------
 
-def regolith(rng):
-    """The surface of the whole planet, tiled over every hill and crater: fine grain, low
-    contrast, and few enough features that 30 tiles in a row never show a grid."""
+def relief(high, strength):
+    """Light and shade over a height map that wraps at 16 px, lit from the top left, as every picture of ours is."""
+    return [[strength * (.55 * (high[y][x] - high[y][x - 1]) + .83 * (high[y][x] - high[y - 1][x])) for x in range(16)] for y in range(16)]
+
+
+def paint(palette, value, steps):
+    """A picture from brightness, 0 to 1, in a few tones only: a pixel then belongs to a patch and not to noise."""
     img = new()
     px = img.load()
-    low = tile_noise(rng, 4)
     for y in range(16):
         for x in range(16):
-            v = 0.52 + (low[y][x] - 0.5) * 0.30 + rng.uniform(-0.20, 0.20)
-            px[x, y] = ramp(REGOLITH, v) + (255,)
-    for _ in range(4):                                   # small rock fragments, lit top-left
-        x, y = rng.randrange(16), rng.randrange(16)
-        px[wrap(x, y)] = REGOLITH[4] + (255,)
-        px[wrap(x + 1, y + 1)] = REGOLITH[1] + (255,)
-    # impact-glass beads: one grey-glossy, one faintly orange (Apollo 17's "orange soil")
-    px[wrap(rng.randrange(16), rng.randrange(16))] = REGOLITH[5] + (255,)
-    px[wrap(rng.randrange(16), rng.randrange(16))] = mix(REGOLITH[3], (196, 140, 92), 0.45) + (255,)
+            px[x, y] = ramp(palette, round(value[y][x] * steps) / steps) + (255,)
     return img
+
+
+def level(value, middle):
+    """Every tile of one ground equally bright on the whole, or neighbours would show as a chessboard from afar."""
+    off = middle - sum(map(sum, value)) / 256
+    return [[v + off for v in row] for row in value]
+
+
+def regolith(rng, feature=None):
+    """The surface of the whole planet: powder ground out of rock by four billion years of small impacts. Soft clumps, hardly any
+    contrast. Three tiles are powder alone and are laid at random, turned at random; the rarer ones carry a `feature`."""
+    clump, fine = tile_noise(rng, 8), tile_noise(rng, 16)
+    high = [[.62 * clump[y][x] + .38 * fine[y][x] for x in range(16)] for y in range(16)]
+    marks = {}
+    if feature == 'crater':                                # where a pebble from space came down, a hand wide
+        cx, cy, r = rng.uniform(6, 10), rng.uniform(6, 10), rng.uniform(2.6, 3.6)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x + .5 - cx, y + .5 - cy) / r
+                high[y][x] += -.95 * max(0, 1 - d * d) + .42 * math.exp(-((d - 1.15) / .22) ** 2)
+    elif feature == 'stones':
+        for _ in range(3):
+            x, y = rng.randrange(2, 13), rng.randrange(2, 13)
+            wide = rng.choice((1, 2))
+            for i in range(wide + 1):
+                marks[x + i, y], marks[x + i, y + 1] = .98 if i == 0 else .86, .60
+                marks[x + i + 1, y + 2] = .14
+    light = relief(high, .34)
+    value = [[.52 + light[y][x] + .10 * (clump[y][x] - .5) for x in range(16)] for y in range(16)]
+    value = level(value, .52)
+    for (x, y), v in marks.items():
+        value[y % 16][x % 16] = v
+    return paint(REGOLITH, value, 12)
 
 
 def anorthosite(rng):
@@ -119,32 +148,51 @@ def anorthosite(rng):
 
 
 def moon_basalt(rng):
-    """Mare rock: fine-grained and vesicular -- frozen gas bubbles from when the seas were lava.
-    Vanilla basalt's columns are a terrestrial thing; these are pits, lit on their far rim."""
-    img = new()
+    """Mare rock: fine-grained and full of holes, frozen gas bubbles from when the seas were lava. Each hole is dark on the side the light
+    comes over and lit on the far lip. Vanilla basalt's columns are a thing of Earth."""
+    clump, fine = tile_noise(rng, 5), tile_noise(rng, 16)
+    high = [[.45 * clump[y][x] + .30 * fine[y][x] for x in range(16)] for y in range(16)]
+    dark = [[0.0] * 16 for _ in range(16)]
+    holes = []
+    while len(holes) < 9:
+        r = rng.choice((.8, .8, .9, 1.3, 1.5, 2.1)) if len(holes) else 2.2
+        x, y = rng.uniform(0, 16), rng.uniform(0, 16)
+        if all(math.hypot(min(abs(x - a), 16 - abs(x - a)), min(abs(y - b), 16 - abs(y - b))) > r + q + 1.2 for a, b, q in holes):
+            holes.append((x, y, r))
+    for hx, hy, r in holes:
+        for y in range(16):
+            for x in range(16):
+                dx, dy = (x + .5 - hx + 8) % 16 - 8, (y + .5 - hy + 8) % 16 - 8
+                d = math.hypot(dx, dy * 1.15) / r
+                if d < 1:
+                    high[y][x] -= .9 * (1 - d * d)
+                    dark[y][x] = .24 - .17 * (dx + dy) / r     # its near wall is in shadow
+                elif d < 1 + 1.0 / r and dx + dy > 0:
+                    dark[y][x] = -.11                          # its far lip catches the light
+    light = relief(high, .30)
+    value = level([[.47 + light[y][x] + .10 * (clump[y][x] - .5) - dark[y][x] for x in range(16)] for y in range(16)], .44)
+    img = paint(BASALT, value, 12)
     px = img.load()
-    low = tile_noise(rng, 4)
-    for y in range(16):
-        for x in range(16):
-            v = 0.44 + (low[y][x] - 0.5) * 0.22 + rng.uniform(-0.09, 0.09)
-            px[x, y] = ramp(BASALT, v) + (255,)
-    for _ in range(8):                                    # vesicles
+    for _ in range(2):                                         # laths of pale feldspar
         x, y = rng.randrange(16), rng.randrange(16)
-        big = rng.random() < 0.3
-        pit = [(0, 0), (1, 0), (0, 1), (1, 1)] if big else [(0, 0)]
-        for dx, dy in pit:
-            px[wrap(x + dx, y + dy)] = BASALT[0] + (255,)
-        far = 2 if big else 1
-        px[wrap(x + far, y + far)] = mix(BASALT[3], BASALT[4], 0.5) + (255,)   # lit far rim
-        px[wrap(x - 1, y - 1)] = BASALT[1] + (255,)           # shadowed near wall
-    for _ in range(2):                                    # plagioclase laths
-        x, y = rng.randrange(16), rng.randrange(16)
-        c = mix(BASALT[3], ANORTH[1], 0.3)
-        px[wrap(x, y)] = c + (255,)
-        px[wrap(x + 1, y - 1)] = c + (255,)
-    for _ in range(3):                                    # ilmenite glints
-        px[wrap(rng.randrange(16), rng.randrange(16))] = BASALT[5] + (255,)
+        px[wrap(x, y)] = px[wrap(x + 1, y - 1)] = mix(BASALT[4], ANORTH[1], .08) + (255,)
     return img
+
+
+def polished_basalt(rng):
+    """The same rock cut and honed: the holes are flat dark flecks now, and light lies across it in one soft band."""
+    fine = tile_noise(rng, 16)
+    value = [[.42 + .05 * (fine[y][x] - .5) + .07 * math.exp(-((x + y - 13) / 4.0) ** 2) for x in range(16)] for y in range(16)]
+    for _ in range(rng.choice((2, 3, 4))):
+        x, y, wide = rng.randrange(2, 12), rng.randrange(2, 13), rng.randrange(3)
+        for i in range(wide):
+            value[y][x + i] = .30
+        value[y + (wide > 1)][x + wide // 2] = .27
+    for i in range(16):                                        # a narrow worked edge
+        value[0][i], value[i][0] = .66, .62
+        value[15][i], value[i][15] = .16, .20
+    value[0][15] = value[15][0] = .40
+    return paint(BASALT, value, 14)
 
 
 # --- ores ----------------------------------------------------------------------------------
@@ -171,52 +219,24 @@ def deep_stone(rng):
     return img
 
 
-def grains(rng, count, avoid):
-    """Random small blobs, wrapped, kept a pixel apart from each other and from `avoid`."""
-    taken = set(avoid)
-    blobs = []
-    shapes = [[(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (2, 0), (1, 1)],
-              [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1)], [(1, 0), (2, 0), (0, 1), (1, 1), (1, 2)],
-              [(0, 0), (1, 0), (1, 1)]]
-    tries = 0
-    while len(blobs) < count and tries < 500:
-        tries += 1
-        ox, oy = rng.randrange(16), rng.randrange(16)
-        cells = [wrap(ox + dx, oy + dy) for dx, dy in rng.choice(shapes)]
-        halo = {wrap(cx + dx, cy + dy) for cx, cy in cells for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
-        if halo & taken:
-            continue
-        taken |= halo
-        blobs.append(cells)
-    return blobs
+# Broken plates of metal: W where the light strikes, L and s across the face, v on the side turned away, b and p the metal's own blue and violet,
+# k the shadow it throws on the rock.
+PLATES = [['.WWs.', 'WLsvk', 'Lbsvk', '.pvk.'],
+          ['..Ws.', '.WLvk', 'WLbvk', 'spvk.', '.kk..'],
+          ['WLs.', 'Lpvk', '.kk.']]
 
 
 def titanium_ore(rng):
-    """Silver grains with an anodised blue-violet sheen, in deepslate-dark strata: titanium
-    spawns at y -64..0, the deep band, so a stone-grey host would look wrong where it is found."""
+    """Plates of silver metal, blue and violet where they turn from the light, in deepslate-dark strata: titanium spawns at y -64..0, the deep
+    band, so a stone-grey host would look wrong where it is found."""
     img = deep_stone(rng)
     px = img.load()
-    for cells in grains(rng, 6, []):
-        s = set(cells)
-        for x, y in cells:
-            up_left = wrap(x - 1, y) not in s or wrap(x, y - 1) not in s
-            down_right = wrap(x + 1, y) not in s or wrap(x, y + 1) not in s
-            if up_left and not down_right:
-                c = TITAN[3]
-            elif down_right and not up_left:
-                c = TITAN[1]
-            else:
-                c = TITAN[2]
-            px[x, y] = c + (255,)
-            # a dark rim on the shadow side, so grains sit in the rock rather than on it
-            for dx, dy in ((1, 0), (0, 1)):
-                n = wrap(x + dx, y + dy)
-                if n not in s:
-                    px[n] = TITAN[0] + (255,)
-        top = min(cells, key=lambda c: (c[0] + c[1], c[1]))
-        px[top] = TITAN[4] + (255,)                        # specular
-        if rng.random() < 0.6:
-            px[rng.choice(cells)] = rng.choice(TINTS) + (255,)
+    tone = {'W': TITAN[4], 'L': TITAN[3], 's': TITAN[2], 'v': TITAN[1], 'k': DEEP[0], 'b': mix(TITAN[2], TINTS[1], .7), 'p': mix(TITAN[2], TINTS[0], .7)}
+    for plate, x0, y0 in ((0, 0, 1), (1, 9, 0), (1, 5, 6), (2, 11, 7), (0, 2, 11), (2, 10, 13), (2, 14, 4)):
+        for y, row in enumerate(PLATES[plate]):
+            for x, c in enumerate(row):
+                if c != '.':
+                    px[wrap(x0 + x, y0 + y)] = tone[c] + (255,)
     return img
 
 
@@ -236,89 +256,6 @@ def outline_and_shade(mask, light, mid, dark, edge):
             if (x, y) not in mask and any((x + dx, y + dy) in mask
                                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 px[x, y] = edge + (255,)
-    return img
-
-
-RAW_TITANIUM_MASK = [
-    "................",
-    "................",
-    ".......###......",
-    "......#####.....",
-    "...########.....",
-    "..##########....",
-    "..###########...",
-    ".############...",
-    ".#############..",
-    "..#############.",
-    "..############..",
-    "...###########..",
-    "....#########...",
-    ".....#######....",
-    "................",
-    "................",
-]
-
-
-def raw_titanium(rng):
-    """A rough, faceted chunk: metal faces broken out of dark matrix, not a smooth nugget."""
-    mask = {(x, y) for y, row in enumerate(RAW_TITANIUM_MASK) for x, ch in enumerate(row) if ch == '#'}
-    img = outline_and_shade(mask, TITAN[3], TITAN[2], TITAN[1], (30, 30, 44))
-    px = img.load()
-    # facets: diagonal bands of light and shade across the chunk
-    for (x, y) in mask:
-        if px[x, y][:3] != TITAN[2]:
-            continue
-        if x + y < 11:
-            px[x, y] = TITAN[3] + (255,)                   # upper facet, facing the light
-        elif x - y > 3:
-            px[x, y] = TITAN[1] + (255,)                   # right facet, turned away
-        elif x + y > 17:
-            px[x, y] = mix(TITAN[1], TITAN[0], 0.4) + (255,)
-    for x, y in [(x, y) for (x, y) in mask if x + y == 11 and (x + 1, y + 1) in mask]:
-        px[x, y] = TITAN[4] + (255,)                       # the ridge between facets
-    for _ in range(5):                                     # matrix pits
-        x, y = rng.choice(sorted(mask))
-        if all((x + dx, y + dy) in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            px[x, y] = DEEP[1] + (255,)
-    px[11, 9] = TINTS[0] + (255,)
-    px[6, 11] = TINTS[1] + (255,)
-    return img
-
-
-def titanium_ingot():
-    """The smelted metal: a clean bar, where the raw chunk is faceted and pitted. Drawn as a box in
-    oblique view, depth running up and to the right, so its three faces take the light from the
-    top-left: lit top, mid front, shadowed end. Its sheen is the raw chunk's anodised blue-violet,
-    so the two read as one material."""
-    left, length, base, height, depth = 1, 11, 11, 4, 3
-    right = left + length - 1
-    front = {(x, y) for x in range(left, right + 1) for y in range(base - height + 1, base + 1)}
-    top = {(x + d, base - height + 1 - d) for d in range(1, depth + 1) for x in range(left, right + 1)}
-    end = {(right + d, y - d) for d in range(1, depth + 1) for y in range(base - height + 2, base + 1)}
-    end -= top
-    img = new()
-    px = img.load()
-    for (x, y) in top:
-        px[x, y] = TITAN[3] + (255,)
-    for (x, y) in front:
-        px[x, y] = TITAN[2] + (255,)
-    for (x, y) in end:
-        px[x, y] = TITAN[1] + (255,)
-    edge_y = base - height + 1
-    for x in range(left, right + 1):                       # the lit edge where top meets front
-        px[x, edge_y] = mix(TITAN[3], TITAN[2], 0.4) + (255,)
-    for x in range(left, right + 1):                       # bottom rim, turned from the light
-        px[x, base] = mix(TITAN[1], TITAN[2], 0.5) + (255,)
-    px[left + 1, edge_y - 1] = TITAN[4] + (255,)           # specular glint on the near corner
-    px[left + 2, edge_y - 1] = mix(TITAN[4], TITAN[3], 0.5) + (255,)
-    px[left + 6, edge_y + 2] = mix(TINTS[0], TITAN[2], 0.4) + (255,)   # anodised sheen
-    px[left + 7, edge_y + 2] = mix(TINTS[1], TITAN[2], 0.4) + (255,)
-    body = top | front | end
-    for x in range(16):
-        for y in range(16):
-            if (x, y) not in body and any((x + dx, y + dy) in body
-                                          for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                px[x, y] = (30, 30, 44, 255)
     return img
 
 
@@ -350,6 +287,31 @@ def gateway_key():
     return img
 
 
+# --- one block, several pictures ---------------------------------------------------------------
+
+def several(put, block, turned, fixed):
+    """Writes a block's pictures, a model for each, and the blockstate that lets the game pick one by where the block stands. `turned` ones may
+    lie any way round and are common; `fixed` ones hold light and shade that must not turn. The first picture keeps the block's plain name,
+    so the item, and anything else that asks for `block/<name>`, is unchanged."""
+    choices = []
+    for k, img in enumerate(turned + fixed):
+        name = block if k == 0 else f'{block}_{k}'
+        put(f'block/{name}.png', img)
+        write_json(f'models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'ascension_worlds:block/{name}'}})
+        model = {'model': f'ascension_worlds:block/{name}'}
+        if k < len(turned):
+            choices += [{**model, **({'y': y} if y else {}), 'weight': 8} for y in (0, 90, 180, 270)]
+        else:
+            choices.append({**model, 'weight': 2} if turned else model)
+    write_json(f'blockstates/{block}.json', {'variants': {'': choices}})
+
+
+def write_json(rel, what):
+    with open(os.path.join(os.path.dirname(art.TEX), rel), 'w', newline='\n') as f:
+        json.dump(what, f, indent=2)
+        f.write('\n')
+
+
 # --- contact sheet -------------------------------------------------------------------------
 
 def main():
@@ -359,12 +321,13 @@ def main():
         save(img, rel)
         made[rel] = img
 
-    put('block/moon_regolith.png', regolith(random.Random(11)))
+    dust = [regolith(random.Random(s)) for s in (31, 32, 33)]
+    rare = [regolith(random.Random(41), 'crater'), regolith(random.Random(42), 'crater'), regolith(random.Random(51), 'stones')]
+    several(put, 'moon_regolith', dust, rare)
     put('block/anorthosite.png', anorthosite(random.Random(12)))
-    put('block/moon_basalt.png', moon_basalt(random.Random(13)))
+    several(put, 'moon_basalt', [], [moon_basalt(random.Random(s)) for s in (61, 62, 63, 64)])
+    several(put, 'polished_moon_basalt', [], [polished_basalt(random.Random(s)) for s in (71, 72, 73)])
     put('block/titanium_ore.png', titanium_ore(random.Random(15)))
-    put('item/raw_titanium.png', raw_titanium(random.Random(16)))
-    put('item/titanium_ingot.png', titanium_ingot())
     put('item/gateway_key.png', gateway_key())
 
     art.sheet(list(made.items()), os.path.join(DESIGN, 'textures.png'))
@@ -374,7 +337,7 @@ def main():
 
 
 def in_context(made, n=6, scale=2):
-    """Each stone tiled n x n (a single texture's repeats are what a cliff face shows), then each
+    """Each stone tiled n x n as the game lays it (repeats are what a cliff face shows), then each
     ore as a vein in its own deep-band host. Only this file's art, so it is safe to commit."""
     from PIL import Image
 
@@ -387,8 +350,12 @@ def in_context(made, n=6, scale=2):
 
     host = deep_stone(random.Random(15))
     vein = {(2, 2), (3, 2), (3, 3), (2, 4), (4, 3)}
-    panels = [patch(lambda i, j, r=r: made[r].crop((0, 0, 16, 16))) for r in
-              ('block/moon_regolith.png', 'block/anorthosite.png', 'block/moon_basalt.png')]
+    rng = random.Random(9)
+    dust = [made[f'block/moon_regolith{t}.png'] for t in ('', '_1', '_2')]
+    rare = [made[f'block/moon_regolith_{k}.png'] for k in (3, 4, 5)]
+    sea = [made[f'block/moon_basalt{t}.png'] for t in ('', '_1', '_2', '_3')]
+    ground = lambda i, j: rng.choice(rare) if rng.random() < .06 else rng.choice(dust).rotate(90 * rng.randrange(4))
+    panels = [patch(ground), patch(lambda i, j: made['block/anorthosite.png']), patch(lambda i, j: rng.choice(sea))]
     for ore in ('block/titanium_ore.png',):
         panels.append(patch(lambda i, j, ore=ore: made[ore] if (i, j) in vein else host))
     gap = 12

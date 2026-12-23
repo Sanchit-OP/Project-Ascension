@@ -99,6 +99,16 @@ class Painting:
         m = np.asarray(im) > 127
         return self.round(m if inside is None else m & inside, colours, value, bulge or max(width * .4, .5), lit)
 
+    def limb(self, points, w0, w1, colours, value=.5, lit=False, inside=None, bulge=None):
+        """A bent, thinning thing: a branch, a claw. w0 wide at its first point and w1 at its last."""
+        im = Image.new('L', (FINE, FINE))
+        d, pts = ImageDraw.Draw(im), curve(points, False, 24)
+        for i, (x, y) in enumerate(pts):
+            r = (w0 + (w1 - w0) * i / (len(pts) - 1)) / 2
+            d.ellipse([(x - r) * K, (y - r) * K, (x + r) * K, (y + r) * K], fill=255)
+        m = np.asarray(im) > 127
+        return self.round(m if inside is None else m & inside, colours, value, bulge or max(w0 * .35, .6), lit)
+
     def tint(self, mask, colour, strength, lit=None):
         """Light or colour laid over what is there; strength 0 to 1, a number or a field."""
         s = (np.broadcast_to(strength, mask.shape) * mask)[..., None]
