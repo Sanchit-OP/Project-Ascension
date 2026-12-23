@@ -11,8 +11,8 @@
 - **What we get:** a pack in which the Moon, space and the Nether look the way we drew them. Neither Complementary pack does, and their
   licence stops us from fixing them.
 - **What we give up:** on Earth Complementary is still the prettier one, and Create's fast drawing is off under any pack (section 4).
-- **Kept either way:** the saw-toothed planets were our own renderer's fault, and that fix (commit `e6daad1`) also mends them for
-  everyone who plays with Complementary.
+- **Kept either way:** the saw-toothed planets were our own renderer's fault, and that fix (commit `e6daad1` and the last glow commit) also mends
+  them for everyone who plays with Complementary.
 - **Seen by Claude, in pictures and frame times, on one laptop.** No person has played with it yet; section 7 lists what is unseen.
 
 ## 1. The same place, three ways
@@ -38,12 +38,12 @@ Complementary is still the prettier of the two**: its dusk, its night and its le
 
 Read from Iris 1.8.14's and Complementary r5.9.3's code, then matched to the pictures. Reimagined and Unbound fail the same way.
 
-![Earth from space under Complementary: before our fix, and after it](shaders/teeth.jpg)
+![Earth and the End's belt under Complementary: before our fix, and after it](shaders/teeth.jpg)
 
 | Fault | Cause | Whose | Fixed for Complementary? |
 |---|---|---|---|
 | Saw teeth round a planet, a face cut like a pinwheel | The pack gives a whole triangle one corner's colour (`flat in vec4 glColor` in its `gbuffers_textured`). We shaded planets and halos by the colours of the corners, so each triangle became one flat colour | Ours: we relied on something a pack is free to change | **Yes** (commit `e6daad1`): the light is in the texture |
-| The glow round the belt's core is a hard-edged disc | Texels with alpha under 0.1 are dropped, by the game's own shader as well as by the pack, so this one showed **with shaders off too** | Ours | **Yes** (`e6daad1` and the commit after this document's first numbers): faint texels are lifted just over the cut, with a colour darker by as much |
+| The glow round the belt's core is a hard-edged disc | Texels with alpha under 0.1 are dropped, by the game's own shader as well as by the pack, so this one showed **with shaders off too** | Ours | **Yes** (`e6daad1` and the last glow commit): the glow's strength is in its colour, its alpha is one, and empty texels stay empty |
 | The Moon's ground is amber | The pack's sunlight is warm (0.65, 0.55, 0.375) and is balanced by blue light it takes from the biome's sky colour. The Moon's sky is black, so only the warm half is left | The pack's | No. A blue sky colour would balance the ground and turn the Moon's sky blue |
 | A grey haze over the Moon's horizon and across space | `dimension.world0=*`: any dimension the pack does not know gets the Overworld's sky and air | The pack's | No |
 | The Nether's red sun is missing | Its `deferred1` pass repaints every pixel with no depth in plain Nether colour, and a sky body has no depth. The same rule erased Earth from the Moon's sky in the trailer's patched copy, which used the End's program | The pack's | No |
@@ -52,8 +52,9 @@ We may not ship a changed copy of Complementary: its licence forbids it. So the 
 
 **How a pack sees what we draw.** Our planets, halos and the belt use the game's plain "coloured picture" shader. With a pack on,
 Iris swaps it for the pack's `gbuffers_textured`, the program packs write for odds and ends, and the pack is never told "this is a
-planet". So anything we draw in the sky must be right as a plain picture: one colour a draw, light in the texture, no
-alpha under a tenth, and nothing solid where it should be empty (a pack mixes its haze into whatever we draw). `LitTextures` says so in the code.
+planet". So anything we draw in the sky must be right as a plain picture: one colour a draw, light in the texture, alpha
+one where it shows and nothing at all where it does not. Anything between is guesswork: a half-clear, dim picture is taken for campfire
+smoke by Complementary and halved, and a solid black one picks up its haze as a faint square. Both were tried and photographed. `LitTextures` says so in the code.
 
 ## 3. Frame rates
 
