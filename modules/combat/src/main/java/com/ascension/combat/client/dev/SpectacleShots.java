@@ -38,6 +38,7 @@ public final class SpectacleShots {
     private static float pitch = 2.0f;
     private static String mode = "off";
     private static boolean menuWanted;
+    private static int usualFov;
     private static int frames;
     private static long framesSince;
 
@@ -46,11 +47,13 @@ public final class SpectacleShots {
 
     public static void register(IEventBus gameBus) {
         if (DevScript.armed("spectacle-shots.txt")) {
-            plan(false, false);
+            plan(false, null);
         } else if (DevScript.armed("spectacle-shots-brief.txt")) {
-            plan(true, false);
+            plan(true, null);
         } else if (DevScript.armed("bow-pairs.txt")) {
-            plan(true, true);
+            plan(true, SpectacleShots::bowPairs);
+        } else if (DevScript.armed("swings.txt")) {
+            plan(true, SpectacleShots::swings);
         } else {
             return;
         }
@@ -71,8 +74,8 @@ public final class SpectacleShots {
         gameBus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) -> frames++);
     }
 
-    /** Brief: only the bow in each of its states and one Hunt from each side, shaders off. */
-    private static void plan(boolean brief, boolean pairs) {
+    /** Brief: only the bow in each of its states and one Hunt from each side, shaders off. Only: set the scene, then nothing but this. */
+    private static void plan(boolean brief, Runnable only) {
         add(100, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.pauseOnLostFocus = false;
@@ -95,8 +98,8 @@ public final class SpectacleShots {
             Minecraft.getInstance().player.getInventory().selected = 0;
         });
         add(20, SpectacleShots::freshTarget);
-        if (pairs) {
-            bowPairs();
+        if (only != null) {
+            only.run();
             return;
         }
         if (brief) {
@@ -280,9 +283,6 @@ public final class SpectacleShots {
         }
         stringHand();
         shimmer();
-        for (String item : SWUNG) {
-            swing(item);
-        }
         add(20, () -> {
             var options = Minecraft.getInstance().options;
             options.enableVsync().set(false);
@@ -371,12 +371,93 @@ public final class SpectacleShots {
         });
     }
 
+    /**
+     * The swings, and then what a click may hit. On 2026-12-23 a click from {@link #beside} got the player kicked ("Attempting to attack an invalid
+     * entity"): the game aims from whatever holds the camera and leaves out only that, so from a stand-in's eyes, close by, the target was the player.
+     * No mod in the pack hands the camera to anything but the player, so only a script like this one can do it. The last step here does it on purpose.
+     */
+    private static void swings() {
+        for (String item : SWUNG) {
+            swing(item);
+        }
+        hand("veigos_blade");
+        aim("own eyes", SpectacleShots::ownEyes);
+        aim("F5, from behind", () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        aim("F5, from the front", () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        aim("a stand-in out of reach", SpectacleShots::fromAfar);
+        aim("a stand-in close by", SpectacleShots::beside);
+        add(10, SpectacleShots::ownEyes);
+        litter("ascension_combat:veigos_blade");
+        litter("minecraft:diamond_sword");
+        add(30, () -> GalleryShots.command("item replace entity @s hotbar.0 with minecraft:diamond_sword"));
+        add(10, SpectacleShots::beside);
+        add(60, () -> {
+            SCRIPT.log("CLICK a vanilla sword, from a stand-in close by: expect to be kicked");
+            click();
+        });
+        add(20, () -> SCRIPT.log("CLICK still connected, which was not expected"));
+        add(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** What the crosshair is on in this view. No click. */
+    private static void aim(String view, Runnable camera) {
+        add(6, camera);
+        add(1, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            var hit = mc.hitResult;
+            String on = hit instanceof net.minecraft.world.phys.EntityHitResult entity
+                    ? entity.getEntity() == mc.player ? "THE PLAYER THEMSELF" : entity.getEntity().getName().getString()
+                    : hit == null ? "nothing" : hit.getType().toString();
+            SCRIPT.log("AIM " + view + ": the crosshair is on " + on);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+    }
+
+    /** Four ordinary clicks at a husk one hit from death, standing among dropped items, experience and arrows. */
+    private static void litter(String item) {
+        clearGround();
+        add(20, () -> GalleryShots.command("item replace entity @s hotbar.0 with " + item));
+        add(10, () -> pitch = 30.0f);
+        for (int round = 0; round < 4; round++) {
+            add(14, () -> {
+                String at = SHOOTER.x + " " + SHOOTER.y + " " + (SHOOTER.z + 2.0);
+                GalleryShots.command("summon minecraft:husk " + at + " {NoAI:1b,Health:1f,Rotation:[180f,0f]}");
+                for (double side : new double[] {-0.8, 0.0, 0.8}) {
+                    String near = (SHOOTER.x + side) + " " + (SHOOTER.y + 0.1) + " " + (SHOOTER.z + 1.6);
+                    GalleryShots.command("summon minecraft:item " + near + " {Item:{id:\"minecraft:bone\",count:1},PickupDelay:32767s}");
+                    GalleryShots.command("summon minecraft:arrow " + near + " {pickup:0b}");
+                }
+            });
+            add(1, () -> GalleryShots.command("summon minecraft:experience_orb " + SHOOTER.x + " " + (SHOOTER.y + 0.1) + " " + (SHOOTER.z + 1.8) + " {Value:3s}"));
+            add(3, SpectacleShots::click);
+            add(20, () -> { });
+        }
+        add(1, () -> shoot("litter-" + item.substring(item.indexOf(':') + 1)));
+        add(1, () -> SCRIPT.log("CLICK " + item + " at a husk among items, arrows and experience, four times: still connected"));
+        add(5, () -> pitch = 2.0f);
+        clearGround();
+    }
+
+    private static void click() {
+        net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey());
+    }
+
+    /** The side view, from beyond a player's reach and with a longer lens, so that the player is not under the crosshair. */
+    private static void fromAfar() {
+        var fov = Minecraft.getInstance().options.fov();
+        if (usualFov == 0) {
+            usualFov = fov.get();
+        }
+        fov.set(30);
+        lookAt(SHOOTER.add(-6.67, 2.75, 3.1), SHOOTER.add(0.0, 1.15, 0.2));
+    }
+
     /** A real attack, by its key, so whatever animates it in this client (Better Combat, if it is there) does. */
     private static void swing(String item) {
         hand(item);
         for (boolean own : new boolean[] {true, false}) {
-            add(30, own ? SpectacleShots::ownEyes : SpectacleShots::beside);
-            add(3, () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+            add(30, own ? SpectacleShots::ownEyes : SpectacleShots::fromAfar);
+            add(3, SpectacleShots::click);
             for (int i = 0; i < 5; i++) {
                 String name = "swing-" + item + (own ? "-own-" : "-third-") + i;
                 add(2, () -> shoot(name));
@@ -541,6 +622,9 @@ public final class SpectacleShots {
     private static void ownEyes() {
         Minecraft mc = Minecraft.getInstance();
         mc.setCameraEntity(mc.player);
+        if (usualFov != 0) {
+            mc.options.fov().set(usualFov);
+        }
         mc.options.hideGui = false;
     }
 
