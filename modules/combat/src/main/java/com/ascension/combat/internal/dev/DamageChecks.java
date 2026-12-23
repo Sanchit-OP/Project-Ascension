@@ -1375,6 +1375,7 @@ public final class DamageChecks {
         // The key before this one was Zonia's: they are still held in gold.
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
         expect("no dash out of stasis", com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && moved[0] == 0, true);
+        standIn.getData(com.ascension.combat.internal.CombatAttachments.ZONIAS_HOURGLASS_STASIS).clear();
         com.ascension.combat.internal.mechanics.Stasis.exit(standIn);
 
         var boat = EntityType.BOAT.create(level);
@@ -1382,7 +1383,7 @@ public final class DamageChecks {
         level.addFreshEntity(boat);
         standIn.startRiding(boat, true);
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
-        expect("no dash from a boat, and no cooldown spent on it", standIn.isPassenger() && moved[0] == 0 && !cooldown.isActive(level.getGameTime()), true);
+        expect("no dash from a boat, and no cooldown spent on it", standIn.isPassenger() && !com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && moved[0] == 0 && !cooldown.isActive(level.getGameTime()), true);
         standIn.stopRiding();
         boat.discard();
 

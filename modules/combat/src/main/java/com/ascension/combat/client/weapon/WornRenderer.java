@@ -54,7 +54,7 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
 
     private static final ResourceLocation GAUNTLET = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "steraks_harness");
     private static final ResourceLocation HOURGLASS = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "zonias_hourglass");
-    private static final float HOLDING_SCALE = 0.62f;
+    private static final float HOLDING_SCALE = 0.54f;
     /** The arm hangs one pixel to the side of its joint. */
     private static final float ARM_MIDDLE = 1.0f;
     /** The stone on the back of the hand, in the arm's pixels: where a flare comes from. */
@@ -259,14 +259,14 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
      */
     private static Vector3f grip(ItemStack held, BakedModel model, Matrix4f toEye) {
         if (held.getItem() instanceof ShieldItem) {
-            return inner(toEye, new Vector3f(-6.0f, 1.0f, 1.5f), new Vector3f(6.0f, 1.0f, 1.5f));
+            return inner(toEye, new Vector3f(-6.0f, 6.5f, 1.5f), new Vector3f(6.0f, 6.5f, 1.5f));
         }
         if (model.isGui3d()) {
             Vector3f one = inner(toEye, new Vector3f(1.0f, 5.0f, 1.0f), new Vector3f(15.0f, 5.0f, 15.0f));
             Vector3f other = inner(toEye, new Vector3f(1.0f, 5.0f, 15.0f), new Vector3f(15.0f, 5.0f, 1.0f));
             return Math.abs(one.x()) < Math.abs(other.x()) ? one : other;
         }
-        return toEye.transformPosition(held.getItem() instanceof TieredItem ? new Vector3f(0.2f, 0.2f, 0.5f) : new Vector3f(0.5f, 0.28f, 0.5f));
+        return toEye.transformPosition(held.getItem() instanceof TieredItem ? new Vector3f(0.2f, 0.2f, 0.5f) : new Vector3f(0.5f, 0.2f, 0.5f));
     }
 
     /** Of two places on the thing, in its pixels, the one nearer to the middle of the view. */

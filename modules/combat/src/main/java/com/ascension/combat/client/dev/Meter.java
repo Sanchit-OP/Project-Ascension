@@ -19,10 +19,8 @@ import org.lwjgl.opengl.GL33;
 public final class Meter {
 
     private static final class Sum {
-        private long processor;
-        private long card;
-        private int cardAnswers;
-        private int pieces;
+        private final it.unimi.dsi.fastutil.longs.LongArrayList processor = new it.unimi.dsi.fastutil.longs.LongArrayList();
+        private final it.unimi.dsi.fastutil.longs.LongArrayList card = new it.unimi.dsi.fastutil.longs.LongArrayList();
     }
 
     private record Question(int id, Sum sum) {
@@ -71,24 +69,29 @@ public final class Meter {
         if (current == null) {
             return;
         }
-        current.processor += System.nanoTime() - since;
-        current.pieces++;
+        current.processor.add(System.nanoTime() - since);
         current = null;
         GL15.glEndQuery(GL33.GL_TIME_ELAPSED);
         while (OPEN.size() > 1 && GL15.glGetQueryObjecti(OPEN.peek().id, GL15.GL_QUERY_RESULT_AVAILABLE) != 0) {
             Question answered = OPEN.poll();
-            answered.sum.card += GL33.glGetQueryObjecti64(answered.id, GL15.GL_QUERY_RESULT);
-            answered.sum.cardAnswers++;
+            answered.sum.card.add(GL33.glGetQueryObjecti64(answered.id, GL15.GL_QUERY_RESULT));
             SPARE.push(answered.id);
         }
     }
 
-    /** One line for each piece, in milliseconds a frame. */
-    static List<String> report(int frames) {
+    /** One line for each piece, in milliseconds. The middle one of all the frames: a laptop that stops for two seconds spoils an average. */
+    static List<String> report() {
         List<String> lines = new ArrayList<>();
-        SUMS.forEach((name, sum) -> lines.add(String.format(Locale.ROOT, "%s: processor %.3f ms, card %.3f ms", name,
-                sum.processor / 1.0e6 / Math.max(1, frames),
-                sum.card / 1.0e6 / Math.max(1, sum.cardAnswers) * sum.pieces / Math.max(1, frames))));
+        SUMS.forEach((name, sum) -> lines.add(String.format(Locale.ROOT, "%s: processor %.3f ms, card %.3f ms", name, middle(sum.processor), middle(sum.card))));
         return lines;
+    }
+
+    static double middle(it.unimi.dsi.fastutil.longs.LongArrayList times) {
+        if (times.isEmpty()) {
+            return 0.0;
+        }
+        long[] sorted = times.toLongArray();
+        java.util.Arrays.sort(sorted);
+        return sorted[sorted.length / 2] / 1.0e6;
     }
 }

@@ -46,8 +46,8 @@ public final class RadianceShots {
 
     private static String mode = "off";
     private static float yaw;
-    private static int frames;
-    private static long framesSince;
+    private static final it.unimi.dsi.fastutil.longs.LongArrayList FRAMES = new it.unimi.dsi.fastutil.longs.LongArrayList();
+    private static long lastFrame;
 
     private RadianceShots() {
     }
@@ -92,7 +92,11 @@ public final class RadianceShots {
             }
             SCRIPT.tick(mc);
         });
-        bus.addListener((RenderFrameEvent.Post event) -> frames++);
+        bus.addListener((RenderFrameEvent.Post event) -> {
+            long now = System.nanoTime();
+            FRAMES.add(now - lastFrame);
+            lastFrame = now;
+        });
     }
 
     private static Set<String> words(java.nio.file.Path file) {
@@ -157,7 +161,7 @@ public final class RadianceShots {
             lifeline();
         }
         if (all || only.contains("cost")) {
-            cost();
+            cost(only.contains("dropcost"));
         }
         if (all || only.contains("shaders")) {
             for (String[] pack : new String[][] {{"complementary", COMPLEMENTARY}, {"ours", "Ascension"}}) {
@@ -352,7 +356,7 @@ public final class RadianceShots {
     }
 
     /** What each thing we draw costs a frame, beside the same scene without it or with its old look. */
-    private static void cost() {
+    private static void cost(boolean onlyDrops) {
         add(20, () -> {
             var options = Minecraft.getInstance().options;
             options.enableVsync().set(false);
@@ -373,6 +377,9 @@ public final class RadianceShots {
             both("twelve legendaries on the ground", 80);
         }
         clear();
+        if (onlyDrops) {
+            return;
+        }
         measure("empty hands", 80);
         for (String weapon : new String[] {"veigos_blade", "heartwood_of_pallas", "darius_axe"}) {
             add(20, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + weapon));
@@ -429,13 +436,13 @@ public final class RadianceShots {
 
     private static void measure(String name, int ticks) {
         add(ticks, () -> {
-            frames = 0;
-            framesSince = System.nanoTime();
+            FRAMES.clear();
+            lastFrame = System.nanoTime();
             Meter.measure(true);
         });
         add(0, () -> {
-            SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME %s: %.3f ms over %d frames", name, (System.nanoTime() - framesSince) / 1.0e6 / frames, frames));
-            Meter.report(frames).forEach(line -> SCRIPT.log("FRAME   of it " + line));
+            SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME %s: %.3f ms, the middle one of %d frames", name, Meter.middle(FRAMES), FRAMES.size()));
+            Meter.report().forEach(line -> SCRIPT.log("FRAME   of it " + line));
             Meter.measure(false);
         });
     }

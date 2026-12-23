@@ -476,21 +476,38 @@ Two things the design left open were chosen here: with nobody to hit, nothing st
 
 | | In a client | On a dedicated server |
 |---|---|---|
-| Dropped legendaries, three looks | Yes, 2026-12-23: day, night, cave, 30 blocks; shaders off, Complementary, our own pack | Nothing to check: only drawn |
+| Dropped legendaries, the halo | Yes, 2026-12-24: day, night, cave, 30 blocks; shaders off, Complementary, our own pack | Nothing to check: only drawn |
 | Thirteen worn pieces, front and back, two full sets | Yes, 2026-12-23, shaders off | Nothing to check: only drawn |
 | Stasis, from outside and through the player's own eyes; Guardian's Wing | Yes, 2026-12-23: shaders off, Complementary, our own pack. The wings' last pose with shaders off only | See the next rows |
 | Sterak's gauntlet beside a free hand, a bow and Darius's Axe; Lifeline's flare; the 3D hourglass | Yes, 2026-12-23, the flare with shaders off only | The shield's rule, as before |
 | Stasis: locks, no harm, released at logout, old saves freed | | Yes, seven checks |
+| Frozen: each thing refused in Zonia's and in Guardian's Wing's stasis, and working again after it | Only that the keys are let go | Yes, 2026-12-24 |
+| The gold running off | Yes, 2026-12-24, day and night | Nothing to check: only drawn |
+| The dash | Yes, 2026-12-24, by a scripted client on a dedicated server with 100 ms each way: 14 checks, no failures (open ground, wall, step, slab, a ledge while sneaking and not, a fall, elytra, boat, paraglider). Not on a ship's deck, and no second player has watched one | The rules around it, in part: see "Open" |
+| The gauntlet with a torch, a stone and a pickaxe in that hand | Yes, 2026-12-24. With a shield it was out of view; moved up the rim since, not seen again | Nothing to check: only drawn |
 | Ultimates' rules | Nothing to see yet | Yes, 22 checks |
 
-`damage-checks.txt` as a whole: 525 checks, no failures (2026-12-23).
+`damage-checks.txt` as a whole: 572 checks on 2026-12-24, 2 failures, both in the new checks of the dash (see "Open").
 
-**Cost** (dev client, 1600x900, shaders off, twelve dropped legendaries in view, one run): the halo adds 2.6 ms a frame, the rays 3.7, the light on the
-ground 3.4; the old beam added 1.8. Nothing is added when none is in view.
+**Cost** (dev client, 1600x900, shaders off, RTX 4060 laptop; other sessions used the machine at the same time, so read these as about right):
+
+| What is in view | Adds to a frame |
+|---|---|
+| Twelve dropped legendaries, the halo | 1.1 ms. It was 2.6 on 2026-12-23, and the old beam's scene 1.8 |
+| The same, by part | the items made brighter 0.84, light on the ground 0.12, halos and stars 0.07 |
+| One of the smooth weapons in the player's own hand | 0.2 to 0.4 ms |
+| Sterak's gauntlet on the own hand | 0.5 to 1.0 ms: 1,578 faces, the most of any piece |
+| A player close by in a full set | about 1 ms; past seven blocks a simpler shape is drawn |
+| A golden statue in a full set | 1.8 to 2.7 ms, for the three seconds it stands |
+| None of these in view | nothing |
+
+Nearly all of it is the processor's work and not the graphics card's (0.02 ms for the drops). `client/dev/Meter` times one piece at a time and takes the middle one of all frames.
 
 **Open:**
 
-- Sanchit's picks: the look of a dropped legendary (the ground light is the clearest by day under every shader pack), and one of three stasis sounds.
-- When stasis ends, the gold should run off the living player for half a second (`Statues.afterDrawn`). In the pictures they are in their own colours at once.
-- A second real player's view, and the sounds in the game, are unseen and unheard.
+- Sanchit's pick among three directions for Heartwood's sounds. Nobody has heard any of ours in the game yet.
+- Two of the new dash checks failed on the server because the stand-in was still held in stasis by the check before. The check is mended and has not run again.
+- The items made brighter still cost 0.84 ms for twelve, although only two faces of each are drawn. Where that time goes is not found.
+- The gauntlet has twice the faces of a sword. Fewer would halve its cost.
+- A dash on a moving ship's deck, and one seen by a second real player.
 - A pale column stands behind the player in their own third-person view. It was there with the old look too, so it is not from this work; its cause is unknown.
