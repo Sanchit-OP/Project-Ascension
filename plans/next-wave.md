@@ -50,9 +50,17 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 
 - **Shaders:** Film is the default theme, with Adventure's water in it. Old water beside new in pictures, on Earth at noon, dusk and night.
 - **Combat, stasis:** sound A, the bell.
-- **Combat, Heartwood of Pallas:** "I don't like the audio at all, so we need to redo it fully." All its sounds from nothing, not a change to the ones there: two or three clearly
-  different directions for him to hear before any goes into the game.
-
+- **Combat, Heartwood of Pallas:** "I don't like the audio at all, so we need to redo it fully." What he said of it: it did not sound like a bow, and charging it up was the
+  most fake part. The corruption part was fine (read as the thorn and the burst: keep their character). So the draw must be wood and string under real strain, and the release a
+  heavy bow. Two or three clearly different directions for him to hear before any goes into the game.
+- **Combat, a real dash for Galeforce and Rocketbelt** (item names read from a dictated message; they are the only two items that say "dash"). Today both call `Blink.forward`, a
+  teleport. He wants the player to be seen travelling, as in League. The note in `GaleforceEffects.java` says why it is a teleport: the first version pushed the player from the
+  server with knockback, and nothing moved. Find out why first (likely: the player's own client was never told, compare `hurtMarked` in `Stasis.java`), and look at how
+  Cloudstep moves the player from their own client.
+  - Fast and smooth over about a quarter of a second, stops at walls and ledges as walking does, no fall damage trick, no way through blocks, other players see it.
+  - The server decides whether it may happen and how far, and holds the cooldown. The trail and the burst follow the real way travelled.
+  - Runes that count a dash (Ambush, Drop In) still fire. Test on a dedicated server with some delay added, and beside an elytra, a ship's deck and a paraglider.
+  - Wraithblade stays a blink (his line of 2026-09-08: blink is instant, dash is real movement). Correct the "Not a fault" note in `combat-spectacle.md`.
 - **Helium (shaders session, `claude/materials`):** Frost, for the item, the ore and the tank. Raw helium gets no look of its own in the hand: it is held like every other raw ore,
   so its glow layer in the hand goes (`raw_helium_glow.png`).
 - **The other 39 redrawn textures** (components, hearts, air machines): approved as they are.
@@ -67,6 +75,8 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 - Dropped legendaries: halo, rays or light on the ground.
 - The world leak is Create Aeronautics' (it keeps every ship it has drawn; about 80 MB for each trip out of a world with a ship in sight; both betas have it). Proposed: a small
   teardown in `ascension-compat-sable`, no mixin and no mod update. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`.
+  He is not worried about it (normal play makes few such trips) and asked whether a fix could harm travel: it must not. If it is built, prove that a ship left behind is still
+  there and flies after leaving and coming back, on a server too.
 - Combat: should relics in the off hand work beside a two-handed weapon (Better Combat empties that hand), and may a player in stasis still attack?
 
 **Where each session stopped, 2026-12-23 22:04, at 90% of the limit (all committed, nothing merged or pushed)**
