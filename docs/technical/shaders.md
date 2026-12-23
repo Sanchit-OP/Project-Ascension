@@ -11,7 +11,7 @@
 - **What we get:** a pack in which the Moon, space and the Nether look the way we drew them. Neither Complementary pack does, and their
   licence stops us from fixing them.
 - **What we give up:** on Earth Complementary is still the prettier one, and Create's fast drawing is off under any pack (section 4).
-- **Kept either way:** the saw-toothed planets were our own renderer's fault, and that fix (commit `e6daad1` and the last glow commit) also mends
+- **Kept either way:** the saw-toothed planets were our own renderer's fault, and that fix (commits `e6daad1` and `98eea64`) also mends
   them for everyone who plays with Complementary.
 - **Seen by Claude, in pictures and frame times, on one laptop.** No person has played with it yet; section 7 lists what is unseen.
 
@@ -43,7 +43,7 @@ Read from Iris 1.8.14's and Complementary r5.9.3's code, then matched to the pic
 | Fault | Cause | Whose | Fixed for Complementary? |
 |---|---|---|---|
 | Saw teeth round a planet, a face cut like a pinwheel | The pack gives a whole triangle one corner's colour (`flat in vec4 glColor` in its `gbuffers_textured`). We shaded planets and halos by the colours of the corners, so each triangle became one flat colour | Ours: we relied on something a pack is free to change | **Yes** (commit `e6daad1`): the light is in the texture |
-| The glow round the belt's core is a hard-edged disc | Texels with alpha under 0.1 are dropped, by the game's own shader as well as by the pack, so this one showed **with shaders off too** | Ours | **Yes** (`e6daad1` and the last glow commit): the glow's strength is in its colour, its alpha is one, and empty texels stay empty |
+| The glow round the belt's core is a hard-edged disc | Texels with alpha under 0.1 are dropped, by the game's own shader as well as by the pack, so this one showed **with shaders off too** | Ours | **Yes** (`e6daad1` and `98eea64`): the glow's strength is in its colour, its alpha is one, and empty texels stay empty |
 | The Moon's ground is amber | The pack's sunlight is warm (0.65, 0.55, 0.375) and is balanced by blue light it takes from the biome's sky colour. The Moon's sky is black, so only the warm half is left | The pack's | No. A blue sky colour would balance the ground and turn the Moon's sky blue |
 | A grey haze over the Moon's horizon and across space | `dimension.world0=*`: any dimension the pack does not know gets the Overworld's sky and air | The pack's | No |
 | The Nether's red sun is missing | Its `deferred1` pass repaints every pixel with no depth in plain Nether colour, and a sky body has no depth. The same rule erased Earth from the Moon's sky in the trailer's patched copy, which used the End's program | The pack's | No |
@@ -74,6 +74,7 @@ committed. Every mode ran twice in the order off, Complementary, ours, ours, Com
 
 **Ours is faster in every scene: 1.1 to 3.6 times.** Against shaders off it keeps 68 % of the frames or more, except among many turning
 Create parts, where it keeps 23 % (Complementary 20 %), because Create loses its fast drawing under any pack (section 4).
+The timings were taken just before the last glow fix (`98eea64`), which only changes what is in a few small textures.
 Arriving in space is slow for about ten seconds while the world loads, with shaders off too; that was let pass before timing.
 
 ## 4. Flywheel, Distant Horizons and ships
