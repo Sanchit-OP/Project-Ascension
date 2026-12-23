@@ -39,6 +39,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.lwjgl.opengl.GL11;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * A player in stasis is a golden statue that shines (docs/progression/combat-spectacle.md): Zonia's Hourglass, and Guardian's Wing with its wings round it.
@@ -59,6 +61,9 @@ final class Statues {
     private static final float RELEASE_TICKS = 11.0f;
     /** How long the gold takes to run off the living player, from the head down. */
     private static final float GILDED_TICKS = 10.0f;
+    /** Working space, so that nothing is made each frame: place and direction of every corner. Only the render thread draws. */
+    private static float[] placed = new float[0];
+    private static final Vector3f NORMAL = new Vector3f();
     /** How large a scale of it that falls is, in dots of the picture. */
     private static final int SCALE = 6;
     /** How ragged its edge is: the share of a piece's time that is chance, and the size of a flake in dots of the picture. */
@@ -359,8 +364,9 @@ final class Statues {
         float flash = SpectacleMath.clamp(1.0f - age / 8.0f);
         int shine = Radiance.shade(0.24f + 0.03f * Mth.sin(age * 0.2f) + 0.76f * flash * flash);
         for (Part part : statue.parts) {
-            send(part.solid, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(part.gold)), -1);
-            send(part.solid, pose, buffers.getBuffer(Radiance.added(part.gold)), shine);
+            place(part.solid, pose);
+            send(part.solid, buffers.getBuffer(RenderType.entityCutoutNoCull(part.gold)), -1);
+            send(part.solid, buffers.getBuffer(Radiance.added(part.gold)), shine);
         }
         // The gleam is one picture stretched over the whole statue, so it crosses from the arm to the chest without a break.
         float slide = age * 0.028f;
@@ -368,18 +374,39 @@ final class Statues {
         int shade = Radiance.shade(0.85f);
         for (Part part : statue.parts) {
             float[] all = part.gleaming;
-            for (int i = 0; i < all.length; i += VERTEX) {
-                gleam.addVertex(pose, all[i], all[i + 1], all[i + 2]).setColor(shade)
-                        .setUv((all[i] + all[i + 2] * 0.7f) * 0.4f, all[i + 1] * 0.4f - slide)
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, all[i + 5], all[i + 6], all[i + 7]);
+            place(all, pose);
+            for (int i = 0, o = 0; i < all.length; i += VERTEX, o += 6) {
+                gleam.addVertex(placed[o], placed[o + 1], placed[o + 2], shade, (all[i] + all[i + 2] * 0.7f) * 0.4f, all[i + 1] * 0.4f - slide,
+                        OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, placed[o + 3], placed[o + 4], placed[o + 5]);
             }
         }
     }
 
-    private static void send(float[] all, PoseStack.Pose pose, VertexConsumer buffer, int colour) {
-        for (int i = 0; i < all.length; i += VERTEX) {
-            buffer.addVertex(pose, all[i], all[i + 1], all[i + 2]).setColor(colour).setUv(all[i + 3], all[i + 4])
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, all[i + 5], all[i + 6], all[i + 7]);
+    /** Works out where every corner is and which way it looks, once for all the passes over it: a player in a full set has some twenty thousand. */
+    private static void place(float[] all, PoseStack.Pose pose) {
+        int needed = all.length / VERTEX * 6;
+        if (placed.length < needed) {
+            placed = new float[needed];
+        }
+        Matrix4f at = pose.pose();
+        for (int i = 0, o = 0; i < all.length; i += VERTEX, o += 6) {
+            float x = all[i];
+            float y = all[i + 1];
+            float z = all[i + 2];
+            placed[o] = at.m00() * x + at.m10() * y + at.m20() * z + at.m30();
+            placed[o + 1] = at.m01() * x + at.m11() * y + at.m21() * z + at.m31();
+            placed[o + 2] = at.m02() * x + at.m12() * y + at.m22() * z + at.m32();
+            pose.transformNormal(all[i + 5], all[i + 6], all[i + 7], NORMAL);
+            placed[o + 3] = NORMAL.x();
+            placed[o + 4] = NORMAL.y();
+            placed[o + 5] = NORMAL.z();
+        }
+    }
+
+    private static void send(float[] all, VertexConsumer buffer, int colour) {
+        for (int i = 0, o = 0; i < all.length; i += VERTEX, o += 6) {
+            buffer.addVertex(placed[o], placed[o + 1], placed[o + 2], colour, all[i + 3], all[i + 4], OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT,
+                    placed[o + 3], placed[o + 4], placed[o + 5]);
         }
     }
 

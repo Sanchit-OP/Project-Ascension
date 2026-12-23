@@ -319,7 +319,7 @@ Read from the code. Only the first has been looked at in a game.
 5. **Grievous Wounds has no icon**, so a player who has it may see a missing texture.
 6. **Guardian's Wing's 5 minute rest is shown nowhere.**
 
-**Not a fault:** Rocketbelt and Galeforce say "dash" and teleport. That was your decision (the note in `GaleforceEffects.java`), so it stays. All that is left to choose is whether a drawn trail should show the way you went.
+**Was a fault after all, mended 2026-12-24:** Rocketbelt and Galeforce said "dash" and teleported. Sanchit wants the player seen travelling, so both are real movement now (section 12, "The dash"). Wraithblade stays a blink.
 
 ## 10. What was checked
 
@@ -396,34 +396,40 @@ So a smooth weapon costs 0.05 to 0.12 ms, and an old one 0.02 to 0.06. It was 0.
 
 ### Dropped legendaries
 
-The beam that could be seen across the map is gone. The item itself shines. Three looks wait for a choice, and `/dropglow 0-3` in a dev client switches between them:
-
-| | Look | What it is |
-|---|---|---|
-| 0 | Beam | The old one, to compare |
-| 1 | Halo (the default until one is picked) | A soft golden light round the item |
-| 2 | Rays | Slow turning rays behind it |
-| 3 | Ground | Light lying on the blocks round it |
+The beam that could be seen across the map is gone. The item itself shines, a soft golden light stands round it, and the blocks beside it are lit a little.
+Sanchit picked this one, the halo, on 2026-12-24; the turning rays and the bright ground are out of the code. A dev client's `/classic` still shows the old beam.
 
 **It can still be found:** the item is drawn out to 48 blocks (the game stops at 16), and from about 12 to 96 blocks it carries a small star of light. `LegendaryDrops`, `GroundLight`.
 
 ### Stasis: Zonia's Hourglass and Guardian's Wing
 
-The player turns to gold in the pose they were caught in, with their armour and what they hold, and shines: a halo, rays, a clock's dial at their feet, light on the ground, gold motes that hang still in the air. At the end the gold runs off and the motes fall.
+The player turns to gold in the pose they were caught in, with their armour and what they hold, and shines: a halo, rays, a clock's dial at their feet, light on the ground, gold motes that hang still in the air. At the end the gold runs off them in scales, from the head down, in half a second, and the motes fall.
 The player's own screen gets gold edges and the camera glides out to show the statue; with camera motion turned off in the settings it stays.
 **Guardian's Wing** is the same gold with two feathered wings that arch behind the player while it lasts and open wide as they come back.
 
 - **The rules are the same:** 3 seconds, 30 seconds' rest.
 - **The player no longer rises two blocks.** A statue stays where it was caught. They cannot jump either.
 - **A bug is gone:** quitting the game in stasis saved the player invulnerable for good. Leaving now lets go, and anybody saved that way is freed at their next login.
-- **Left alone:** a player in stasis can still attack and use items. League does not allow it; it is a rule, so it is Sanchit's to change.
+- **Frozen means frozen** (Sanchit, 2026-12-24). In stasis nothing works: no blow, no bow, no food, no item used, no block placed or broken, no ability, no
+  ultimate, no Cloudstep jump, no dropping, no swapping hands, no open chest. A bow that was drawn is let down. The server refuses each of them
+  (`Stasis.holds`), and the player's own game lets go of the keys so that nothing even looks started. All of it works again the moment it ends.
 
 `Statues` draws the player once, keeps what was drawn, and replays it in gold, so armour from any mod turns to gold as well. `Stasis` is the server's side.
 
 ### Sound
 
-`tools/generate-combat-sounds.py` makes all of it from nothing: no recording, League's or anybody's. Stasis has three versions, and `IN_GAME` in that file picks the one in the game: **bell** (in the game now), **clock** and **choir**.
-Each has a beginning, a shimmer that loops while it lasts, and an end. `--listen DIR` writes short .mp3 files to listen to.
+`tools/generate-combat-sounds.py` makes all of it from nothing: no recording, League's or anybody's. Stasis is the **bell** (Sanchit's pick, 2026-12-24): a beginning,
+a shimmer that loops while it lasts, and an end. `--listen DIR` writes short .mp3 files to listen to.
+
+**Heartwood is being done again.** Sanchit did not like its sounds: nothing in them was a bow, least of all the draw. Its thorn and its burst were fine and stay.
+`tools/generate-bow-sounds.py` works a new draw, hold, release, flight and hit out of the physics: wood fibres and string that take up strain and slip. Three
+directions wait for him, and none is in the game before he has chosen:
+
+| | Bow | What leads |
+|---|---|---|
+| A | Yew | An old, dry war bow: the creak of the wood |
+| B | Bough | The limb of a living tree: deeper, slower, with sap in it |
+| C | Sinew | A thick cord: the string's groan and its crack |
 
 ### Sterak's Harness
 
@@ -431,8 +437,10 @@ A plated fist over the player's own forearm, on the off hand, whether it is held
 
 **Better Combat empties the off hand while a two-handed weapon is held** (Veigo's Blade, Darius's Axe, Spear of Shojin, Darken Blade): the mod answers "nothing"
 to whoever asks what is in it. So Sterak's Harness and Zonia's Hourglass do nothing in the off hand beside one of those four, and do not show either. In the
-**relic slot** they work beside every weapon. This was so before; it was found on 2026-12-23 while taking the pictures. It is a rule of the pack, so it is
-left as it is until Sanchit has decided.
+**relic slot** they work beside every weapon. Sanchit left that as it is (2026-12-24): relics beside a two-handed weapon count from the relic slot only.
+
+**It holds things.** Worn out of the relic slot with a shield, a torch or a tool in that hand, the player's arm reaches up into view with the gauntlet closed
+round it. The game shows no arm there by itself, so until 2026-12-24 the thing in the hand hid the gauntlet. Food, maps and bows keep the game's own hands or ours.
 
 ### Zonia's Hourglass, the item
 
@@ -443,6 +451,20 @@ A smooth hourglass of gold and glass with sand that glows, held upright in the h
 
 All thirteen were flat 64x32 pictures on the game's armour boxes. Each is now a shape of its own with a 256x256 texture, on whoever wears it: players, armour stands, zombies. A child keeps the boxes, because its body has other proportions.
 `tools/worn_armour.py` has the shapes and the paint, `tools/generate-worn-models.py` writes them (`--preview DIR` draws them on a mannequin), and `WornArmour` hangs them on the body.
+
+### The dash
+
+Galeforce and Rocketbelt carry the player six blocks in a quarter of a second, along the way they face; looking up or down changes nothing.
+
+- **It is walking, only faster:** walls and steps of a whole block stop it, slabs and stairs do not, and a sneaking player stops at an edge. It goes through nothing.
+- **It is no trick against falling:** what was fallen before still counts, and past an edge the fall goes on.
+- **On an elytra** it carries the player on without making the glide faster.
+- **Not from a boat, a seat or a bed.** The key then does nothing, and no cooldown is spent.
+- Everybody sees the player travel, with cut air behind Galeforce and burning fuel behind Rocketbelt. The view widens a little, by the game's own setting for that and by ours for camera motion.
+- Ambush and Drop In count it, as they did the teleport.
+
+The server decides and says so once (`Dash`, `DashPayload`); the player's own game does the moving (`client/Dashes`), because that is what moves a player in this game.
+**Why the first dash never moved anybody:** it pushed the player on the server and never told their game. That is why it became a teleport on 2026-09-20.
 
 ### Ultimates, the server's side
 
