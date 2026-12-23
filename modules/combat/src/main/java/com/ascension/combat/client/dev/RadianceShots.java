@@ -3,6 +3,7 @@ package com.ascension.combat.client.dev;
 import com.ascension.combat.client.spectacle.HeartwoodDraw;
 import com.ascension.combat.client.spectacle.LegendaryDrops;
 import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.net.AbilitySlot;
 import com.ascension.combat.internal.net.ActivateAbilityPayload;
 import java.util.List;
@@ -66,7 +67,7 @@ public final class RadianceShots {
             glow(glow);
         }
         if (wearing) {
-            worn(worn.contains("pairs"));
+            worn(worn.contains("pairs"), worn.contains("relics"));
         }
         add(40, () -> {
             HeartwoodDraw.showClassic(false);
@@ -129,7 +130,7 @@ public final class RadianceShots {
             GalleryShots.command("fill 51 " + (FLOOR + 1) + " 9 51 " + (FLOOR + 6) + " 9 minecraft:stone");
             GalleryShots.command("setblock 50 " + (FLOOR + 1) + " 11 minecraft:tuff");
             GalleryShots.command("fill 41 " + (FLOOR + 1) + " 4 42 " + (FLOOR + 2) + " 9 minecraft:gravel");
-            GalleryShots.command("clear @s");
+            strip();
             GalleryShots.command("kill @e[type=!player,distance=..90]");
             Minecraft.getInstance().player.getInventory().selected = 0;
         });
@@ -219,7 +220,7 @@ public final class RadianceShots {
         add(10, () -> {
             GalleryShots.command("gamemode survival");
             dress(SETS[0]);
-            GalleryShots.command("item replace entity @s weapon.offhand with ascension_combat:zonias_hourglass");
+            relic("zonias_hourglass");
             GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:veigos_blade");
         });
         for (String time : everything ? new String[] {"day", "night"} : new String[] {"night", "day"}) {
@@ -230,7 +231,10 @@ public final class RadianceShots {
         fromInside("stasis-own", everything ? new int[] {1, 2, 3, 4, 5, 6, 8, 11, 16, 40, 55, 57, 59, 61, 63, 66} : new int[] {2, 5, 30});
         if (everything) {
             stand(CAVE);
-            fromOutside("stasis-cave", new int[] {5, 30});
+            add(5, () -> GalleryShots.command("kill @e[type=item,distance=..30]"));
+            add(10, RadianceShots::rested);
+            add(4, () -> lookAt(at().add(-2.4, 1.7, -3.6), at().add(0.0, 1.0, 0.0))); // the cave's open side
+            begin("stasis-cave", new int[] {5, 30});
             stand(PLAYER);
             // As it was: a hop of two blocks and an outline are the server's and are gone; the outline is lent back by the game's own effect.
             add(5, () -> {
@@ -286,8 +290,9 @@ public final class RadianceShots {
         add(10, () -> {
             GalleryShots.command("gamemode survival");
             GalleryShots.command("time set " + (time.equals("day") ? 2500 : 18000));
-            GalleryShots.command("item replace entity @s weapon.offhand with minecraft:air");
-            dress(SETS[1]);
+            strip();
+            relic("steraks_harness");
+            dress("protean_mask guardian_wing unending_despair berserkers_greaves"); // Edge of Night would stop the killing blow
             GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:darius_axe");
         });
         stand(PLAYER);
@@ -305,9 +310,9 @@ public final class RadianceShots {
     private static void lifeline() {
         add(20, () -> {
             GalleryShots.command("gamemode survival");
-            GalleryShots.command("clear @s");
+            strip();
             GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:darius_axe");
-            put("steraks_harness");
+            relic("steraks_harness");
         });
         stand(PLAYER);
         for (String view : new String[] {"day", "night", "own"}) {
@@ -335,7 +340,7 @@ public final class RadianceShots {
         add(20, () -> {
             onServer(player -> player.setAbsorptionAmount(0.0f));
             GalleryShots.command("time set 2500");
-            GalleryShots.command("clear @s");
+            strip();
         });
     }
 
@@ -373,16 +378,16 @@ public final class RadianceShots {
 
     // --- what is worn ---
 
-    private static void worn(boolean pairs) {
+    private static void worn(boolean pairs, boolean onlyRelics) {
         add(10, () -> {
             GalleryShots.command("gamemode creative");
-            GalleryShots.command("clear @s");
+            strip();
             GalleryShots.command("time set 2500");
         });
         stand(PLAYER);
-        for (String item : WORN) {
+        for (String item : onlyRelics ? List.of("steraks_harness") : WORN) {
             add(12, () -> {
-                GalleryShots.command("clear @s");
+                strip();
                 put(item);
             });
             around("worn-" + item, pairs);
@@ -391,19 +396,19 @@ public final class RadianceShots {
             String set = SETS[i];
             int number = i + 1;
             add(12, () -> {
-                GalleryShots.command("clear @s");
+                strip();
                 dress(set);
                 GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + (number == 1 ? "veigos_blade" : "darius_axe"));
-                GalleryShots.command("item replace entity @s weapon.offhand with ascension_combat:" + (number == 1 ? "zonias_hourglass" : "steraks_harness"));
+                relic(number == 1 ? "zonias_hourglass" : "steraks_harness");
             });
             around("worn-set" + number, pairs);
         }
         // Sterak's Harness as its wearer sees it, alone and beside a weapon.
         for (String weapon : new String[] {"minecraft:air", "ascension_combat:darius_axe", "ascension_combat:heartwood_of_pallas"}) {
             add(16, () -> {
-                GalleryShots.command("clear @s");
+                strip();
                 GalleryShots.command("item replace entity @s hotbar.0 with " + weapon);
-                put("steraks_harness");
+                relic("steraks_harness");
             });
             add(20, SpectacleShots::ownEyes);
             each("worn-steraks_harness-own-" + weapon.substring(weapon.indexOf(':') + 1), pairs);
@@ -434,6 +439,25 @@ public final class RadianceShots {
         }
     }
 
+    /**
+     * In the relic slot, and in the off hand for a client without that slot. Better Combat empties the off hand while a two-handed weapon is held, so
+     * beside one of those only the slot counts.
+     */
+    private static void relic(String item) {
+        if (net.neoforged.fml.ModList.get().isLoaded("ascension_compat_curios")) {
+            GalleryShots.command("curios replace ascension_relic 0 @s with ascension_combat:" + item);
+        } else {
+            put(item);
+        }
+    }
+
+    private static void strip() {
+        GalleryShots.command("clear @s");
+        if (net.neoforged.fml.ModList.get().isLoaded("ascension_compat_curios")) {
+            GalleryShots.command("curios clear @s");
+        }
+    }
+
     private static void put(String item) {
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ascension_combat", item)));
         EquipmentSlot slot = Minecraft.getInstance().player.getEquipmentSlotForItem(stack);
@@ -454,7 +478,7 @@ public final class RadianceShots {
     /** Both items ready again, and nothing left of the last time. */
     private static void rested() {
         onServer(player -> {
-            player.getCooldowns().removeCooldown(player.getOffhandItem().getItem());
+            player.getCooldowns().removeCooldown(CombatContent.ZONIAS_HOURGLASS.get());
             player.removeData(CombatAttachments.GUARDIAN_WING_COOLDOWN);
             player.setHealth(player.getMaxHealth());
         });
