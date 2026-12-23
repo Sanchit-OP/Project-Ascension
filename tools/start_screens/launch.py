@@ -20,6 +20,7 @@ from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LOCK = 'E:/code/Project-Ascension/run/heavy-job.lock'
+HELD = 'ASCENSION_HEAVY_JOB'
 JAVA = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot/bin/java.exe'
 HOSTS = {'startscreens': 'modules/startscreens', 'chunky': 'modules/compat/chunky'}
 
@@ -64,6 +65,8 @@ def picture(hwnd, wide, high):
 
 
 def take_lock(name, minutes):
+    if HELD in os.environ:                                 # with_lock.py holds it for the whole batch
+        return
     owner, until = os.path.join(LOCK, 'owner'), time.time() + minutes * 60
     while True:
         try:
@@ -75,6 +78,12 @@ def take_lock(name, minutes):
             time.sleep(3)
     with open(owner, 'w') as f:
         f.write('start-screens (launch.py %s)\n' % name)
+
+
+def leave_lock():
+    if HELD not in os.environ:
+        os.remove(os.path.join(LOCK, 'owner'))
+        os.rmdir(LOCK)
 
 
 def main():
@@ -129,8 +138,7 @@ def main():
             print('STOPPED after %d s: it did not finish by itself' % a.limit)
         print('%6.2f s  ended with code %s, %d pictures' % (time.time() - begin, run.returncode, n))
     finally:
-        os.remove(os.path.join(LOCK, 'owner'))
-        os.rmdir(LOCK)
+        leave_lock()
     interesting = re.compile(r'AscensionFirstWindow|EARLYDISPLAY|ImmediateWindow|\[start-screens\]|AscensionStartScreens|'
                              r'Broken on purpose|Failed to|ERROR|FATAL|Crash report')
     with open(os.path.join(out, 'log.txt'), encoding='utf-8', errors='replace') as f:

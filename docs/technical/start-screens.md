@@ -1,7 +1,7 @@
 # Our start screens
 
-Status: **First Light is built and seen in a running client, 2026-12-23** (Sanchit's pick). Not merged, not yet seen by Sanchit in
-their own game. Branch `claude/start-screens-f9eaf6`. Brief: "Brief 6" in [`plans/next-wave.md`](../../plans/next-wave.md).
+Status: **First Light is built and seen in a running client, also with the whole pack, 2026-12-24** (Sanchit's pick). Not merged, not yet
+played by Sanchit in their own game; they have seen its pictures. Branch `claude/start-screens-f9eaf6`. Brief: "Brief 6" in [`plans/next-wave.md`](../../plans/next-wave.md).
 
 The goal: from double-clicking the game to standing in the world, everything a player sees is ours.
 
@@ -93,18 +93,28 @@ title screen, so nothing jumps between them (**seen**). FML gives no overall pro
 | Our screens switched off by the player | NeoForge's window, Minecraft's screens | `Not opening our loading window: switched off by the player in config\ascension_startscreens-client.toml. NeoForge's is used.` |
 | **Our jar missing** | No window for the first ten seconds, then Minecraft's plain one. **Not NeoForge's**: the code that would call it is in the missing jar | FML: `Failed to find ImmediateWindowProvider ascension, disabling` |
 
-An error in one of the later screens (title, world list, pause) brings Minecraft's own back for that session (**read**, not broken on
-purpose yet).
+An error in one of the later screens (title, world list, pause) brings Minecraft's own back for that session. Broken on purpose with our title
+open (**seen**, 2026-12-24): Minecraft's title stood there at once, its world list opened from it, and the log said `One of our screens
+failed. Minecraft's own are used until the game is restarted.`
 
 ### What it adds to the start
 
 Nothing that can be measured. From starting java to a title screen that can be pressed, without other mods, four launches each, taking turns
 (`measure_start.py`, 2026-12-23): ours 17.4, 22.5, 23.5 and 24.1 seconds; NeoForge's window with Minecraft's screens 24.1, 24.2, 24.4 and 24.5.
-Drawing costs our own thread about 0.2 ms a frame. With the whole pack: not measured yet.
+Drawing costs our own thread about 0.2 ms a frame.
+
+With the whole pack, two launches each (2026-12-24): ours 60.4 and 53.9 seconds, NeoForge's 60.3 and 57.0. The first window stands after 6.6
+seconds against 6.1.
+
+### With the whole pack
+
+Seen with the 69 mods of the pack beside ours, among them Sodium, Iris, Distant Horizons and Create (`prove_pack.sh`, 2026-12-24): our window
+opens and hands over, the title and the pause menu pass at every size and scale, and Create's button stands under "From other mods" on both.
+Two mods put something of their own over the title: Distant Horizons' "new version" page, which our pack's settings switch off, and a red note
+from Euphoria Patches when its shader pack is missing, as it is in a dev client.
 
 ## 5. Not tested
 
-- The whole pack: Create's buttons in the "From other mods" row, and our window beside Sodium, Iris and Distant Horizons (`prove_pack.sh`).
 - A real CurseForge instance, and another graphics card (AMD, Intel).
 - That a pack update replaces the `fml.toml` line of an existing player. If it does not, they keep NeoForge's window, which is safe but not ours.
 - macOS, where windows have stricter rules, and Linux.
@@ -174,7 +184,10 @@ Nobody has to sit at the keyboard. Prepare once, then run; both tools take the m
 gradlew :modules:startscreens:prepareClientRun :modules:startscreens:createLaunchScripts :modules:firstwindow:installFirstWindow :modules:startscreens:classes -PnoDevMods
 python tools/start_screens/prove_first_window.py
 python tools/start_screens/prove_screens.py
+sh tools/start_screens/prove_pack.sh
 ```
+
+The last one plays the title and the pause menu with the whole pack and times the start; `with_lock.py` holds the machine for a batch.
 
 `prove_first_window.py` breaks the first window in every place it can break. `prove_screens.py` walks through every screen at five window
 sizes and GUI scales 1 to 4, checks that every widget is whole and none covers another, and presses the buttons. It works by a file
