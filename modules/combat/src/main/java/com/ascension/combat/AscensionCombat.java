@@ -102,7 +102,6 @@ public final class AscensionCombat {
             com.ascension.combat.client.stat.StatTooltips.register(NeoForge.EVENT_BUS);
             com.ascension.combat.client.stat.EnchantmentTooltips.register(NeoForge.EVENT_BUS);
             com.ascension.combat.client.stat.MechanicTooltips.register(NeoForge.EVENT_BUS);
-            com.ascension.combat.client.LegendaryBeams.register(NeoForge.EVENT_BUS);
             com.ascension.combat.client.LibraryClient.register(modBus);
             com.ascension.combat.client.spectacle.SpectacleClient.register(modBus, NeoForge.EVENT_BUS);
         }
@@ -142,6 +141,7 @@ public final class AscensionCombat {
         CollectorsPantsEffects.register(NeoForge.EVENT_BUS);
         UnendingDespairEffects.register(NeoForge.EVENT_BUS);
         ZoniasHourglassEffects.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.mechanics.Stasis.register(NeoForge.EVENT_BUS);
         SterakHarnessEffects.register(NeoForge.EVENT_BUS);
         TestMagicBladeEffects.register(NeoForge.EVENT_BUS);
 

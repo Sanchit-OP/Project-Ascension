@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -40,6 +41,12 @@ public final class WeaponClient {
     @SubscribeEvent
     static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(WeaponModels.INSTANCE);
+        event.registerReloadListener(WeaponModels.WORN);
+    }
+
+    @SubscribeEvent
+    static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        WornRenderer.addToPlayers(event);
     }
 
     /**
@@ -87,5 +94,6 @@ public final class WeaponClient {
     @SubscribeEvent
     static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(RENDERED, smooth().toArray(Item[]::new));
+        event.registerItem(WornArmour.NO_BOXES, WornArmour.items().toArray(Item[]::new));
     }
 }

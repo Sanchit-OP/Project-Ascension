@@ -94,6 +94,11 @@ public final class HeartwoodDraw {
         WeaponRenderer.showClassic(classic);
     }
 
+    /** Whether the looks of before are shown: weapons, icons and stasis. */
+    public static boolean classic() {
+        return classic;
+    }
+
     /** {@code /classic} in a dev client: the old weapons and the new ones, turn about, in the same scene. */
     static void addClassicCommand(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("classic").executes(context -> {

@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.weapon.WornRenderer;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
@@ -13,12 +14,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
@@ -41,11 +44,19 @@ public final class SpectacleClient {
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(HeartwoodDraw::registerItemPictures));
         modBus.addListener(ThornParticle::registerProviders);
+        modBus.addListener(GiltMote::registerProvider);
+        modBus.addListener(StasisView::registerLayer);
         modBus.addListener((EntityRenderersEvent.AddLayers event) -> CorruptionVeins.addToEveryMob(event));
         gameBus.addListener((ClientTickEvent.Post event) -> tick());
         gameBus.addListener(SpectacleClient::onRender);
         gameBus.addListener(HeartwoodDraw::narrowView);
         gameBus.addListener(HeartwoodDraw::kickCamera);
+        gameBus.addListener(EventPriority.HIGH, false, RenderLivingEvent.Pre.class, Statues::beforeDrawn);
+        gameBus.addListener(EventPriority.NORMAL, false, RenderLivingEvent.Post.class, Statues::afterDrawn);
+        gameBus.addListener(StasisView::cameraDistance);
+        gameBus.addListener(StasisView::holdKeys);
+        LegendaryDrops.register(gameBus);
+        gameBus.addListener(WornRenderer::onRenderHand);
         if (!FMLEnvironment.production) {
             gameBus.addListener(HeartwoodDraw::addClassicCommand);
         }
@@ -66,6 +77,11 @@ public final class SpectacleClient {
         ThornBursts.clear();
         HuntBolts.clear();
         HeartwoodDraw.clear();
+        Statues.clear();
+        StasisView.clear();
+        LifelineFlare.clear();
+        LegendaryDrops.clear();
+        Gilding.clear();
     }
 
     public static void receive(SpectaclePayload cue) {
@@ -111,6 +127,15 @@ public final class SpectacleClient {
                 }
                 play(level, cue.position(), SpectacleContent.HEARTWOOD_BURST.get(), 0.8f + 0.6f * cue.strength(), 1.1f - 0.3f * cue.strength());
             }
+            case STASIS_BEGIN, SECOND_LIFE_BEGIN -> {
+                boolean own = cue.subjectId() == mc.player.getId();
+                Statues.begin(level, cue, own, now);
+                if (own) {
+                    StasisView.lasts(now + cue.count());
+                }
+            }
+            case LIFELINE -> LifelineFlare.begin(cue.subjectId(), cue.count(), now);
+            case STASIS_END -> Statues.end(level, cue.subjectId(), cue.position(), now);
         }
     }
 
@@ -128,11 +153,15 @@ public final class SpectacleClient {
         CorruptionMarks.tick(mc.level, clock);
         HuntBolts.tick(mc.level, clock);
         ThornBursts.tick(mc.level, clock);
+        Statues.tick(mc.level, clock);
+        StasisView.tick(clock);
+        LifelineFlare.tick(mc.level, clock);
+        LegendaryDrops.tick(mc.level, mc.gameRenderer.getMainCamera().getPosition());
     }
 
     private static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES
-                || CorruptionMarks.isEmpty() && ThornBursts.isEmpty() && HuntBolts.isEmpty()) {
+                || CorruptionMarks.isEmpty() && ThornBursts.isEmpty() && HuntBolts.isEmpty() && Statues.isEmpty() && LegendaryDrops.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -153,6 +182,8 @@ public final class SpectacleClient {
             buffers.endBatch();
         }
         HuntBolts.renderLight(level, pose, buffers, camera, partial, now);
+        Statues.renderLight(level, pose, buffers, event.getCamera(), now);
+        LegendaryDrops.render(level, pose, buffers, event.getCamera(), partial, now);
         buffers.endBatch();
     }
 }

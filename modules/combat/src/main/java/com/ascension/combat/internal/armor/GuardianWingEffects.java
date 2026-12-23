@@ -5,6 +5,7 @@ import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.PausableCooldown;
 import com.ascension.combat.internal.mechanics.Stasis;
+import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.bus.api.IEventBus;
@@ -68,8 +69,13 @@ public final class GuardianWingEffects {
 
         long now = player.level().getGameTime();
         player.getData(CombatAttachments.GUARDIAN_WING_STASIS).activateUntil(now + STASIS_DURATION_TICKS);
-        Stasis.enter(player);
+        Stasis.enter(player, SpectacleCue.SECOND_LIFE_BEGIN, STASIS_DURATION_TICKS);
         Stasis.syncToClient(player, true);
+    }
+
+    /** The health they rise with. */
+    public static void revive(ServerPlayer player) {
+        player.setHealth(player.getMaxHealth() * REVIVE_HEALTH_PERCENT);
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -91,7 +97,7 @@ public final class GuardianWingEffects {
         if (stasis.hasExpired(now)) {
             stasis.clear();
             Stasis.exit(player);
-            player.setHealth(player.getMaxHealth() * REVIVE_HEALTH_PERCENT);
+            revive(player);
             Stasis.syncToClient(player, false);
         }
     }

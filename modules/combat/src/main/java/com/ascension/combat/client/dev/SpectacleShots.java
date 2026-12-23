@@ -609,7 +609,7 @@ public final class SpectacleShots {
         lookAt(TARGET.add(x, y, z), TARGET.add(0.0, 1.0, z < -4.0 ? -4.0 + (z < -7.0 ? -5.0 : 1.5) : 0.0));
     }
 
-    private static void lookAt(Vec3 from, Vec3 at) {
+    static void lookAt(Vec3 from, Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
         ArmorStand eye = new ArmorStand(mc.level, from.x, from.y, from.z);
         eye.setPos(from.x, from.y - eye.getEyeHeight(), from.z);
@@ -625,7 +625,7 @@ public final class SpectacleShots {
         mc.options.hideGui = true;
     }
 
-    private static void ownEyes() {
+    static void ownEyes() {
         Minecraft mc = Minecraft.getInstance();
         mc.setCameraEntity(mc.player);
         if (usualFov != 0) {

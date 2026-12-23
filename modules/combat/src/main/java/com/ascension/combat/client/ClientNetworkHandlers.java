@@ -4,7 +4,6 @@ import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.RunePageResultPayload;
 import com.ascension.combat.internal.net.RunePageSyncPayload;
 import com.ascension.combat.internal.net.StasisSyncPayload;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -15,22 +14,12 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public final class ClientNetworkHandlers {
 
-    /** The camera mode to restore when stasis ends -- {@code null} means nothing is saved. */
-    private static CameraType cameraTypeBeforeStasis;
-
     private ClientNetworkHandlers() {
     }
 
     public static void onStasisSync(StasisSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            Minecraft client = Minecraft.getInstance();
-            if (payload.active()) {
-                cameraTypeBeforeStasis = client.options.getCameraType();
-                client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            } else if (cameraTypeBeforeStasis != null) {
-                client.options.setCameraType(cameraTypeBeforeStasis);
-                cameraTypeBeforeStasis = null;
-            }
+            com.ascension.combat.client.spectacle.StasisView.sync(payload.active());
         });
     }
 

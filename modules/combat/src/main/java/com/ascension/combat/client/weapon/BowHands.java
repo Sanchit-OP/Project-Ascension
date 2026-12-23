@@ -7,6 +7,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -61,8 +62,10 @@ final class BowHands {
         pose.last().normal().set(new Matrix3f(pose.last().pose()).scale(1.0f / scale));
         if (side > 0) {
             arms.renderRightHand(pose, buffers, light, player);
+            WornRenderer.overOwnArm(arms, pose, buffers, light, player, HumanoidArm.RIGHT);
         } else {
             arms.renderLeftHand(pose, buffers, light, player);
+            WornRenderer.overOwnArm(arms, pose, buffers, light, player, HumanoidArm.LEFT);
         }
     }
 }

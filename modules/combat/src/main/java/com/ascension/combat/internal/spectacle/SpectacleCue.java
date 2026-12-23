@@ -19,5 +19,17 @@ public enum SpectacleCue {
     CORRUPTION,
 
     /** A Hunt used up a target's Corruption. Subject: the target. Other: who shot it. Count: stacks used. Strength: the share of the target's health it took. */
-    HUNT_HIT
+    HUNT_HIT,
+
+    /** Zonia's Hourglass has stopped time for a player. Subject: who. Count: ticks it still lasts. Strength: 1 as it begins, 0 for somebody who came upon it half way. */
+    STASIS_BEGIN,
+
+    /** Guardian's Wing caught a killing blow. Everything as in {@link #STASIS_BEGIN}. */
+    SECOND_LIFE_BEGIN,
+
+    /** Either of the two let its player go. Subject: who. */
+    STASIS_END,
+
+    /** Sterak's Harness put up its shield. Subject: the wearer. Count: the most ticks it can last. */
+    LIFELINE
 }

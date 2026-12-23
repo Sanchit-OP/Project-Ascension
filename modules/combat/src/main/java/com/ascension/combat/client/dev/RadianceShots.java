@@ -1,0 +1,501 @@
+package com.ascension.combat.client.dev;
+
+import com.ascension.combat.client.spectacle.HeartwoodDraw;
+import com.ascension.combat.client.spectacle.LegendaryDrops;
+import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.net.AbilitySlot;
+import com.ascension.combat.internal.net.ActivateAbilityPayload;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Pictures of gold light and of what is worn, taken by the game itself: dormant unless one of its trigger files is in the game directory.
+ * {@code glow-shots.txt} takes dropped legendaries in every look and stasis from outside and from inside, by day, by night and in a cave, with shaders
+ * off, with Complementary and with our own pack if it is there; {@code worn-shots.txt} takes the player in every worn legendary, front and back. Each
+ * word in a trigger file leaves the others out: {@code drops}, {@code stasis}, {@code wing}, {@code lifeline}, {@code shaders}, {@code cost}.
+ *
+ * <p>Stasis is real: the ability's own packet starts it, and Guardian's Wing is woken by a killing blow. Files: {@code screenshots/glow-<pack>-*.png}.
+ */
+public final class RadianceShots {
+
+    private static final DevScript SCRIPT = new DevScript("radiance-shots");
+    private static final int FLOOR = 180;
+    private static final Vec3 PLAYER = new Vec3(0.5, FLOOR + 1, 0.5);
+    private static final Vec3 DROP = new Vec3(0.5, FLOOR + 1, 9.5);
+    /** The middle of the cave's floor. */
+    private static final Vec3 CAVE = new Vec3(48.5, FLOOR + 1, 8.5);
+    private static final String COMPLEMENTARY = "ComplementaryReimagined_r5.9.3.zip";
+    private static final String[] SETS = {"protean_mask gargoyle_stoneplate collectors_pants mercury_treads", "edge_of_night guardian_wing unending_despair berserkers_greaves"};
+    private static final List<String> WORN = List.of("protean_mask", "edge_of_night", "gargoyle_stoneplate", "guardian_wing", "rocketbelt", "collectors_pants",
+            "unending_despair", "mercury_treads", "ninja_tabi", "swifty", "berserkers_greaves", "wizards_agony", "tasted_blood", "zonias_hourglass", "steraks_harness");
+
+    private static String mode = "off";
+    private static float yaw;
+    private static int frames;
+    private static long framesSince;
+
+    private RadianceShots() {
+    }
+
+    public static void register(IEventBus bus) {
+        java.nio.file.Path folder = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get();
+        Set<String> glow = words(folder.resolve("glow-shots.txt"));
+        Set<String> worn = words(folder.resolve("worn-shots.txt"));
+        boolean glowing = DevScript.armed("glow-shots.txt");
+        boolean wearing = DevScript.armed("worn-shots.txt");
+        if (!glowing && !wearing) {
+            return;
+        }
+        stage();
+        if (glowing) {
+            glow(glow);
+        }
+        if (wearing) {
+            worn(worn.contains("pairs"));
+        }
+        add(40, () -> {
+            HeartwoodDraw.showClassic(false);
+            pack("off");
+            Minecraft.getInstance().stop();
+        });
+        bus.addListener((ClientTickEvent.Post event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && !SCRIPT.idle()) {
+                if (mc.screen != null) {
+                    mc.setScreen(null);
+                }
+                mc.mouseHandler.releaseMouse();
+                mc.player.setYRot(yaw);
+                mc.player.setXRot(4.0f);
+                if (mc.getCameraEntity() != mc.player) {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON); // the stand-in is the camera; stasis would step back from it
+                }
+            }
+            SCRIPT.tick(mc);
+        });
+        bus.addListener((RenderFrameEvent.Post event) -> frames++);
+    }
+
+    private static Set<String> words(java.nio.file.Path file) {
+        try {
+            return Set.of(java.nio.file.Files.readString(file).strip().split("\\s+"));
+        } catch (java.io.IOException | IllegalArgumentException e) {
+            return Set.of();
+        }
+    }
+
+    private static void stage() {
+        add(100, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.pauseOnLostFocus = false;
+            GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 900);
+            pack("off");
+            for (String line : new String[] {"gamemode creative", "gamerule doMobSpawning false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false",
+                "gamerule keepInventory true", "weather clear", "time set 2500", "difficulty normal", "effect clear @s"}) {
+                GalleryShots.command(line);
+            }
+            GalleryShots.command("execute in minecraft:overworld run tp @s " + PLAYER.x + " " + (PLAYER.y + 1) + " " + PLAYER.z + " 0 0");
+        });
+        add(160, () -> { });
+        add(60, () -> {
+            GalleryShots.command("fill -16 " + FLOOR + " -14 16 " + FLOOR + " 30 minecraft:grass_block");
+            GalleryShots.command("fill -16 " + (FLOOR + 1) + " -14 16 " + (FLOOR + 12) + " 30 minecraft:air");
+            // Something for the light to fall on: a ruin's corner, a log, a step, a flower.
+            GalleryShots.command("fill -3 " + (FLOOR + 1) + " 12 -1 " + (FLOOR + 2) + " 12 minecraft:stone_bricks");
+            GalleryShots.command("fill 3 " + (FLOOR + 1) + " 10 3 " + (FLOOR + 3) + " 10 minecraft:oak_log");
+            GalleryShots.command("setblock 2 " + (FLOOR + 1) + " 11 minecraft:mossy_cobblestone");
+            GalleryShots.command("setblock -1 " + (FLOOR + 1) + " 11 minecraft:stone_brick_stairs[facing=south]");
+            GalleryShots.command("setblock -2 " + (FLOOR + 1) + " 9 minecraft:poppy");
+            GalleryShots.command("setblock 2 " + (FLOOR + 1) + " 8 minecraft:short_grass");
+            // The cave: closed on every side, uneven inside.
+            GalleryShots.command("fill 40 " + FLOOR + " -2 57 " + (FLOOR + 8) + " 18 minecraft:deepslate hollow");
+            GalleryShots.command("fill 41 " + (FLOOR + 7) + " -1 56 " + (FLOOR + 7) + " 17 minecraft:stone");
+            GalleryShots.command("fill 46 " + (FLOOR + 1) + " 12 47 " + (FLOOR + 3) + " 13 minecraft:deepslate");
+            GalleryShots.command("fill 51 " + (FLOOR + 1) + " 9 51 " + (FLOOR + 6) + " 9 minecraft:stone");
+            GalleryShots.command("setblock 50 " + (FLOOR + 1) + " 11 minecraft:tuff");
+            GalleryShots.command("fill 41 " + (FLOOR + 1) + " 4 42 " + (FLOOR + 2) + " 9 minecraft:gravel");
+            GalleryShots.command("clear @s");
+            GalleryShots.command("kill @e[type=!player,distance=..90]");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        add(60, () -> GalleryShots.command("kill @e[type=item,distance=..90]"));
+    }
+
+    // --- gold light ---
+
+    private static void glow(Set<String> only) {
+        boolean all = !only.contains("drops") && !only.contains("stasis") && !only.contains("wing") && !only.contains("cost") && !only.contains("lifeline") && !only.contains("shaders");
+        if (all || only.contains("drops")) {
+            drops(true);
+        }
+        if (all || only.contains("stasis")) {
+            stasis(true);
+        }
+        if (all || only.contains("wing")) {
+            wing("day");
+        }
+        if (all || only.contains("lifeline")) {
+            lifeline();
+        }
+        if (all || only.contains("cost")) {
+            cost();
+        }
+        if (all || only.contains("shaders")) {
+            for (String[] pack : new String[][] {{"complementary", COMPLEMENTARY}, {"ours", "Ascension"}}) {
+                add(240, () -> {
+                    mode = pack[0];
+                    pack(pack[1]);
+                });
+                drops(false);
+                stasis(false);
+                wing("night");
+            }
+        }
+    }
+
+    private static void drops(boolean everything) {
+        add(1, () -> lookAt(DROP.add(1.3, 1.9, -4.3), DROP.add(0.0, 0.5, 0.0)));
+        lay(DROP);
+        for (String time : new String[] {"day", "night"}) {
+            add(30, () -> GalleryShots.command("time set " + (time.equals("day") ? 2500 : 18000)));
+            looks("drop-" + time, everything);
+            if (everything || time.equals("night")) {
+                add(20, () -> lookAt(DROP.add(1.5, 2.6, -29.8), DROP.add(0.0, 1.0, 0.0)));
+                looks("drop-" + time + "-30-blocks", everything);
+                add(20, () -> lookAt(DROP.add(1.3, 1.9, -4.3), DROP.add(0.0, 0.5, 0.0)));
+            }
+        }
+        lay(CAVE);
+        add(30, () -> lookAt(CAVE.add(1.3, 1.9, -4.3), CAVE.add(0.0, 0.5, 0.0)));
+        looks("drop-cave", everything);
+        add(10, RadianceShots::clear);
+        add(10, SpectacleShots::ownEyes);
+        add(20, () -> GalleryShots.command("time set 2500"));
+    }
+
+    private static void looks(String name, boolean everything) {
+        for (int look = everything ? LegendaryDrops.BEAM : LegendaryDrops.HALO; look <= LegendaryDrops.GROUND; look++) {
+            int shown = look;
+            add(50, () -> LegendaryDrops.show(shown));
+            add(1, () -> shoot(name + "-look" + shown));
+        }
+    }
+
+    /** Three legendaries with a plain sword among them. */
+    private static void lay(Vec3 at) {
+        clear();
+        add(30, () -> {
+            drop("ascension_combat:veigos_blade", at);
+            drop("ascension_combat:heartwood_of_pallas", at.add(-3.2, 0.0, 1.0));
+            drop("ascension_combat:gargoyle_stoneplate", at.add(3.0, 0.0, -0.6));
+            drop("minecraft:diamond_sword", at.add(-1.3, 0.0, -1.2));
+        });
+    }
+
+    private static void drop(String item, Vec3 at) {
+        GalleryShots.command("summon minecraft:item " + at.x + " " + at.y + " " + at.z + " {Item:{id:\"" + item + "\",count:1},PickupDelay:32767s,Age:-32768s}");
+    }
+
+    private static void clear() {
+        add(5, () -> GalleryShots.command("kill @e[type=item,distance=..90]"));
+    }
+
+    private static void stasis(boolean everything) {
+        add(10, () -> {
+            GalleryShots.command("gamemode survival");
+            dress(SETS[0]);
+            GalleryShots.command("item replace entity @s weapon.offhand with ascension_combat:zonias_hourglass");
+            GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:veigos_blade");
+        });
+        for (String time : everything ? new String[] {"day", "night"} : new String[] {"night", "day"}) {
+            add(30, () -> GalleryShots.command("time set " + (time.equals("day") ? 2500 : 18000)));
+            stand(PLAYER);
+            fromOutside("stasis-" + time, everything && time.equals("day") ? new int[] {1, 2, 4, 7, 12, 30, 58, 61, 63, 66, 70} : new int[] {2, 5, 30, 62});
+        }
+        fromInside("stasis-own", everything ? new int[] {1, 2, 3, 4, 5, 6, 8, 11, 16, 40, 55, 57, 59, 61, 63, 66} : new int[] {2, 5, 30});
+        if (everything) {
+            stand(CAVE);
+            fromOutside("stasis-cave", new int[] {5, 30});
+            stand(PLAYER);
+            // As it was: a hop of two blocks and an outline are the server's and are gone; the outline is lent back by the game's own effect.
+            add(5, () -> {
+                HeartwoodDraw.showClassic(true);
+                GalleryShots.command("effect give @s minecraft:glowing 6 0 true");
+            });
+            fromOutside("stasis-day-old", new int[] {4, 30});
+            fromInside("stasis-own-old", new int[] {4, 30});
+            add(5, () -> {
+                HeartwoodDraw.showClassic(false);
+                GalleryShots.command("effect clear @s");
+            });
+        }
+        add(10, SpectacleShots::ownEyes);
+        add(20, () -> GalleryShots.command("time set 2500"));
+    }
+
+    private static void fromOutside(String name, int[] ticks) {
+        add(10, RadianceShots::rested);
+        add(4, () -> lookAt(at().add(-2.6, 1.9, 3.9), at().add(0.0, 1.0, 0.0)));
+        begin(name, ticks);
+    }
+
+    private static void fromInside(String name, int[] ticks) {
+        add(10, RadianceShots::rested);
+        add(4, () -> {
+            SpectacleShots.ownEyes();
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        begin(name, ticks);
+    }
+
+    /** Caught in the middle of a blow: the attack key, then the hourglass. */
+    private static void begin(String name, int[] ticks) {
+        add(4, () -> KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+        add(0, () -> PacketDistributor.sendToServer(new ActivateAbilityPayload(AbilitySlot.OFF_HAND)));
+        pictures(name, ticks);
+    }
+
+    private static void pictures(String name, int[] ticks) {
+        int from = 0;
+        for (int tick : ticks) {
+            int wait = tick - from;
+            from = tick;
+            add(wait - 1, () -> { });
+            add(0, () -> shoot(name + "-" + (tick < 10 ? "0" : "") + tick));
+        }
+        add(30, () -> { });
+    }
+
+    /** A killing blow while Guardian's Wing is worn. */
+    private static void wing(String time) {
+        add(10, () -> {
+            GalleryShots.command("gamemode survival");
+            GalleryShots.command("time set " + (time.equals("day") ? 2500 : 18000));
+            GalleryShots.command("item replace entity @s weapon.offhand with minecraft:air");
+            dress(SETS[1]);
+            GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:darius_axe");
+        });
+        stand(PLAYER);
+        for (int view = 0; view < 2; view++) {
+            int side = view;
+            add(10, RadianceShots::rested);
+            add(4, () -> lookAt(at().add(side == 0 ? -2.4 : 2.9, 2.1, side == 0 ? 4.3 : -4.2), at().add(0.0, 1.15, 0.0)));
+            add(0, () -> GalleryShots.command("damage @s 100000 minecraft:generic"));
+            pictures("second-life-" + time + (side == 0 ? "-front" : "-back"), new int[] {3, 5, 8, 14, 45, 83, 85, 88, 92, 96});
+        }
+        add(10, () -> GalleryShots.command("effect give @s minecraft:instant_health 1 10 true"));
+    }
+
+    /** A blow that takes the wearer of Sterak's Harness under half: from outside by day and by night, and through their own eyes. */
+    private static void lifeline() {
+        add(20, () -> {
+            GalleryShots.command("gamemode survival");
+            GalleryShots.command("clear @s");
+            GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:darius_axe");
+            put("steraks_harness");
+        });
+        stand(PLAYER);
+        for (String view : new String[] {"day", "night", "own"}) {
+            add(30, () -> {
+                GalleryShots.command("time set " + (view.equals("day") ? 2500 : 18000));
+                rested();
+                onServer(player -> player.setAbsorptionAmount(0.0f));
+            });
+            add(6, () -> {
+                if (view.equals("own")) {
+                    SpectacleShots.ownEyes();
+                    Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+                } else {
+                    lookAt(at().add(2.1, 1.5, 2.3), at().add(0.15, 0.95, 0.0));
+                }
+            });
+            add(0, () -> shoot("lifeline-" + view + "-00"));
+            add(0, () -> onServer(player -> {
+                player.setHealth(player.getMaxHealth() * 0.6f);
+                player.invulnerableTime = 0;
+                player.hurt(player.damageSources().generic(), player.getMaxHealth() * 0.2f);
+            }));
+            pictures("lifeline-" + view, new int[] {2, 4, 6, 9, 13, 20, 24, 30, 38});
+        }
+        add(20, () -> {
+            onServer(player -> player.setAbsorptionAmount(0.0f));
+            GalleryShots.command("time set 2500");
+            GalleryShots.command("clear @s");
+        });
+    }
+
+    /** What twelve dropped legendaries in view cost to draw, in each look, and none. */
+    private static void cost() {
+        add(20, () -> {
+            var options = Minecraft.getInstance().options;
+            options.enableVsync().set(false);
+            options.framerateLimit().set(260);
+            SpectacleShots.ownEyes();
+        });
+        measure("nothing dropped");
+        add(40, () -> {
+            for (int i = 0; i < 12; i++) {
+                drop("ascension_combat:veigos_blade", DROP.add(-5.0 + 3.3 * (i % 4), 0.0, -3.0 + 3.0 * (i / 4)));
+            }
+        });
+        for (int look = LegendaryDrops.BEAM; look <= LegendaryDrops.GROUND; look++) {
+            int shown = look;
+            add(20, () -> LegendaryDrops.show(shown));
+            measure("twelve legendaries, look " + look);
+        }
+        clear();
+        measure("nothing dropped");
+    }
+
+    private static void measure(String name) {
+        add(100, () -> {
+            frames = 0;
+            framesSince = System.nanoTime();
+        });
+        add(0, () -> SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME %s: %.3f ms over %d frames", name,
+                (System.nanoTime() - framesSince) / 1.0e6 / frames, frames)));
+    }
+
+    // --- what is worn ---
+
+    private static void worn(boolean pairs) {
+        add(10, () -> {
+            GalleryShots.command("gamemode creative");
+            GalleryShots.command("clear @s");
+            GalleryShots.command("time set 2500");
+        });
+        stand(PLAYER);
+        for (String item : WORN) {
+            add(12, () -> {
+                GalleryShots.command("clear @s");
+                put(item);
+            });
+            around("worn-" + item, pairs);
+        }
+        for (int i = 0; i < SETS.length; i++) {
+            String set = SETS[i];
+            int number = i + 1;
+            add(12, () -> {
+                GalleryShots.command("clear @s");
+                dress(set);
+                GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + (number == 1 ? "veigos_blade" : "darius_axe"));
+                GalleryShots.command("item replace entity @s weapon.offhand with ascension_combat:" + (number == 1 ? "zonias_hourglass" : "steraks_harness"));
+            });
+            around("worn-set" + number, pairs);
+        }
+        // Sterak's Harness as its wearer sees it, alone and beside a weapon.
+        for (String weapon : new String[] {"minecraft:air", "ascension_combat:darius_axe", "ascension_combat:heartwood_of_pallas"}) {
+            add(16, () -> {
+                GalleryShots.command("clear @s");
+                GalleryShots.command("item replace entity @s hotbar.0 with " + weapon);
+                put("steraks_harness");
+            });
+            add(20, SpectacleShots::ownEyes);
+            each("worn-steraks_harness-own-" + weapon.substring(weapon.indexOf(':') + 1), pairs);
+        }
+    }
+
+    private static void around(String name, boolean pairs) {
+        BiConsumer<String, Vec3> view = (side, from) -> {
+            add(4, () -> lookAt(at().add(from.x, from.y, from.z), at().add(0.0, 0.98, 0.0)));
+            each(name + "-" + side, pairs);
+        };
+        view.accept("front", new Vec3(-0.9, 1.5, 2.4));
+        view.accept("back", new Vec3(0.9, 1.5, -2.4));
+    }
+
+    private static void each(String name, boolean pairs) {
+        if (pairs) {
+            add(3, () -> HeartwoodDraw.showClassic(true));
+            add(0, () -> shoot(name + "-old"));
+            add(3, () -> HeartwoodDraw.showClassic(false));
+        }
+        add(0, () -> shoot(pairs ? name + "-new" : name));
+    }
+
+    private static void dress(String set) {
+        for (String item : set.split(" ")) {
+            put(item);
+        }
+    }
+
+    private static void put(String item) {
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ascension_combat", item)));
+        EquipmentSlot slot = Minecraft.getInstance().player.getEquipmentSlotForItem(stack);
+        String where = slot.isArmor() ? "armor." + slot.getName() : "weapon.offhand";
+        GalleryShots.command("item replace entity @s " + where + " with ascension_combat:" + item);
+    }
+
+    // --- shared ---
+
+    private static Vec3 at() {
+        return Minecraft.getInstance().player.position();
+    }
+
+    private static void stand(Vec3 at) {
+        add(20, () -> GalleryShots.command("tp @s " + at.x + " " + at.y + " " + at.z + " 0 0"));
+    }
+
+    /** Both items ready again, and nothing left of the last time. */
+    private static void rested() {
+        onServer(player -> {
+            player.getCooldowns().removeCooldown(player.getOffhandItem().getItem());
+            player.removeData(CombatAttachments.GUARDIAN_WING_COOLDOWN);
+            player.setHealth(player.getMaxHealth());
+        });
+    }
+
+    private static void onServer(java.util.function.Consumer<ServerPlayer> act) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().forEach(act));
+        }
+    }
+
+    private static void lookAt(Vec3 from, Vec3 at) {
+        SpectacleShots.lookAt(from, at);
+    }
+
+    private static void add(int waitAfter, Runnable action) {
+        SCRIPT.add(waitAfter, action);
+    }
+
+    private static void shoot(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, "glow-" + mode + "-" + name + ".png", mc.getMainRenderTarget(), message -> { });
+        SCRIPT.log(mode + " " + name + " at " + mc.getFps() + " fps");
+    }
+
+    /** Chooses Iris's shader pack by its name in the shaderpacks folder, or "off". */
+    private static void pack(String name) {
+        try {
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            boolean on = !name.equals("off");
+            config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, on);
+            if (on) {
+                config.getClass().getMethod("setShaderPackName", String.class).invoke(config, name);
+            }
+            config.getClass().getMethod("save").invoke(config);
+            iris.getMethod("reload").invoke(null);
+            SCRIPT.log("pack " + name + ", now " + iris.getMethod("getCurrentPackName").invoke(null));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            SCRIPT.log("cannot switch shaders: " + e);
+        }
+    }
+}

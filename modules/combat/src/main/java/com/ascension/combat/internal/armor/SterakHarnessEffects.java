@@ -2,20 +2,22 @@ package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.api.WornStacks;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.core.particles.ParticleTypes;
-import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.Shield;
+import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.spectacle.SpectacleCue;
 import com.ascension.core.api.CombatStateRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -62,6 +64,9 @@ public final class SterakHarnessEffects {
     private static final double LIFESTEAL_PERCENT = 0.10;
 
     private static final int COOLDOWN_TICKS = 1200;
+
+    /** The most the gauntlet beats for after the shield came up; it stops sooner when the shield is gone. Only a look. */
+    private static final int FLARE_TICKS = 200;
 
     private static final ResourceLocation ATTACK_DAMAGE_MODIFIER_ID = ResourceLocation
             .fromNamespaceAndPath(AscensionCombat.MOD_ID, "steraks_harness_attack_damage");
@@ -149,7 +154,8 @@ public final class SterakHarnessEffects {
         }
 
         float shield = player.getMaxHealth() * SHIELD_MAX_HEALTH_PERCENT;
-        Presence.burst(player, SoundEvents.SHIELD_BLOCK, 1.0f, 0.8f, ParticleTypes.HEART, 6, 0.5);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 0.8f);
+        new SpectaclePayload(SpectacleCue.LIFELINE, player.getId(), -1, player.position(), Vec3.ZERO, 1.0f, FLARE_TICKS).sendAround(player);
         Shield.grant(player, shield);
         player.getData(CombatAttachments.STERAKS_LIFESTEAL).arm();
         player.getCooldowns().addCooldown(CombatContent.STERAKS_HARNESS.get(), COOLDOWN_TICKS);

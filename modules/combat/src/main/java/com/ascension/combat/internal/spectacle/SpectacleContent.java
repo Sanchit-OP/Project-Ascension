@@ -27,6 +27,14 @@ public final class SpectacleContent {
     /** A dark chip of bark, with no light in it. */
     public static final Supplier<SimpleParticleType> THORN_CHIP = particle("thorn_chip");
 
+    /** Gold dust in the air. */
+    public static final Supplier<SimpleParticleType> GILT_MOTE = particle("gilt_mote");
+
+    public static final Supplier<SoundEvent> STASIS_BEGIN = sound("item.stasis.begin");
+    /** One turn of the shimmer; it joins up with itself. */
+    public static final Supplier<SoundEvent> STASIS_HOLD = sound("item.stasis.hold");
+    public static final Supplier<SoundEvent> STASIS_END = sound("item.stasis.end");
+
     public static final Supplier<SoundEvent> HEARTWOOD_CREAK = sound("item.heartwood_of_pallas.creak");
     public static final Supplier<SoundEvent> HEARTWOOD_READY = sound("item.heartwood_of_pallas.ready");
     public static final Supplier<SoundEvent> HEARTWOOD_LOOSE = sound("item.heartwood_of_pallas.loose");

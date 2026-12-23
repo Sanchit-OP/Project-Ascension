@@ -99,6 +99,7 @@ public final class CombatKeybinds {
         com.ascension.combat.client.dev.RuneScreenshots.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.GalleryShots.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.SpectacleShots.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.client.dev.RadianceShots.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.CameraPath.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.RuneEffectChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.IntegrationChecks.register(NeoForge.EVENT_BUS);

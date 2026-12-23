@@ -15,8 +15,9 @@ import net.minecraft.world.item.ItemStack;
  * {@link Provider} once at startup and hands over the stacks it finds; the relics then work from there exactly as
  * they do in the off hand, with no change to this module and no dependency on that mod (ADR-0003 rule 3).
  *
- * <p>Holds providers only, never an entity or a stack (ADR-0007 rule 1). Providers are called on the logical
- * server, once per check, so keep them cheap.
+ * <p>Holds providers only, never an entity or a stack (ADR-0007 rule 1). Providers are called once per check on the
+ * logical server, and on the client for each player drawn, to show the relic on them; so keep them cheap, and answer
+ * for any player whose worn things the client has been told of.
  */
 public final class WornStacks {
 
