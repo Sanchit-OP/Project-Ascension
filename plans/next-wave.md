@@ -53,10 +53,18 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 - **Combat, Heartwood of Pallas:** "I don't like the audio at all, so we need to redo it fully." All its sounds from nothing, not a change to the ones there: two or three clearly
   different directions for him to hear before any goes into the game.
 
+- **Helium (shaders session, `claude/materials`):** Frost, for the item, the ore and the tank. Raw helium gets no look of its own in the hand: it is held like every other raw ore,
+  so its glow layer in the hand goes (`raw_helium_glow.png`).
+- **The other 39 redrawn textures** (components, hearts, air machines): approved as they are.
+- **Redraw next, same session:** the Moon's rocks (`moon_regolith`, `moon_basalt`, `polished_moon_basalt`), titanium (`titanium_ore`, `raw_titanium`, `titanium_ingot`), the tablet
+  (`archive_tablet`, the item) and above all the Warden's tendril (`warden_tendril`). "Moon rocks" and "stone" are read from a dictated message. The ground covers a whole world, so
+  show it as a wide view on the Moon, old beside new, by day and in shadow, and look for repeating patterns.
+- **Leave as they are:** the gate, its keystone and gatestones, and all bricks and pillars.
+- **Start screens:** First Light approved from the pictures ("looks very good").
+
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
 - Dropped legendaries: halo, rays or light on the ground.
-- Helium: crystal, frost or vial (recommended by the shaders session, and the one in the branch). `docs/technical/materials/helium.jpg` on `claude/materials`.
 - The world leak is Create Aeronautics' (it keeps every ship it has drawn; about 80 MB for each trip out of a world with a ship in sight; both betas have it). Proposed: a small
   teardown in `ascension-compat-sable`, no mixin and no mod update. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`.
 - Combat: should relics in the off hand work beside a two-handed weapon (Better Combat empties that hand), and may a player in stasis still attack?
