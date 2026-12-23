@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -16,9 +17,11 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,6 +42,8 @@ import org.lwjgl.glfw.GLFW;
  *   <li>{@code pack NAME|off}: switch Iris to a pack in {@code shaderpacks/}, or shaders off; {@code reload} rebuilds it;</li>
  *   <li>{@code options PACK KEY=VALUE ...}: the pack's own settings, as its menu would store them; the next {@code pack}
  *       reads them;</li>
+ *   <li>{@code looks [FOLDER ...]}: these resource packs from {@code resourcepacks/} on top of the usual ones, or none;</li>
+ *   <li>{@code inventory}, {@code close}: the player's inventory (survival mode), as a picture's subject;</li>
  *   <li>{@code cmd TEXT}: a server command as the player with full permission; {@code ccmd TEXT}: the same typed by the
  *       player, which also reaches client commands ({@code ccmd flywheel backend});</li>
  *   <li>{@code include FILE DIM X Y Z}: every line of a file as a command run at that place;</li>
@@ -111,7 +116,7 @@ public final class ShaderLab {
             openWorld(mc);
             return;
         }
-        if (mc.player == null) {
+        if (mc.player == null || mc.getOverlay() != null) {
             return;
         }
         hold(mc);
@@ -228,6 +233,9 @@ public final class ShaderLab {
             case "pack" -> add(30, () -> pack(line.substring(4).trim()));
             case "options" -> add(1, () -> options(t));
             case "reload" -> add(30, ShaderLab::reload);
+            case "looks" -> add(40, () -> looks(t));
+            case "inventory" -> add(10, () -> mc.setScreen(new InventoryScreen(mc.player)));
+            case "close" -> add(5, () -> mc.setScreen(null));
             case "cmd" -> add(4, () -> command(line.substring(3).trim()));
             case "ccmd" -> add(4, () -> mc.player.connection.sendCommand(line.substring(4).trim()));
             case "include" -> include(t);
@@ -275,6 +283,20 @@ public final class ShaderLab {
                 server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), text);
             }
         });
+    }
+
+    private static void looks(String[] t) {
+        Minecraft mc = Minecraft.getInstance();
+        PackRepository packs = mc.getResourcePackRepository();
+        packs.reload();
+        List<String> ids = new ArrayList<>(packs.getSelectedIds());
+        ids.removeIf(id -> id.startsWith("file/"));
+        for (int i = 1; i < t.length; i++) {
+            ids.add("file/" + t[i]);
+        }
+        packs.setSelected(ids);
+        log("looks " + packs.getSelectedIds());
+        mc.reloadResourcePacks();
     }
 
     private static void shoot(String name) {
