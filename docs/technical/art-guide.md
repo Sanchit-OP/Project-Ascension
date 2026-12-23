@@ -193,6 +193,9 @@ emitting light. Use 15 for magic (keystone, runes), 12 for natural (ore crystals
 emission is a block property, so it's logic's to add. Edge pixels stay out of the glow layer,
 so the shape survives in a pitch-black cave.
 
+**A glowing item needs its glow twice.** The hand is lit at a slant, which greys even a full-bright layer; NeoForge's `"render_types": {"neoforge:item_unlit": [n]}`
+escapes that, but a shader pack does not draw it. So `raw_helium.json` has the glow plain on layer 1 and unlit on layer 2.
+
 **Translucency** is `"render_type": "minecraft:translucent"` in the model; no Java needed.
 
 **Frame-format structures are placed in default block states.** Pre-generation places each

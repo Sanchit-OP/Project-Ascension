@@ -16,7 +16,9 @@ ancients' fuel and their light. All three looks keep that glow; what differs is 
 | **Frost** | Helium frozen into a pale, rimed metal, still warm in its cracks | Frozen Helium |
 | **Vial** (in the branch now, my pick) | Round pockets of gas in the rock; you carry it home in a glass vial of the ancients | Vial of Helium, from a Helium Pocket |
 
-<!--PICK-->
+**My pick is the vial, then the crystal, then the frost.** In the vial the glow is plainly a gas, its ore shines warmest in a dark cave, its tank shows the
+gas all round, and the ancients' glass ties it to the story. The crystal is the most natural thing to dig out of rock. The frost is handsome, but a lump
+of pale metal says "gas" least.
 
 Item ids, recipes and numbers are the same in all three. The names are proposals; nothing was renamed.
 
@@ -58,4 +60,14 @@ Looked at: every texture of ours in `worlds`, `atmosphere` and `compat/create`, 
 
 ## 4. Seen and not seen
 
-<!--SEEN-->
+![Before and now, in the game](materials/in-game.jpg)
+
+**Seen in a client (2026-12-23), old and new from the same spot:** all three heliums in the hand, in the inventory, in a deepslate wall on the Moon with a
+light and without one; the tanks in the hand; the 29 components and hearts in item frames and in the inventory; the compressor, dispenser, refill station
+and emitter beside Create's andesite casing and fluid tank and a blast furnace.
+
+**Under a shader pack** (Complementary, a dark room): the ore and the tank glow. The item's glow did not at first: the game's unlit item layer is not drawn
+by a shader pack. The item now carries its glow twice, unlit and plain. <!--BOTH-->
+
+**Not seen:** items lying on the ground or in another player's hand, the compressor turning, a component being crafted, the pages of JEI and the quest book
+that show these items (they use the same pictures).

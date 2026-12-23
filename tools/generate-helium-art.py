@@ -328,12 +328,13 @@ HELD = {
     'firstperson_lefthand': {'rotation': [4, 242, 0], 'translation': [-1, 4.4, 0], 'scale': [0.62, 0.62, 0.62]},
 }
 
+FULL = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
+# The glow twice: unlit on top, or the hand's slanting light would grey it; and plain beneath, because a shader pack does not draw the unlit layer.
 ITEM_MODEL = {
     'parent': 'minecraft:item/generated', 'loader': 'neoforge:item_layers',
-    'textures': {'layer0': 'ascension_worlds:item/raw_helium', 'layer1': 'ascension_worlds:item/raw_helium_glow'},
-    # Unlit, or the hand's slanting light would grey the glow although it is at full brightness.
-    'render_types': {'neoforge:item_unlit': [1]},
-    'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}}
+    'textures': {'layer0': 'ascension_worlds:item/raw_helium', 'layer1': 'ascension_worlds:item/raw_helium_glow', 'layer2': 'ascension_worlds:item/raw_helium_glow'},
+    'render_types': {'neoforge:item_unlit': [2]},
+    'neoforge_data': {'layers': {'1': FULL, '2': FULL}}}
 
 
 # ---- writing ----------------------------------------------------------------------------------------------------------------------------
