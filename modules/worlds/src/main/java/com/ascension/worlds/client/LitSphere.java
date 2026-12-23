@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
  * on the lit limb.
  *
  * <p><strong>The light is in the texture, never in the vertex colours.</strong> Every corner of a draw has the same colour
- * and every texel that shows has an alpha of one, because a shader pack may use one corner's colour for a whole triangle
+ * and no texel that shows has an alpha under a tenth, because a shader pack may use one corner's colour for a whole triangle
  * and drop faint texels: Complementary does both, and the spheres had toothed edges and pinwheel faces under it until
  * 2026-12-22 (docs/technical/shaders.md).
  *
