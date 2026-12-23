@@ -1,4 +1,6 @@
 // What is different about each world, in one place. Colours are linear light; 1.0 is about white paper at noon on Earth.
+// The theme multiplies these (lib/theme.glsl) and never changes which worlds have air, a shadow map or a sun.
+#include "/lib/theme.glsl"
 
 #if defined WORLD_EARTH
     #define HAS_AIR
@@ -58,15 +60,15 @@ vec3 keyDirection(vec3 sun) {
 vec3 keyLight(vec3 sun) {
 #if defined WORLD_EARTH
     float up = smoothstep(0.0, 0.16, sun.y);
-    vec3 day = SUN_LIGHT * mix(vec3(1.0, 0.46, 0.20), vec3(1.0), smoothstep(0.02, 0.36, sun.y)) * up;
+    vec3 day = SUN_LIGHT * worldTint(SUN_TONE) * mix(vec3(1.0, 0.46, 0.20), vec3(1.0), smoothstep(0.02, 0.36, sun.y)) * up;
     // Phase 0 is a full moon and 4 a new one.
     float waned = 1.0 - abs(float(moonPhase) - 4.0) / 4.0;
-    vec3 night = vec3(0.075, 0.105, 0.165) * mix(1.0, 0.35, waned) * smoothstep(0.0, 0.16, -sun.y);
+    vec3 night = MOONLIGHT * mix(1.0, 0.35, waned) * smoothstep(0.0, 0.16, -sun.y);
     return (day + night) * (1.0 - 0.85 * rainStrength);
 #elif defined WORLD_MOON
-    return SUN_LIGHT * smoothstep(-0.02, 0.03, sun.y);
+    return SUN_LIGHT * worldTint(SUN_TONE) * smoothstep(-0.02, 0.03, sun.y);
 #else
-    return SUN_LIGHT;
+    return SUN_LIGHT * worldTint(SUN_TONE);
 #endif
 }
 
@@ -74,10 +76,10 @@ vec3 keyLight(vec3 sun) {
 vec3 skyLight(vec3 sun) {
 #if defined WORLD_EARTH
     vec3 day = mix(vec3(0.42, 0.33, 0.33), vec3(0.58, 0.70, 0.89), smoothstep(0.0, 0.35, sun.y));
-    vec3 light = mix(vec3(0.024, 0.033, 0.056), day, smoothstep(-0.14, 0.14, sun.y));
+    vec3 light = mix(MOONLIGHT * 0.33, day * SHADE_TONE, smoothstep(-0.14, 0.14, sun.y));
     return light * (1.0 - 0.35 * rainStrength);
 #elif defined WORLD_MOON
-    return mix(vec3(0.016, 0.022, 0.036), vec3(0.210, 0.205, 0.200), smoothstep(-0.05, 0.10, sun.y));
+    return mix(vec3(0.016, 0.022, 0.036), vec3(0.210, 0.205, 0.200), smoothstep(-0.05, 0.10, sun.y)) * SHADE_TONE;
 #else
     return vec3(0.0);
 #endif

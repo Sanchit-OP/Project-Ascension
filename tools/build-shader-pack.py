@@ -43,7 +43,18 @@ PROGRAMS = {
     "dh_terrain": ("dh", ()),
     "dh_water": ("dh", ("WATER",)),
     "shadow": ("shadow", ()),
+    "deferred": ("deferred", ()),
+    "composite": ("shafts", ()),
+    "composite1": ("glow_find", ()),
+    "composite2": ("glow_spread", ()),
     "final": ("final", ()),
+}
+
+# Programs only some worlds have. Iris draws none where the file is missing.
+ONLY = {
+    "shadow": SHADOWED,
+    "deferred": ("earth",),
+    "composite": ("earth",),
 }
 
 
@@ -52,7 +63,7 @@ def files():
     out = {}
     for world in WORLDS:
         for program, (source, drawing) in PROGRAMS.items():
-            if program == "shadow" and world not in SHADOWED:
+            if world not in ONLY.get(program, WORLDS):
                 continue
             for extension, stage in (("vsh", "VERTEX"), ("fsh", "FRAGMENT")):
                 lines = ["#version 330 compatibility", f"#define WORLD_{world.upper()}", f"#define {stage}"]

@@ -38,16 +38,25 @@ vec3 skyColour(vec3 dir, vec3 sun) {
     float day = smoothstep(-0.16, 0.18, sun.y);
     float up = max(dir.y, 0.0);
     float low = exp(-up * 5.5);
-    vec3 zenith = mix(vec3(0.0022, 0.0036, 0.0090), vec3(0.115, 0.270, 0.660), day);
-    vec3 horizon = mix(vec3(0.0085, 0.0125, 0.0270), vec3(0.520, 0.680, 0.900), day);
+#ifdef PAINTED
+    // A brush lays the sky down in washes, not in a slope.
+    float wash = low * 5.0;
+    low = (floor(wash) + smoothstep(0.25, 0.75, fract(wash))) / 5.0;
+#endif
+    vec3 zenith = mix(NIGHT_HIGH, DAY_HIGH, day);
+    vec3 horizon = mix(NIGHT_LOW, DAY_LOW, day);
     vec3 sky = mix(zenith, horizon, low);
-    // Dusk and dawn: a warm band on the sun's side, thinning upward.
-    float duskiness = exp(-pow(sun.y / 0.16, 2.0));
+    // Dusk and dawn: a warm band on the sun's side thinning upward, the whole sky turning over it, and opposite the sun the
+    // world's own shadow with a rosy edge.
+    float duskiness = exp(-pow((sun.y + 0.01) / 0.17, 2.0));
     float toward = dot(normalize(dir.xz + 1.0e-5), normalize(sun.xz + 1.0e-5)) * 0.5 + 0.5;
-    float warm = duskiness * exp(-up * 6.0) * toward * toward * toward;
-    sky = mix(sky, vec3(1.05, 0.40, 0.11), 0.85 * warm);
+    sky = mix(sky, DUSK_HIGH * (0.45 + 0.55 * toward), duskiness * exp(-up * 1.7) * (0.35 + 0.45 * toward));
+    float warm = duskiness * exp(-up * mix(13.0, 5.0, toward)) * toward * toward * toward;
+    sky = mix(sky, DUSK_LOW, 0.88 * warm);
     float glow = max(dot(dir, sun), 0.0);
     sky += vec3(1.0, 0.72, 0.42) * (0.22 * pow(glow, 24.0) + 0.5 * pow(glow, 420.0)) * smoothstep(-0.10, 0.05, sun.y);
+    // The moon stands opposite the sun and lights the air round it.
+    sky += MOONLIGHT * (0.30 * pow(max(-dot(dir, sun), 0.0), 40.0) + 0.9 * pow(max(-dot(dir, sun), 0.0), 700.0)) * (1.0 - day);
     vec3 grey = vec3(dot(sky, vec3(0.30, 0.55, 0.15))) * 0.75;
     return mix(sky, grey, 0.85 * rainStrength);
 #elif defined WORLD_NETHER
@@ -73,21 +82,22 @@ float airAmount(float distance) {
     if (isEyeInWater == 0) {
         // Haze is lit by the sky. Where no sky reaches the player there is none, or a long cave would glow grey.
         float open = smoothstep(0.0, 0.5, float(eyeBrightnessSmooth.y) / 240.0);
-        amount = max(amount, open * (1.0 - exp(-distance * mix(0.00055, 0.0035, rainStrength))));
+        amount = max(amount, open * (1.0 - exp(-distance * HAZE_SETTING * mix(HAZE_AMOUNT, max(HAZE_AMOUNT * 1.6, 0.0035), rainStrength))));
     }
 #endif
     return amount;
 }
 
-vec3 throughAir(vec3 colour, vec3 playerPos, vec3 sun) {
+vec3 underwater(vec3 sun) {
+    return vec3(0.010, 0.055, 0.085) * mix(vec3(1.0), WATER_TONE, 0.6) * (0.15 + skyLight(sun) * 2.0);
+}
+
+// The air between the camera and a thing: its colour, and how much of the thing it hides.
+vec4 airAlong(vec3 playerPos, vec3 sun) {
     float distance = length(playerPos);
     vec3 dir = playerPos / max(distance, 1.0e-4);
-    if (isEyeInWater == 1) {
-        vec3 deep = vec3(0.010, 0.055, 0.085) * (0.15 + skyLight(sun) * 2.0);
-        return mix(deep, colour * vec3(0.62, 0.86, 0.95), exp(-distance * 0.045));
-    }
     if (isEyeInWater > 1) {
-        return mix(colour, toLinear(fogColor), airAmount(distance));
+        return vec4(toLinear(fogColor), airAmount(distance));
     }
 #if defined WORLD_EARTH
     vec3 air = skyColour(normalize(vec3(dir.x, max(dir.y, 0.0), dir.z)), sun);
@@ -98,5 +108,14 @@ vec3 throughAir(vec3 colour, vec3 playerPos, vec3 sun) {
 #else
     vec3 air = toLinear(fogColor);
 #endif
-    return mix(colour, air, airAmount(distance));
+    return vec4(air, airAmount(distance));
+}
+
+vec3 throughAir(vec3 colour, vec3 playerPos, vec3 sun) {
+    if (isEyeInWater == 1) {
+        float distance = length(playerPos);
+        return mix(underwater(sun), colour * vec3(0.62, 0.86, 0.95), exp(-distance * 0.045));
+    }
+    vec4 air = airAlong(playerPos, sun);
+    return mix(colour, air.rgb, air.a);
 }

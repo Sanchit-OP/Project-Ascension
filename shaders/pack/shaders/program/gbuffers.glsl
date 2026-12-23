@@ -7,6 +7,15 @@
 #include "/lib/shadow.glsl"
 #include "/lib/light.glsl"
 
+#ifdef WATER
+    #ifdef WORLD_EARTH
+        #define SEES_SCENE
+    #endif
+    #ifdef FRAGMENT
+        #include "/lib/water.glsl"
+    #endif
+#endif
+
 uniform mat4 gbufferModelViewInverse;
 uniform vec3 cameraPosition;
 uniform float frameTimeCounter;
@@ -14,7 +23,10 @@ uniform float frameTimeCounter;
 #ifdef VERTEX
 #ifdef BLOCKS
 in vec2 mc_Entity;
+in vec4 at_midBlock;
 flat out float kind;
+flat out float shine;
+flat out float leaf;
 #endif
 out vec4 tint;
 out vec2 uv;
@@ -37,11 +49,18 @@ void main() {
 #endif
 #ifdef BLOCKS
     kind = mc_Entity.x;
+#ifdef IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE
+    shine = clamp(at_midBlock.w / 15.0, 0.0, 1.0);
+#else
+    shine = 0.0;
+#endif
+    leaf = kind > 2.5 && kind < 3.5 ? 1.0 : 0.0;
     // Grass and flowers are two crossed sheets, the only faces that point between the axes. Lit as sheets they are darker
     // than the ground they grow from, so they are lit as the ground is. The model's own normal is asked, not the turned one:
     // a ship flying at a slant is no flower.
     if (abs(gl_Normal.x) > 0.3 && abs(gl_Normal.z) > 0.3 && abs(gl_Normal.y) < 0.3) {
         normal = vec3(0.0, 1.0, 0.0);
+        leaf = shine > 0.0 ? 0.0 : 0.7;
     }
 #endif
 }
@@ -55,6 +74,10 @@ uniform vec4 entityColor;
 #endif
 #ifdef BLOCKS
 flat in float kind;
+flat in float shine;
+flat in float leaf;
+#else
+const float leaf = 0.0;
 #endif
 in vec4 tint;
 in vec2 uv;
@@ -65,16 +88,55 @@ in vec3 playerPos;
 /* RENDERTARGETS: 0 */
 layout(location = 0) out vec4 result;
 
+
 #ifdef WATER
-// Ripples from four moving waves, as a slope rather than a height.
-vec3 waterNormal(vec2 p) {
-    float t = frameTimeCounter;
-    vec2 slope = vec2(0.0);
-    slope += vec2(0.80, 0.60) * cos(dot(p, vec2(0.80, 0.60)) * 0.9 + t * 1.1) * 0.030;
-    slope += vec2(-0.55, 0.83) * cos(dot(p, vec2(-0.55, 0.83)) * 1.7 + t * 1.5) * 0.026;
-    slope += vec2(0.25, -0.97) * cos(dot(p, vec2(0.25, -0.97)) * 3.1 - t * 2.1) * 0.020;
-    slope += vec2(-0.93, -0.36) * cos(dot(p, vec2(-0.93, -0.36)) * 5.3 + t * 2.9) * 0.014;
-    return normalize(vec3(-slope.x, 1.0, -slope.y));
+vec4 water(vec3 n, vec3 sun) {
+    float distance = length(playerPos);
+    vec3 dir = playerPos / max(distance, 1.0e-4);
+    vec3 ripple = n.y > 0.5 ? waterNormal(playerPos.xz + cameraPosition.xz, frameTimeCounter, distance) : n;
+    if (dot(ripple, dir) > 0.0) {
+        ripple = -ripple;
+    }
+    float mirror = mirrorAmount(max(dot(-dir, ripple), 0.0));
+    vec3 bounced = reflect(dir, ripple);
+    bounced.y = abs(bounced.y);
+    vec3 light = lightOn(playerPos, vec3(0.0, 1.0, 0.0), lamp, 0.0, sun);
+    vec3 body = waterBody(toLinear(tint.rgb), light);
+    vec3 mirrored = skyColour(bounced, sun) * lamp.y * lamp.y;
+    vec3 key = keyDirection(sun);
+    vec3 sparkle = vec3(0.0);
+    #ifdef HAS_SHADOWS
+    float glitter = pow(max(dot(bounced, key), 0.0), 260.0);
+    if (glitter > 0.002) {
+        sparkle = keyLight(sun) * glitter * 6.0 * sunReaches(playerPos, vec3(0.0, 1.0, 0.0), 1.0) * lamp.y;
+    }
+    #endif
+    #ifdef SEES_SCENE
+    if (isEyeInWater == 0) {
+        vec4 seen = mirroredScene(playerPos, bounced);
+        mirrored = mix(mirrored, seen.rgb, seen.a) + sparkle;
+        // The bottom, bent by the ripples and hidden by depth. Something standing out of the water must not be bent into it.
+        vec2 screen = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
+        float depth = texture(depthtex1, screen).r;
+        float thick = max(length(viewAt(screen, depth)) - distance, 0.0);
+        vec2 bent = screen + ripple.xz * 0.55 * min(thick, 3.0) / (3.0 + distance);
+        float bentDepth = texture(depthtex1, bent).r;
+        if (bentDepth > gl_FragCoord.z) {
+            screen = bent;
+            thick = max(length(viewAt(bent, bentDepth)) - distance, 0.0);
+        }
+        vec3 clear = exp(-thick * WATER_CLEAR * vec3(0.40, 0.125, 0.105)) * (1.0 - mirror);
+        vec3 other = body * (1.0 - exp(-thick * WATER_CLEAR * 0.26)) * (1.0 - mirror) + mirrored * mirror;
+        float shore = FOAM * step(0.9, n.y) * lamp.y * (1.0 - smoothstep(0.10, 0.55, thick + 0.25 * sin(frameTimeCounter * 1.3 + dot(playerPos.xz + cameraPosition.xz, vec2(1.7, 2.3)))));
+        clear *= 1.0 - shore;
+        other = mix(other, light * 0.75, shore);
+        // The bottom already has its air; only what the water adds still needs some.
+        vec4 air = airAlong(playerPos, sun);
+        return vec4(texture(colortex5, screen).rgb * clear + mix(other, air.rgb * (1.0 - clear), air.a), 1.0);
+    }
+    #endif
+    float solid = isEyeInWater == 1 ? 0.35 : mix(0.68, 0.98, mirror);
+    return vec4(throughAir(mix(body, mirrored + sparkle, mirror), playerPos, sun), solid);
 }
 #endif
 
@@ -105,38 +167,23 @@ void main() {
     vec3 n = normalize(normal);
     #ifdef WATER
     if (kind > 0.5 && kind < 1.5) {
-        vec3 dir = normalize(playerPos);
-        vec3 ripple = n.y > 0.5 ? waterNormal(playerPos.xz + cameraPosition.xz) : n;
-        if (dot(ripple, dir) > 0.0) {
-            ripple = -ripple;
-        }
-        float facingUs = max(dot(-dir, ripple), 0.0);
-        float mirror = 0.03 + 0.97 * pow(1.0 - facingUs, 5.0);
-        vec3 bounced = reflect(dir, ripple);
-        bounced.y = abs(bounced.y);
-        vec3 body = toLinear(tint.rgb) * vec3(0.30, 0.42, 0.46) * lightOn(playerPos, vec3(0.0, 1.0, 0.0), lamp, sun) * 0.55;
-        vec3 mirrored = skyColour(bounced, sun) * lamp.y * lamp.y;
-        vec3 key = keyDirection(sun);
-        float glitter = pow(max(dot(bounced, key), 0.0), 260.0);
-        #ifdef HAS_SHADOWS
-        if (glitter > 0.002) {
-            mirrored += keyLight(sun) * glitter * 6.0 * sunReaches(playerPos, vec3(0.0, 1.0, 0.0), 1.0) * lamp.y;
-        }
-        #endif
-        vec3 water = mix(body, mirrored, mirror);
-        float solid = isEyeInWater == 1 ? 0.35 : mix(0.68, 0.98, mirror);
-        result = vec4(throughAir(water, playerPos, sun), solid);
+        result = water(n, sun);
         return;
     }
     #endif
     #ifdef BLOCKS
     if (kind > 1.5 && kind < 2.5) {
         // Lava lights itself.
-        result = vec4(throughAir(linear * 1.25, playerPos, sun), colour.a);
+        result = vec4(throughAir(linear * (0.9 + 0.2 * LAMP_SELF), playerPos, sun), colour.a);
         return;
     }
     #endif
-    linear *= lightOn(playerPos, n, lamp, sun);
+    vec3 light = lightOn(playerPos, n, lamp, leaf, sun);
+    #ifdef BLOCKS
+    // A lamp is its own light, where its picture is bright: the flame shines and the iron round it does not.
+    light += LAMP_SELF * shine * shine * smoothstep(0.10, 0.75, max(linear.r, max(linear.g, linear.b)));
+    #endif
+    linear *= light;
 #endif
 #ifndef NO_AIR
     linear = throughAir(linear, playerPos, sun);

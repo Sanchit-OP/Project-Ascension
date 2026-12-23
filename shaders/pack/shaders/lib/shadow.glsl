@@ -1,6 +1,15 @@
 // The shadow map: what the sun sees. Bent so that near the camera a texel is a few centimetres and far away a block.
 
+#if SHADOWS == 1
+const int shadowMapResolution = 1024;
+const int SHADOW_TAPS = 4;
+#elif SHADOWS == 2
 const int shadowMapResolution = 2048;
+const int SHADOW_TAPS = 6;
+#else
+const int shadowMapResolution = 4096;
+const int SHADOW_TAPS = 12;
+#endif
 const float shadowDistance = 112.0;
 const float shadowDistanceRenderMul = 1.0;
 const float sunPathRotation = 0.0;
@@ -32,11 +41,11 @@ float sunReaches(vec3 playerPos, vec3 normal, float facing) {
     vec3 at = clip * 0.5 + 0.5;
     float turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
     float sum = 0.0;
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < SHADOW_TAPS; i++) {
         float a = turn + float(i) * 2.3999632;
-        vec2 offset = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 6.0) * SHADOW_SOFTNESS / float(shadowMapResolution);
+        vec2 offset = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / float(SHADOW_TAPS)) * SHADOW_SOFTNESS / 2048.0;
         sum += texture(shadowtex1, vec3(at.xy + offset, at.z));
     }
-    return mix(sum / 6.0, 1.0, edge);
+    return mix(sum / float(SHADOW_TAPS), 1.0, edge);
 }
 #endif

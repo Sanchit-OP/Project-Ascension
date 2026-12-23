@@ -3,11 +3,7 @@
 #include "/lib/world.glsl"
 #include "/lib/sky.glsl"
 #ifdef VERTEX
-out vec2 at;
-void main() {
-    gl_Position = ftransform();
-    at = gl_MultiTexCoord0.xy;
-}
+#include "/program/screen.glsl"
 #endif
 #ifdef FRAGMENT
 uniform mat4 gbufferModelViewInverse;
@@ -37,7 +33,7 @@ void main() {
     sky += stars(dir) * 0.8;
 #endif
     if (isEyeInWater == 1) {
-        sky = vec3(0.010, 0.055, 0.085) * (0.15 + skyLight(sun) * 2.0);
+        sky = underwater(sun);
     } else if (isEyeInWater > 1) {
         sky = toLinear(fogColor);
     }

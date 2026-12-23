@@ -3,6 +3,9 @@
 #include "/lib/sky.glsl"
 #include "/lib/shadow.glsl"
 #include "/lib/light.glsl"
+#ifdef FRAGMENT
+#include "/lib/water.glsl"
+#endif
 uniform mat4 gbufferModelViewInverse;
 #ifdef VERTEX
 uniform mat4 dhProjection;
@@ -47,19 +50,19 @@ void main() {
     vec3 sun = sunDirection();
     vec3 n = normalize(normal);
     vec3 linear = toLinear(tint.rgb);
-    vec3 lit = linear * lightOn(playerPos, n, lamp, sun);
+    vec3 lit = linear * lightOn(playerPos, n, lamp, matter == DH_BLOCK_LEAVES ? 1.0 : 0.0, sun);
 #ifdef WATER
     if (matter == DH_BLOCK_WATER) {
         vec3 dir = normalize(playerPos);
-        float mirror = 0.03 + 0.97 * pow(1.0 - max(-dir.y, 0.0), 5.0);
+        float mirror = mirrorAmount(max(-dir.y, 0.0));
         vec3 bounced = vec3(dir.x, abs(dir.y), dir.z);
-        lit = mix(linear * vec3(0.30, 0.42, 0.46) * lightOn(playerPos, vec3(0.0, 1.0, 0.0), lamp, sun) * 0.55, skyColour(bounced, sun), mirror);
-        result = vec4(throughAir(lit, playerPos, sun), mix(0.68, 0.98, mirror));
+        lit = mix(waterBody(linear, lightOn(playerPos, vec3(0.0, 1.0, 0.0), lamp, 0.0, sun)), skyColour(bounced, sun), mirror);
+        result = vec4(throughAir(lit, playerPos, sun), mix(0.88, 0.99, mirror));
         return;
     }
 #endif
     if (matter == DH_BLOCK_LAVA) {
-        lit = linear * 1.25;
+        lit = linear * (0.9 + 0.2 * LAMP_SELF);
     }
     result = vec4(throughAir(lit, playerPos, sun), tint.a);
 }

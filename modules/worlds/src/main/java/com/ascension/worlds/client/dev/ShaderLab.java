@@ -37,6 +37,8 @@ import org.lwjgl.glfw.GLFW;
  * <ul>
  *   <li>{@code size W H}, {@code fov N}, {@code dist CHUNKS}, {@code hide}, {@code show};</li>
  *   <li>{@code pack NAME|off}: switch Iris to a pack in {@code shaderpacks/}, or shaders off; {@code reload} rebuilds it;</li>
+ *   <li>{@code options PACK KEY=VALUE ...}: the pack's own settings, as its menu would store them; the next {@code pack}
+ *       reads them;</li>
  *   <li>{@code cmd TEXT}: a server command as the player with full permission; {@code ccmd TEXT}: the same typed by the
  *       player, which also reaches client commands ({@code ccmd flywheel backend});</li>
  *   <li>{@code include FILE DIM X Y Z}: every line of a file as a command run at that place;</li>
@@ -224,6 +226,7 @@ public final class ShaderLab {
             case "hide" -> add(1, () -> mc.options.hideGui = true);
             case "show" -> add(1, () -> mc.options.hideGui = false);
             case "pack" -> add(30, () -> pack(line.substring(4).trim()));
+            case "options" -> add(1, () -> options(t));
             case "reload" -> add(30, ShaderLab::reload);
             case "cmd" -> add(4, () -> command(line.substring(3).trim()));
             case "ccmd" -> add(4, () -> mc.player.connection.sendCommand(line.substring(4).trim()));
@@ -296,6 +299,15 @@ public final class ShaderLab {
             log("pack " + name);
         } catch (ReflectiveOperationException e) {
             log("no Iris to switch: " + e);
+        }
+    }
+
+    private static void options(String[] t) {
+        try {
+            Files.write(FMLPaths.GAMEDIR.get().resolve("shaderpacks").resolve(t[1] + ".txt"),
+                    Arrays.asList(t).subList(2, t.length), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            log("cannot write the pack's settings: " + e);
         }
     }
 
