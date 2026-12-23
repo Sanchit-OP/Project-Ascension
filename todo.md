@@ -116,11 +116,15 @@ See the register or the linked doc for reasoning:
 
 ## Pack-level polish
 
-- **The client keeps every world it leaves (found 2026-12-23, cause unknown).** A dev client that changed dimension about 150 times in 35 minutes held 76
-  `ClientLevel` and 76 `LocalPlayer` objects after a full collection (each should be 1) and 80,481 chunks, filled its 6 GB and nearly stopped. Pack reloads do not
-  leak, and the server side is right. No static field of ours holds a level or a player, so look for a listener, a lambda or an instance field, ours or another
-  mod's (Sable, Veil, Distant Horizons, Xaero, Ponder and Iris all keep something per level). Not known: whether it also happens with shaders off, and whether
-  the released betas have it. Reproduce with `ShaderLab` on `claude/own-shaders-dd12f9` (ten changes are enough to count), then follow what holds an old `LocalPlayer`.
+- **The client keeps a world when you leave it with a ship in sight (found and traced 2026-12-23; not ours, not fixed, waits for Sanchit).** Create Aeronautics
+  1.3.2 keeps a permanent list of every ship it has drawn (`LevititeShaderManager.managers`) and only drops a ship that was marked removed. Sable 2.0.5 never marks
+  ships removed when the client changes world, so the ship keeps its world, its chunks and the old player: about 80 MB each time. Both betas have it. Shaders do not
+  matter. A normal flight does not leak, because our crossing sends the ship ahead of its crew; a gate beside a parked ship does. Aeronautics 1.3.3 and its
+  newest public code still have the fault. Numbers and the full list of holders: `docs/technical/performance-log.md`, 2026-12-23. The choices:
+  - **A small teardown in `ascension-compat-sable` (recommended, not built):** when the client drops a world (`LevelEvent.Unload`), mark that world's ships removed through
+    Sable's own public call; Aeronautics then clears its list by itself on the next tick. No mixin, no mod updated. Then count again with `WorldLeakChecks`.
+  - **Report it to Aeronautics** (their issue tracker has a similar report for the server side, number 927, but not this one) and wait for their release.
+  - **Leave it and tell players** to restart the game after long sessions of gate travel near ships.
 
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
   minimaps, because the setting that hides FTB's was only ever made in the Ascension Dev instance. Not started. To do, together with the release:

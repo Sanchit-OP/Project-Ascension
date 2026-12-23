@@ -105,6 +105,10 @@ A leak shows up as that *low point* climbing over time, not as a high peak.
 Flat across cycles is healthy. Climbing means something is holding a `Level`, `Player` or
 `BlockEntity` past unload — [ADR-0007](../decisions/0007-performance-contract.md) rule 1.
 
+For the client there is a script that counts instead of eyeballing: `WorldLeakChecks` in `ascension-worlds` (dev only, asleep unless
+`world-leak.txt` is in the game folder) travels between worlds from a plan file and logs how many old worlds are still alive after a
+full collection. Its class comment lists the commands.
+
 ---
 
 ## Item stats - the stat system's heap and tick reading
@@ -325,3 +329,36 @@ About 0.9% of a 60 fps frame on average. The 4.5 ms worst frame in the second ro
 (not repeated, probably a garbage collection or first draw of the edge sprite) and has not been
 investigated. **Not measured:** a Spark profile with the HUD on and off, and a dedicated server with two
 players; the relog check started but was interrupted before its result was read.
+
+## 2026-12-23: worlds the client keeps after leaving them
+
+**Configuration:** dev client, singleplayer, the full mod stack (68 jars: Create Aeronautics 1.3.2, Sable 2.0.5, Distant Horizons 2.4.5-b,
+Jade 15.10.6), shaders **off**, render distance 16, world `shader-world`. **Method:** `WorldLeakChecks`: weak references to every
+`ClientLevel` and `LocalPlayer` seen, counted after two full collections. 1 is right. The two counts were equal in every row.
+
+| Moment | Worlds alive | Entries in Aeronautics' list | Heap |
+|---|---|---|---|
+| Start, after 2 trips | 3 | 1 | 1,872 MB |
+| 10 trips, no ship in sight (Nether and End) | 5 | 1 | 2,012 MB |
+| 10 trips, a ship in sight at every other stop (Earth and Nether) | 8 | 6 | 2,160 MB |
+| The same moment, with only Aeronautics' list emptied | 4 | 0 | 1,836 MB |
+| 20 more trips, no ship in sight | 5 | 0 | 1,940 MB |
+| Separate launch: 2 real ship crossings with the player aboard (Earth, space, Moon) | 3 | 0 | 2,188 MB |
+
+**What grows without end:** `LevititeShaderManager.managers` in Aeronautics 1.3.2, a static map from each ship drawn to its shader state. Every
+ship on screen gets an entry, levitite or not. An entry goes only when its ship is marked removed, and nothing in Sable 2.0.5 does that when
+the client changes world. Five visits to a ship left five entries; emptying the map freed four worlds, about 80 MB each. In the first
+sighting (76 worlds after some 150 trips) the map also held exactly 76 entries. Aeronautics 1.3.3 and its newest public source still have it.
+
+**What is capped** (traced in a heap dump taken after the fifth row, when the map was empty): Sable's `SubLevelRenderer.dispatcher` and Jade's
+`ObjectDataCenter` (the last thing looked at) each kept one old world; Distant Horizons kept one through its chunk update queue and one
+through a worker thread's cache. That was two to four old worlds over 42 trips, with no steady climb. The last one is kept per thread, so it could be a few more.
+
+**None of the holders is ours,** and no path from a root to an old world went through a `com.ascension` class. Nothing has been fixed: the
+choices are in `todo.md` under "Pack-level polish".
+
+**For players of beta.1 and beta.2** (both ship these versions of Aeronautics and Sable): affected. Each time a player leaves a world while a ship is
+drawn there (a gate beside a parked ship, or dying there and waking up in another world), about 80 MB stays until the game is closed. A normal flight does not add to it, because the
+ship goes ahead of its crew and is marked removed first. **Not measured:** a client on a dedicated server, leaving a world while someone else's
+ship stays behind, quitting to the title screen and rejoining (the same code runs, so it should leak the same way), and the memory
+cost at other render distances.
