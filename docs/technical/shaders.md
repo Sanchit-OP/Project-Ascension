@@ -1,7 +1,8 @@
 # Our own shaders: can we, and should we
 
 **Since this was written** the pack has five looks to choose from, with their own pictures and frame rates:
-[shader-themes.md](shader-themes.md). The pictures and numbers below are of the first version, which lives on as the theme Clear.
+[shader-themes.md](shader-themes.md). The pictures and numbers below are of the first version, which lives on as the theme Clear; the pack now
+starts in Film.
 
 **Verdict (2026-12-23): go, recommended.** Sanchit decides; nothing past this proof is built until then.
 
