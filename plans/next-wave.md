@@ -67,6 +67,16 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 - **Combat, relics:** they stay without effect in the off hand beside a two-handed weapon; the relic slot is their place. Sterak's in the relic slot shows the gauntlet on the
   off-hand arm as a look only, and he likes it. Today, in first person, a shield or torch in the real off hand hides it; from outside it always shows. Try the gauntlet holding that
   item in first person, and photograph it with a shield, a torch and a bow.
+- **World-leak session, first the fix** (Sanchit, 2026-12-23: yes): the small teardown in `ascension-compat-sable`, no mixin and no mod update. The leak is Create Aeronautics', it keeps
+  every ship it has drawn: about 80 MB for each trip out of a world with a ship in sight, in both betas. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`. It must not harm
+  travel: prove that a ship left behind is still there and flies after leaving and coming back, on a dedicated server too, and that `ClientLevel` no longer climbs.
+- **World-leak session, then the frame rate.** Sanchit's goal: **more FPS than plain Minecraft gives the same player.** This has never been measured against plain Minecraft (the
+  M0.5 reading of 118 was capped), so measure before changing anything:
+  - Same PC, window size, render distance and scenes, cap and VSync off, shaders off: plain 1.21.1 (NeoForge with no other mod is a fair stand-in, say so), then the whole pack.
+    Average and the slowest 1% of frames; also start-up time and memory. Scenes: a forest on Earth, a village, a Create workshop, a ship in flight, the Moon, the Nether, the End, a fight.
+  - Then take the pack apart in halves to find what costs most, ours first. Fix ours. For another mod: its settings first; removing, updating or adding one is his choice.
+  - Report shaders apart: no shader pack beats plain Minecraft, so there the aim is to stay ahead of Complementary.
+  - Every session that draws something says what it costs per frame (twelve dropped legendaries with the halo: 2.6 ms, too much, bring it under the old beam's 1.8).
 - **Mobs session:** see "How we make mobs" in `docs/progression/mobs.md`: rough designs of the Tender first, then a list of other people's mob mods.
 - **Helium (shaders session, `claude/materials`):** Frost, for the item, the ore and the tank. Raw helium gets no look of its own in the hand: it is held like every other raw ore,
   so its glow layer in the hand goes (`raw_helium_glow.png`).
@@ -79,10 +89,7 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
-- The world leak is Create Aeronautics' (it keeps every ship it has drawn; about 80 MB for each trip out of a world with a ship in sight; both betas have it). Proposed: a small
-  teardown in `ascension-compat-sable`, no mixin and no mod update. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`.
-  He is not worried about it (normal play makes few such trips) and asked whether a fix could harm travel: it must not. If it is built, prove that a ship left behind is still
-  there and flies after leaving and coming back, on a server too.
+Nothing at the moment.
 
 **Where each session stopped, 2026-12-23 22:04, at 90% of the limit (all committed, nothing merged or pushed)**
 
