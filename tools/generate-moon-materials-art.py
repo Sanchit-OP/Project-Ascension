@@ -32,10 +32,6 @@ DESIGN = os.path.join(art.ROOT, 'design/moon-materials')
 # dark mare, so the surface reads as one dust over both.
 REGOLITH = [(92, 91, 89), (116, 115, 112), (137, 136, 132), (154, 153, 148), (171, 170, 165),
             (191, 190, 185)]
-# Helium: the Sun's element (named for Helios; first seen as a yellow line in the solar spectrum),
-# so its crystals are sunlit amber -- warm against the Moon's cold stone, and nobody's teal.
-HELIUM = [(112, 56, 28), (204, 124, 70), (244, 178, 120), (255, 218, 172), (255, 240, 216),
-          (255, 254, 246)]
 # Earth's deep band: a neutral layered grey at deepslate's brightness, where titanium spawns.
 DEEP = [(34, 34, 39), (48, 48, 54), (62, 62, 69), (78, 78, 86), (96, 96, 104), (116, 116, 124)]
 # Titanium: cold silver with the blue-violet of anodised metal.
@@ -153,59 +149,6 @@ def moon_basalt(rng):
 
 # --- ores ----------------------------------------------------------------------------------
 
-# Amber prisms, lit from the upper left: o edge, a body, b lit face, c highlight, w/W white-hot.
-HELIUM_CRYSTALS = [
-    "................",
-    "...W............",
-    "..wcb.......W...",
-    "..cbba.....wcb..",
-    "..cbao.W...cba..",
-    "...o..wcb..cbo..",
-    "......cba...o...",
-    "......bo........",
-    "................",
-    ".........W......",
-    "....W...wcb.....",
-    "...wcb..cbba....",
-    "...cba..cbao.W..",
-    "...cbo...bo.wcb.",
-    "....o.......cbo.",
-    ".............o..",
-]
-HE_KEY = {'o': 0, 'a': 1, 'b': 2, 'c': 3, 'w': 4, 'W': 5}
-
-
-def lunar_helium_ore(rng):
-    """Host is the rock the ore actually sits in. It spawns at y -64..24, below the Moon's thin
-    anorthosite and basalt surface layers, where the planet is deepslate -- so it shares
-    titanium's deep-band host rather than looking like a dark square cut into the wall."""
-    img = deep_stone(rng)
-    px = img.load()
-    for y, row in enumerate(HELIUM_CRYSTALS):
-        for x, ch in enumerate(row):
-            if ch in HE_KEY:
-                px[x, y] = HELIUM[HE_KEY[ch]] + (255,)
-                # a faint warm halo where light from the crystal falls on the stone
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = wrap(x + dx, y + dy)
-                    if HELIUM_CRYSTALS[ny][nx] == '.':
-                        r, g, b, _ = px[nx, ny]
-                        px[nx, ny] = mix((r, g, b), HELIUM[1], 0.10) + (255,)
-    return img
-
-
-def lunar_helium_glow():
-    """Emissive overlay: the crystal bodies only (edges stay dark, so the shape survives in a
-    pitch-black cave). Static -- an ore is everywhere, and does not need to shimmer."""
-    img = new()
-    px = img.load()
-    for y, row in enumerate(HELIUM_CRYSTALS):
-        for x, ch in enumerate(row):
-            if ch in HE_KEY and ch != 'o':
-                px[x, y] = HELIUM[HE_KEY[ch]] + (255,)
-    return img
-
-
 def deep_stone(rng):
     """Earth's deep band, our own: horizontal strata, the way pressure lays rock down."""
     img = new()
@@ -278,40 +221,6 @@ def titanium_ore(rng):
 
 
 # --- items ---------------------------------------------------------------------------------
-
-# k outline, r/R host rock, then the HE_KEY crystal tones.
-RAW_HELIUM = [
-    "................",
-    ".......kk.......",
-    "......kWck......",
-    "......kwbk......",
-    "..kk..kcbak.kk..",
-    ".kWck.kcbak.kWk.",
-    ".kwbak.kcbakkcbk",
-    "..kcbak.kcbakcok",
-    "..kcbokkkcbokbk.",
-    "...kbokRRkbokRk.",
-    "..kkokRRrrkkRrrk",
-    ".kRRkRrrrrrRrrrk",
-    ".kRrrrrrrrrrrrk.",
-    "..krrrrrrrrrrk..",
-    "...kkkkkkkkkk...",
-    "................",
-]
-RAW_HELIUM_PAL = {'k': (52, 22, 14), 'r': BASALT[2], 'R': BASALT[4]}
-
-
-def raw_helium():
-    img = new()
-    px = img.load()
-    for y, row in enumerate(RAW_HELIUM):
-        for x, ch in enumerate(row[:16]):
-            if ch in RAW_HELIUM_PAL:
-                px[x, y] = RAW_HELIUM_PAL[ch] + (255,)
-            elif ch in HE_KEY:
-                px[x, y] = HELIUM[HE_KEY[ch]] + (255,)
-    return img
-
 
 def outline_and_shade(mask, light, mid, dark, edge):
     """Pixel-art finish for a filled shape: lit where it faces up-left, shadowed where it faces
@@ -453,10 +362,7 @@ def main():
     put('block/moon_regolith.png', regolith(random.Random(11)))
     put('block/anorthosite.png', anorthosite(random.Random(12)))
     put('block/moon_basalt.png', moon_basalt(random.Random(13)))
-    put('block/lunar_helium_ore.png', lunar_helium_ore(random.Random(14)))
-    put('block/lunar_helium_ore_glow.png', lunar_helium_glow())
     put('block/titanium_ore.png', titanium_ore(random.Random(15)))
-    put('item/raw_helium.png', raw_helium())
     put('item/raw_titanium.png', raw_titanium(random.Random(16)))
     put('item/titanium_ingot.png', titanium_ingot())
     put('item/gateway_key.png', gateway_key())
@@ -483,7 +389,7 @@ def in_context(made, n=6, scale=2):
     vein = {(2, 2), (3, 2), (3, 3), (2, 4), (4, 3)}
     panels = [patch(lambda i, j, r=r: made[r].crop((0, 0, 16, 16))) for r in
               ('block/moon_regolith.png', 'block/anorthosite.png', 'block/moon_basalt.png')]
-    for ore in ('block/lunar_helium_ore.png', 'block/titanium_ore.png'):
+    for ore in ('block/titanium_ore.png',):
         panels.append(patch(lambda i, j, ore=ore: made[ore] if (i, j) in vein else host))
     gap = 12
     out = Image.new('RGBA', (sum(p.width for p in panels) + gap * (len(panels) - 1), panels[0].height),

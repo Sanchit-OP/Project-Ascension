@@ -1,6 +1,17 @@
 {
   "parent": "minecraft:item/generated",
+  "loader": "neoforge:item_layers",
   "textures": {
-    "layer0": "ascension_worlds:item/raw_helium"
+    "layer0": "ascension_worlds:item/raw_helium",
+    "layer1": "ascension_worlds:item/raw_helium_glow"
+  },
+  "neoforge_data": {
+    "layers": {
+      "1": {
+        "block_light": 14,
+        "sky_light": 14,
+        "ambient_occlusion": false
+      }
+    }
   }
 }
