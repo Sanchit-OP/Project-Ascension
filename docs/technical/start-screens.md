@@ -96,8 +96,15 @@ title screen, so nothing jumps between them (**seen**). FML gives no overall pro
 An error in one of the later screens (title, world list, pause) brings Minecraft's own back for that session (**read**, not broken on
 purpose yet).
 
+### What it adds to the start
+
+Nothing that can be measured. From starting java to a title screen that can be pressed, without other mods, four launches each, taking turns
+(`measure_start.py`, 2026-12-23): ours 17.4, 22.5, 23.5 and 24.1 seconds; NeoForge's window with Minecraft's screens 24.1, 24.2, 24.4 and 24.5.
+Drawing costs our own thread about 0.2 ms a frame. With the whole pack: not measured yet.
+
 ## 5. Not tested
 
+- The whole pack: Create's buttons in the "From other mods" row, and our window beside Sodium, Iris and Distant Horizons (`prove_pack.sh`).
 - A real CurseForge instance, and another graphics card (AMD, Intel).
 - That a pack update replaces the `fml.toml` line of an existing player. If it does not, they keep NeoForge's window, which is safe but not ours.
 - macOS, where windows have stricter rules, and Linux.
