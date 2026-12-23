@@ -39,3 +39,6 @@ include(":modules:compat:ftbquests")
 include(":modules:compat:jei")
 include(":modules:compat:curios")
 include(":modules:compat:paraglider")
+
+// --- Measuring tools, never shipped (outside modules/ so the pack builders cannot pick them up) ---
+include(":tools:framerate")

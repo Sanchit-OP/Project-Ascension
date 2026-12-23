@@ -1,0 +1,143 @@
+"""Writes the script FramerateCheck plays: the same scenes for plain Minecraft and for the pack.
+
+    python tools/framerate/scenes.py <all|shared|pack|name,name...> [--passes 2] [--seconds 20] [--make] [--warm] [--shots] [--before "line; line"]
+
+Both games open the same save, `bench`, made by plain Minecraft from one seed, so the ground, the village and its people are the same
+blocks. "shared" scenes exist in both; "pack" scenes (a Create workshop, a flying ship, the Moon, the pack's own open Nether) only in the
+pack. --warm visits every place once before measuring, so chunks (and Distant Horizons' far view) are built and not being built.
+"""
+import argparse
+import math
+
+SEED = 20261224
+# The nearest to 0 0, found by the game that makes the world and kept in the save: "{woods}" in a command becomes its x 0 z.
+PLACES = ['place woods minecraft:overworld biome minecraft:dark_forest', 'place village minecraft:overworld structure minecraft:village',
+          'place plains minecraft:overworld biome minecraft:plains']
+RULES = ['cmd gamerule %s false' % r for r in ('doDaylightCycle', 'doWeatherCycle', 'doMobSpawning', 'doPatrolSpawning', 'doTraderSpawning', 'doInsomnia',
+                                              'doMobLoot', 'sendCommandFeedback')]
+NETHER = '20 70 20'
+NETHER_OPEN = '4000 90 4000'             # ground only the pack ever makes: its own open Nether
+SHIP = (600, 220, -600)                      # flight-checks.txt in the game folder builds the starter ship here (lab=true)
+
+
+def on_ground(dim, spot):
+    return ['cmd execute in %s positioned %s run tp @s ~ 300 ~ 0 0' % (dim, spot), 'wait 60',
+            'cmd execute in %s positioned %s positioned over motion_blocking_no_leaves run tp @s ~0.5 ~0.1 ~0.5 0 0' % (dim, spot)]
+
+
+def day():
+    return ['cmd time set 6000', 'cmd weather clear 1000000']
+
+
+SAFE = ['cmd effect give @s minecraft:resistance infinite 4 true', 'cmd effect give @s minecraft:saturation infinite 4 true']
+
+
+
+def forest():
+    return ['cmd gamemode spectator', *on_ground('minecraft:overworld', '{woods}'), *day(), 'cmd gamemode survival', *SAFE]
+
+
+def village():
+    return ['cmd gamemode spectator', *on_ground('minecraft:overworld', '{village}'), *day(), 'cmd gamemode survival', *SAFE]
+
+
+def nether():
+    return ['cmd gamemode spectator', 'cmd execute in minecraft:the_nether run tp @s %s 0 0' % NETHER, 'wait 40']
+
+
+def nether_open():
+    return ['cmd gamemode spectator', 'cmd execute in minecraft:the_nether run tp @s %s 0 0' % NETHER_OPEN, 'wait 40']
+
+
+def end():
+    return ['cmd gamemode spectator', *on_ground('minecraft:the_end', '45 0 45'), 'cmd kill @e[type=minecraft:ender_dragon]', 'cmd gamemode survival', *SAFE]
+
+
+def moon():
+    return ['cmd gamemode spectator', *on_ground('ascension_worlds:moon', '100 0 100'), 'cmd gamemode creative']
+
+
+def fight():
+    """By day, so it can be seen: husks do not burn. They stand all round the player from the start."""
+    lines = ['cmd gamemode spectator', *on_ground('minecraft:overworld', '{plains}'), *day(), 'cmd gamemode survival', *SAFE,
+             'cmd kill @e[type=!minecraft:player,distance=..60]']
+    for i in range(40):
+        turn, far = 2 * math.pi * i / 40, 4 + i % 4 * 2
+        lines.append('cmd execute at @s positioned ~%.1f 0 ~%.1f positioned over motion_blocking_no_leaves run summon minecraft:%s ~ ~ ~ {PersistenceRequired:1b}'
+                     % (far * math.cos(turn), far * math.sin(turn), 'pillager' if i % 4 == 3 else 'husk'))
+    return lines
+
+
+HIT = 'every 5 execute as @e[type=minecraft:husk,distance=..24,sort=random,limit=2] run damage @s 1 minecraft:player_attack by @p'
+
+
+def workshop():
+    """About 300 turning parts in the air over the plains: motors driving shafts, cogwheels, flywheels, fans, drills, saws and presses."""
+    at = 'cmd execute in minecraft:overworld positioned {plains} positioned ~200 150 ~ run '
+    lines = ['cmd gamemode spectator', at + 'tp @s ~10 ~3 ~12 0 0', 'wait 60', *day(), at + 'fill ~-2 ~-1 ~-2 ~22 ~-1 ~30 minecraft:smooth_stone']
+    rows = ['create:shaft[axis=x]', 'create:cogwheel[axis=x]', 'create:large_cogwheel[axis=x]', 'create:flywheel[axis=x]',
+            'create:shaft[axis=x]', 'create:cogwheel[axis=x]', 'create:large_cogwheel[axis=x]', 'create:shaft[axis=x]', 'create:cogwheel[axis=x]']
+    ends = ['create:encased_fan[facing=east]', 'create:mechanical_drill[facing=east]', 'create:mechanical_saw[facing=east]']
+    for n, block in enumerate(rows):
+        z = n * 3
+        lines += [at + 'setblock ~ ~1 ~%d create:creative_motor[facing=east]' % z,
+                  at + 'fill ~1 ~1 ~%d ~18 ~1 ~%d %s' % (z, z, block),
+                  at + 'setblock ~19 ~1 ~%d %s' % (z, ends[n % 3]),
+                  at + 'fill ~4 ~4 ~%d ~14 ~4 ~%d create:mechanical_press[facing=south]' % (z, z),
+                  at + 'setblock ~3 ~4 ~%d create:creative_motor[facing=east]' % z,
+                  at + 'fill ~4 ~ ~%d ~14 ~ ~%d create:depot' % (z + 1, z + 1)]
+    return lines + [at + 'tp @s ~9 ~2 ~13 0 0']
+
+
+def ship():
+    x, y, z = SHIP
+    return ['cmd gamemode creative', 'cmd execute in minecraft:overworld run tp @s %.1f %d %.1f 0 0' % (x + 10.5, y + 9, z + 9.5), 'wait 40', *day()]
+
+
+SCENES = {'forest': (forest, 'shared'), 'village': (village, 'shared'), 'nether': (nether, 'shared'), 'end': (end, 'shared'), 'fight': (fight, 'shared'),
+          'workshop': (workshop, 'pack'), 'moon': (moon, 'pack'), 'nether_open': (nether_open, 'pack'), 'ship': (ship, 'pack')}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('which')
+    p.add_argument('--passes', type=int, default=2)
+    p.add_argument('--seconds', type=float, default=20)
+    p.add_argument('--warm', action='store_true')
+    p.add_argument('--shots', action='store_true')
+    p.add_argument('--before', default='')
+    p.add_argument('--no-quit', action='store_true')
+    p.add_argument('--profile', type=float, default=0, help='one more round of this many seconds a scene after a line MARK PROFILE, for a recording')
+    p.add_argument('--make', action='store_true', help='make the save first (plain Minecraft only, once)')
+    a = p.parse_args()
+    names = [n for n, (_, kind) in SCENES.items() if a.which == 'all' or kind == a.which or n in a.which.split(',')]
+    out = ['window 1920 1080', 'create bench %d' % SEED if a.make else 'open bench', 'wait 60', *RULES, *PLACES, *[x.strip() for x in a.before.split(';') if x.strip()], 'report']
+    if a.warm:
+        for n in names:
+            if n != 'ship':
+                out += [*SCENES[n][0](), 'wait 40', 'settle', 'wait 100']
+    def round_of(seconds, shots):
+        for n in names:
+            out.extend([*SCENES[n][0](), 'wait 60', 'settle', 'wait 60'])
+            if shots:
+                out.append('shot fr-' + n)
+            if n == 'ship':
+                out.extend(['cmd ascension lab lever 0 9', 'cmd ascension lab lever 1 6', 'wait 40', 'still ship %g' % seconds,
+                            'cmd ascension lab lever 1 0', 'cmd ascension lab lever 0 0'])
+            else:
+                out.append('scene %s %g 5 %s' % (n, seconds, HIT if n == 'fight' else ''))
+            if n == 'fight':
+                if shots:
+                    out.append('shot fr-fight-after')
+                out.append('cmd kill @e[type=!minecraft:player,distance=..80]')
+
+    for i in range(a.passes):
+        round_of(a.seconds, a.shots and i == 0)
+    if a.profile:
+        out.extend(['mark PROFILE', 'wait 60'])
+        round_of(a.profile, False)
+    print('\n'.join(out + ([] if a.no_quit else ['quit'])))
+
+
+if __name__ == '__main__':
+    main()
