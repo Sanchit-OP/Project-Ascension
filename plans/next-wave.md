@@ -31,7 +31,8 @@ stay on: Windows Update restarted the laptop three times that morning (10:34 to 
 - Sterak's Harness is worn on one hand as a great fighting gauntlet, glorious and not blocky.
 - Worn legendaries: photograph them all on the player first, then bring the weak ones up to the weapons' level.
 - Shaders: Complementary and ours stay two separate packs. He wants to compare several themes of ours before choosing.
-- He wants to talk to the main session by phone, both ways, through the /call-me plugin. Not installed yet.
+- He wants to talk to the main session by phone, both ways, but never through someone else's server, so the /call-me plugin is out (he removed it). Our own version,
+  with the laptop as the server and speech done on the laptop, waits for his yes.
 
 **Decided by Sanchit, 2026-12-22**
 
