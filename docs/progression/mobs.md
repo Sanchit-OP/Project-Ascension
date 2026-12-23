@@ -67,7 +67,7 @@ looks wrong in the game, we learn that cheaply.
   - **Five bodies.** Pip, "The Devourer" (`planet-5.md`, ADR-0036), and four hunters, one for each sense of the planet: hearing, movement, blood, sight. The four are the planet's own
     breeds (Wardhound, Stilt, Gaunt, Kite) in a stronger form, or hunters drawn anew: the drawings are to show both.
   - **First part:** the four hunt, Pip does not fight yet. **Second part:** when the last of them is down, Pip comes, with all four senses and an attack from each of them, on top of his own.
-  - Suggested by the main session, not decided: Pip is seen at the edge of the fight during the first part and howls when a hunter falls; at most two hunters attack one player at once;
+  - **Also decided (Sanchit, 2026-12-24: "yes to all three suggestions"):** Pip is seen at the edge of the fight during the first part and howls when a hunter falls; at most two hunters attack one player at once;
     in the second part each borrowed attack is announced by the sign of the hunter it came from, so that a player who learnt the four can read Pip.
   - The choice not to kill Pip, and the name on his collar, stay as written in `planet-5.md`.
   - The Wardhound is built first: a normal mob of the planet and the first part of the boss, so it shows early whether we can do this.
