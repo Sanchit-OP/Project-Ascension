@@ -55,7 +55,7 @@ public final class WeaponClient {
      */
     @SubscribeEvent
     static void onRegisterRenderBuffers(RegisterRenderBuffersEvent event) {
-        for (Item weapon : smooth()) {
+        for (Item weapon : drawnInTheHand()) {
             String path = "textures/entity/weapon/" + BuiltInRegistries.ITEM.getKey(weapon).getPath();
             keepBuffer(event, RenderType.entityCutoutNoCull(texture(path + ".png")));
             if (weapon != CombatContent.DARIUS_AXE.get()) {         // plain steel: nothing on it glows
@@ -78,6 +78,11 @@ public final class WeaponClient {
                 CombatContent.VEIGOS_BLADE.get(), CombatContent.DARIUS_AXE.get(), CombatContent.SPEAR_OF_SHOJIN.get());
     }
 
+    /** Everything {@link WeaponRenderer} draws: the weapons, and the hourglass, whose model comes from tools/generate-worn-models.py. */
+    private static List<Item> drawnInTheHand() {
+        return java.util.stream.Stream.concat(smooth().stream(), java.util.stream.Stream.of(CombatContent.ZONIAS_HOURGLASS.get())).toList();
+    }
+
     /** The worn items whose 64x64 icons come from tools/generate-sharp-icons.py; they too can show what they were, in a dev client. */
     public static List<Item> sharpIcons() {
         return List.of(CombatContent.MERCURY_TREADS.get(), CombatContent.NINJA_TABI.get(), CombatContent.SWIFTY.get(), CombatContent.BERSERKERS_GREAVES.get(),
@@ -93,7 +98,7 @@ public final class WeaponClient {
 
     @SubscribeEvent
     static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(RENDERED, smooth().toArray(Item[]::new));
+        event.registerItem(RENDERED, drawnInTheHand().toArray(Item[]::new));
         event.registerItem(WornArmour.NO_BOXES, WornArmour.items().toArray(Item[]::new));
     }
 }

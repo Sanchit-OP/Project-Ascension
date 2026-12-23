@@ -394,6 +394,7 @@ ICONS = {f.__name__: f for f in (mercury_treads, ninja_tabi, swifty, berserkers_
 
 
 ON_THE_HAND = {"steraks_harness"}
+IN_THE_HAND = {"zonias_hourglass"}    # held as a 3D model, which tools/generate-worn-models.py writes
 
 
 def main():
@@ -419,6 +420,10 @@ def main():
             sw.write_json(models / "nothing.json", {"textures": {"particle": item + "_icon"}, "elements": []})
             model = {"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_icon"}, "perspectives": {
                 f"{person}person_{hand}hand": {"parent": "ascension_combat:item/nothing"} for person in ("third", "first") for hand in ("right", "left")}}
+        if name in IN_THE_HAND:
+            sw.write_json(models / f"{name}_icon.json", model)
+            model = {"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_3d"},
+                     "perspectives": {p: {"parent": item + "_icon"} for p in ("gui", "ground", "fixed")}}
         sw.write_json(models / f"{name}.json", {**model, **overrides})
         sheet.paste(face.resize((192, 192), 0), (270 * (n % 5) + 4, 200 * (n // 5) + 4), face.resize((192, 192), 0))
         sheet.paste(face.resize((48, 48), Image.BOX), (270 * (n % 5) + 205, 200 * (n // 5) + 10), face.resize((48, 48), Image.BOX))

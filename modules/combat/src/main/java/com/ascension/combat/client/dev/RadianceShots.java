@@ -385,7 +385,7 @@ public final class RadianceShots {
             GalleryShots.command("time set 2500");
         });
         stand(PLAYER);
-        for (String item : onlyRelics ? List.of("steraks_harness") : WORN) {
+        for (String item : onlyRelics ? List.of("steraks_harness", "zonias_hourglass") : WORN) {
             add(12, () -> {
                 strip();
                 put(item);
@@ -403,6 +403,12 @@ public final class RadianceShots {
             });
             around("worn-set" + number, pairs);
         }
+        add(16, () -> {
+            strip();
+            put("zonias_hourglass");
+        });
+        add(20, SpectacleShots::ownEyes);
+        each("worn-zonias_hourglass-own", pairs);
         // Sterak's Harness as its wearer sees it, alone and beside a weapon.
         for (String weapon : new String[] {"minecraft:air", "ascension_combat:darius_axe", "ascension_combat:heartwood_of_pallas"}) {
             add(16, () -> {

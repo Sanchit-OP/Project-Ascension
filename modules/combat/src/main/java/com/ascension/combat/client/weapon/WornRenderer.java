@@ -44,6 +44,7 @@ import org.joml.Vector3f;
 public final class WornRenderer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     private static final ResourceLocation GAUNTLET = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "steraks_harness");
+    private static final ResourceLocation HOURGLASS = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "zonias_hourglass");
     /** The arm hangs one pixel to the side of its joint. */
     private static final float ARM_MIDDLE = 1.0f;
     /** The stone on the back of the hand, in the arm's pixels: where a flare comes from. */
@@ -77,7 +78,11 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partial,
             float age, float headYaw, float headPitch) {
-        HumanoidArm arm = player.isInvisible() || player.isSpectator() || HeartwoodDraw.classic() ? null : arm(player);
+        if (player.isInvisible() || player.isSpectator() || HeartwoodDraw.classic()) {
+            return;
+        }
+        hangHourglass(pose, buffers, light, player);
+        HumanoidArm arm = arm(player);
         if (arm == null) {
             return;
         }
@@ -90,6 +95,28 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
         draw(pose, buffers, light, player, arm);
         Vector3f heart = pose.last().pose().transformPosition(heart(arm));
         LifelineFlare.light(buffers, new PoseStack().last(), Minecraft.getInstance().gameRenderer.getMainCamera(), player, new Vec3(heart), 1.0f);
+        pose.popPose();
+    }
+
+    /** The hourglass out of the relic slot hangs at the front of the belt, on the off side. In the hand the item itself shows it. */
+    private void hangHourglass(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
+        Item hourglass = CombatContent.ZONIAS_HOURGLASS.get();
+        if (!WornStacks.isWorn(player, hourglass) || player.getOffhandItem().is(hourglass) || !getParentModel().body.visible) {
+            return;
+        }
+        WeaponModel model = WeaponModels.INSTANCE.get(HOURGLASS);
+        if (model == null) {
+            return;
+        }
+        pose.pushPose();
+        getParentModel().body.translateAndRotate(pose);
+        pose.translate((player.getMainArm() == HumanoidArm.RIGHT ? 2.7f : -2.7f) / 16.0f, 12.4f / 16.0f, -4.4f / 16.0f);
+        pose.mulPose(Axis.ZP.rotationDegrees(180.0f));       // a body's y runs down, an item's up
+        pose.scale(0.36f, 0.36f, 0.36f);
+        pose.translate(-0.5f, -0.5f, -0.5f);
+        model = WornMesh.seenFrom(model, pose.last());
+        WornMesh.send(model, pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture())), light, true, 0.0f, -1, false);
+        WornMesh.send(model, pose.last(), buffers.getBuffer(RenderType.eyes(model.glowTexture())), LightTexture.FULL_BRIGHT, true, 0.0f, -1, true);
         pose.popPose();
     }
 

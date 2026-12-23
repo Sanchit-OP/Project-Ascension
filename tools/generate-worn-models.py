@@ -153,6 +153,89 @@ def paint_steraks_harness():
 
 
 # name: (build, paint, the part of the body it hangs on)
+# ================================================================ Zonia's Hourglass: held upright, or hung at the belt from the relic slot
+H_GLASS, H_CAP, H_POST, H_GEM = (0, 0, 80, 56), (0, 56, 64, 40), (64, 56, 64, 24), (80, 0, 32, 28)
+H_GOLD = [sw.rgb(c) for c in ("#4a2606", "#96560c", "#d6921c", "#f6c03a", "#ffe27c", "#fffbe0")]
+H_PANE = [sw.rgb(c) for c in ("#0c2c34", "#1c5660", "#3c8c94", "#7cc8c8", "#c4f0ea", "#ffffff")]
+H_SAND = [sw.rgb(c) for c in ("#a84a08", "#e07c14", "#f8b030", "#ffdc70", "#fff8d0")]
+H_BLUE = [sw.rgb(c) for c in ("#081a4a", "#123a8c", "#2a6cd8", "#6cb0ff", "#dcf0ff")]
+
+
+def zonias_hourglass(simple=False, thick=1.0):
+    """Stands along y round the middle of the item's own box. Two bulbs with a waist, a stepped cap at each end, four posts that bow outward."""
+    sw.begin(np.array([8.0, 8.0, 8.0]), simple, thick, upright=True)
+    up = lambda k: -5.0 + 10.0 * k
+    bulb = lambda k: .42 + 2.55 * abs(math.sin(math.pi * min(max((k - .5) * 2, -1), 1) ** 1 * .62)) ** .85 * (1 - .10 * abs(2 * k - 1) ** 6)
+    sw.fixed([(up(0), 0), (0, 0), (up(1), 0)], H_GLASS, 12, bulb, bulb, 18)
+    for way in (1, -1):
+        rows = [(4.75, .02), (4.75, 3.7), (5.15, 4.1), (5.75, 4.1), (6.05, 3.5), (6.45, 3.2), (6.85, 2.2), (7.0, .9), (7.5, .75), (7.95, .55), (8.2, .02)]
+        for (a, r), (b, q) in zip(rows, rows[1:]):
+            i = rows.index((a, r)) / (len(rows) - 1)
+            j = i + 1 / (len(rows) - 1)
+            sides = 5 if sw.far else 12
+            x, y, w, h = H_CAP
+            ring = lambda s, radius, n: [way * s, radius * math.cos(2 * math.pi * n / sides), radius * math.sin(2 * math.pi * n / sides)]
+            for n in range(sides):
+                face = [ring(a, r, n), ring(a, r, n + 1), ring(b, q, n + 1), ring(b, q, n)]
+                u0, u1 = x + .1 + i * (w - .2), x + .1 + j * (w - .2)
+                v0, v1 = y + .1 + n / sides * (h - .2), y + .1 + (n + 1) / sides * (h - .2)
+                sw.quad(face, face, [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], np.array([way * ((a + b) / 2 + (1.2 if i == 0 else 0)), 0, 0]))
+    for n in range(4):
+        c, s = math.cos(math.pi * (n / 2 + .25)), math.sin(math.pi * (n / 2 + .25))
+        out = lambda h, r: (h, r * c, r * s)
+        sw.sweep([out(-5.0, 3.35), out(-3.2, 3.1), out(-1.4, 3.7), out(0, 4.15), out(1.4, 3.7), out(3.2, 3.1), out(5.0, 3.35)], H_POST, 6,
+                 lambda k: .36 + .30 * math.exp(-((k - .5) / .10) ** 2) + .16 * math.exp(-((min(k, 1 - k) - .04) / .06) ** 2), 14)
+        gem(out(0, 4.55), (0, c, s), .95, .62, H_GEM)
+
+
+def gem(at, outward, tall, wide, region):
+    """A cut stone set on a post, its point away from the glass."""
+    at, outward = np.array(at, float), np.array(outward, float)
+    side = np.cross([1.0, 0, 0], outward)
+    x, y, w, h = region
+    tip = at + outward * .5
+    rim = [at + np.array([tall, 0, 0]), at + side * wide, at - np.array([tall, 0, 0]), at - side * wide]
+    for n in range(4):
+        face = [rim[n], rim[(n + 1) % 4], tip, tip]
+        u = x + 1 + n * (w - 2) / 4
+        sw.quad(face, face, [(u, y + h - 1), (u + (w - 2) / 4, y + h - 1), (u + (w - 2) / 8, y + 1), (u + (w - 2) / 8, y + 1)], at - outward)
+
+
+def paint_zonias_hourglass():
+    size = sw.SIZE * sw.DETAIL
+    base, glow = np.zeros((size, size, 3)), np.zeros((size, size, 3))
+    at, u, v = sw.area(H_GLASS)                       # u runs from the bottom to the top, v round the glass
+    arc = np.abs(np.abs(u - .5) - .27) < .15           # a curved glint on each bulb, and none at the waist
+    shine = arc * (np.exp(-((v - .16) / .016) ** 2) + .75 * np.exp(-((v - .205) / .007) ** 2) + .8 * np.exp(-((v - .66) / .014) ** 2))
+    base[at] = sw.ramp(H_PANE, .34 + .26 * np.abs(2 * u - 1) + .12 * np.cos(2 * np.pi * (v - .16)))
+    wave = .010 * np.sin(2 * np.pi * v * 3)
+    fallen = u < .20 + .035 * np.cos(2 * np.pi * v * 2) + wave
+    waiting = (u > .52) & (u < .80 + wave)
+    stream = (np.abs(u - .36) < .17) & (np.minimum(np.abs(v * 4 % 1 - .5), 1) < .06)
+    sand = fallen | waiting | stream
+    value = np.where(fallen, .35 + 1.7 * u, np.where(waiting, .34 + 1.6 * (u - .52), .95)) + sw.grain(u.shape, .16)
+    base[at] = np.where(sand[..., None], sw.ramp(H_SAND, value), base[at])
+    glow[at] = np.where(sand[..., None], sw.ramp(H_SAND, value) * .55, sw.ramp(H_SAND, .4 + 0 * u) * .10)
+    lit = shine > .45
+    base[at] = np.where(lit[..., None], sw.ramp(H_PANE, .55 + .45 * shine), base[at])
+    at, u, v = sw.area(H_CAP)
+    step = (u * 10) % 1
+    value = .50 + .24 * np.cos(4 * np.pi * v + .6) + .16 * (step - .5) + sw.grain(u.shape, .05)
+    value = np.where(np.minimum(step, 1 - step) < .07, .14, value)
+    band = (u > .205) & (u < .295)                     # a dark band with round studs in it, two to a side
+    bead = ((v * 24) % 1 - .5) ** 2 / .13 + ((u - .25) / .034) ** 2
+    value = np.where(band, np.where(bead < 1, .98 - .34 * bead, .10), value)
+    base[at] = sw.ramp(H_GOLD, value)
+    glow[at] = base[at] * .05
+    at, u, v = sw.area(H_POST)
+    twist = (u * 14 + v) % 1
+    base[at] = sw.ramp(H_GOLD, .50 + .34 * np.cos(4 * np.pi * v + .5) + .10 * np.sin(np.pi * twist) + sw.grain(u.shape, .03) - .34 * (np.abs(np.abs(u - .5) - .09) < .012) - .34 * (np.abs(np.abs(u - .5) - .40) < .012))
+    at, u, v = sw.area(H_GEM)
+    base[at] = sw.ramp(H_BLUE, .30 + .16 * ((u * 4).astype(int) % 3) + .40 * (1 - v) + .3 * (np.abs(u * 4 % 1 - .5) < .05))
+    glow[at] = base[at] * .35
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8)
+
+
 MODELS = {"steraks_harness": (steraks_harness, paint_steraks_harness)}
 
 
@@ -183,6 +266,27 @@ def write(name, piece, base, glow, build):
     print(f"{piece}: {len(mesh)} quads, {sum('glow' in m for m in mesh)} of them lit; from far {len(far)}")
 
 
+def write_hourglass():
+    """It is held like a weapon, so the client draws it as one (WeaponRenderer); WornRenderer hangs the same model at the belt."""
+    base, glow = paint_zonias_hourglass()
+    folder, name = sw.ASSETS / "textures/entity/weapon", "zonias_hourglass"
+    Image.fromarray(base).save(folder / f"{name}.png", optimize=True)
+    Image.fromarray(glow).save(folder / f"{name}_glow.png", optimize=True)
+    lit = glow.reshape(sw.SIZE, sw.DETAIL, sw.SIZE, sw.DETAIL, 3).max((1, 3))
+    zonias_hourglass(simple=True)
+    far = sw.as_json(lit, lit)
+    zonias_hourglass()
+    mesh = sw.as_json(lit, lit)
+    where = f"ascension_combat:textures/entity/weapon/{name}"
+    sw.write_json(sw.ASSETS / f"weapon_models/{name}.json", {"texture": where + ".png", "glow_texture": where + "_glow.png", "texture_size": [sw.SIZE, sw.SIZE],
+                                                             "mesh": mesh, "far_mesh": far}, True)
+    third, first = sw.hold([75, 45, 0], [0, 1.5, 1.5], .55), sw.hold([0, 45, 0], [1.0, 3.2, 0], .62)
+    sw.write_json(sw.ASSETS / f"models/item/{name}_3d.json", {
+        "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": f"ascension_combat:item/{name}_icon"},
+        "display": {"thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": first, "firstperson_lefthand": first}})
+    print(f"{name}: {len(mesh)} quads; from far {len(far)}")
+
+
 def shape(build):
     """The builders in worn_armour take no arguments; this gives them the ones the gauntlet has."""
     def run(simple=False, thick=1.0):
@@ -197,6 +301,10 @@ def main():
     every = {name: (paint, {"": build}) for name, (build, paint) in MODELS.items()}
     every.update({name: (paint, {"_" + part: shape(build) for part, build in parts.items()}) for name, (paint, parts) in ARMOUR.items()})
     names = [a for a in args if a in every] or list(every)
+    if not args or "zonias_hourglass" in args:
+        write_hourglass()
+        if args == ["zonias_hourglass"]:
+            return
     folder = sw.ASSETS / "textures/entity/worn"
     folder.mkdir(parents=True, exist_ok=True)
     for name in names:
