@@ -118,6 +118,9 @@ from Euphoria Patches when its shader pack is missing, as it is in a dev client.
 - A real CurseForge instance, and another graphics card (AMD, Intel).
 - That a pack update replaces the `fml.toml` line of an existing player. If it does not, they keep NeoForge's window, which is safe but not ours.
 - macOS, where windows have stricter rules, and Linux.
+- The small letters' last improvement (2026-12-24), each line beginning on a whole pixel: compiled, not seen. Before it, softly sampled letters with a
+  picture near their shown size were **seen** on the title, world list, pause menu and with the keyboard, 4 runs without a failure; a few thin
+  crossbars were still faint in small windows.
 - A multiplayer pause menu (server links, player reporting) and a Realms notice: we have only been in single-player.
 
 ## 6. The title screen and the others
