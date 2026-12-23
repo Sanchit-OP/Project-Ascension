@@ -12,6 +12,7 @@ from PIL import Image
 
 ASSETS = pathlib.Path(__file__).resolve().parent.parent / "modules/combat/src/main/resources/assets/ascension_combat"
 SIZE = 128
+DETAIL = 1                         # texels painted for each step of the texture's own measure: 2 gives a 256x256 picture for the same shapes
 RNG = np.random.default_rng(40)
 BOW, HANDLE = np.array([5.5, 12.5, 8.0]), np.array([3.5, 3.5, 8.0])   # where (0, 0, 0) lies: a bow's grip, a sword's handle
 ORIGIN = BOW
@@ -165,7 +166,7 @@ def ramp(colours, value, steps=14):
 
 def area(region):
     """Where a region lies in the texture, and u, v from 0 to 1 across it."""
-    x, y, w, h = region
+    x, y, w, h = (n * DETAIL for n in region)
     v, u = np.mgrid[0:h, 0:w]
     return (slice(y, y + h), slice(x, x + w)), (u + .5) / w, (v + .5) / h
 
@@ -216,7 +217,7 @@ def picture(texture, light, size, drawn=0.0, yaw=0.0, pitch=0.0, arrow=False, li
             z = wa * a[2] + wb * b[2] + wc * c[2]
             hit = (wa >= -1e-6) & (wb >= -1e-6) & (wc >= -1e-6) & (z > depth[y0:y1, x0:x1])
             t = wa[..., None] * uv[tri[0]] + wb[..., None] * uv[tri[1]] + wc[..., None] * uv[tri[2]]
-            tx, ty = np.clip(t[..., 0].astype(int), 0, SIZE - 1), np.clip(t[..., 1].astype(int), 0, SIZE - 1)
+            tx, ty = (np.clip((t[..., n] * DETAIL).astype(int), 0, SIZE * DETAIL - 1) for n in (0, 1))
             colour = texture[ty, tx] * shade + (light[ty, tx].astype(float) if light is not None else 0)
             if lit == "only":
                 colour = light[ty, tx].astype(float)

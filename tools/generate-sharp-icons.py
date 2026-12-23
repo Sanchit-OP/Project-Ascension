@@ -393,6 +393,9 @@ ICONS = {f.__name__: f for f in (mercury_treads, ninja_tabi, swifty, berserkers_
                                   gargoyle_stoneplate, rocketbelt, collectors_pants, unending_despair, protean_mask, edge_of_night, steraks_harness)}
 
 
+ON_THE_HAND = {"steraks_harness"}
+
+
 def main():
     models, sheet = sw.ASSETS / "models/item", Image.new("RGB", (270 * 5, 200 * ((len(ICONS) + 4) // 5)), (139, 139, 139))
     for n, (name, draw) in enumerate(ICONS.items()):
@@ -410,7 +413,13 @@ def main():
         if glows:
             model = {"parent": "neoforge:item/default", "loader": "neoforge:item_layers", "textures": layers,
                      "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}}
-        sw.write_json(models / f"{name}.json", {**model, "overrides": [{"predicate": {"ascension_combat:classic": 1}, "model": item + "_classic"}]})
+        overrides = {"overrides": [{"predicate": {"ascension_combat:classic": 1}, "model": item + "_classic"}]}
+        if name in ON_THE_HAND:                        # in a hand the client draws it itself (WornRenderer), so there the item shows nothing
+            sw.write_json(models / f"{name}_icon.json", model)
+            sw.write_json(models / "nothing.json", {"textures": {"particle": item + "_icon"}, "elements": []})
+            model = {"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_icon"}, "perspectives": {
+                f"{person}person_{hand}hand": {"parent": "ascension_combat:item/nothing"} for person in ("third", "first") for hand in ("right", "left")}}
+        sw.write_json(models / f"{name}.json", {**model, **overrides})
         sheet.paste(face.resize((192, 192), 0), (270 * (n % 5) + 4, 200 * (n // 5) + 4), face.resize((192, 192), 0))
         sheet.paste(face.resize((48, 48), Image.BOX), (270 * (n % 5) + 205, 200 * (n // 5) + 10), face.resize((48, 48), Image.BOX))
         sheet.paste(face.resize((32, 32), Image.BOX), (270 * (n % 5) + 205, 200 * (n // 5) + 70), face.resize((32, 32), Image.BOX))
