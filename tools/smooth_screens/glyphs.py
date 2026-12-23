@@ -537,3 +537,45 @@ def compass(i):
 
 STAT_ONLY = {'leth': (stat_leth, '#f0b060'), 'pen': (stat_pen, '#f0805c'), 'omni': (stat_omni, '#e05858'), 'dig': (stat_dig, '#c8a878'),
              'reach': (stat_reach, '#a0d8e8'), 'fall': (stat_fall, '#e8ecf4'), 'step': (stat_step, '#c8d0a0')}
+
+
+# ---------------------------------------------------------------- the library page
+PAPER = ramp_of(['#5a4a30', '#96845e', '#cdb98c', '#efe2bc', '#fffaf0'])
+LEATHER = ramp_of(['#1e120c', '#4a2c1c', '#7c4e34', '#a8754e', '#dcae84'])
+
+
+def closed_book(i, leather, gem):
+    i.piece(0.60, 3, ramp=PAPER).poly(rounded(24, 12, 91, 95, 5)).line([(88, 20), (88, 90)], 1.6).line([(30, 91), (86, 91)], 1.6)
+    i.piece(0.50, 6, 3, ramp=leather).poly(rounded(11, 4, 82, 87, 7)).line([(27, 7), (27, 84)], 3)
+    for x, y, a, b in ((82, 4, -20, 20), (82, 87, -20, -20)):
+        i.piece(0.66, 3, ramp=BRASS, shadow=0.6).poly([(x, y), (x + a, y), (x, y + b)])
+    if gem:
+        i.piece(0.60, 4, ramp=BRASS).oval(55, 46, 18).cut_oval(55, 46, 11)
+        i.piece(0.66, 5, 8, gem=True).oval(55, 46, 12).shine([(50, 43), (54, 39)], 4)
+    else:
+        i.piece(0.58, 3, ramp=BRASS, shadow=0.5).poly([(27, 24), (82, 24), (82, 30), (27, 30)], [(27, 61), (82, 61), (82, 67), (27, 67)])
+
+
+def tome(i):
+    """An enchanted book."""
+    closed_book(i, PATHS['aetherwright'], True)
+
+
+def blank(i):
+    """A plain book."""
+    closed_book(i, LEATHER, False)
+
+
+def picked(i):
+    """Chosen: a ring with a tick in it."""
+    i.piece(0.56, 5).oval(50, 50, 47).cut_oval(50, 50, 36)
+    i.piece(0.72, 6, ramp=PATHS['vanguard']).poly([(26, 47), (37, 37), (47, 50), (72, 20), (84, 30), (49, 74)])
+
+
+def unpicked(i):
+    i.piece(0.40, 5).oval(50, 50, 47).cut_oval(50, 50, 36)
+
+
+def onward(i):
+    """An arrow from the blank book to the finished one."""
+    i.piece(0.58, 5).poly([(2, 44), (70, 44), (70, 30), (98, 50), (70, 70), (70, 56), (2, 56)])

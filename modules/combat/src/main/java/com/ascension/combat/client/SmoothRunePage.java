@@ -93,7 +93,7 @@ final class SmoothRunePage {
         g.pose().translate(screen.originX, screen.originY, 0);
         g.pose().scale((float) screen.scale, (float) screen.scale, 1);
         SmoothBatch b = SmoothBatch.begin(g, SmoothPages.SHEET).strength(opened);
-        SmoothFrame.page(b, PANEL_W, PANEL_H, 19.5f);
+        SmoothFrame.page(b, "sky", PANEL_W, PANEL_H, 19.5f);
         button(b, screen.saveRect, dirty, true, x, y);
         button(b, screen.resetRect, dirty, false, x, y);
         boolean costs = dirty && RunePageRules.costsToChange(ClientRunePageCache.page(), screen.edit.toPage());

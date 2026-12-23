@@ -49,6 +49,7 @@ import org.lwjgl.opengl.GL33C;
  * hover 98 122 | click 98 122       the pointer, on the page's own 400 x 224; "hover off"
  * cmd give @s stick                 a server command
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
+ * press | point 300 420 | point off    the library's Take; the pointer, in the window's own pixels
  * hud off                           everything drawn over the world
  * wait 20 | shot name | time name 100    ticks; a picture; frame times over so many ticks
  * quit
@@ -61,6 +62,7 @@ public final class PageChecks {
 
     private static String pending;
     private static Meter meter;
+    private static int[] pointer;
 
     private PageChecks() {
     }
@@ -152,6 +154,12 @@ public final class PageChecks {
                     }
                 }
             }
+            case "press" -> {                            // the library's button, as a click would
+                if (mc.player.containerMenu instanceof LibraryMenu menu) {
+                    mc.gameMode.handleInventoryButtonClick(menu.containerId, menu.catalog().size());
+                }
+            }
+            case "point" -> pointer = words[1].equals("off") ? null : new int[] {Integer.parseInt(words[1]), Integer.parseInt(words[2])};
             case "slot" -> onServer(player -> player.containerMenu.getSlot(Integer.parseInt(words[1])).set(
                     new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(words[2])), 3)));
             case "hud" -> mc.options.hideGui = words[1].equals("off");
@@ -213,6 +221,11 @@ public final class PageChecks {
     private static void beforeScreen(ScreenEvent.Render.Pre event) {
         if (meter != null) {
             meter.begin();
+        }
+        if (pointer != null) {                           // the screen draws as if the pointer were there; the real one is left alone
+            double scale = Minecraft.getInstance().getWindow().getGuiScale();
+            event.setCanceled(true);
+            event.getScreen().renderWithTooltip(event.getGuiGraphics(), (int) (pointer[0] / scale), (int) (pointer[1] / scale), event.getPartialTick());
         }
     }
 

@@ -278,3 +278,66 @@ def soft_line(dense=8):
     a = np.clip((1 - np.abs(v)) * 2.2, 0, 1)
     a = np.repeat((a * a * (3 - 2 * a))[:, None], 16, 1)
     return np.ones(a.shape + (3,)), a
+
+
+# ---------------------------------------------------------------- the library page
+def well(size, dense, side, brass):
+    """A square setting for an item, its hollow dark: a thin line of brass round it, or a whole frame with a stud at each corner."""
+    x, y = grid(size, dense)
+    h = side / 2
+    inside = box(x, y, -h, -h, h, h, 2.2)
+    out = np.zeros(x.shape + (3,)), 0.5 * np.clip(1 + box(x, y - 0.8, -h, -h, h, h, 3) / 2.4, 0, 1) ** 2
+    if brass:
+        gy, gx = np.gradient(ndimage.gaussian_filter(inside, 1), 1 / (dense * 3))
+        s = np.clip((inside - 1.1) / 1.1, -1, 1)
+        out = over(out, (metal(-gx * s * 0.92, -gy * s * 0.92, 0.54, BRASS), edge(1.1 - np.abs(inside - 1.1), 0.2)))
+    depth = inside - (2.2 if brass else 0)
+    face = np.array([5, 7, 15]) / 255 + np.clip(0.5 + y / side, 0, 1)[..., None] * np.array([12, 16, 32]) / 255
+    face = face * (1 - 0.5 * np.exp(-np.clip(depth, 0, None) / 1.4) * (y < 0))[..., None]
+    out = over(out, (face, edge(depth, 0.2) * 0.93))
+    out = over(out, (np.broadcast_to(BRASS[2], x.shape + (3,)), edge(0.24 - np.abs(depth - 0.24), 0.2) * (0.35 if brass else 0.62)))
+    if brass:
+        dx, dy = np.sign(x) * (np.abs(x) - h + 1.2), np.sign(y) * (np.abs(y) - h + 1.2)
+        d, rr = np.hypot(dx, dy), 1.7
+        near = d < rr
+        out = over(out, (metal(np.where(near, dx / rr, 0) * 0.95, np.where(near, dy / rr, 0) * 0.95, 0.72, BRASS), edge(rr - d, 0.2)))
+    return small(*out)
+
+
+def hall(w, h, dense, seed):
+    """The library's own room, out of focus behind the page: long shelves of old books, a lamp to the upper right, and the
+    violet light of what they hold from below on the left."""
+    rng = np.random.default_rng(seed)
+    W, H = w * dense, h * dense
+    y, x = (np.mgrid[0:H, 0:W] + 0.5) / dense
+    leathers = np.array([[96, 26, 38], [30, 44, 92], [40, 66, 38], [136, 92, 32], [72, 40, 98], [58, 64, 78], [124, 58, 28], [150, 132, 98]]) / 255
+    room = np.empty((H, W, 3))
+    room[:] = np.array([20, 13, 10]) / 255
+    floor = 34.0
+    while floor < h + 40:
+        at = -rng.uniform(0, 6)
+        while at < w:
+            wide, high = rng.uniform(4, 10), rng.uniform(22, 32)
+            if rng.random() > 0.07:                        # a gap now and then
+                colour = leathers[rng.integers(len(leathers))] * rng.uniform(0.6, 1.1)
+                x0, x1, y0, y1 = [int(max(0, q) * dense) for q in (at, at + wide - 0.4, floor - high, floor)]
+                if x1 > x0 and y1 > y0 and y0 < H:
+                    across = (x[y0:y1, x0:x1] - at) / wide
+                    room[y0:y1, x0:x1] = colour * (0.45 + 0.75 * np.sin(np.clip(across, 0, 1) * np.pi * 0.86 + 0.35))[..., None]
+                    for share in ((0.16,), (0.16, 0.80), ())[rng.integers(3)]:
+                        band = np.abs(y[y0:y1, x0:x1] - (floor - high * (1 - share))) < 0.8
+                        room[y0:y1, x0:x1][band] = np.array([200, 160, 92]) / 255 * 0.8
+            at += wide
+        y0, y1 = int(min(floor, h) * dense), int(min(floor + 5, h) * dense)
+        room[y0:y1] = np.array([84, 56, 38]) / 255 * (1.1 - (y[y0:y1] - floor) / 5 * 0.7)[..., None]
+        floor += 38
+    room = np.stack([ndimage.gaussian_filter(room[..., i], 1.5 * dense) for i in range(3)], -1)
+    lamp = np.exp(-(((x - w * 0.80) / (w * 0.42)) ** 2 + ((y + h * 0.02) / (h * 0.55)) ** 2))
+    magic = np.exp(-(((x - w * 0.10) / (w * 0.40)) ** 2 + ((y - h * 0.98) / (h * 0.50)) ** 2))
+    room = room * (0.15 + 0.62 * lamp[..., None] * np.array([1.0, 0.86, 0.66]) + 0.34 * magic[..., None] * np.array([0.72, 0.58, 1.25]))
+    room = room + lamp[..., None] ** 2 * np.array([34, 22, 10]) / 255 + magic[..., None] ** 2 * np.array([20, 10, 42]) / 255
+    for cx, cy, r, b in zip(rng.uniform(0, w, 46), rng.uniform(0, h, 46), rng.uniform(0.5, 2.6, 46), rng.uniform(0.02, 0.10, 46)):
+        near = lamp if rng.random() < 0.6 else magic       # dust in the light
+        tint = np.array([1, 0.84, 0.58]) if near is lamp else np.array([0.78, 0.60, 1])
+        room = room + (edge(r - np.hypot(x - cx, y - cy), 0.7) * b * near)[..., None] * tint
+    return np.clip(room, 0, 1)

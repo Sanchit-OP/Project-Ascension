@@ -95,6 +95,14 @@ public final class SmoothBatch {
                 covering(argb));
     }
 
+    /** A picture over this whole rectangle, cut at its sides or its top where the shapes differ. */
+    public void cover(String name, float left, float top, float right, float bottom) {
+        Piece p = sheet.piece(name);
+        float share = Math.max((right - left) / p.width(), (bottom - top) / p.height());
+        float wide = (right - left) / share / p.width();
+        part(name, left, top, right, bottom, (1 - wide) / 2, 1 - (bottom - top) / share / p.height(), (1 + wide) / 2, 1, WHITE);
+    }
+
     /** A piece turned about its middle, clockwise. */
     public void turned(String name, float x, float y, float scale, float degrees, int argb) {
         if (degrees == 0) {

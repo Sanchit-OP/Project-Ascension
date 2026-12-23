@@ -5,7 +5,10 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -64,6 +67,13 @@ public final class SmoothText {
     /** Words broken into lines no wider than {@code room}, for {@link #line}. */
     public static List<FormattedCharSequence> split(GuiGraphics graphics, Component words, float size, boolean bold, float room) {
         return font().split(set(words, bold, fine(graphics, size)), Mth.floor(room * DECLARED / size));
+    }
+
+    /** As much of the words as fits in {@code room}, letter by letter, with dots after it. */
+    public static FormattedCharSequence cut(GuiGraphics graphics, Component words, float size, boolean bold, float room) {
+        int fine = fine(graphics, size);
+        FormattedText kept = font().substrByWidth(set(words, bold, fine), Mth.floor((room - width(CommonComponents.ELLIPSIS, size, bold)) * DECLARED / size));
+        return Language.getInstance().getVisualOrder(FormattedText.composite(kept, set(CommonComponents.ELLIPSIS, bold, fine)));
     }
 
     public static void line(GuiGraphics graphics, FormattedCharSequence words, float x, float y, float size, int argb, float from) {

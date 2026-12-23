@@ -28,8 +28,9 @@ public final class LibraryContent {
             DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, AscensionCombat.MOD_ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(BuiltInRegistries.MENU, AscensionCombat.MOD_ID);
 
+    /** Not occluding: its shelves are recessed, so what stands behind them shows. */
     public static final Supplier<Block> BLOCK = BLOCKS.register("enchantment_library", () -> new EnchantmentLibraryBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.0f, 12.0f).sound(SoundType.WOOD)));
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.0f, 12.0f).sound(SoundType.WOOD).noOcclusion()));
 
     public static final Supplier<Item> ITEM = ITEMS.register("enchantment_library", () -> new BlockItem(BLOCK.get(), new Item.Properties()));
 

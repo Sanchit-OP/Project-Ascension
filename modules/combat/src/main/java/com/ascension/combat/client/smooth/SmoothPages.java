@@ -19,8 +19,10 @@ public final class SmoothPages {
 
     public enum Page { RUNES, SKILLS, LIBRARY, SHEET }
 
-    /** Everything the four pages are drawn from. */
+    /** Everything the pages of a player's own build are drawn from. */
     public static final SmoothSheet SHEET = new SmoothSheet("pages");
+    /** The same for the Enchantment Library. */
+    public static final SmoothSheet LIBRARY = new SmoothSheet("library");
 
     private static final Logger LOG = LoggerFactory.getLogger(SmoothPages.class);
     private static final Set<Page> OLD = EnumSet.noneOf(Page.class);
@@ -38,8 +40,14 @@ public final class SmoothPages {
     }
 
     public static void register(IEventBus gameBus) {
-        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> SHEET.release());
-        gameBus.addListener((ClientTickEvent.Post event) -> SHEET.releaseIfIdle());
+        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+            SHEET.release();
+            LIBRARY.release();
+        });
+        gameBus.addListener((ClientTickEvent.Post event) -> {
+            SHEET.releaseIfIdle();
+            LIBRARY.releaseIfIdle();
+        });
     }
 
     public static boolean smooth(Page page) {

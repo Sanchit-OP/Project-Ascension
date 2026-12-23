@@ -41,12 +41,10 @@ public final class SmoothFrame {
         NeoForge.EVENT_BUS.post(new ScreenEvent.BackgroundRendered(screen, g));
     }
 
-    /** The night sky in its brass frame, with a line under the title. */
-    public static void page(SmoothBatch b, float width, float height, float rule) {
+    /** A page: its picture ({@code sky} or {@code hall}) in a brass frame, with a line under the title. */
+    public static void page(SmoothBatch b, String ground, float width, float height, float rule) {
         b.plate("plate/shadow", -5, -3, width + 5, height + 7, 10, 0xB0000000);
-        float share = Math.max(width / 400, height / 224);
-        b.part("sky", 1, 1, width - 1, height - 1, (1 - width / 400 / share) / 2, 1 - height / 224 / share, (1 + width / 400 / share) / 2, 1,
-                0xFFFFFFFF);
+        b.cover(ground, 1, 1, width - 1, height - 1);
         b.plate("frame", 0, 0, width, height, 22, 0xFFFFFFFF);
         int clear = BRASS & 0xFFFFFF;
         b.line(9, rule, width / 2, rule, 0.9f, clear, 0xB0000000 | clear);
