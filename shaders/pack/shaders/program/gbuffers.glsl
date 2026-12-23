@@ -37,6 +37,12 @@ void main() {
 #endif
 #ifdef BLOCKS
     kind = mc_Entity.x;
+    // Grass and flowers are two crossed sheets, the only faces that point between the axes. Lit as sheets they are darker
+    // than the ground they grow from, so they are lit as the ground is. The model's own normal is asked, not the turned one:
+    // a ship flying at a slant is no flower.
+    if (abs(gl_Normal.x) > 0.3 && abs(gl_Normal.z) > 0.3 && abs(gl_Normal.y) < 0.3) {
+        normal = vec3(0.0, 1.0, 0.0);
+    }
 #endif
 }
 #endif

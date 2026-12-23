@@ -4,7 +4,11 @@
 
 ## 1. The same place, three ways
 
-<!--PICTURES-->
+![Nine places, three ways](shaders/worlds.jpg)
+
+![A ship, machines and water, three ways](shaders/ships.jpg)
+
+![What a player meets: the hand, night, rain, underwater, a dust storm](shaders/player.jpg)
 
 ## 2. What goes wrong under Complementary, and whose fault it is
 
@@ -29,11 +33,36 @@ it shows. `LitTextures` says so in the code.
 
 ## 3. Frame rates
 
-<!--FPS-->
+Frames a second at 1920x1080, render distance 16, Distant Horizons on, RTX 4060 laptop on mains power (2026-12-23). Every mode was
+run twice in the order off, Complementary, ours, ours, Complementary, off, and the table shows the better run of each.
+
+| Scene | Shaders off | Complementary Reimagined | Ours | Ours against Complementary |
+|---|---|---|---|---|
+| Earth, noon forest | 189, slowest 1% 7 ms | 67, slowest 1% 17 ms | 124, slowest 1% 10 ms | 1.8 times |
+| Earth, the starter ship | 189, slowest 1% 8 ms | 72, slowest 1% 16 ms | 121, slowest 1% 10 ms | 1.7 times |
+| Earth, 1,140 turning Create parts | 171, slowest 1% 8 ms | 47, slowest 1% 24 ms | 63, slowest 1% 19 ms | 1.3 times |
+| Moon | 331, slowest 1% 4 ms | 124, slowest 1% 10 ms | 205, slowest 1% 6 ms | 1.6 times |
+| Space, Earth ahead | 265, slowest 1% 7 ms | 106, slowest 1% 12 ms | 186, slowest 1% 9 ms | 1.7 times |
+| Space, with the ship | 276, slowest 1% 5 ms | 134, slowest 1% 10 ms | 201, slowest 1% 8 ms | 1.5 times |
+| Nether | 206, slowest 1% 6 ms | 85, slowest 1% 13 ms | 213, slowest 1% 6 ms | 2.5 times |
+| End | 239, slowest 1% 6 ms | 84, slowest 1% 14 ms | 214, slowest 1% 7 ms | 2.5 times |
+
+Ours costs about a third of the frames that shaders-off has on Earth and the Moon, and next to nothing in the Nether and the End,
+where it draws no shadow map. Arriving in space is slow for about ten seconds in every mode while the world loads (130 frames a second,
+then a steady 270 with shaders off): that hit only the first run of the other two, which is why the better run is the fair one.
 
 ## 4. Flywheel, Distant Horizons and ships
 
-<!--OTHERS-->
+- **Flywheel turns itself off under any pack**, ours and Complementary alike: the log says `fell back from 'flywheel:indirect' to
+  'flywheel:off'`, and the lab read its state in each mode. Create then draws moving parts one by one, the slow way. They look right
+  and still turn, but 1,140 turning shafts, cogs and motors cost our pack about half its frames (121 to 63).
+  **Colorwheel**, a separate mod, gives Flywheel a way to draw under Iris; it exists for 1.21.1 NeoForge and for the Flywheel we run
+  (1.0.6), and a pack supports it by adding `clrwl_*` programs, which Complementary has. Not tried: it would be a new download.
+- **Distant Horizons works with ours.** The pack has its own `dh_terrain` and `dh_water`, so the far land has the same light and haze as
+  the near land and no seam showed. It costs ours 132 to 111 frames, Complementary 77 to 68, and shaders off 361 to 184.
+- **Ships.** The starter ship (4,275 blocks) was built, assembled by Sable and sent to the Moon and to space by our own crossing. It is lit
+  with the world and casts a shadow on Earth and the Moon, under both packs. No fault of its own was found. It was standing still:
+  burner flames, ropes and a moving ship were not photographed.
 
 ## 5. The pack
 
@@ -58,7 +87,7 @@ makes the file a player drops in).
 `ShaderLab` (`modules/worlds/.../client/dev/`) is dev-only and asleep unless `shader-lab.txt` is in the game folder. It opens the world
 `shader-world`, plays `shader-lab/plan.txt` (stand here, use this pack, photograph, time the frames) and plays it again whenever the
 file changes, so a pack can be edited while the game runs: our pack reloads in one to two seconds, Complementary in three to thirteen.
-<!--METHOD-->
+The window is hidden while it plays, so that it is in nobody's way. <!--VISIBLE-->
 
 ## 7. Not checked yet
 

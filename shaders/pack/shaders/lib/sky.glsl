@@ -5,6 +5,7 @@ uniform float fogStart;
 uniform float fogEnd;
 uniform vec3 fogColor;
 uniform int isEyeInWater;
+uniform ivec2 eyeBrightnessSmooth;
 
 vec3 toLinear(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
 
@@ -70,7 +71,9 @@ float airAmount(float distance) {
     float amount = fogEnd > fogStart ? smoothstep(fogStart, fogEnd, distance) : 0.0;
 #if defined WORLD_EARTH
     if (isEyeInWater == 0) {
-        amount = max(amount, 1.0 - exp(-distance * mix(0.00055, 0.0035, rainStrength)));
+        // Haze is lit by the sky. Where no sky reaches the player there is none, or a long cave would glow grey.
+        float open = smoothstep(0.0, 0.5, float(eyeBrightnessSmooth.y) / 240.0);
+        amount = max(amount, open * (1.0 - exp(-distance * mix(0.00055, 0.0035, rainStrength))));
     }
 #endif
     return amount;
