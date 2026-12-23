@@ -61,6 +61,13 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
   - The server decides whether it may happen and how far, and holds the cooldown. The trail and the burst follow the real way travelled.
   - Runes that count a dash (Ambush, Drop In) still fire. Test on a dedicated server with some delay added, and beside an elytra, a ship's deck and a paraglider.
   - Wraithblade stays a blink (his line of 2026-09-08: blink is instant, dash is real movement). Correct the "Not a fault" note in `combat-spectacle.md`.
+- **Combat, dropped legendaries:** the halo. It is already the default; take the rays and the ground light out, so that no unused look stays in the code.
+- **Combat, frozen in gold** (Zonia's Hourglass and Guardian's Wing): the player can do nothing at all. Moving is locked today; attacking, drawing a bow, using or
+  eating, breaking and placing blocks, abilities and dropping items are to be stopped too, on the server.
+- **Combat, relics:** they stay without effect in the off hand beside a two-handed weapon; the relic slot is their place. Sterak's in the relic slot shows the gauntlet on the
+  off-hand arm as a look only, and he likes it. Today, in first person, a shield or torch in the real off hand hides it; from outside it always shows. Try the gauntlet holding that
+  item in first person, and photograph it with a shield, a torch and a bow.
+- **Mobs session:** see "How we make mobs" in `docs/progression/mobs.md`: rough designs of the Tender first, then a list of other people's mob mods.
 - **Helium (shaders session, `claude/materials`):** Frost, for the item, the ore and the tank. Raw helium gets no look of its own in the hand: it is held like every other raw ore,
   so its glow layer in the hand goes (`raw_helium_glow.png`).
 - **The other 39 redrawn textures** (components, hearts, air machines): approved as they are.
@@ -72,12 +79,10 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
-- Dropped legendaries: halo, rays or light on the ground.
 - The world leak is Create Aeronautics' (it keeps every ship it has drawn; about 80 MB for each trip out of a world with a ship in sight; both betas have it). Proposed: a small
   teardown in `ascension-compat-sable`, no mixin and no mod update. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`.
   He is not worried about it (normal play makes few such trips) and asked whether a fix could harm travel: it must not. If it is built, prove that a ship left behind is still
   there and flies after leaving and coming back, on a server too.
-- Combat: should relics in the off hand work beside a two-handed weapon (Better Combat empties that hand), and may a player in stasis still attack?
 
 **Where each session stopped, 2026-12-23 22:04, at 90% of the limit (all committed, nothing merged or pushed)**
 

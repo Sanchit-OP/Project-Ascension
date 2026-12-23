@@ -15,6 +15,16 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
 
 **If you pick only six, in this order:** Tender (Moon), Wardhound with Tallow as its prey (Planet 5), Illusioner (Earth), Returned (Nether), Hollow (End), Snuffer (Earth).
 
+## How we make mobs (Sanchit, 2026-12-23)
+
+- **Our own models, animation and effort go into bosses.** He does not want to spend much on normal mobs.
+- **Small and normal mobs may come from other people's mods,** niche ones included. This changes "we need no new mod" above: section 8 is to be read again with that in mind.
+  Wanted: a shortlist for Minecraft 1.21.1 on NeoForge that says, for each mod, which mobs fit which of our worlds, whether its licence and page allow it in a CurseForge pack,
+  whether it is still maintained, what else it brings (bosses, gear, structures) and whether that can be switched off. Adding a mod is his choice, one by one; nothing is downloaded before.
+- **The Tender is the first mob, designs first.** He wants to see rough drawings before anything is built, because of the work in the model and its animation. Three rough
+  directions on one sheet, each from the front and the side with a player beside it for size: the waist-high keeper as written here, a taller guardian, and a large one that could be a
+  boss of the Moon. With each, the movements it would need and what it would cost to make.
+
 ## Questions for Sanchit
 
 1. **Is the Tender the first mob?** My pick is yes.
