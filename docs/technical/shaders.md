@@ -1,5 +1,8 @@
 # Our own shaders: can we, and should we
 
+**Since this was written** the pack has five looks to choose from, with their own pictures and frame rates:
+[shader-themes.md](shader-themes.md). The pictures and numbers below are of the first version, which lives on as the theme Clear.
+
 **Verdict (2026-12-23): go, recommended.** Sanchit decides; nothing past this proof is built until then.
 
 | What a go needed | Result |
@@ -93,12 +96,12 @@ Arriving in space is slow for about ten seconds while the world loads, with shad
 
 ## 5. The pack
 
-`shaders/pack/` is ours, every line; other packs were read for the format only. About 600 lines do the work (`lib/`, `program/`), and
-`tools/build-shader-pack.py` writes the 186 five-line files Iris wants, one set a world (`--check` fails if they are stale, `--zip OUT`
+`shaders/pack/` is ours, every line; other packs were read for the format only. About 1,250 lines do the work (`lib/`, `program/`), and
+`tools/build-shader-pack.py` writes the 210 five-line files Iris wants, one set a world (`--check` fails if they are stale, `--zip OUT`
 makes the file a player drops in).
 
-- **One pass.** Each thing is lit as it is drawn, then one last step turns light into screen colours. No bloom, no reflections of
-  the land, no volumetric light.
+- **Each thing is lit as it is drawn**, then a last step turns light into screen colours. The proof stopped there; glow, light in the air and
+  mirroring water came with the themes.
 - **The sky is painted first** and no later pass touches a sky pixel. That one choice is why planets, the Nether's sun and Earth
   over the Moon are simply there.
 - **A folder a world** (`dimension.properties` names them by id): Earth has blue air, a warm dusk and moonlight; the Moon and space
