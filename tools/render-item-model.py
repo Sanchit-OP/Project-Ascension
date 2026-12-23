@@ -96,6 +96,7 @@ def load_model(rid):
         ns, path = split_id(rid if ':' in rid else 'minecraft:' + rid, 'models')
         item = path.split('/')[-1]
         item = item[:-3] if item.endswith('_3d') else item
+        item = item.replace('_classic_3d', '_classic')
         p = find_asset(ns, os.path.join('weapon_models', item + '.json'))
         if not p:
             raise FileNotFoundError('weapon model for ' + rid)

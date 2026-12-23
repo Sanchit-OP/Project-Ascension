@@ -51,7 +51,9 @@ public final class WeaponClient {
         for (Item weapon : smooth()) {
             String path = "textures/entity/weapon/" + BuiltInRegistries.ITEM.getKey(weapon).getPath();
             keepBuffer(event, RenderType.entityCutoutNoCull(texture(path + ".png")));
-            keepBuffer(event, RenderType.eyes(texture(path + "_glow.png")));
+            if (weapon != CombatContent.DARIUS_AXE.get()) {         // plain steel: nothing on it glows
+                keepBuffer(event, RenderType.eyes(texture(path + "_glow.png")));
+            }
             if (weapon == CombatContent.HEARTWOOD_OF_PALLAS.get()) {
                 keepBuffer(event, RenderType.eyes(texture(path + "_ready_glow.png")));
             }
@@ -62,10 +64,11 @@ public final class WeaponClient {
         event.registerRenderBuffer(type, new ByteBufferBuilder(type.bufferSize()));
     }
 
-    /** The weapons made by tools/generate-smooth-weapons.py. Each can still show the 16x16 item it was, in a dev client. */
+    /** The weapons made by tools/generate-smooth-weapons.py. Each can still show what it was, in a dev client. */
     public static List<Item> smooth() {
         return List.of(CombatContent.HEARTWOOD_OF_PALLAS.get(), CombatContent.GALEFORCE.get(), CombatContent.MORTAL_REMINDER.get(),
-                CombatContent.DIVINE_SUNDERER.get(), CombatContent.RAGEFANG.get(), CombatContent.ENDLESS_HUNGER.get(), CombatContent.WRAITHBLADE.get(), CombatContent.DARKEN_BLADE.get());
+                CombatContent.DIVINE_SUNDERER.get(), CombatContent.RAGEFANG.get(), CombatContent.ENDLESS_HUNGER.get(), CombatContent.WRAITHBLADE.get(), CombatContent.DARKEN_BLADE.get(),
+                CombatContent.VEIGOS_BLADE.get(), CombatContent.DARIUS_AXE.get(), CombatContent.SPEAR_OF_SHOJIN.get());
     }
 
     /** The worn items whose 64x64 icons come from tools/generate-sharp-icons.py; they too can show what they were, in a dev client. */
@@ -83,8 +86,6 @@ public final class WeaponClient {
 
     @SubscribeEvent
     static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(RENDERED, CombatContent.VEIGOS_BLADE.get(),
-                CombatContent.DARIUS_AXE.get(), CombatContent.SPEAR_OF_SHOJIN.get());
         event.registerItem(RENDERED, smooth().toArray(Item[]::new));
     }
 }

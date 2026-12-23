@@ -86,11 +86,12 @@ public final class HeartwoodDraw {
         return isDrawing(holder, stack) && stack.is(CombatContent.HEARTWOOD_OF_PALLAS.get()) && READY.contains(holder.getId());
     }
 
-    /** Shows the smooth weapons as the 16x16 items they were before 2026-12-22, to compare the two. Only a dev client can turn it on. */
+    /** Shows the smooth weapons as the 16x16 items or box models they were before 2026-12-22, to compare the two. Only a dev client can turn it on. */
     private static boolean classic;
 
     public static void showClassic(boolean on) {
         classic = on && !FMLEnvironment.production;
+        WeaponRenderer.showClassic(classic);
     }
 
     /** {@code /classic} in a dev client: the old weapons and the new ones, turn about, in the same scene. */

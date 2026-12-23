@@ -14,5 +14,13 @@
     "fixed": {
       "parent": "ascension_combat:item/veigos_blade_icon"
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/veigos_blade_classic"
+    }
+  ]
 }

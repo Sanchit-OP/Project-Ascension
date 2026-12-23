@@ -7,6 +7,7 @@ Everything is swept along curves and painted by formula, so it is original and r
 two shapes with the same quads, at rest and fully drawn, and the client moves between them (client/weapon/WeaponRenderer). The 16x16 item each one
 replaces stays in the game as <name>_classic, for comparison in a dev client. The likenesses are in docs/technical/combat-art-reference.md.
 """
+import json
 import math
 import sys
 
@@ -668,6 +669,229 @@ BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9)
             "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
 
 
+# ================================================================ the three that were box models: they stand upright, and keep the holds fitted for those
+UPRIGHT = np.array([8.0, 0.0, 8.0])                    # s is the old model's y
+
+
+def old_hold(name, first=None):
+    """How the box model was held (tools/generate-combat-models.py), which was fitted by eye with Sanchit; first: a new way in first person."""
+    held = json.loads((sw.ASSETS / f"models/item/{name}_classic_3d.json").read_text(encoding="utf-8"))["display"]
+    return held if first is None else {**held, "firstperson_righthand": first, "firstperson_lefthand": first}
+
+
+# ================================================================ Veigo's Blade: Viego's spectral longsword
+V_BLADE, V_GUARD, V_WRAP, V_GEM = (0, 0, 128, 64), (0, 64, 96, 24), (0, 88, 64, 24), (96, 64, 32, 28)
+JADE = [sw.rgb(c) for c in ("#03211c", "#0a463a", "#1b7a64", "#38b490", "#78e6c2", "#dcfff2")]
+MIST = [sw.rgb(c) for c in ("#0a6a62", "#1cc0a6", "#66f4d4", "#d4fff2")]
+
+
+def veigos_blade(simple=False, thick=1.0):
+    sw.begin(UPRIGHT, simple, thick, upright=True)
+    blade([(16.6, 0, 1.05, .46), (17.6, 0, 1.45, .50), (19.0, 0, 1.38, .48), (25.0, 0, 1.30, .45), (31.0, 0, 1.24, .41), (36.5, 0, 1.14, .36), (39.8, 0, .92, .29),
+           (42.2, 0, .50, .18), (44.0, 0, .02, .02)], V_BLADE)
+    for way in (1, -1):
+        # the small guard: horns that rise beside the blade
+        sw.fixed([(16.2, .4 * way), (15.9, 1.7 * way), (16.6, 2.9 * way), (18.6, 3.3 * way), (20.2, 2.8 * way)], V_GUARD, 6,
+                 lambda k: .62 * (1 - k) ** .7 + .02, lambda k: .58 * (1 - k) ** .7 + .02, 8)
+        # the great guard: an arm to a crescent that opens outward, hooked at both ends
+        sw.fixed([(8.6, .9 * way), (8.6, 2.4 * way), (8.6, 4.2 * way)], V_GUARD, 6, lambda k: .62 - .14 * k, lambda k: .55 - .1 * k, 3)
+        sw.fixed([(11.4, 8.3 * way), (12.4, 7.4 * way), (12.0, 5.9 * way), (10.5, 4.7 * way), (8.6, 4.3 * way), (6.7, 4.7 * way), (5.2, 5.9 * way), (4.8, 7.4 * way), (5.8, 8.3 * way)], V_GUARD, 6,
+                 lambda k: .04 + .78 * math.sin(math.pi * k) ** .8, lambda k: .04 + .60 * math.sin(math.pi * k) ** .8, 18)
+        # thorns along the great guard's arms
+        sw.fixed([(9.0, 2.1 * way), (10.1, 2.5 * way), (11.2, 2.3 * way)], V_GUARD, 5, lambda k: .36 * (1 - k) + .02, lambda k: .34 * (1 - k) + .02, 3)
+        # the pommel's crescent: horns up toward the blade
+        sw.fixed([(1.1, 0), (1.3, 1.2 * way), (2.7, 2.2 * way), (4.3, 2.1 * way), (5.2, 1.2 * way)], V_GUARD, 6, lambda k: .62 * (1 - k) ** .7 + .02, lambda k: .58 * (1 - k) ** .7 + .02, 8)
+    shaft(15.4, 17.2, V_GUARD, lambda k: .85 + .35 * math.sin(math.pi * k), lambda k: .72 + .2 * math.sin(math.pi * k), 4)
+    shaft(9.8, 15.7, V_WRAP, lambda k: .66 + .10 * math.sin(math.pi * k), lambda k: .60 + .08 * math.sin(math.pi * k), 6)
+    shaft(7.0, 10.2, V_GUARD, lambda k: .60 + .95 * math.sin(math.pi * k) ** 1.4, lambda k: .60 + .35 * math.sin(math.pi * k), 6)
+    shaft(3.0, 7.3, V_WRAP, lambda k: .52, lambda k: .48, 4)
+    shaft(.5, 3.4, V_GUARD, lambda k: .06 + .70 * math.sin(math.pi * min(k + .06, 1)) ** .7, lambda k: .06 + .62 * math.sin(math.pi * min(k + .06, 1)) ** .7, 5)
+    sw.stone((8.6, 0), 1.7, 1.22, V_GEM)
+    sw.stone((4.9, 0), 1.2, .84, V_GEM)
+
+
+def paint_veigos_blade():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(V_BLADE)
+    side = np.minimum(v * 2 % 1, 1 - v * 2 % 1) * 2    # 0 at either edge, 1 in the middle of a flat
+    value = .46 + .16 * side - .10 * u + .05 * np.sin(u * 23 + 5 * side) + sw.grain(u.shape, .03)
+    value = np.where(side < .34, .80 + .20 * (1 - side * 3), value)
+    value = np.where(np.abs(side - .355) < .03, .20, value)
+    base[at] = sw.ramp(JADE, value)
+    # the mist inside: a river down the middle, breaking into wisps that drift toward the edges
+    river = .26 + .07 * np.sin(u * 31) + .05 * np.sin(u * 71 + 1)
+    way = 1 - side
+    wisp = (np.abs((u * 5.0 - .75 * way) % 1 - .5) < .05 * (1 - way)) & (way > .2) & (side > .42)
+    heat = np.clip(1 - way / river, 0, 1)
+    hot = way < river
+    base[at] = np.where((~hot & (way < river + .07))[..., None], sw.ramp(JADE, .10 + 0 * u), base[at])
+    base[at] = np.where(hot[..., None], sw.ramp(MIST, .30 + .75 * heat), base[at])
+    base[at] = np.where((wisp & ~hot)[..., None], sw.ramp(MIST, .62 + 0 * u), base[at])
+    glow[at] = sw.ramp(MIST, .30 + .6 * heat) * np.where(hot, .55, np.where(wisp, .40, np.where(side < .34, .20, .07)))[..., None]
+    at, u, v = sw.area(V_GUARD)
+    value = .34 + .30 * np.cos(4 * np.pi * v) + .22 * u + sw.grain(u.shape, .04) - np.where((u * 9) % 1 < .08, .16, 0)
+    base[at] = sw.ramp(JADE, value)
+    at, u, v = sw.area(V_WRAP)
+    wound = (u * 8 + v) % 1
+    base[at] = sw.ramp(JADE, .02 + .34 * np.sin(np.pi * wound) + sw.grain(u.shape, .04))
+    at, u, v = sw.area(V_GEM)
+    base[at] = sw.ramp(MIST, .98 - 1.2 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
+    glow[at] = base[at] * .55
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
+# ================================================================ Darius's Axe: the Black Cleaver
+A_HEAD, A_IRON, A_HAFT, A_WRAP = (0, 0, 128, 72), (0, 72, 64, 24), (64, 72, 64, 24), (0, 96, 64, 24)
+A_RIVET = (64, 96, 32, 24)
+BLACK = [sw.rgb(c) for c in ("#0b0c10", "#191b22", "#2a2d37", "#454a58", "#7a8294", "#bcc4d0", "#f4f8fc")]
+OAK = [sw.rgb(c) for c in ("#160b06", "#321a0d", "#553019", "#7c4c2a", "#a87246", "#cf9c6c")]
+
+
+def plate(rows, region):
+    """A flat piece whose slices run along the haft. rows: (s, inner rim, outer rim, half thickness); the cutting edge is the outer one."""
+    blade([(s, (a + b) / 2, abs(b - a) / 2, t) for s, a, b, t in rows], region)
+
+
+def darius_axe(simple=False, thick=1.0):
+    sw.begin(UPRIGHT, simple, thick, upright=True)
+    low = 17.0 if thick > 1 else 0.6                    # the icon: a shorter haft, so that the head fills the slot
+    shaft(low, 44.0, A_HAFT, lambda k: .80, lambda k: .74, 6)
+    if low < 1:
+        shaft(6.0, 16.0, A_WRAP, lambda k: .96 + .05 * math.sin(math.pi * k), lambda k: .90, 5)
+        for s in (5.8, 16.2, 23.0):
+            shaft(s - .5, s + .5, A_IRON, lambda k: .85 + .28 * math.sin(math.pi * k), lambda k: .80 + .26 * math.sin(math.pi * k), 3)
+    shaft(low - 1.6, low + 1.2, A_IRON, lambda k: .03 + 1.15 * min(k * 2.2, 1) ** .8, lambda k: .03 + 1.05 * min(k * 2.2, 1) ** .8, 4)
+    # the cleaver: a broad bearded blade, long below and horned above
+    plate([(24.6, 11.0, 11.3, .03), (26.2, 9.3, 12.4, .26), (28.4, 7.0, 13.0, .50), (30.6, 4.6, 13.35, .72), (32.4, 2.2, 13.5, .92), (33.8, .6, 13.55, 1.0), (37.0, .4, 13.5, 1.02),
+           (40.4, .4, 13.2, 1.0), (42.2, 1.8, 12.9, .85), (43.8, 4.6, 12.5, .62), (45.4, 7.6, 12.0, .40), (47.4, 10.6, 11.0, .03)], A_HEAD)
+    # the lesser blade behind it, broken into teeth
+    plate([(31.2, -1.0, -1.3, .05), (32.8, -.6, -3.2, .55), (36.0, -.4, -3.9, .80), (39.6, -.4, -3.7, .80), (42.2, -.6, -2.6, .55), (43.4, -1.0, -1.3, .05)], A_HEAD)
+    for s, reach, up in ((32.6, 3.0, .2), (35.6, 4.0, 1.4), (38.8, 4.2, 2.4), (41.6, 3.2, 2.8)):
+        sw.fixed([(s, -2.4), (s + up * .35, -2.4 - reach * .55), (s + up, -2.4 - reach)], A_IRON, 5, lambda k: 1.05 * (1 - k) ** .9 + .02, lambda k: .62 * (1 - k) ** .9 + .02, 4)
+    # what holds them: a socket with collars, cheeks down the haft and a spike on top
+    shaft(30.8, 44.2, A_IRON, lambda k: 1.55, lambda k: 1.42, 4)
+    for s in (31.0, 37.4, 43.8):
+        shaft(s - .7, s + .7, A_IRON, lambda k: 1.55 + .30 * math.sin(math.pi * k), lambda k: 1.42 + .30 * math.sin(math.pi * k), 3)
+    shaft(24.6, 31.0, A_IRON, lambda k: .84 + .40 * k, lambda k: .80 + .36 * k, 3)
+    shaft(44.0, 49.6, A_IRON, lambda k: 1.15 * (1 - k) ** .8 + .02, lambda k: 1.0 * (1 - k) ** .8 + .02, 5)
+    for s in (34.2, 40.6):
+        sw.stone((s, 0), .85, 1.72, A_RIVET, 8)
+
+
+def paint_darius_axe():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(A_HEAD)
+    front = np.abs(v - .5) * 2                          # 1 at the cutting edge, 2/3 where the grinding starts, 0 at the inner rim
+    hammered = .10 * np.sin(u * 41 + 9 * front) * np.sin(front * 27 + u * 13)
+    value = .26 + .10 * front + hammered + sw.grain(u.shape, .05)
+    # plates that overlap, each with a dark seam and a worn rim
+    seam = (u * 4.0 + .9 * front) % 1
+    value = np.where(seam < .035, .02, np.where(seam < .075, .56, value))
+    # cracks: broken lines from the ground edge inward
+    rng = np.random.default_rng(12)
+    for _ in range(9):
+        x, y = rng.uniform(.08, .92), .68
+        for _ in range(14):
+            near = (np.abs(u - x) < .006) & (np.abs(front - y) < .022)
+            rim = (np.abs(u - x - .010) < .005) & (np.abs(front - y) < .022)
+            value = np.where(rim, .62, np.where(near, .0, value))
+            x, y = x + rng.uniform(-.016, .016), y - rng.uniform(.012, .034)
+    ground = front > 2 / 3
+    polish = .66 + .34 * (front - 2 / 3) * 3 + .05 * np.sin(u * 29 + 6 * front) + sw.grain(u.shape, .03)
+    chips = np.zeros_like(u, bool)
+    for x, wide in ((.17, .010), (.31, .006), (.46, .012), (.63, .007), (.78, .010)):       # the notches of a few wars
+        chips |= np.abs(u - x) < wide * (front - .84) / .16
+    value = np.where(ground, np.where(chips, .36, polish), value)
+    value = np.where(np.abs(front - 2 / 3) < .02, .06, value)
+    value = np.where(front < .05, .50, value)
+    base[at] = sw.ramp(BLACK, value)
+    at, u, v = sw.area(A_IRON)
+    base[at] = sw.ramp(BLACK, .30 + .20 * np.cos(4 * np.pi * v) + .30 * u ** 2 + sw.grain(u.shape, .05) - np.where((u < .06) | (u > .97), .22, 0))
+    at, u, v = sw.area(A_HAFT)
+    base[at] = sw.ramp(OAK, .40 + .18 * np.cos(2 * np.pi * v) + .10 * np.sin(v * 38 + 2.4 * np.sin(u * 17)) + sw.grain(u.shape, .06))
+    at, u, v = sw.area(A_WRAP)
+    wound = (u * 9 + v) % 1
+    base[at] = sw.ramp(BLACK, .06 + .30 * np.sin(np.pi * wound) + sw.grain(u.shape, .05))
+    at, u, v = sw.area(A_RIVET)
+    base[at] = sw.ramp(BLACK, .80 - 1.1 * np.abs(v - .5) - .10 * ((u * 4).astype(int) % 2))
+    return np.clip(base, 0, 255).astype(np.uint8), glow.astype(np.uint8), None
+
+
+# ================================================================ Spear of Shojin: a dragon's claw of jade on a long haft
+H_BLADE, H_GOLD, H_HAFT, H_WRAP = (0, 0, 128, 64), (0, 64, 64, 28), (64, 64, 64, 28), (0, 92, 64, 24)
+H_WIND, H_GEM = (64, 92, 64, 10), (64, 102, 32, 24)
+LIME = [sw.rgb(c) for c in ("#0c3410", "#1f6a1c", "#4aa82a", "#82e040", "#bdf872", "#f2ffd0")]
+GILT = [sw.rgb(c) for c in ("#2a1606", "#66400f", "#a8701c", "#dca53a", "#ffd872", "#fff6cc")]
+TEAL = [sw.rgb(c) for c in ("#0a5a60", "#20b0a8", "#78f0dc", "#e0fff8")]
+
+
+def spear_of_shojin(simple=False, thick=1.0):
+    sw.begin(UPRIGHT, simple, thick, upright=True)
+    icon = thick > 1
+    low = 22.0 if icon else 1.0                         # the icon: a shorter haft, so that the head fills the slot
+    shaft(low, 35.6, H_HAFT, lambda k: .64, lambda k: .60, 6)
+    if not icon:
+        shaft(13.0, 19.0, H_WRAP, lambda k: .78 + .04 * math.sin(math.pi * k), lambda k: .74, 4)
+        for s in (12.7, 19.3, 7.0):
+            shaft(s - .45, s + .45, H_GOLD, lambda k: .70 + .24 * math.sin(math.pi * k), lambda k: .66 + .22 * math.sin(math.pi * k), 3)
+    for s in (26.0, 31.6):
+        shaft(s - .5, s + .5, H_GOLD, lambda k: .70 + .28 * math.sin(math.pi * k), lambda k: .66 + .26 * math.sin(math.pi * k), 3)
+    shaft(low - 1.4, low + 1.0, H_GOLD, lambda k: .03 + .92 * math.sin(math.pi * min(k * .8 + .05, 1)) ** .8, lambda k: .03 + .86 * math.sin(math.pi * min(k * .8 + .05, 1)) ** .8, 5)
+    # the claw: broad and swept back, its point hooking forward again
+    blade([(36.6, 0, .75, .52), (38.0, -.15, 1.55, .62), (40.0, -.55, 2.25, .62), (42.4, -1.10, 2.70, .56), (44.8, -1.55, 2.70, .48), (47.0, -1.65, 2.25, .40), (49.0, -1.20, 1.60, .30),
+           (50.8, -.25, .95, .20), (52.2, .90, .40, .10), (53.2, 2.0, .02, .02)], H_BLADE)
+    for s, reach in ((40.2, 1.5), (43.2, 1.9), (46.2, 1.6)):   # barbs down its back
+        back = -.55 - 2.2 - (.45 if s > 41 else 0) - (.6 if s > 43 else 0)
+        sw.fixed([(s - .9, back + .7), (s, back - reach * .35), (s + 1.5, back - reach)], H_BLADE, 5, lambda k: .85 * (1 - k) ** .9 + .02, lambda k: .34 * (1 - k) + .02, 4)
+    # the collar: a gold knot with claws round the blade's foot and spikes that point down the haft
+    shaft(33.8, 37.6, H_GOLD, lambda k: .80 + .75 * math.sin(math.pi * k) ** .8, lambda k: .76 + .62 * math.sin(math.pi * k) ** .8, 6)
+    for a in np.arange(8) * math.pi / 4 + (0 if not icon else 0):
+        f, z = math.cos(a), math.sin(a) * .9
+        if round(a / (math.pi / 4)) % 2 == 0:
+            wide = 2.6 if abs(f) > .5 else 1.35
+            sw.sweep([(35.8, 1.0 * f, 1.0 * z), (36.6, wide * .9 * f, 1.9 * z), (38.4, wide * f, 1.9 * z), (40.4, wide * .86 * f, .95 * z)], H_GOLD, 5, lambda k: .50 * (1 - k) ** .8 + .02, 6)
+        else:
+            sw.sweep([(35.4, 1.0 * f, 1.0 * z), (34.4, 2.0 * f, 2.0 * z), (32.8, 2.3 * f, 2.3 * z)], H_GOLD, 5, lambda k: .36 * (1 - k) ** .9 + .02, 4)
+    sw.stone((35.7, 0), .95, 1.62, H_GEM)
+    if not icon:                                        # the wind that follows it, wound round the haft
+        for start in (0, math.pi):
+            sw.sweep([(23.0 + 1.5 * i, (.85 + .11 * i) * math.cos(start + i * .95), (.85 + .11 * i) * math.sin(start + i * .95)) for i in range(8)], H_WIND, 3,
+                     lambda k: .16 * math.sin(math.pi * k) ** .7 + .01, 16)
+
+
+def paint_spear_of_shojin():
+    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
+    at, u, v = sw.area(H_BLADE)
+    side = np.minimum(v * 2 % 1, 1 - v * 2 % 1) * 2
+    value = .40 + .22 * side + .04 * np.sin(u * 19) + sw.grain(u.shape, .03)
+    vein = np.abs((u * 7 - .9 * (1 - side)) % 1 - .5) < .035       # veins that run back from the spine, as in a claw or a leaf of jade
+    value = np.where(vein & (side > .4), value - .16, value)
+    value = np.where(side < .34, .78 + .22 * (1 - side * 3), value)
+    value = np.where(np.abs(side - .355) < .03, .14, value)
+    base[at] = sw.ramp(LIME, value)
+    spine = 1 - side < .13 * (1 - u) ** .5 + .04
+    rim = (1 - side < .13 * (1 - u) ** .5 + .11) & ~spine
+    base[at] = np.where(rim[..., None], sw.ramp(LIME, .16 + 0 * u), base[at])
+    base[at] = np.where(spine[..., None], sw.ramp(LIME, .82 + .16 * np.sin(u * 40)), base[at])
+    glow[at] = sw.ramp(LIME, .66 + 0 * u) * np.where(spine, .50, np.where(side < .34, .16, .05))[..., None]
+    at, u, v = sw.area(H_GOLD)
+    base[at] = sw.ramp(GILT, .46 + .28 * np.cos(4 * np.pi * v) + .16 * u + sw.grain(u.shape, .04) - np.where((u * 5) % 1 < .08, .20, 0))
+    at, u, v = sw.area(H_HAFT)
+    base[at] = sw.ramp(OAK, .28 + .16 * np.cos(2 * np.pi * v) + .08 * np.sin(v * 34 + 2 * np.sin(u * 15)) + sw.grain(u.shape, .05))
+    inlay = np.abs((u * 5 + v) % 1 - .5) < .03
+    base[at] = np.where(inlay[..., None], sw.ramp(GILT, .55 + .2 * np.cos(2 * np.pi * v)), base[at])
+    at, u, v = sw.area(H_WRAP)
+    wound = np.minimum((u * 6 + v) % 1, (u * 6 - v) % 1)
+    base[at] = sw.ramp(OAK, .04 + .9 * wound + sw.grain(u.shape, .04))
+    at, u, v = sw.area(H_WIND)
+    base[at] = sw.ramp(TEAL, .20 + .40 * np.sin(np.pi * u))
+    glow[at] = base[at] * .35
+    at, u, v = sw.area(H_GEM)
+    base[at] = sw.ramp(TEAL, .95 - 1.2 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
+    glow[at] = base[at] * .45
+    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
+
+
 def long_hold(scale, first=None):
     """The game's own way of holding a sword, and in first person the way Darius's Axe is held (tools/generate-combat-models.py), whose main hand is
     at (3.89, 3.89) from the item's middle in this frame and ours at (-4.5, -4.5). first: a weapon's own way, from render-item-model.py --fit."""
@@ -700,6 +924,11 @@ WEAPONS = {
     "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72, sw.hold([0, -50, 62.35], [3.69, 1.14, -3.24], .45)), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "wraithblade": (wraithblade, paint_wraithblade, {}, long_hold(.85), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/wraithblade", "layer1": "ascension_combat:item/wraithblade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "endless_hunger": (endless_hunger, paint_endless_hunger, {}, long_hold(.75), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/endless_hunger', 'layer1': 'ascension_combat:item/endless_hunger_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
+    "veigos_blade": (veigos_blade, paint_veigos_blade, {}, old_hold("veigos_blade"), [({}, "_classic", None)], 1.35, 1.2),
+    # --fit 0,-50,0.45 --point 8,13.5,8:0.88,1.08 --point 8,49,8:0.72,0.16, so that the edge stays off the crosshair
+    "darius_axe": (darius_axe, paint_darius_axe, {}, old_hold("darius_axe", sw.hold([0, -50, 14.74], [1.7, -2.88, 1.16], .45)), [({}, "_classic", None)], 1.3, 1.35),
+    # --fit 0,-50,0.52 --point 8,16,8:0.87,1.10 --point 6,53,8:0.62,0.06, so that the whole claw shows
+    "spear_of_shojin": (spear_of_shojin, paint_spear_of_shojin, {}, old_hold("spear_of_shojin", sw.hold([0, -50, 18.62], [1.09, -4.01, 2.56], .52)), [({}, "_classic", None)], 1.25, 1.2),
     "ragefang": (ragefang, paint_ragefang, {}, long_hold(.8), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/ragefang', 'layer1': 'ascension_combat:item/ragefang_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
 }
 

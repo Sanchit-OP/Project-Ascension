@@ -1,5 +1,5 @@
 {
-  "parent": "neoforge:item/default-tool",
+  "parent": "neoforge:item/default",
   "loader": "neoforge:item_layers",
   "textures": {
     "layer0": "ascension_combat:item/veigos_blade_icon",

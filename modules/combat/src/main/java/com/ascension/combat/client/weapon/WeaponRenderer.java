@@ -38,6 +38,8 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     private float[] placed = new float[0];
     private final Vector3f normal = new Vector3f();
 
+    private static boolean classic;
+
     private WeaponRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
@@ -49,6 +51,11 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         return instance;
     }
 
+    /** Draws the box models that three weapons had until 2026-12-23, to compare; a dev client's {@code /classic} turns it on. */
+    public static void showClassic(boolean on) {
+        classic = on;
+    }
+
     /** How far the bow about to be drawn on screen is pulled back, 0 to 1, and whether its charged shot is ready. */
     public static void holdBow(float pull, boolean ready) {
         bowPull = pull;
@@ -58,7 +65,8 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                              int light, int overlay) {
-        WeaponModel model = WeaponModels.INSTANCE.get(stack.getItem());
+        WeaponModel old = classic ? WeaponModels.INSTANCE.getClassic(stack.getItem()) : null;
+        WeaponModel model = old != null ? old : WeaponModels.INSTANCE.get(stack.getItem());
         if (model == null) {
             return;
         }

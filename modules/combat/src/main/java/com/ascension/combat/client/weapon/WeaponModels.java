@@ -35,6 +35,11 @@ final class WeaponModels extends SimpleJsonResourceReloadListener {
         return models.get(BuiltInRegistries.ITEM.getKey(item));
     }
 
+    /** What the weapon looked like before it was remade, or null if it was no 3D model. */
+    WeaponModel getClassic(Item item) {
+        return models.get(BuiltInRegistries.ITEM.getKey(item).withSuffix("_classic"));
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resources, ProfilerFiller profiler) {
         Map<ResourceLocation, WeaponModel> loaded = new HashMap<>();

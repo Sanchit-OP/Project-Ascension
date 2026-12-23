@@ -15,15 +15,18 @@ SIZE = 128
 RNG = np.random.default_rng(40)
 BOW, HANDLE = np.array([5.5, 12.5, 8.0]), np.array([3.5, 3.5, 8.0])   # where (0, 0, 0) lies: a bow's grip, a sword's handle
 ORIGIN = BOW
-L, F, Z = np.array([1, 1, 0]) / math.sqrt(2), np.array([-1, 1, 0]) / math.sqrt(2), np.array([0, 0, 1.0])
+DIAGONAL = np.array([1, 1, 0]) / math.sqrt(2), np.array([-1, 1, 0]) / math.sqrt(2)
+(L, F), Z = DIAGONAL, np.array([0, 0, 1.0])
 quads = []                         # (rest 4x3, drawn 4x3, uv 4x2, arrow?)
 stout = 1.0                        # more than 1 thickens everything: the icon has to read in a slot of 16 pixels
 far = False                        # building the simpler shape that is drawn from a distance
 
 
-def begin(origin, simple=False, thick=1.0):
-    global far, stout, ORIGIN
+def begin(origin, simple=False, thick=1.0, upright=False):
+    """upright: the weapon stands along y, as tools/generate-combat-models.py builds, so what was fitted for its models fits here too."""
+    global far, stout, ORIGIN, L, F
     far, stout, ORIGIN = simple, thick, origin
+    L, F = (np.array([0, 1.0, 0]), np.array([-1.0, 0, 0])) if upright else DIAGONAL
     quads.clear()
 
 
@@ -87,6 +90,27 @@ def fixed(points, region, sides, depth, width, steps, turn=0.0):
         c, t = curve(points, k)
         rings.append((k, c, normal(t), c, normal(t), depth(k), width(k)))
     tube(rings, region, sides, turn)
+
+
+def sweep(points, region, sides, radius, steps):
+    """A round horn, vine or ribbon along a curve that leaves the weapon's plane. Points are (s, f, z)."""
+    x, y, w, h = region
+    if far:
+        sides, steps = 3, max(steps // 2, 2)
+    rings = []
+    for i in range(steps + 1):
+        k = i / steps
+        c, t = curve(points, k)
+        a = np.cross(t, [0.31, 0.17, 0.94] if abs(t[2]) < .8 else [0, 1.0, 0])
+        a /= np.linalg.norm(a)
+        b, r = np.cross(t, a), radius(k) * stout
+        rings.append((k, c, [c + r * (a * math.cos(2 * math.pi * j / sides) + b * math.sin(2 * math.pi * j / sides)) for j in range(sides + 1)]))
+    for (k0, c0, p), (k1, c1, q) in zip(rings, rings[1:]):
+        u0, u1 = x + .1 + k0 * (w - .2), x + .1 + k1 * (w - .2)
+        for j in range(sides):
+            v0, v1 = y + .1 + j / sides * (h - .2), y + .1 + (j + 1) / sides * (h - .2)
+            face = [p[j], p[j + 1], q[j + 1], q[j]]
+            quad(face, face, [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], (c0 + c1) / 2)
 
 
 def stone(at, half, radius, region, sides=8):
@@ -206,7 +230,9 @@ def picture(texture, light, size, drawn=0.0, yaw=0.0, pitch=0.0, arrow=False, li
 
 def icon(build, base, glow, thick, bright):
     """The bow from the side at 64x64, hard-edged, with a dark outline so it reads in a slot."""
+    global L, F
     build(thick=thick)
+    L, F = DIAGONAL                                   # a slot shows every weapon corner to corner
     face, light = picture(base, None, 62), picture(base, glow, 62, lit="only")
     build()
     face, light = np.pad(face, ((1, 1), (1, 1), (0, 0))), np.pad(light, ((1, 1), (1, 1), (0, 0)))
@@ -279,14 +305,16 @@ def write(name, build, paint, hands, display, classic, thick=1.75, bright=1.5, p
 
     textures = ASSETS / "textures/entity/weapon"
     where, item = f"ascension_combat:textures/entity/weapon/{name}", "ascension_combat:item/" + name
-    model = {"texture": where + ".png", "glow_texture": where + "_glow.png"}
+    model = {"texture": where + ".png", **({"glow_texture": where + "_glow.png"} if glow.any() else {})}
     Image.fromarray(base).save(textures / f"{name}.png", optimize=True)
-    Image.fromarray(glow).save(textures / f"{name}_glow.png", optimize=True)
+    if glow.any():
+        Image.fromarray(glow).save(textures / f"{name}_glow.png", optimize=True)
     if ready is not None:
         Image.fromarray(ready).save(textures / f"{name}_ready_glow.png", optimize=True)
         model["ready_glow_texture"] = where + "_ready_glow.png"
     Image.fromarray(face).save(ASSETS / f"textures/item/{name}_icon.png", optimize=True)
-    Image.fromarray(light).save(ASSETS / f"textures/item/{name}_icon_glow.png", optimize=True)
+    if light.any():
+        Image.fromarray(light).save(ASSETS / f"textures/item/{name}_icon_glow.png", optimize=True)
     points = {key: [round(float(c), 3) for c in world(np.array([[*at, 0.0]]))[0]] for key, at in hands.items()}
     write_json(ASSETS / f"weapon_models/{name}.json", {**model, "texture_size": [SIZE, SIZE], **points, "mesh": mesh, "far_mesh": far_mesh}, True)
 
@@ -299,7 +327,7 @@ def write(name, build, paint, hands, display, classic, thick=1.75, bright=1.5, p
             write_json(ASSETS / f"models/item/{name}{then}.json", old)
     write_json(ASSETS / f"models/item/{name}_3d.json", {
         "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": item + "_icon"}, "display": display})
-    write_json(ASSETS / f"models/item/{name}_icon.json", {
+    write_json(ASSETS / f"models/item/{name}_icon.json", {"parent": "minecraft:item/generated", "textures": {"layer0": item + "_icon"}} if not light.any() else {
         "parent": "neoforge:item/default", "loader": "neoforge:item_layers", "textures": {"layer0": item + "_icon", "layer1": item + "_icon_glow"},
         "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})
     print(f"{name}: {len(mesh)} quads, {sum('glow' in m for m in mesh)} of them lit; from far {len(far_mesh)} and {sum('glow' in m for m in far_mesh)}")
