@@ -56,6 +56,17 @@ looks wrong in the game, we learn that cheaply.
 - *The story.* The voice says the destroyer walled up the Moon's gate; the Sealers did it. This is the machine they did it with. That is new lore and it is not agreed.
 - *A drop.* The six boss hearts keep their place, so it needs a seventh or something of its own.
 
+### Our first own boss (Sanchit, 2026-12-24)
+
+- **The Moon:** of the three drawings he picked **the Ringwright** (`design/mobs/tender-directions.png`), and set it aside: the Moon has a boss for now. It waits until we know that we can
+  make something that grand. The small Tender waits with it.
+- **The first one we make is the hunters: one boss of four parts, for Planet 5,** our first planet of our own. League's Naafiri is where the idea comes from, not something to copy.
+  Bosses for the other planets come after it.
+- **A proposal, not decided:** the four parts are the four senses this planet is already built on. Pip, "The Devourer" (`planet-5.md`), leads; three hunters go with him, one that hears, one that feels
+  movement and one that smells blood; he has the eyes. When one falls, Pip takes over its sense, so the fight gets harder as the pack gets smaller. Never more than two attack one player
+  at once. The Wardhound is built first: it is a normal mob of the planet and the first part of the boss, so it shows for a quarter of the work whether we can do this.
+- **Next, from 5:41 am:** rough drawings again, three directions for the pack on one phone-sized sheet, with a player for size, before anything is built.
+
 ## Questions for Sanchit
 
 1. **Is the Tender the first mob? Decided, yes** (Sanchit, 2026-12-23), designs first. **Now: which of the three directions above?** My pick is 3, with 1 built first.
