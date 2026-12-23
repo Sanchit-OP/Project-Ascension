@@ -337,27 +337,30 @@ Read from the code. Only the first has been looked at in a game.
 ## 11. Smooth legendaries: done, seen and next
 
 Each weapon becomes a 3D model swept along curves with a 128x128 texture, and a 64x64 icon drawn from the same model. `tools/generate-smooth-weapons.py` has one section for each (add `--preview DIR` to see it without the game),
-`tools/smooth_weapon.py` holds what they share, and `WeaponClient.smooth()` lists them for the game. In a dev client `/classic` switches all of them to the old 16x16 items and back; a released game cannot. `bow-pairs.txt` takes old and
+`tools/smooth_weapon.py` holds what they share, and `WeaponClient.smooth()` lists them for the game. In a dev client `/classic` switches all of them to the old 16x16 items (or, for the last three, the box models of `tools/generate-combat-models.py`) and back; a released game cannot. `bow-pairs.txt` takes old and
 new pictures of the items named in `SpectacleShots.COMPARED` and times forty of each.
 
 | Item | Built | Seen in a client |
 |---|---|---|
-| Heartwood of Pallas | Model, drawn shape, ready light, icon, the player's arms in first person | All of it, with shaders off and on. The smaller hand on the string was seen on Mortal Reminder, which shares the code |
+| Heartwood of Pallas | Model, drawn shape, ready light, icon, the player's arms in first person | All of it, with shaders off and on. Its own smaller hand on the string too (2026-12-23): the target stays clear |
 | Galeforce | Model, drawn shape, icon, arms | The same |
 | Mortal Reminder | Model, drawn shape, icon, arms | All of it, with shaders off, and drawn in third person with shaders on |
-| Divine Sunderer | Model, icon | First person at rest, third person, on the ground, in the inventory, third person with shaders. Not while swinging |
-| Darken Blade | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+| Divine Sunderer | Model, icon | First person at rest, third person, on the ground, in the inventory, third person with shaders. Swinging, through Better Combat, in first and third person (2026-12-23) |
+| Darken Blade | Model, icon; held smaller and further out in first person since 2026-12-23 | First and third person, on the ground, in the inventory, third person with shaders. The new hold in first person, old and new side by side, shaders off. Swinging, through Better Combat, in first and third person (2026-12-23) |
 | Wraithblade | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
 | Endless Hunger | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
-| Ragefang | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Not while swinging |
+| Ragefang | Model, icon | First and third person, on the ground, in the inventory, third person with shaders. Swinging, through Better Combat, in first and third person (2026-12-23) |
+| Veigo's Blade, Darius's Axe, Spear of Shojin | Model, icon, in place of the box models of October. The axe and the spear are held a little smaller, so that the edge stays off the crosshair and the whole claw shows | First and third person, on the ground, in the inventory, shaders off (2026-12-23). Not with shaders on, and what they cost has not been timed. Swinging, through Better Combat, in first and third person (2026-12-23) |
 
 The worn and off-hand items keep a flat icon, now 64x64, painted by `tools/generate-sharp-icons.py`; `/classic` switches them too.
 
 | Icon | Built | Seen in a client |
 |---|---|---|
-| All fifteen | Yes | **Not yet**: only in the preview picture |
+| All fifteen | Yes | In the inventory, old and new (2026-12-23) |
 
-**Next, in this order:** see the fifteen icons in a client, old and new; look at Veigo's Blade, Darius's Axe and the Spear of Shojin beside the new weapons. Worn armour comes last, after Sanchit has seen the rest.
+No legendary shimmers any more, enchanted or not (Sanchit, 2026-12-23): `CombatContent.legendary()` sets the game's own override to false. The gold name, the Legendary line and the drop beam come from elsewhere and stay. `DamageChecks` holds all 26 to it (496 checks, 0 failures, 2026-12-23), and enchanted ones were seen without it in a client, beside an enchanted vanilla sword that keeps its own.
+
+**Next:** Sanchit looks at the pictures. Then worn armour; ultimates and finishers wait too.
 
 **Cost**, forty husks in view, milliseconds for a frame (6.8 with empty hands for the first three, 5.6 to 6.0 in a later run for the others):
 
@@ -374,7 +377,15 @@ The worn and off-hand items keep a flat icon, now 64x64, painted by `tools/gener
 
 So a smooth weapon costs 0.05 to 0.12 ms, and an old one 0.02 to 0.06. It was 0.35 before all of a kind were drawn in one piece and those past 7 blocks got a lighter shape.
 
+**The kick of 2026-12-23: our script's doing, not a bug a player can meet.** A click in the picture script got the test player disconnected with "Attempting to attack an invalid entity".
+
+- *What was attacked:* the player themself. The server disconnects anyone who attacks a dropped item, an experience orb, an arrow or themself.
+- *Who chose it:* the game's crosshair. It aims from whatever holds the camera and leaves out only that. The script had put the camera in a stand-in 2.6 blocks away, looking at the player. Better Combat passes on what the crosshair is on, without asking whether it is the player.
+- *Is it the weapon?* No: a vanilla diamond sword clicked from the same stand-in is kicked too.
+- *Can a player do it?* Not found possible. In play the camera is the player, in F5 as well, and none of the 68 mods in the dev client moves it to anything else (read from their class files; Cataclysm's grabs only hand it back to the player, and Create's Ponder swaps it for one drawing call). Four clicks each with Veigo's Blade and a diamond sword at husks among dropped items, arrows and experience did nothing.
+- *Since then:* the script swings from beyond reach, and every dev script closes the game when it is disconnected, so a kick cannot hold up the machine. `swings.txt` runs the swings and this test; its last click is meant to be kicked.
+
 **Open:**
-- The Darken Blade reaches the top of the screen in first person. It may want to be held lower.
-- The purple shimmer of an enchanted item, which `CombatContent` gives every legendary, lies over them all, old and new, and hides the new colours, most of all in the slot. Whether to keep it is Sanchit's choice.
-- The smooth weapons have not been seen with a second player, in the left hand, or while Better Combat swings them.
+- The smooth weapons have not been seen with a second player or in the left hand.
+- Darius's Axe: the second hit of its combo is Better Combat's heavy slam, a leap that leaves the player flat behind the axe for most of a second. Its data chose that in October; whether it suits the axe is Sanchit's to say.
+- The dev client does not load `ascension-compat-bettercombat`: it is missing from the list in `modules/compat/chunky/build.gradle.kts`, so there our weapons swing the vanilla way. Players have the jar.

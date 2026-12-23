@@ -377,6 +377,8 @@ public final class SpectacleShots {
      * No mod in the pack hands the camera to anything but the player, so only a script like this one can do it. The last step here does it on purpose.
      */
     private static void swings() {
+        // The control: whatever a vanilla sword does in this client is what ours should do.
+        swing("minecraft:diamond_sword");
         for (String item : SWUNG) {
             swing(item);
         }
@@ -457,10 +459,14 @@ public final class SpectacleShots {
         hand(item);
         for (boolean own : new boolean[] {true, false}) {
             add(30, own ? SpectacleShots::ownEyes : SpectacleShots::fromAfar);
-            add(3, SpectacleShots::click);
-            for (int i = 0; i < 5; i++) {
-                String name = "swing-" + item + (own ? "-own-" : "-third-") + i;
-                add(2, () -> shoot(name));
+            add(1, SpectacleShots::click);
+            for (int i = 0; i < 10; i++) {
+                String name = "swing-" + item.substring(item.indexOf(':') + 1) + (own ? "-own-" : "-third-") + i;
+                add(1, () -> {
+                    shoot(name);
+                    var player = Minecraft.getInstance().player;
+                    SCRIPT.log("SWING " + name + " cooldown " + player.getAttackStrengthScale(0.0f) + " vanilla swing " + player.swinging);
+                });
             }
         }
         add(10, SpectacleShots::ownEyes);
@@ -471,7 +477,7 @@ public final class SpectacleShots {
     }
 
     private static void hand(String item) {
-        add(30, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + item));
+        add(30, () -> GalleryShots.command("item replace entity @s hotbar.0 with " + (item.contains(":") ? item : "ascension_combat:" + item)));
     }
 
     private static void beside() {
