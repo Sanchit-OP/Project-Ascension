@@ -124,13 +124,26 @@ A job that ends early takes the next one in its row at once. What is not reached
 - Not decided for him: merging, pushing, downloads, installs, new mods, deleting what others made, the real server, the free reset. Those wait on the morning list, and the session works on something else.
 - 86% of the 5-hour limit: commit and end. 90%: stopped. 95% is the hard end. Restart at 5:41 am, one minute after the reset.
 
-**Decided for Sanchit in the night**
+**Decided for Sanchit in the night** (each can be changed; the reasons are in the session's own document)
 
-- Nothing yet.
+- *World leak:* the shipped Distant Horizons settings stay as they are for now. A half fix raises the average and keeps the freezes.
+- *Start screens:* behind a page the game is darkened, not blurred; the library page has a new layout; the stat sheet was redrawn with the other pages; the pages use First Light's letters
+  (`rune-system.md` section 10, `claude/hd-screens`).
+- *Shaders:* rain is clear and takes the light round it, snow is white (`shader-themes.md`).
 
 **Morning list: only he can say yes**
 
-- Nothing yet.
+- **Distant Horizons is why the pack is slower than plain Minecraft.** Measured by the world leak session: forest 211 fps plain, 84 to 129 as shipped, 349 to 374 without it. Allow one download of
+  version 3.0.3 to measure, or take the mod out now. The session would measure 3.0.3 and take the mod out if it still freezes.
+- The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
+- Colorwheel's download (shaders), and merging or pushing any of the branches.
+
+**Where each session stopped, 2026-12-24 03:38, at 89% of the limit (all committed, nothing merged or pushed)**
+
+- Combat, `407e7dc`: the glow made cheaper, the dash and the shield grip built. The yew is **not in the game yet** and comes first at 5:41; the last change to the grip has never been compiled.
+- Shaders, `57aef8e` and `claude/materials` `5fe278b`: owed are the frame rates after the last fixes and a full build of the shader branch.
+- Start screens, `4ffaed5` and `claude/hd-screens` `27548f7`: the four pages have not been seen with the whole pack nor on a server; why the library is no faster is open.
+- World leak, `61529b1`: next are the cause of Distant Horizons' freezes from its settings, the End's extra millisecond, the other mods in halves, a planet seen close after the drawing change.
 
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
