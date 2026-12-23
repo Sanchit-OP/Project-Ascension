@@ -142,10 +142,47 @@ Read on 2026-12-22 in the [usage guidelines](https://www.minecraft.net/en-us/usa
 What we keep by choice: the copyright line and its credits link, the version line, and every warning. **Recommended:** also show the
 Mojang Studios logo briefly while loading, taken from the player's own game files and never shipped in our jar.
 
-## 8. After the pick
+## 8. How it is built
 
-1. The first window, plain: our provider, one colour and the name, with the whole ladder of section 4, each step broken on purpose.
-   If it cannot be made safe, the look starts at the second part of loading and NeoForge's window stays.
-2. The title screen, bare: our subclass, all buttons reachable with the whole pack installed.
-3. An ADR for the new module and its service jar.
-4. The chosen look, screen by screen, in the order a player meets them.
+[ADR-0037](../decisions/0037-our-own-start-screens-with-a-way-back.md) has the decisions. Where things are:
+
+| Part | Where |
+|---|---|
+| The guard, our window, the crash note, the pace | `modules/firstwindow` (`FirstWindowProvider`, `SkyWindow`, `Launches`, `Pace`) |
+| The sky both parts draw: one shader and baked pictures | `modules/firstwindow/.../firstwindow/sky`, copied into the mod by its build |
+| The second part of loading, title, world list, pause | `modules/startscreens` (`FirstLightOverlay`, `FirstLightTitle`, `WorldsScreen`, `PausedScreen`) |
+| The worlds on the road, their order and pictures | `assets/ascension_startscreens/worlds.json` |
+| The baked pictures | `python tools/start_screens/bake.py`, from the same kit as the design pictures |
+| The pack's setting | `pack/config/fml.toml` |
+
+- **Sizes.** Pictures follow the window. Words and rows follow the player's GUI scale too, but never get smaller than they
+  are on the design sheet beside the picture (`Sheet`).
+- **The camera.** The title looks at Earth. The world list looks up at the stars, and every other screen before a world is open
+  (Options, servers, "loading world") looks a little up under a dark veil, so the whole menu is one place.
+- **Other mods' buttons** are laid out by `Menu.flow` after every mod has had its turn, at the size their mod gave them.
+- **A save with a warning** (locked, from a newer version, damaged) keeps Minecraft's own icon, sign and tooltip.
+
+## 9. Checking it again
+
+Nobody has to sit at the keyboard. Prepare once, then run; both tools take the machine's heavy-job lock.
+
+```
+gradlew :modules:startscreens:prepareClientRun :modules:startscreens:createLaunchScripts :modules:firstwindow:installFirstWindow :modules:startscreens:classes -PnoDevMods
+python tools/start_screens/prove_first_window.py
+python tools/start_screens/prove_screens.py
+```
+
+`prove_first_window.py` breaks the first window in every place it can break. `prove_screens.py` walks through every screen at five window
+sizes and GUI scales 1 to 4, checks that every widget is whole and none covers another, and presses the buttons. It works by a file
+`start-screen-checks.txt` in the game folder, one step a line, which arms one run:
+
+| Step | What it does |
+|---|---|
+| `title`, `until <screen>`, `inworld`, `wait <ticks>` | wait for something |
+| `size <w> <h>`, `gui <scale>` | change the window or the GUI scale (0 is automatic) |
+| `click <words>`, `key <names>`, `world <folder>` | press a button, press keys, open a save |
+| `inside`, `list`, `focus`, `screen` | check the layout; log the widgets, the focused one, the screen |
+| `shot <name>` | a picture in `screenshots/start-<name>.png` |
+| `quit` | close the game |
+
+`python tools/start_screens/preview.py <folder> name:1920:1080:0.5:0` draws single frames of the sky without the game, in a second.

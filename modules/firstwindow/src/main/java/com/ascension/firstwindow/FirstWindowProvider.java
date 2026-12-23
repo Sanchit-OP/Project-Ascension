@@ -147,10 +147,14 @@ public final class FirstWindowProvider implements ImmediateWindowProvider {
                     + " screen shows the rest.", when, error);
             SkyWindow broken = ours;
             ours = null;
-            broken.stopDrawing();
             theirs = new PlainWindow(broken.glVersion());
             if (gameLayer != null) {
                 theirs.updateModuleReads(gameLayer);
+            }
+            try {
+                broken.stopDrawing();
+            } catch (Throwable second) {
+                LOG.warn("Our loading window did not let go of its pictures", second);
             }
             return;
         }

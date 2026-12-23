@@ -358,9 +358,14 @@ final class SkyWindow {
         window = 0L;
     }
 
-    /** After an error once Minecraft holds the window: our objects stay in its context, but we never draw again. */
+    /** We never draw again: the overlay has taken over, or we failed after Minecraft took the window. */
     void stopDrawing() {
-        stopped = true;
+        if (!stopped) {
+            stopped = true;
+            if (minecraftHoldsIt && GLFW.glfwGetCurrentContext() == window) {
+                painter.close();                       // gives back about 10 MB of graphics memory
+            }
+        }
     }
 
     // --- what FML asks -----------------------------------------------------------------------------------------------
