@@ -402,3 +402,12 @@ It can be done. NeoForge has a data rule, `neoforge:remove_spawns`, that takes a
 3. **We already carry two big mob mods we have not used up.** Section 7 lists five bosses and nine creatures of Cataclysm's that are already in the pack and switched off.
 
 **If you want one anyway,** look at **Mowzie's Mobs**, for Earth: few mobs, each a real puzzle, and its library (GeckoLib) is already in the pack. Its licence and its CurseForge terms must be read first.
+
+## Drops for the legendaries (Sanchit, 2026-12-23)
+
+Sanchit wants the drops of the new mobs to be used in the recipes of our legendary weapons and armour. To be settled with each mob when it is picked and built:
+
+- Each new mob gets one drop with a clear place in a build path (`build-paths.md`): inside a component, or as a second way to one, never a loose item without a use
+  (the ledger fails the build on those).
+- The recipes stay costly, not locked: no world becomes required (ADR-0018), and the six boss hearts keep their place as the finishing piece.
+- The drop should look like it belongs to the item it makes, so that a player can guess it.
