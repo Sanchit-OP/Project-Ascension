@@ -1,5 +1,6 @@
 package com.ascension.combat.client.weapon;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.api.WornStacks;
 import com.ascension.combat.client.spectacle.HeartwoodDraw;
@@ -125,7 +126,7 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
         pose.translate(-0.5f, -0.5f, -0.5f);
         model = WornMesh.seenFrom(model, pose.last());
         WornMesh.send(model, pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture())), light, true, 0.0f, -1, false);
-        WornMesh.send(model, pose.last(), buffers.getBuffer(RenderType.eyes(model.glowTexture())), LightTexture.FULL_BRIGHT, true, 0.0f, -1, true);
+        WornMesh.send(model, pose.last(), buffers.getBuffer(AddedLight.of(model.glowTexture())), LightTexture.FULL_BRIGHT, true, 0.0f, -1, true);
         pose.popPose();
     }
 
@@ -144,12 +145,12 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
         send(model, pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture())), light, arm, -1, false);
         float heat = LifelineFlare.heat(player);
         int glow = Math.round(255.0f * Math.min(1.0f, 0.55f + 0.45f * heat));
-        send(model, pose.last(), buffers.getBuffer(RenderType.eyes(model.glowTexture())), LightTexture.FULL_BRIGHT, arm, FastColor.ARGB32.color(255, glow, glow, glow),
+        send(model, pose.last(), buffers.getBuffer(AddedLight.of(model.glowTexture())), LightTexture.FULL_BRIGHT, arm, FastColor.ARGB32.color(255, glow, glow, glow),
                 true);
         if (heat > 0.02f) {
             // The whole of it glows from within, as metal does out of a fire.
             int red = Math.round(255.0f * Math.min(1.0f, heat));
-            send(model, pose.last(), buffers.getBuffer(RenderType.eyes(model.texture())), LightTexture.FULL_BRIGHT, arm,
+            send(model, pose.last(), buffers.getBuffer(AddedLight.of(model.texture())), LightTexture.FULL_BRIGHT, arm,
                     FastColor.ARGB32.color(255, red, red * 2 / 5, red * 3 / 10), false);
         }
     }
@@ -247,20 +248,32 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
                 arm == HumanoidArm.LEFT ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, arm == HumanoidArm.LEFT);
         thing.translate(-0.5f, -0.5f, -0.5f);
         Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix());
-        Vector3f hand = new Matrix4f(view).mul(thing.last().pose()).transformPosition(grip(held, model));
+        Vector3f hand = grip(held, model, new Matrix4f(view).mul(thing.last().pose()));
         BowHands.arm(arms, player, view, hand, new Vector3f(hand.x() + side * 0.22f, hand.y() - 0.75f, 0.12f), HOLDING_SCALE, event.getMultiBufferSource(),
                 event.getPackedLight(), side > 0.0f ? 1 : -1);
     }
 
-    /** Where a fist closes on a thing, in the thing's own space: a shield's handle, a tool's lower corner, the foot of anything else. */
-    private static Vector3f grip(ItemStack held, BakedModel model) {
+    /**
+     * Where a fist closes on a thing, as the eye sees it: low on a handle; on a shield or a block, which would hide the whole hand behind them, round the
+     * edge that is nearer to the middle of the view.
+     */
+    private static Vector3f grip(ItemStack held, BakedModel model, Matrix4f toEye) {
         if (held.getItem() instanceof ShieldItem) {
-            return new Vector3f(0.0f, 0.0f, -3.0f / 16.0f);
+            return inner(toEye, new Vector3f(-6.0f, 1.0f, 1.5f), new Vector3f(6.0f, 1.0f, 1.5f));
         }
-        if (held.getItem() instanceof TieredItem) {
-            return new Vector3f(0.2f, 0.2f, 0.5f);
+        if (model.isGui3d()) {
+            Vector3f one = inner(toEye, new Vector3f(1.0f, 5.0f, 1.0f), new Vector3f(15.0f, 5.0f, 15.0f));
+            Vector3f other = inner(toEye, new Vector3f(1.0f, 5.0f, 15.0f), new Vector3f(15.0f, 5.0f, 1.0f));
+            return Math.abs(one.x()) < Math.abs(other.x()) ? one : other;
         }
-        return new Vector3f(0.5f, model.isGui3d() ? 0.1f : 0.16f, 0.5f);
+        return toEye.transformPosition(held.getItem() instanceof TieredItem ? new Vector3f(0.2f, 0.2f, 0.5f) : new Vector3f(0.5f, 0.28f, 0.5f));
+    }
+
+    /** Of two places on the thing, in its pixels, the one nearer to the middle of the view. */
+    private static Vector3f inner(Matrix4f toEye, Vector3f one, Vector3f other) {
+        toEye.transformPosition(one.div(16.0f));
+        toEye.transformPosition(other.div(16.0f));
+        return Math.abs(one.x()) < Math.abs(other.x()) ? one : other;
     }
 
     /** Where the game puts a bare hand, a little lower and further out, because this one is twice as wide. */

@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.client.spectacle.ThornMesh.Pass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -143,7 +144,7 @@ final class HuntBolts {
                 continue;
             }
             Pass pass = glow
-                    ? Pass.glow(buffers.getBuffer(RenderType.eyes(ThornMesh.BOLT_GLOW)), 1.0f)
+                    ? Pass.glow(buffers.getBuffer(AddedLight.of(ThornMesh.BOLT_GLOW)), 1.0f)
                     : Pass.bark(buffers.getBuffer(RenderType.entityCutoutNoCull(ThornMesh.BARK)),
                             LevelRenderer.getLightColor(level, arrow.blockPosition()), 1.0f);
             pose.pushPose();

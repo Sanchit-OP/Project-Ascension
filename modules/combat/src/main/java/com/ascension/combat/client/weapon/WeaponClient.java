@@ -1,5 +1,6 @@
 package com.ascension.combat.client.weapon;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatContent;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -59,10 +60,10 @@ public final class WeaponClient {
             String path = "textures/entity/weapon/" + BuiltInRegistries.ITEM.getKey(weapon).getPath();
             keepBuffer(event, RenderType.entityCutoutNoCull(texture(path + ".png")));
             if (weapon != CombatContent.DARIUS_AXE.get()) {         // plain steel: nothing on it glows
-                keepBuffer(event, RenderType.eyes(texture(path + "_glow.png")));
+                keepBuffer(event, AddedLight.of(texture(path + "_glow.png")));
             }
             if (weapon == CombatContent.HEARTWOOD_OF_PALLAS.get()) {
-                keepBuffer(event, RenderType.eyes(texture(path + "_ready_glow.png")));
+                keepBuffer(event, AddedLight.of(texture(path + "_ready_glow.png")));
             }
         }
     }

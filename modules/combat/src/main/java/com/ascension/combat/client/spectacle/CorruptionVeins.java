@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
@@ -64,7 +65,7 @@ final class CorruptionVeins<T extends LivingEntity, M extends EntityModel<T>> ex
         int shade = (int) (255.0f * bright);
         getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(VEINS[stage])), light,
                 LivingEntityRenderer.getOverlayCoords(entity, 0.0f));
-        getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(LIGHT[stage])), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+        getParentModel().renderToBuffer(pose, buffers.getBuffer(AddedLight.of(LIGHT[stage])), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 FastColor.ARGB32.color(255, shade, shade, shade));
     }
 }

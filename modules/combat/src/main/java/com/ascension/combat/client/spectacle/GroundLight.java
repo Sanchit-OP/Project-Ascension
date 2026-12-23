@@ -35,10 +35,12 @@ final class GroundLight {
 
     private static final int REACH_CELLS = 5;
     private static final int SIDE = REACH_CELLS * 2 + 1;
-    /** Each block face is cut in four by four near the light and in two by two further off, so the light falls off in small steps and not in whole blocks. */
-    private static final int CUTS = 4;
+    /** Each block face is cut in three by three near the light and in two by two further off, so the light falls off in small steps and not in whole blocks. */
+    private static final int CUTS = 3;
     private static final int CUTS_FAR = 2;
     private static final float NEAR = 2.2f;
+    /** What is darker than this nobody sees, and it is most of the area. */
+    private static final float FAINTEST = 0.035f;
     private static final int VERTEX = 8;
     private static final float REBUILD_TICKS = 20.0f;
     private static final double MOVED_SQR = 1.0 / (16.0 * 16.0);
@@ -216,13 +218,13 @@ final class GroundLight {
                 grid[at + 5] = bright;
             }
         }
-        if (brightest < 0.02f) {
+        if (brightest < FAINTEST) {
             return;
         }
         for (int a = 0; a < cuts; a++) {
             for (int b = 0; b < cuts; b++) {
                 int[] corners = {a * row + b, a * row + b + 1, (a + 1) * row + b + 1, (a + 1) * row + b};
-                if (grid[corners[0] * 6 + 5] + grid[corners[1] * 6 + 5] + grid[corners[2] * 6 + 5] + grid[corners[3] * 6 + 5] < 0.02f) {
+                if (grid[corners[0] * 6 + 5] + grid[corners[1] * 6 + 5] + grid[corners[2] * 6 + 5] + grid[corners[3] * 6 + 5] < FAINTEST * 2.0f) {
                     continue;
                 }
                 for (int corner : corners) {

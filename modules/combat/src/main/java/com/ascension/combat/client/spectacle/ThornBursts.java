@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.client.spectacle.ThornMesh.Pass;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -197,7 +198,7 @@ final class ThornBursts {
             float gone = SpectacleMath.clamp((age - burst.hold()) / CRUMBLE_TICKS);
             // The light runs out of the branches before the wood does.
             Pass pass = glow
-                    ? Pass.glow(buffers.getBuffer(RenderType.eyes(ThornMesh.BARK_GLOW)), 1.0f - gone)
+                    ? Pass.glow(buffers.getBuffer(AddedLight.of(ThornMesh.BARK_GLOW)), 1.0f - gone)
                     : Pass.bark(buffers.getBuffer(RenderType.entityCutoutNoCull(burst.dead ? ThornMesh.DEAD : ThornMesh.BARK)),
                             LevelRenderer.getLightColor(level, BlockPos.containing(burst.middle.add(0.0, burst.dead ? 0.3 : 0.0, 0.0))), 1.0f);
             Entity target = burst.targetId < 0 ? null : level.getEntity(burst.targetId);

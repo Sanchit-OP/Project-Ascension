@@ -1,5 +1,7 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
+import com.ascension.combat.client.dev.Meter;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.internal.net.SpectaclePayload;
@@ -363,14 +365,16 @@ final class Statues {
         float age = now - statue.bornAt;
         float flash = SpectacleMath.clamp(1.0f - age / 8.0f);
         int shine = Radiance.shade(0.24f + 0.03f * Mth.sin(age * 0.2f) + 0.76f * flash * flash);
+        measured("the gold", buffers);
         for (Part part : statue.parts) {
             place(part.solid, pose);
             send(part.solid, buffers.getBuffer(RenderType.entityCutoutNoCull(part.gold)), -1);
             send(part.solid, buffers.getBuffer(Radiance.added(part.gold)), shine);
         }
         // The gleam is one picture stretched over the whole statue, so it crosses from the arm to the chest without a break.
+        measured("its gleam", buffers);
         float slide = age * 0.028f;
-        VertexConsumer gleam = buffers.getBuffer(RenderType.eyes(Radiance.SHEEN));
+        VertexConsumer gleam = buffers.getBuffer(AddedLight.of(Radiance.SHEEN));
         int shade = Radiance.shade(0.85f);
         for (Part part : statue.parts) {
             float[] all = part.gleaming;
@@ -379,6 +383,13 @@ final class Statues {
                 gleam.addVertex(placed[o], placed[o + 1], placed[o + 2], shade, (all[i] + all[i + 2] * 0.7f) * 0.4f, all[i + 1] * 0.4f - slide,
                         OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, placed[o + 3], placed[o + 4], placed[o + 5]);
             }
+        }
+        measured(null, buffers);
+    }
+
+    private static void measured(String piece, MultiBufferSource buffers) {
+        if (buffers instanceof MultiBufferSource.BufferSource own) {
+            Meter.piece(piece, own);
         }
     }
 
@@ -414,6 +425,7 @@ final class Statues {
 
     static void renderLight(ClientLevel level, PoseStack stack, MultiBufferSource.BufferSource buffers, Camera camera, float now) {
         Vec3 eye = camera.getPosition();
+        Meter.piece(STATUES.isEmpty() ? null : "light round the statue", buffers);
         for (Statue statue : STATUES.values()) {
             if (statue.at.distanceToSqr(eye) > SEEN_TO_SQR) {
                 continue;

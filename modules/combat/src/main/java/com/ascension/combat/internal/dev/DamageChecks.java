@@ -1372,12 +1372,17 @@ public final class DamageChecks {
         standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 4));
         cooldown.clear();
 
+        // The key before this one was Zonia's: they are still held in gold.
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
+        expect("no dash out of stasis", com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && moved[0] == 0, true);
+        com.ascension.combat.internal.mechanics.Stasis.exit(standIn);
+
         var boat = EntityType.BOAT.create(level);
         boat.moveTo(standIn.position());
         level.addFreshEntity(boat);
         standIn.startRiding(boat, true);
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
-        expect("no dash from a boat, and no cooldown spent on it", moved[0] == 0 && !cooldown.isActive(level.getGameTime()), true);
+        expect("no dash from a boat, and no cooldown spent on it", standIn.isPassenger() && moved[0] == 0 && !cooldown.isActive(level.getGameTime()), true);
         standIn.stopRiding();
         boat.discard();
 

@@ -76,6 +76,12 @@ public final class LegendaryDrops {
     private static final Map<Integer, Drop> ITEMS = new HashMap<>();
     private static final RandomSource RANDOM = RandomSource.create();
 
+    private record Pictures(BakedModel model, List<BakedQuad> quads) {
+    }
+
+    /** One for each legendary seen lying about, replaced when the game has loaded its models again. */
+    private static final Map<Item, Pictures> PICTURES = new HashMap<>();
+
     private LegendaryDrops() {
     }
 
@@ -94,6 +100,7 @@ public final class LegendaryDrops {
 
     static void clear() {
         ITEMS.clear();
+        PICTURES.clear();
     }
 
     static boolean isEmpty() {
@@ -221,21 +228,35 @@ public final class LegendaryDrops {
         MultiBufferSource into = strength > 0.0f ? Gilding.light(buffers, strength) : buffers;
         pose.pushPose();
         pose.translate(one.at.x - eye.x, one.at.y - eye.y, one.at.z - eye.z);
-        if (model.isGui3d() || model.isCustomRenderer()) {
-            mc.getEntityRenderDispatcher().getRenderer(item).render(item, 0.0f, partial, pose, into, light);
-        } else {
-            pose.translate(0.0f, bob(item, partial) + 0.25f * model.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y(), 0.0f);
-            pose.mulPose(Axis.YP.rotation(item.getSpin(partial)));
-            BakedModel turned = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.GROUND, false);
+        pose.pushPose();
+        pose.translate(0.0f, bob(item, partial) + 0.25f * model.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y(), 0.0f);
+        pose.mulPose(Axis.YP.rotation(item.getSpin(partial)));
+        // Asked only now: a weapon that is a smooth model in the hand is a flat picture on the ground.
+        BakedModel lying = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.GROUND, false);
+        boolean flat = !lying.isGui3d() && !lying.isCustomRenderer();
+        if (flat) {
             pose.translate(-0.5f, -0.5f, -0.5f);
             VertexConsumer buffer = into.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
-            for (BakedQuad quad : turned.getQuads(null, null, RANDOM, ModelData.EMPTY, null)) {
-                if (quad.getDirection().getAxis() == Direction.Axis.Z) {
-                    buffer.putBulkData(pose.last(), quad, 1.0f, 1.0f, 1.0f, 1.0f, light, OverlayTexture.NO_OVERLAY);
-                }
+            for (BakedQuad quad : pictures(item.getItem().getItem(), lying)) {
+                buffer.putBulkData(pose.last(), quad, 1.0f, 1.0f, 1.0f, 1.0f, light, OverlayTexture.NO_OVERLAY);
             }
         }
         pose.popPose();
+        if (!flat) {
+            mc.getEntityRenderDispatcher().getRenderer(item).render(item, 0.0f, partial, pose, into, light);
+        }
+        pose.popPose();
+    }
+
+    /** The front and the back of a flat item, looked for once among all its slivers. */
+    private static List<BakedQuad> pictures(Item item, BakedModel lying) {
+        Pictures known = PICTURES.get(item);
+        if (known == null || known.model != lying) {
+            known = new Pictures(lying, lying.getQuads(null, null, RANDOM, ModelData.EMPTY, null).stream()
+                    .filter(quad -> quad.getDirection().getAxis() == Direction.Axis.Z).toList());
+            PICTURES.put(item, known);
+        }
+        return known.quads;
     }
 
     /** From twelve blocks on there is a star that keeps its size on the screen, so a drop is found across a field without a column in the sky. */

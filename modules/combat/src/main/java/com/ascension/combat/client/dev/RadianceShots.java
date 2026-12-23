@@ -508,7 +508,11 @@ public final class RadianceShots {
                 GalleryShots.command("item replace entity @s weapon.offhand with " + hands[2]);
                 SpectacleShots.ownEyes();
             });
-            add(6, () -> shoot("holding-" + hands[0] + "-own"));
+            add(6, () -> {
+                Minecraft.getInstance().gui.getChat().clearMessages(false);
+                Minecraft.getInstance().getToasts().clear();
+            });
+            add(2, () -> shoot("holding-" + hands[0] + "-own"));
             if (hands[0].startsWith("shield")) {
                 add(12, () -> Minecraft.getInstance().options.keyUse.setDown(true));
                 add(2, () -> shoot("holding-" + hands[0] + "-own-raised"));

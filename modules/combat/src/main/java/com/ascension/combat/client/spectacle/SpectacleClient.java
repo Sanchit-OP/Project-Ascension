@@ -184,6 +184,7 @@ public final class SpectacleClient {
         }
         HuntBolts.renderLight(level, pose, buffers, camera, partial, now);
         Statues.renderLight(level, pose, buffers, event.getCamera(), now);
+        com.ascension.combat.client.dev.Meter.piece(null, buffers);
         LegendaryDrops.render(level, pose, buffers, event.getCamera(), partial, now);
         buffers.endBatch();
     }

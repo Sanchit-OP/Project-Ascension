@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.client.spectacle.ThornMesh.Pass;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.weapons.HeartwoodOfPallasEffects;
@@ -98,7 +99,7 @@ final class CorruptionMarks {
             Mark mark = entry.getValue();
             float wilt = SpectacleMath.wilt(mark.expiresAt - now);
             Pass pass = glow
-                    ? Pass.glow(buffers.getBuffer(RenderType.eyes(ThornMesh.BARK_GLOW)), (1.0f - wilt) * (0.8f + 0.2f * Mth.sin(now * 0.25f)))
+                    ? Pass.glow(buffers.getBuffer(AddedLight.of(ThornMesh.BARK_GLOW)), (1.0f - wilt) * (0.8f + 0.2f * Mth.sin(now * 0.25f)))
                     : Pass.bark(buffers.getBuffer(RenderType.entityCutoutNoCull(ThornMesh.BARK)),
                             LevelRenderer.getLightColor(level, target.blockPosition().above(target.getBbHeight() > 1.0f ? 1 : 0)), 1.0f - 0.45f * wilt);
 

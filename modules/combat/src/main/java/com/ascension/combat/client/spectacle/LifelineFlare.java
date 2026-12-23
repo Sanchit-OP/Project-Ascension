@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
@@ -7,7 +8,6 @@ import java.util.Map;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -111,7 +111,7 @@ public final class LifelineFlare {
         float x = Mth.cos(roll) * radius;
         float y = Mth.sin(roll) * radius;
         float z = at.z() + 0.12f;
-        VertexConsumer buffer = buffers.getBuffer(RenderType.eyes(picture));
+        VertexConsumer buffer = buffers.getBuffer(AddedLight.of(picture));
         Radiance.vertex(buffer, pose, at.x() - x + y, at.y() - y - x, z, 0.0f, 1.0f, colour);
         Radiance.vertex(buffer, pose, at.x() + x + y, at.y() + y - x, z, 1.0f, 1.0f, colour);
         Radiance.vertex(buffer, pose, at.x() + x - y, at.y() + y + x, z, 1.0f, 0.0f, colour);

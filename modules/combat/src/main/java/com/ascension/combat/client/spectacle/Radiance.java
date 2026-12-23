@@ -1,12 +1,12 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.AscensionCombat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -48,7 +48,7 @@ final class Radiance {
 
     /** Light in the shape of a picture that has holes in it: added to the screen, and nothing where the picture is empty. */
     static RenderType added(ResourceLocation texture) {
-        return RenderType.EYES.apply(texture, RenderStateShard.LIGHTNING_TRANSPARENCY);
+        return AddedLight.withHoles(texture);
     }
 
     static int shade(float strength) {
@@ -86,7 +86,7 @@ final class Radiance {
         float x = (float) (at.x * push);
         float y = (float) (at.y * push);
         float z = (float) (at.z * push);
-        VertexConsumer buffer = buffers.getBuffer(RenderType.eyes(picture));
+        VertexConsumer buffer = buffers.getBuffer(AddedLight.of(picture));
         vertex(buffer, pose, x - rx - ux, y - ry - uy, z - rz - uz, 0.0f, 1.0f, colour);
         vertex(buffer, pose, x + rx - ux, y + ry - uy, z + rz - uz, 1.0f, 1.0f, colour);
         vertex(buffer, pose, x + rx + ux, y + ry + uy, z + rz + uz, 1.0f, 0.0f, colour);
@@ -98,7 +98,7 @@ final class Radiance {
         if (strength <= 0.004f) {
             return;
         }
-        VertexConsumer buffer = buffers.getBuffer(RenderType.eyes(picture));
+        VertexConsumer buffer = buffers.getBuffer(AddedLight.of(picture));
         int shade = shade(strength);
         float[] x = new float[4];
         float[] z = new float[4];
@@ -119,7 +119,7 @@ final class Radiance {
         if (strength <= 0.004f || height <= 0.0f) {
             return;
         }
-        VertexConsumer buffer = buffers.getBuffer(RenderType.eyes(CURTAIN));
+        VertexConsumer buffer = buffers.getBuffer(AddedLight.of(CURTAIN));
         int shade = shade(strength);
         float top = radius + flare;
         float low = (float) at.y;

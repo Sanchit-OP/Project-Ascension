@@ -1,5 +1,6 @@
 package com.ascension.combat.client.weapon;
 
+import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.client.spectacle.HeartwoodDraw;
 import com.ascension.combat.internal.CombatContent;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -129,7 +130,7 @@ public final class WornArmour<T extends LivingEntity, M extends HumanoidModel<T>
         part.translateAndRotate(pose);
         model = WornMesh.seenFrom(model, pose.last());
         WornMesh.send(model, pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture())), light, left, middle, -1, false);
-        WornMesh.send(model, pose.last(), buffers.getBuffer(RenderType.eyes(model.glowTexture())), LightTexture.FULL_BRIGHT, left, middle, -1, true);
+        WornMesh.send(model, pose.last(), buffers.getBuffer(AddedLight.of(model.glowTexture())), LightTexture.FULL_BRIGHT, left, middle, -1, true);
         pose.popPose();
     }
 }

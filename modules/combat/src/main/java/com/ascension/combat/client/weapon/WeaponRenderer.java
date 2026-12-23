@@ -1,5 +1,6 @@
 package com.ascension.combat.client.weapon;
 
+import com.ascension.combat.client.AddedLight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -92,7 +93,7 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         send(model, ItemRenderer.getFoilBuffer(buffers, body, true, stack.hasFoil()), light, overlay, false);
         ResourceLocation glow = bowReady ? model.readyGlowTexture() : model.glowTexture();
         if (glow != null) {
-            send(model, buffers.getBuffer(RenderType.eyes(glow)), LightTexture.FULL_BRIGHT, overlay, true);
+            send(model, buffers.getBuffer(AddedLight.of(glow)), LightTexture.FULL_BRIGHT, overlay, true);
         }
     }
 
@@ -147,7 +148,7 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     private static void drawModel(WeaponModel model, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         draw(model, pose.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture())), light, overlay);
         if (model.glowTexture() != null) {
-            draw(model, pose.last(), buffers.getBuffer(RenderType.eyes(model.glowTexture())),
+            draw(model, pose.last(), buffers.getBuffer(AddedLight.of(model.glowTexture())),
                     LightTexture.FULL_BRIGHT, overlay);
         }
     }
