@@ -60,12 +60,18 @@ looks wrong in the game, we learn that cheaply.
 
 - **The Moon:** of the three drawings he picked **the Ringwright** (`design/mobs/tender-directions.png`), and set it aside: the Moon has a boss for now. It waits until we know that we can
   make something that grand. The small Tender waits with it.
-- **The first one we make is the hunters: one boss of four parts, for Planet 5,** our first planet of our own. League's Naafiri is where the idea comes from, not something to copy.
+- **The first one we make is the hunters: Pip and his four, one boss fight for Planet 5,** our first planet of our own. League's Naafiri is where the idea comes from, not something to copy.
   Bosses for the other planets come after it.
-- **A proposal, not decided:** the four parts are the four senses this planet is already built on. Pip, "The Devourer" (`planet-5.md`), leads; three hunters go with him, one that hears, one that feels
-  movement and one that smells blood; he has the eyes. When one falls, Pip takes over its sense, so the fight gets harder as the pack gets smaller. Never more than two attack one player
-  at once. The Wardhound is built first: it is a normal mob of the planet and the first part of the boss, so it shows for a quarter of the work whether we can do this.
-- **Next, from 5:41 am:** rough drawings again, three directions for the pack on one phone-sized sheet, with a player for size, before anything is built.
+- **The fight, decided by Sanchit, 2026-12-24:** "pip leader with 4 hunters with him. when all 4 (4 senses) die then pip comes with full force and all the abilities and attacks from all the
+  ones already defeated."
+  - **Five bodies.** Pip, "The Devourer" (`planet-5.md`, ADR-0036), and four hunters, one for each sense of the planet: hearing, movement, blood, sight. The four are the planet's own
+    breeds (Wardhound, Stilt, Gaunt, Kite) in a stronger form, or hunters drawn anew: the drawings are to show both.
+  - **First part:** the four hunt, Pip does not fight yet. **Second part:** when the last of them is down, Pip comes, with all four senses and an attack from each of them, on top of his own.
+  - Suggested by the main session, not decided: Pip is seen at the edge of the fight during the first part and howls when a hunter falls; at most two hunters attack one player at once;
+    in the second part each borrowed attack is announced by the sign of the hunter it came from, so that a player who learnt the four can read Pip.
+  - The choice not to kill Pip, and the name on his collar, stay as written in `planet-5.md`.
+  - The Wardhound is built first: a normal mob of the planet and the first part of the boss, so it shows early whether we can do this.
+- **Next, from 5:41 am:** rough drawings again, three directions for Pip and his four hunters on one phone-sized sheet, with a player for size, before anything is built.
 
 ## Questions for Sanchit
 

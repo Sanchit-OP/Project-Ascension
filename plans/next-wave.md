@@ -91,7 +91,7 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
     then with it: create a party, invite, join, leave, a shared quest, team growth, no harm between teammates, and all of it again after a restart of the server.
     Then compare the login mods from their pages, and bring him one to choose.
   - Minecraft's own terms expect every player to own the game: his server, his decision. The public pack need not carry the mod, only the friends who need it.
-- **Sanchit, 2026-12-24, about 1:10 am:** Heartwood's sound is **A, the yew**. The Ringwright is picked for the Moon and parked; our first own boss is **the hunters**, four parts, for Planet 5
+- **Sanchit, 2026-12-24, about 1:10 am:** Heartwood's sound is **A, the yew**. The Ringwright is picked for the Moon and parked; our first own boss is **the hunters**, Pip and four with him, for Planet 5
   (`mobs.md`, "Our first own boss"). The mobs session rests until 5:41 am, then draws the pack. The free reset is his to use **this evening** (2026-12-24), in a session together, once that
   window is used up; never at night.
 - **Mobs session:** see "How we make mobs" in `docs/progression/mobs.md`: rough designs of the Tender first, then a list of other people's mob mods.
@@ -112,7 +112,7 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
 | Shaders | Film as the default with Adventure's water; Frost helium without its glow in the hand | The Moon's rocks, titanium, tablet and tendril; Film in motion, in rain and with bosses |
 | Start screens | First Light with the whole pack; the rune page | The skill page, the library's page and block |
 | World leak | The teardown and its proof with ships | The frame rate against plain Minecraft, then the costs of our own parts |
-| Mobs | Done: three Tender designs, and the shortlist of mob mods | Three rough directions for the hunters, the four-part boss |
+| Mobs | Done: three Tender designs, and the shortlist of mob mods | Three rough directions for Pip and his four hunters |
 | Main | The TeamsOffliner test | The login mods compared; everything gathered for him by the morning |
 
 A job that ends early takes the next one in its row at once. What is not reached stays in this order.
