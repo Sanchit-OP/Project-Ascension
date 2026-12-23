@@ -28,6 +28,13 @@ changes light and colour; it cannot give a world air it does not have (`lib/worl
 little deeper. The white line at the shore is about half as strong as Adventure's. At dusk and at night it darkens with the light, as the
 old water did. The picture of the five above still shows Film's old water.
 
+**Decided in the night for Sanchit (2026-12-24), to be changed in the morning if wished:**
+
+- **The water's blue is raised rather than copied.** The copy was green beside Film's gold, and what Sanchit liked was the turquoise. The
+  numbers are the water lines of Film's block in `lib/theme.glsl`.
+- **Less white at the shore than Adventure has:** the full line looks drawn on in Film's soft light.
+- **Rain and snow are mended in all five themes**, because blue rain was a fault and no theme's style.
+
 ## 2. The settings
 
 Three, and they work the same in every theme:
