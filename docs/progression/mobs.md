@@ -10,7 +10,8 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
   other decision. Why it is the right test is in section 6.
 - **Planet 5's idea is "one breed, one sense".** One hunts by sound, one by movement, one by blood, one by sight from the sky. Hiding from one exposes you to another.
 - **Each other world gets a mob that attacks something the game leaves alone today:** your light and your animals on Earth, your air on the Moon, your gold in the Nether, your wings in the End.
-- **We need no new mod and no GeckoLib.** NeoForge itself reads entity animations from plain JSON files. I looked at about 40 mods with mobs (section 8). Good ones exist, but they bring their own bosses, gear and story, and none has a mob that does the jobs below.
+- **Our bosses need no new mod and no GeckoLib.** NeoForge itself reads entity animations from plain JSON files.
+- **Small mobs may come from other people's mods** (Sanchit, 2026-12-23). My pick of three is in section 9: Mowzie's Mobs, Variants&Ventures and End Watchers. Nothing is added until he says so.
 - **Three things are nearly free:** vanilla's unused Illusioner in raids, Cataclysm's Endermaptera on the End's islands, and tier tags for other mods' mobs, which today skip our difficulty settings altogether (section 7).
 
 **If you pick only six, in this order:** Tender (Moon), Wardhound with Tallow as its prey (Planet 5), Illusioner (Earth), Returned (Nether), Hollow (End), Snuffer (Earth).
@@ -18,7 +19,7 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
 ## How we make mobs (Sanchit, 2026-12-23)
 
 - **Our own models, animation and effort go into bosses.** He does not want to spend much on normal mobs.
-- **Small and normal mobs may come from other people's mods,** niche ones included. This changes "we need no new mod" above: section 8 is to be read again with that in mind.
+- **Small and normal mobs may come from other people's mods,** niche ones included. This changes "we need no new mod" above: section 9 is the new shortlist.
   Wanted: a shortlist for Minecraft 1.21.1 on NeoForge that says, for each mod, which mobs fit which of our worlds, whether its licence and page allow it in a CurseForge pack,
   whether it is still maintained, what else it brings (bosses, gear, structures) and whether that can be switched off. Adding a mod is his choice, one by one; nothing is downloaded before.
 - **The Tender is the first mob, designs first.** He wants to see rough drawings before anything is built, because of the work in the model and its animation. Three rough
@@ -61,7 +62,8 @@ looks wrong in the game, we learn that cheaply.
 2. **Does "one breed, one sense" stand for Planet 5? Decided, yes** (Sanchit, 2026-12-22).
 3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
 4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
-5. **Which of the rest do you want?** Six are my order above. Cross out or add.
+5. **Which of the rest do you want?** Six are my order above. Cross out or add. With small mobs coming from mods, section 9 says which of mine they could replace.
+6. **Which mods, if any, may be added?** My three are in section 9. Each is a yes or no of its own.
 
 ---
 
@@ -382,7 +384,7 @@ This session writes only this document, so I changed nothing.
 
 ## 8. The survey: mob mods for NeoForge 1.21.1
 
-**My pick: add none.** Reasons after the tables. Versions, dates and licences were read from Modrinth on 2026-12-22, and each name links to its page. CurseForge, where our pack is published, was not
+**Written on 2026-12-22, before Sanchit opened the door to other people's mods for small mobs. Section 9 is the newer answer; this one stays for its facts.** My pick then was to add none. Reasons after the tables. Versions, dates and licences were read from Modrinth on 2026-12-22, and each name links to its page. CurseForge, where our pack is published, was not
 checked, so a mod below still needs a CurseForge page before it could go in. "One by one" says whether you can keep one mob and leave the rest; it was read from each mod's public code,
 whose main branch is not always the 1.21.1 one.
 
@@ -441,7 +443,72 @@ It can be done. NeoForge has a data rule, `neoforge:remove_spawns`, that takes a
 2. **They bring a second story.** The Graveyard has 36 pages of its own, and Aquamirae has a tragic captain. Our story explains even vanilla's mobs, and it could not explain these.
 3. **We already carry two big mob mods we have not used up.** Section 7 lists five bosses and nine creatures of Cataclysm's that are already in the pack and switched off.
 
-**If you want one anyway,** look at **Mowzie's Mobs**, for Earth: few mobs, each a real puzzle, and its library (GeckoLib) is already in the pack. Its licence and its CurseForge terms must be read first.
+**If you want one anyway,** look at **Mowzie's Mobs**, for Earth: few mobs, each a real puzzle, and its library (GeckoLib) is already in the pack. Its licence allows it in a public pack with credit and a link (read on 2026-12-24, section 9).
+
+---
+
+## 9. Other people's mods for small mobs: the shortlist (2026-12-24)
+
+Asked for by Sanchit on 2026-12-23, niche ones included. Modrinth lists 3,749 mods tagged as mobs for our version. I went through the 1,500 most downloaded by title and description, read the pages of 38, and looked
+into the public code of the ones that lead. **Pages and code only: nothing was downloaded, installed or run, so no frame rate here is measured.**
+
+### My pick of three
+
+1. **[Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs), for Planet 5.** Keep its **Foliaath** (a plant that lies hidden until something comes near, then bites: my Trapjaw, already made) and its **Naga** (a winged serpent that swoops and spits acid,
+   and drops out of the sky when an arrow hits it at the right moment: my Kite, near enough). The Lantern, a harmless drifting light, could come along. Every mob has its own spawn setting and biome list, and each boss can be set not to generate, so the rest stays off.
+   Planet 5 does not exist yet. Until it does they would live on Earth, in jungles and on sea cliffs, so I would add this one together with the planet and not now.
+   Its [licence](https://github.com/BobMowzie/MowziesMobs-Public/blob/main/License.txt) lets public modpacks use it with credit and a link, and even allows story changes for a pack.
+2. **[Variants&Ventures](https://www.curseforge.com/minecraft/mc-mods/variants-and-ventures), for Earth.** Four undead that belong to a place: one that freezes you in the cold, two in the jungle, one under water. The safest of all: small, updated nine days ago, every feature has a switch, and its page welcomes any modpack.
+3. **[End Watchers](https://www.curseforge.com/minecraft/mc-mods/end-watchers-horror), for the End.** One tall black figure that stands far off, watches you, and is gone when you walk up to it. In [our story](../lore/the-end.md) the endermen are the Observers showing through, and this could pass for one that has not finished arriving. One mob and nothing else, MIT licence.
+   It stops endermen from spawning near it, which has a switch I would turn off. It also has a rare jumpscare: walk up to it and one time in a hundred it jumps at you. The switch for that covers only the ones that arrive by themselves, not this one, going by its public code. If you hate jumpscares, skip this mod.
+
+**Nothing on the list is right for the Moon, which is why our own effort should go there.** The nearest is Dwarven Automatons, and it brings Skyrim's Dwemer with it. **The Nether has no clean answer either:** the mods for it add biomes or fortresses of their own.
+
+### The ten, best first
+
+| | Mod | Mobs, and which world | In a CurseForge pack? | Newest file for us | What else it brings, and can it go off? | Needs beside it | Cost, as reported |
+|---|---|---|---|---|---|---|---|
+| 1 | [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs) | Foliaath, Naga, Lantern: **Planet 5**. Umvuthana, Grottol, Bluff, Elokosa: off | **Yes, its licence says so,** with credit and a link | 1.8.2, 2026-03-15 | Four bosses with their structures, their gear and powers. A setting for each boss's placement and each mob's spawns; the items stay in JEI | nothing new | [Elokosa slow a server](https://github.com/BobMowzie/MowziesMobs-Public/issues/59) (reported on 1.20.1) and [one shared behaviour does too](https://github.com/BobMowzie/MowziesMobs-Public/issues/70), both open. [Two animations break](https://github.com/BobMowzie/MowziesMobs-Public/issues/64) on GeckoLib 4.9.3, which is ours: the Elokosa's and a boss's, so not the ones we keep. 35 MB |
+| 2 | [Variants&Ventures](https://www.curseforge.com/minecraft/mc-mods/variants-and-ventures) | Gelid, Thicket, Verdant, Murk: **Earth** | **Yes, its page says any pack** | 1.0.31, 2026-12-15 | Spawners in dungeons and trial chambers. Every feature has a switch | nothing new | nothing found. 1 MB |
+| 3 | [End Watchers](https://www.curseforge.com/minecraft/mc-mods/end-watchers-horror) | One watcher: **the End** | Yes by CurseForge's rule; MIT | 1.3, 2026-09-21 | Nothing. Switches for sounds, darkness, and part of the jumpscares | nothing new | nothing found. Its code is simple but untidy; at most one within about 50 blocks. 1 MB |
+| 4 | [Hominid](https://www.curseforge.com/minecraft/mc-mods/hominid) | Seven undead people: **Earth**, and one for **Planet 5**. The Vampire goes for whatever was just hurt near it, which is our blood sense; the Famished eats your animals | Yes by CurseForge's rule; page says nothing | 1.3.4, 2026-05-31; code changed this week | Food, blocks, tools. A switch per mob for its spawning | nothing new | [One open report of a slow server](https://github.com/Alganaut/Hominid/issues/9) in a 400-mod pack. The code fits it: the Vampire and the Famished keep searching 30 blocks around them. **Time it before it goes in** |
+| 5 | [Friends&Foes](https://www.curseforge.com/minecraft/mc-mods/friends-and-foes-forge) | Illusioner, Iceologer: **Earth**. Wildfire: **the Nether** | **Yes, its page says any pack** | 5.0.9, 2026-12-19 | Friendly mobs that do not fit us (Moobloom, Copper Golem), shacks, a citadel. A switch for every mob, its spawning and each structure, and one that puts the Illusioner in raids | nothing new | The Glare was slow; [both](https://github.com/Faboslav/friends-and-foes/issues/439) [reports](https://github.com/Faboslav/friends-and-foes/issues/18) are closed. 5 MB |
+| 6 | [Creeper Overhaul](https://www.curseforge.com/minecraft/mc-mods/creeper-overhaul) | A creeper for each landscape: **Earth** | Yes by CurseForge's rule; page says nothing | 4.0.6, 2025-01-04, the oldest here | Nothing. A switch per creeper | nothing new | nothing found. 1 MB |
+| 7 | [Spider Overhaul](https://www.curseforge.com/minecraft/mc-mods/spider-overhaul) | Seven spiders: **Earth**. The Sculk Spider hangs from the ceiling and hunts the second sound it hears: **Planet 5** | Yes by CurseForge's rule; page likes packs | 0.1.1, 2026-12-15, very young | Nests, two effects. It replaces vanilla's spiders; one setting for all, none per spider that I found | nothing new | nothing found. [Its Sculk Spiders set off Wardens](https://github.com/Chybx/Spider-Overhaul/issues/10). 1 MB |
+| 8 | [Hedge's Bestiary](https://www.curseforge.com/minecraft/mc-mods/hedges-bestiary) | About 18 made-up creatures, most of them tameable: **Planet 5** | Yes by CurseForge's rule; page says nothing | 1.1.4, 2026-11-07 | Taming, treats, a guide book. A switch per creature | Patchouli | nothing found. 10 MB |
+| 9 | [Alex's Mobs Continued](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs-continued) | About 116 animals: **Planet 5, Earth** | Not settled: it has a CurseForge page, but I could not confirm a file for 1.21.1 there. An unofficial port, GPL | 2.3.0, 2026-11-07, on Modrinth | Many items. A spawn weight per mob, so we would be switching off a hundred | CodxLib | nothing found on the port. 27 MB |
+| 10 | [Dwarven Automatons](https://www.curseforge.com/minecraft/mc-mods/mebahels-creatures-dwarven-automatons) | Spider, Guardian, Sphere: machines in ruins, **the Moon** by shape | **Yes, its page says so** | 2.0.1, 2026-12-17 | Ruins in several worlds, a metal, armour, weapons. No switch for the ruins that I found | two libraries of its own | nothing found. Its names and look are Skyrim's, which is somebody else's story and property |
+
+**Would like, cannot have:** [Creature Feature](https://modrinth.com/mod/creature-feature) has some of the oddest and best ideas (a thing that rushes you when it sees you, a jellyfish that turns your camera), but I found no CurseForge page for it, and one of its mobs
+[multiplies without end](https://github.com/TerriblyBadCoder/creaturefeature/issues/22).
+
+**Looked at and left out:** whole worlds or biomes (Jaden's Nether Expansion, Infernal Expansion Redux, Galosphere, Enderscape, The Beyond, End's Phantasm, Alex's Caves, Slayer's Beasts, Spawn); structures or bosses first (Eternal Nether, The Graveyard, Illager Invasion,
+It Takes a Pillage, Legendary Monsters, Mutant Monsters, Born in Chaos, ArPhEx, Threateningly Mobs); new ores (Caverns & Chasms); [open reports of low frame rates](https://github.com/Peculiar-Room/Species/issues/75) (Species).
+
+### What a yes would mean
+
+- **Permission.** CurseForge's own [help page](https://support.curseforge.com/en/support/solutions/articles/9000197908) says a mod hosted there can be used in a pack on the player's side, through the pack's manifest. That covers all ten, once number 9's file is confirmed. Our **server files** carry the jars themselves, so for a mod whose page is silent, ask its author or have the server fetch it.
+- **Balance.** Every one of these mobs starts without a tier tag and would skip our difficulty, Armor and Magic Resist (section 7). They are also weak by our numbers: the Foliaath has 10 health, the Naga 30, the Vampire 30. A few lines of tags in a compat jar, per mod.
+- **Drops.** What they drop has to find a place in a build path (the last section), or be taken out.
+- **Frame rate.** More kinds of monster do not mean more monsters: the game's limit per player is shared by all kinds. The cost is in how each one thinks and is drawn. You want more frames than plain Minecraft, so each mod gets one timed run in the world it
+  is for, before and after, and goes out again if it costs more than it gives.
+- **One at a time,** each with its own commit, so any of them can be taken out again.
+
+### What they would replace in my list
+
+| My idea | Could be | Still ours to make |
+|---|---|---|
+| Trapjaw (Planet 5) | Foliaath | |
+| Kite (Planet 5) | Naga, though it does not carry you off | |
+| Gaunt (Planet 5) | Hominid's Vampire, if its cost is all right | |
+| Illusioner in raids (Earth) | Friends&Foes has exactly this, as a switch | Nothing, but mine is a small job without a new mod |
+| A watcher for the End | End Watchers | Hollow, if you still want it |
+| Wardhound, Stilt (Planet 5) | Nothing I found hunts in a pack by hearing, or by movement alone | Yes. They are the planet's idea |
+| Tender (the Moon) | Nothing | Yes |
+
+**Not checked:** the live CurseForge pages (read through a mirror, api.cfwidget.com), players' comments there and on Reddit, and anything that needs the game running. "Nothing found" means no report turned up, not that a mod is fast.
+
+---
 
 ## Drops for the legendaries (Sanchit, 2026-12-23)
 
