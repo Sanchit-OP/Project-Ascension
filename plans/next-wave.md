@@ -85,7 +85,7 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
   - **Lost progress.** Offline mode gives official players a new id, and inventory, growth, runes, team and quests are kept under the old one. The login mod should keep official ids;
     otherwise back the world up and move the ids over. Try it on a copy of the world first.
   - **Version.** Not known whether it works with our FTB Teams 2101.1.11. Our own modules already run with `online-mode=false` on the dev server.
-  - **Approved by Sanchit, 2026-12-23, about 22:50, for after the 12:41 am restart:** download TeamsOffliner (that one 3.1 KB file, from its CurseForge page) and test it on the
+  - **Approved by Sanchit, 2026-12-23, about 22:30, for after the 12:41 am restart:** download TeamsOffliner (that one 3.1 KB file, from its CurseForge page) and test it on the
     local test server. Only that: no login mod is downloaded yet, his real server and the Ascension Dev instance are not touched, and it goes into no release.
     Look inside the jar first (what it changes, whether it does anything else). Then two clients with different offline names, FTB Teams 2101.1.11, first without the mod and
     then with it: create a party, invite, join, leave, a shared quest, team growth, no harm between teammates, and all of it again after a restart of the server.
@@ -100,6 +100,19 @@ because blocks stand beside vanilla's 16x16 blocks and must not look foreign the
   show it as a wide view on the Moon, old beside new, by day and in shadow, and look for repeating patterns.
 - **Leave as they are:** the gate, its keystone and gatestones, and all bricks and pillars.
 - **Start screens:** First Light approved from the pictures ("looks very good").
+
+**Split over the two windows of the night (Sanchit, 2026-12-23: use both, 12:41 am to about 5:40, then to about 10:40)**
+
+| Session | First window, from 12:41 am | Second window, from about 5:41 am |
+|---|---|---|
+| Combat | Heartwood's sounds in new directions; the full freeze in gold and the gold running off at the end; the halo alone and cheaper | The real dash for Galeforce and Rocketbelt; the gauntlet holding a shield or torch |
+| Shaders | Film as the default with Adventure's water; Frost helium without its glow in the hand | The Moon's rocks, titanium, tablet and tendril; Film in motion, in rain and with bosses |
+| Start screens | First Light with the whole pack; the rune page | The skill page, the library's page and block |
+| World leak | The teardown and its proof with ships | The frame rate against plain Minecraft, then the costs of our own parts |
+| Mobs | Three rough Tender designs on one sheet | The shortlist of other people's mob mods |
+| Main | The TeamsOffliner test | The login mods compared; everything gathered for him by the morning |
+
+A job that ends early takes the next one in its row at once. What is not reached stays in this order.
 
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
