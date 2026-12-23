@@ -17,6 +17,10 @@ public final class ClientNetworkHandlers {
     private ClientNetworkHandlers() {
     }
 
+    public static void onDash(com.ascension.combat.internal.net.DashPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> Dashes.begin(payload));
+    }
+
     public static void onStasisSync(StasisSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             com.ascension.combat.client.spectacle.StasisView.sync(payload.active());

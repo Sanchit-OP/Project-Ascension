@@ -57,6 +57,7 @@ public final class StasisView {
                 before = mc.options.getCameraType();
             }
             active = true;
+            com.ascension.combat.client.Dashes.stop();
             startedAt = now;
             heldSlot = mc.player == null ? 0 : mc.player.getInventory().selected;
             outside = !before.isFirstPerson() || HeartwoodDraw.classic() || still();

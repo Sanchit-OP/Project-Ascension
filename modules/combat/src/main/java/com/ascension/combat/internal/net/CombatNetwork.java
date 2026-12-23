@@ -32,7 +32,7 @@ public final class CombatNetwork {
      * Protocol version. Bump when the set of payloads or any payload's shape changes, so
      * mismatched clients are rejected at handshake rather than silently misreading a packet.
      */
-    private static final String VERSION = "10";
+    private static final String VERSION = "11";
 
     private CombatNetwork() {
     }
@@ -76,6 +76,10 @@ public final class CombatNetwork {
                     SpectaclePayload.TYPE,
                     SpectaclePayload.STREAM_CODEC,
                     com.ascension.combat.client.ClientNetworkHandlers::onSpectacle);
+            registrar.playToClient(
+                    DashPayload.TYPE,
+                    DashPayload.STREAM_CODEC,
+                    com.ascension.combat.client.ClientNetworkHandlers::onDash);
         } else {
             // Registered so the server can encode and send; never received here.
             registrar.playToClient(StasisSyncPayload.TYPE, StasisSyncPayload.STREAM_CODEC, (payload, context) -> {
@@ -92,6 +96,8 @@ public final class CombatNetwork {
             registrar.playToClient(MagicHitPayload.TYPE, MagicHitPayload.STREAM_CODEC, (payload, context) -> {
             });
             registrar.playToClient(SpectaclePayload.TYPE, SpectaclePayload.STREAM_CODEC, (payload, context) -> {
+            });
+            registrar.playToClient(DashPayload.TYPE, DashPayload.STREAM_CODEC, (payload, context) -> {
             });
         }
     }

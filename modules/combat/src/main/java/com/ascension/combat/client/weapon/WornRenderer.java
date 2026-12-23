@@ -21,14 +21,22 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import org.joml.Matrix4f;
@@ -45,6 +53,7 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
 
     private static final ResourceLocation GAUNTLET = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "steraks_harness");
     private static final ResourceLocation HOURGLASS = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "zonias_hourglass");
+    private static final float HOLDING_SCALE = 0.62f;
     /** The arm hangs one pixel to the side of its joint. */
     private static final float ARM_MIDDLE = 1.0f;
     /** The stone on the back of the hand, in the arm's pixels: where a flare comes from. */
@@ -177,6 +186,10 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
         boolean main = event.getHand() == InteractionHand.MAIN_HAND;
         ItemStack held = event.getItemStack();
         boolean worn = !main && held.isEmpty() && WornStacks.isWorn(player, harness());
+        if (!main && !held.isEmpty() && !held.is(harness()) && WornStacks.isWorn(player, harness())) {
+            holding(event, player, held);
+            return;
+        }
         if (!worn && !held.is(harness())
                 || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer arms)) {
             return;
@@ -201,6 +214,53 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
             overOwnArm(arms, pose, event.getMultiBufferSource(), event.getPackedLight(), player, arm);
         }
         pose.popPose();
+    }
+
+    /**
+     * The gauntlet comes out of the relic slot and there is something else in that hand: the game draws the thing where it always does, and the arm reaches
+     * up to it from below, its fist closed where the thing is held. A bow of ours brings its own arms, a map its own hands, and what is being eaten is on
+     * its way to the mouth: those are left alone.
+     */
+    private static void holding(RenderHandEvent event, LocalPlayer player, ItemStack held) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean using = player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND;
+        if (held.getItem() instanceof ProjectileWeaponItem || held.is(Items.FILLED_MAP) || player.isAutoSpinAttack()
+                || using && held.getUseAnimation() != UseAnim.BLOCK && held.getUseAnimation() != UseAnim.NONE
+                || !(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer arms)) {
+            return;
+        }
+        HumanoidArm arm = player.getMainArm().getOpposite();
+        float side = arm == HumanoidArm.RIGHT ? 1.0f : -1.0f;
+        float swing = using ? 0.0f : event.getSwingProgress();
+        float root = Mth.sqrt(swing);
+        // What ItemInHandRenderer is about to do to the thing itself, to find the place on it where it is held.
+        PoseStack thing = new PoseStack();
+        thing.last().pose().set(event.getPoseStack().last().pose());
+        thing.translate(side * -0.4f * Mth.sin(root * Mth.PI), 0.2f * Mth.sin(root * Mth.TWO_PI), -0.2f * Mth.sin(swing * Mth.PI));
+        thing.translate(side * 0.56f, -0.52f - event.getEquipProgress() * 0.6f, -0.72f);
+        thing.mulPose(Axis.YP.rotationDegrees(side * (45.0f - 20.0f * Mth.sin(swing * swing * Mth.PI))));
+        thing.mulPose(Axis.ZP.rotationDegrees(side * -20.0f * Mth.sin(root * Mth.PI)));
+        thing.mulPose(Axis.XP.rotationDegrees(-80.0f * Mth.sin(root * Mth.PI)));
+        thing.mulPose(Axis.YP.rotationDegrees(side * -45.0f));
+        BakedModel model = mc.getItemRenderer().getModel(held, player.level(), player, player.getId() + ItemDisplayContext.FIRST_PERSON_LEFT_HAND.ordinal());
+        model = ClientHooks.handleCameraTransforms(thing, model,
+                arm == HumanoidArm.LEFT ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, arm == HumanoidArm.LEFT);
+        thing.translate(-0.5f, -0.5f, -0.5f);
+        Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix());
+        Vector3f hand = new Matrix4f(view).mul(thing.last().pose()).transformPosition(grip(held, model));
+        BowHands.arm(arms, player, view, hand, new Vector3f(hand.x() + side * 0.22f, hand.y() - 0.75f, 0.12f), HOLDING_SCALE, event.getMultiBufferSource(),
+                event.getPackedLight(), side > 0.0f ? 1 : -1);
+    }
+
+    /** Where a fist closes on a thing, in the thing's own space: a shield's handle, a tool's lower corner, the foot of anything else. */
+    private static Vector3f grip(ItemStack held, BakedModel model) {
+        if (held.getItem() instanceof ShieldItem) {
+            return new Vector3f(0.0f, 0.0f, -3.0f / 16.0f);
+        }
+        if (held.getItem() instanceof TieredItem) {
+            return new Vector3f(0.2f, 0.2f, 0.5f);
+        }
+        return new Vector3f(0.5f, model.isGui3d() ? 0.1f : 0.16f, 0.5f);
     }
 
     /** Where the game puts a bare hand, a little lower and further out, because this one is twice as wide. */

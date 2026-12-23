@@ -1,6 +1,7 @@
 package com.ascension.combat.client.spectacle;
 
 import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.client.dev.Meter;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -142,6 +143,7 @@ public final class LegendaryDrops {
             return;
         }
         near.sort(Comparator.comparingDouble(Near::distance));
+        Meter.piece(HeartwoodDraw.classic() ? "the old beam" : "the items brighter", buffers);
         if (HeartwoodDraw.classic()) {
             for (Near one : near) {
                 pose.pushPose();
@@ -149,6 +151,7 @@ public final class LegendaryDrops {
                 BeaconRenderer.renderBeaconBeam(pose, buffers, BeaconRenderer.BEAM_LOCATION, partial, 1.0f, level.getGameTime(), 0, 10, 0xFFFFC840, 0.15f, 0.2f);
                 pose.popPose();
             }
+            Meter.piece(null, buffers);
             return;
         }
         for (Near one : near) {
@@ -161,6 +164,7 @@ public final class LegendaryDrops {
                 itself(level, pose, buffers, one, eye, partial, 0.28f + 0.1f * Mth.sin(beat(one, now)));
             }
         }
+        Meter.piece("light on the ground", buffers);
         PoseStack.Pose flat = pose.last();
         for (int i = 0; i < Math.min(MOST_LIT, near.size()); i++) {
             Near one = near.get(i);
@@ -169,6 +173,7 @@ public final class LegendaryDrops {
                 one.drop.light.render(level, buffers, flat, eye, one.at.add(0.0, 0.45, 0.0), 4.5f, 0.95f * breath(one, now) * faded, now);
             }
         }
+        Meter.piece("halos and stars", buffers);
         for (Near one : near) {
             Vec3 middle = middle(one, eye, partial);
             float grown = grown(one, now);
@@ -180,6 +185,7 @@ public final class LegendaryDrops {
         for (Near one : near) {
             Radiance.facing(buffers, flat, camera, Radiance.GLINT, middle(one, eye, partial), (float) one.distance * 0.026f, 0.0f, 0.95f * share(one) * breath(one, now), -0.4f);
         }
+        Meter.piece(null, buffers);
     }
 
     /** Each its own beat, so two of them do not breathe together. */

@@ -66,7 +66,11 @@ public final class RadianceShots {
             glow(glow);
         }
         if (wearing) {
-            worn(worn.contains("pairs"), worn.contains("relics"));
+            if (worn.contains("holding")) {
+                holding();
+            } else {
+                worn(worn.contains("pairs"), worn.contains("relics"));
+            }
         }
         add(40, () -> {
             HeartwoodDraw.showClassic(false);
@@ -427,9 +431,13 @@ public final class RadianceShots {
         add(ticks, () -> {
             frames = 0;
             framesSince = System.nanoTime();
+            Meter.measure(true);
         });
-        add(0, () -> SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME %s: %.3f ms over %d frames", name,
-                (System.nanoTime() - framesSince) / 1.0e6 / frames, frames)));
+        add(0, () -> {
+            SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME %s: %.3f ms over %d frames", name, (System.nanoTime() - framesSince) / 1.0e6 / frames, frames));
+            Meter.report(frames).forEach(line -> SCRIPT.log("FRAME   of it " + line));
+            Meter.measure(false);
+        });
     }
 
     // --- what is worn ---
@@ -479,6 +487,37 @@ public final class RadianceShots {
             add(20, SpectacleShots::ownEyes);
             each("worn-steraks_harness-own-" + weapon.substring(weapon.indexOf(':') + 1), pairs);
         }
+    }
+
+    /** Sterak's gauntlet with something else in that hand: through the wearer's own eyes, and from in front. */
+    private static void holding() {
+        add(20, () -> {
+            GalleryShots.command("gamemode survival");
+            GalleryShots.command("time set 2500");
+        });
+        stand(PLAYER);
+        for (String[] hands : new String[][] {{"shield", "minecraft:iron_sword", "minecraft:shield"}, {"torch", "minecraft:iron_sword", "minecraft:torch"},
+            {"torch-and-bow", "ascension_combat:heartwood_of_pallas", "minecraft:torch"}, {"stone", "minecraft:air", "minecraft:stone"},
+            {"pickaxe", "minecraft:air", "minecraft:iron_pickaxe"}, {"shield-without", "minecraft:iron_sword", "minecraft:shield"}}) {
+            add(16, () -> {
+                strip();
+                if (!hands[0].endsWith("without")) {
+                    relic("steraks_harness");
+                }
+                GalleryShots.command("item replace entity @s hotbar.0 with " + hands[1]);
+                GalleryShots.command("item replace entity @s weapon.offhand with " + hands[2]);
+                SpectacleShots.ownEyes();
+            });
+            add(6, () -> shoot("holding-" + hands[0] + "-own"));
+            if (hands[0].startsWith("shield")) {
+                add(12, () -> Minecraft.getInstance().options.keyUse.setDown(true));
+                add(2, () -> shoot("holding-" + hands[0] + "-own-raised"));
+                add(6, () -> Minecraft.getInstance().options.keyUse.setDown(false));
+            }
+            add(3, () -> lookAt(at().add(-0.9, 1.5, 2.4), at().add(0.0, 0.98, 0.0)));
+            add(0, () -> shoot("holding-" + hands[0] + "-front"));
+        }
+        add(10, SpectacleShots::ownEyes);
     }
 
     private static void around(String name, boolean pairs) {

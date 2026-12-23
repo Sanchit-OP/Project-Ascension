@@ -1337,6 +1337,8 @@ public final class DamageChecks {
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.OFF_HAND);
         expect("the off-hand key fires Zonia's Hourglass", cooldowns.isOnCooldown(hourglass), true);
 
+        checkDash(standIn.serverLevel());
+
         // A key pressed with nothing to fire, and a number no slot has, do nothing.
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, null);
@@ -1352,6 +1354,41 @@ public final class DamageChecks {
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
         standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    /** What the server decides about a dash; the moving is the client's, and {@code client.dev.DashChecks} tries that. */
+    private static void checkDash(ServerLevel level) {
+        double whole = 0.0;
+        for (int tick = 0; tick < com.ascension.combat.internal.mechanics.Dash.TICKS; tick++) {
+            whole += com.ascension.combat.internal.mechanics.Dash.share(tick);
+        }
+        expect("a dash's ticks add up to the whole way", Math.abs(whole - 1.0) < 1.0e-9, true);
+        var bow = CombatContent.GALEFORCE.get();
+        var cooldown = standIn.getData(com.ascension.combat.internal.CombatAttachments.GALEFORCE_COOLDOWN);
+        var moved = new int[1];
+        com.ascension.combat.internal.mechanics.Movements.addObserver(player -> moved[0]++);
+        ItemStack before = standIn.getMainHandItem();
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bow));
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 4));
+        cooldown.clear();
+
+        var boat = EntityType.BOAT.create(level);
+        boat.moveTo(standIn.position());
+        level.addFreshEntity(boat);
+        standIn.startRiding(boat, true);
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
+        expect("no dash from a boat, and no cooldown spent on it", moved[0] == 0 && !cooldown.isActive(level.getGameTime()), true);
+        standIn.stopRiding();
+        boat.discard();
+
+        var from = standIn.position();
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
+        expectCount("the runes that count a dash hear of Galeforce's", moved[0], 1);
+        expect("the server moves nobody itself", standIn.position().equals(from), true);
+        expect("the cooldown runs", cooldown.isActive(level.getGameTime()), true);
+        cooldown.clear();
+        standIn.getInventory().clearOrCountMatchingItems(stack -> stack.is(net.minecraft.world.item.Items.ARROW), -1, standIn.inventoryMenu.getCraftSlots());
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, before);
     }
 
     /**
@@ -1420,7 +1457,7 @@ public final class DamageChecks {
         ItemStack before = standIn.getMainHandItem();
         ItemStack off = standIn.getOffhandItem();
         var hands = standIn.gameMode;
-        var at = standIn.blockPosition().offset(2, 0, 0);
+        var at = standIn.blockPosition().offset(0, 0, 3); // clear of the pig, or nothing could be placed there anyway
         level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         Pig target = EntityType.PIG.create(level);

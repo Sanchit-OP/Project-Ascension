@@ -7,11 +7,12 @@ import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
-import com.ascension.combat.internal.mechanics.Blink;
+import com.ascension.combat.internal.mechanics.Dash;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.LastDamageTarget;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
+import com.ascension.combat.internal.net.DashPayload;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -57,17 +58,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * HeartwoodOfPallasEffects}'s own fourth pass, paired with the same {@link
  * com.ascension.combat.client.AbilityCooldownDecorator} for the hotbar swipe.
  *
- * <p><b>Dash mechanic, replaced 2026-09-20.</b> Originally {@link
- * com.ascension.combat.internal.mechanics.Dash#forward} (real, collidable knockback-based
- * movement) rather than a teleport, since the two were deliberately built as different mechanics
- * (docs/technical/combat-api.md section 5). Even at a strength of 4.0 Sanchit still saw no movement
- * at all -- knockback on a player is a velocity change the client has to actually integrate, and
- * whatever's suppressing that here (most likely the same class of server/client movement
- * reconciliation that makes large server-set player velocities unreliable in general) was never
- * pinned down. Rather than keep guessing at a strength value, this now calls {@link Blink#forward}
- * instead &mdash; the same raycast-clamped, wall-safe teleport Wraithblade uses and that Sanchit
- * confirmed actually works. Trades away real collidable travel (you can dash a couple blocks short
- * of a wall instead of thudding into it) for something that reliably moves the wielder at all.
+ * <p><b>The dash is real movement</b> ({@link Dash}) since 2026-12-24: six blocks in a quarter of a second, carried by the player's own client and
+ * stopped by whatever stops a walk. Before that it was a teleport, because the first dash never moved anybody; {@link Dash} says why.
  *
  * <p><b>The shot is spawned directly</b>, not read off the wielder's next normal release: it's
  * aimed at the resolved target (or the wielder's look direction if none is found) the instant the
@@ -83,7 +75,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class GaleforceEffects {
 
-    /** A real block distance now (Blink is raycast-clamped), matching Sanchit's own "at least 6 blocks" spec exactly. */
+    /** Blocks, if nothing is in the way: Sanchit's own "at least 6 blocks". */
     private static final double DASH_DISTANCE = 6.0;
 
     private static final float MISSING_HEALTH_BONUS_PERCENT = 0.25f;
@@ -114,7 +106,7 @@ public final class GaleforceEffects {
 
         long now = player.level().getGameTime();
         DurationState cooldown = player.getData(CombatAttachments.GALEFORCE_COOLDOWN);
-        if (cooldown.isActive(now)) {
+        if (cooldown.isActive(now) || !Dash.possible(player)) {
             return;
         }
 
@@ -129,7 +121,7 @@ public final class GaleforceEffects {
 
         LivingEntity target = findTarget(player, level);
         Presence.burst(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8f, 1.2f, ParticleTypes.CLOUD, 20, 0.4);
-        Blink.forward(player, DASH_DISTANCE);
+        Dash.forward(player, DASH_DISTANCE, DashPayload.Trail.WIND);
         fireHomingShot(player, level, stack, ammo, target);
 
         int cooldownTicks = ItemAbilities.cooldown(player, COOLDOWN_TICKS);

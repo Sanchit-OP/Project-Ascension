@@ -45,6 +45,9 @@ final class GroundLight {
     /** Lifted this far off the block, so the two do not fight for the same place. */
     private static final float LIFT = 0.006f;
 
+    /** When any of them last looked. */
+    private static float lastBuilt;
+
     private Vec3 builtFor;
     private float builtAt;
     private float builtReach;
@@ -54,8 +57,9 @@ final class GroundLight {
         if (strength <= 0.01f) {
             return;
         }
-        if (this.builtFor == null || this.builtFor.distanceToSqr(light) > MOVED_SQR || Math.abs(now - this.builtAt) > REBUILD_TICKS
-                || Math.abs(this.builtReach - reach) > 0.05f) {
+        boolean stale = Math.abs(now - this.builtAt) > REBUILD_TICKS && now != lastBuilt; // several lights look again one after another, never in one frame
+        if (this.builtFor == null || this.builtFor.distanceToSqr(light) > MOVED_SQR || stale || Math.abs(this.builtReach - reach) > 0.05f) {
+            lastBuilt = now;
             this.vertices = build(level, light, Math.min(reach, REACH_CELLS));
             this.builtFor = light;
             this.builtAt = now;

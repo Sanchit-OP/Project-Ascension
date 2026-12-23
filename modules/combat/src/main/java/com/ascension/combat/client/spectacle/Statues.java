@@ -59,6 +59,8 @@ final class Statues {
     private static final float RELEASE_TICKS = 11.0f;
     /** How long the gold takes to run off the living player, from the head down. */
     private static final float GILDED_TICKS = 10.0f;
+    /** How large a scale of it that falls is, in dots of the picture. */
+    private static final int SCALE = 6;
     /** How ragged its edge is: the share of a piece's time that is chance, and the size of a flake in dots of the picture. */
     private static final float RAGGED = 0.24f;
     private static final int FLAKE = 2;
@@ -273,8 +275,9 @@ final class Statues {
                         t = SpectacleMath.clamp(((y + 0.5f - v0) * bu - (x + 0.5f - u0) * bv) / area);
                     }
                     float up = all[i + 1] + s * (all[b + 1] - all[i + 1]) + t * (all[d + 1] - all[i + 1]);
-                    int mixed = (x / FLAKE) * 73856093 ^ (y / FLAKE) * 19349663;
-                    float chance = ((mixed ^ mixed >>> 13) * 0x5BD1E995 >>> 24) / 255.0f;
+                    // Whole scales of it, each with a crumbling rim: by the dot alone it looks like bad reception.
+                    int row = y / SCALE;
+                    float chance = 0.72f * chance((x + (row & 1) * SCALE / 2) / SCALE, row) + 0.28f * chance(x / FLAKE + 977, y / FLAKE);
                     float when = (1.0f - RAGGED) * (1.0f - SpectacleMath.clamp(up / (height * 1.1f))) + RAGGED * chance;
                     int at = y * width + x;
                     goes[at] = (byte) Math.min(goes[at] & 255, Math.round(when * 254.0f));
@@ -282,6 +285,12 @@ final class Statues {
             }
         }
         return goes;
+    }
+
+    /** The same number between nought and one for the same place, every time. */
+    private static float chance(int x, int y) {
+        int mixed = x * 73856093 ^ y * 19349663;
+        return ((mixed ^ mixed >>> 13) * 0x5BD1E995 >>> 24) / 255.0f;
     }
 
     private static void release(Statue statue) {

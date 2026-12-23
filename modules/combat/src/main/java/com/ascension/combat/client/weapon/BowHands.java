@@ -49,7 +49,9 @@ final class BowHands {
         }
     }
 
-    private static void arm(PlayerRenderer arms, LocalPlayer player, Matrix4f view, Vector3f hand, Vector3f shoulder, float scale,
+    /** One arm of the player's own from {@code shoulder} to {@code hand}, both as the eye sees them, with the gauntlet on it if it wears one. {@code view} is
+     * what the game does to everything in the hand. */
+    static void arm(PlayerRenderer arms, LocalPlayer player, Matrix4f view, Vector3f hand, Vector3f shoulder, float scale,
                             MultiBufferSource buffers, int light, int side) {
         Vector3f along = new Vector3f(hand).sub(shoulder).normalize();
         Vector3f across = new Vector3f(along).cross(0.0f, 0.0f, 1.0f).normalize();
