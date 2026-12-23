@@ -286,8 +286,14 @@ def weapon_quads(weapon):
                     out.append(Quad(pos, uvs, glow, emissive=True, additive=True))
         for child in pj.get('children', []):
             part(child, m)
-    for pj in weapon['parts']:
+    for pj in weapon.get('parts', []):
         part(pj, np.eye(4))
+    for face in weapon.get('mesh', []):      # a smooth weapon, at rest (tools/generate-smooth-weapons.py)
+        if not face.get('arrow'):
+            pos, uvs = np.array(face['rest'], float).reshape(4, 3), np.array(face['uv'], float).reshape(4, 2) / (tw, th)
+            out.append(Quad(pos, uvs, base))
+            if glow is not None and face.get('glow'):
+                out.append(Quad(pos, uvs, glow, emissive=True, additive=True))
     return out
 
 

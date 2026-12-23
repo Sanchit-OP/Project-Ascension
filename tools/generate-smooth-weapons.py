@@ -668,14 +668,14 @@ BOW_HOLD = {"thirdperson_righthand": sw.hold([-80, 260, -40], [-1, -2, 2.5], .9)
             "firstperson_righthand": sw.hold([0, -90, 25], [1.13, 3.2, 1.13], .68), "firstperson_lefthand": sw.hold([0, 90, -25], [1.13, 3.2, 1.13], .68)}
 
 
-def long_hold(scale):
+def long_hold(scale, first=None):
     """The game's own way of holding a sword, and in first person the way Darius's Axe is held (tools/generate-combat-models.py), whose main hand is
-    at (3.89, 3.89) from the item's middle in this frame and ours at (-4.5, -4.5)."""
+    at (3.89, 3.89) from the item's middle in this frame and ours at (-4.5, -4.5). first: a weapon's own way, from render-item-model.py --fit."""
     y, z = math.radians(-50), math.radians(67.08)
     turn = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]) @ np.array(
         [[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
     move = np.array([-.29, -2.1, 3.02]) + .55 * turn @ np.array([8.39, 8.39, 0])
-    first, third = sw.hold([0, -50, 67.08], move, .55), sw.hold([0, -90, 55], [0, 4, .5], scale)
+    first, third = first or sw.hold([0, -50, 67.08], move, .55), sw.hold([0, -90, 55], [0, 4, .5], scale)
     return {"thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": first, "firstperson_lefthand": first}
 
 
@@ -695,7 +695,9 @@ WEAPONS = {
     "mortal_reminder": (mortal_reminder, paint_mortal_reminder, {"grip": (-2.2, 0), "string_rest": (2.0, M_BACK), "string_drawn": (2.0, M_FULL)},
                         BOW_HOLD, old_bow(), 1.45, 1.35),
     "divine_sunderer": (sunderer, paint_sunderer, {}, long_hold(.75), HELD("divine_sunderer"), 1.25, 1.1),
-    "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
+    # smaller and further out than the others: so broad a blade covered the middle of the screen (Sanchit, 2026-12-23)
+    # --fit 0,-50,0.45 --point 0.32,0.32,8:0.90,1.12 --point 30.65,30.65,8:0.72,0.24
+    "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72, sw.hold([0, -50, 62.35], [3.69, 1.14, -3.24], .45)), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "wraithblade": (wraithblade, paint_wraithblade, {}, long_hold(.85), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/wraithblade", "layer1": "ascension_combat:item/wraithblade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "endless_hunger": (endless_hunger, paint_endless_hunger, {}, long_hold(.75), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/endless_hunger', 'layer1': 'ascension_combat:item/endless_hunger_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
     "ragefang": (ragefang, paint_ragefang, {}, long_hold(.8), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/ragefang', 'layer1': 'ascension_combat:item/ragefang_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
