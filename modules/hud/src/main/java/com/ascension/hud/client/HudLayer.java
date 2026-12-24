@@ -112,6 +112,7 @@ public final class HudLayer implements LayeredDraw.Layer {
         theme.opacity = opacity;
         pen.begin(sheet, graphics, opacity);
         try {
+            theme.edge(graphics);                                                      // in a frame without the hotbar, which draws it otherwise
             for (int i = 0; i < count; i++) {
                 graphics.pose().pushPose();
                 graphics.pose().translate(xs[i], ys[i], 0);

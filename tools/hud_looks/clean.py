@@ -23,7 +23,7 @@ SPOTS = {
 }
 
 
-def glass(c, d, dark=.56, rim=.26, lit=.5):
+def glass(c, d, dark=.64, rim=.26, lit=.5):
     """A pane: dark enough to read on over snow, a hairline round it that is brighter where the light comes from."""
     c.shadow(d, 1.6, .30, .3)
     down = np.clip((c.Y - c.Y[c.cover(d) > .5].min()) / max(np.ptp(c.Y[c.cover(d) > .5]), 1e-6), 0, 1)
@@ -44,7 +44,7 @@ def disc(c, cx, cy, size):
     d = circle(c.X, c.Y, cx, cy, size / 2)
     c.shadow(d, 1.5, .32, .2)
     r = np.hypot(c.X - cx, c.Y - cy) / (size / 2)
-    c.paint(c.cover(d), mix(rgb('#0c1428'), NIGHT, np.clip(r, 0, 1)), .62)
+    c.paint(c.cover(d), mix(rgb('#0c1428'), NIGHT, np.clip(r, 0, 1)), .76)
     inner, outer = groove(size)
     c.light(c.cover(shapes.ring(c, cx, cy, inner, outer)) * .15, ICE)
     return c

@@ -55,6 +55,7 @@ final class SmoothHud {
             int w = graphics.guiWidth();
             int h = graphics.guiHeight();
             PEN.begin(sheet, graphics, opacity());
+            THEME.edge(graphics);
             HOTBAR.lower(PEN, player, w, h);
             PEN.drawLower(graphics);
             HOTBAR.items(graphics, player, partialTick, w, h);

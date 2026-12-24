@@ -38,6 +38,9 @@ final class SmoothTheme implements HudTheme {
     boolean atOnce;
     float opacity = 1;
 
+    private int edgeColour;
+    private float edgeStrength;
+
     /** Words with a letter our face lacks: drawn in Minecraft's own when everything else is done. */
     private final String[] laterWords = new String[LATER];
     private final float[] laterPlaces = new float[LATER * 4];
@@ -112,10 +115,22 @@ final class SmoothTheme implements HudTheme {
 
     @Override
     public void edgeGlow(GuiGraphics graphics, int rgb, float strength) {
-        pen.from(0, 0, 1);
-        pen.fill(pen.sheet().piece("edge"), 0, 0, graphics.guiWidth(), graphics.guiHeight(), rgb, own(strength), 0.55f);
-        pen.from(graphics);
-        done(graphics);
+        if (own(strength) > edgeStrength) {
+            edgeStrength = own(strength);
+            edgeColour = rgb;
+        }
+    }
+
+    /**
+     * Draws the glow of the screen's edge that was asked for. It is asked for by an element, when the hotbar has been drawn already, so it is
+     * kept for the next frame and lies under all of the HUD then instead of over a part of it.
+     */
+    void edge(GuiGraphics graphics) {
+        if (edgeStrength > 0) {
+            pen.from(0, 0, 1);
+            pen.fill(pen.sheet().piece("edge"), 0, 0, graphics.guiWidth(), graphics.guiHeight(), edgeColour, edgeStrength, 0.55f);
+            edgeStrength = 0;
+        }
     }
 
     @Override
