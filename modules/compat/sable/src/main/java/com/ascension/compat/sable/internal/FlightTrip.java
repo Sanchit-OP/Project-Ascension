@@ -25,7 +25,9 @@ import org.joml.Vector3dc;
  * The whole trip of the starter ship, for {@link FlightChecks} ({@code trip=true}): up from Earth, a minute in space with the levers left as they
  * were, over to the Moon on the main engines, a hover there, a landing, up again, round on the nose jets, home and a landing on the pad.
  *
- * <p>The stand-in pilot only does what a person at the helm can: it sets the two analog levers and the two plain ones, twice a second. For each leg
+ * <p>The stand-in pilot only does what a person at the helm can: it sets the two analog levers and the two plain ones, and pours in fuel on the Moon.
+ * Create's analog lever sends its new signal only {@link #LEVER_DELAY} ticks after the last click on it, so the pilot waits for that before it
+ * touches the lift again: a hand that never rests steers with nothing (the first hover swung over 21 blocks that way). For each leg
  * the report says how long it took, how far the ship leaned, how fast it turned and what it burned.
  */
 final class FlightTrip {
@@ -39,10 +41,11 @@ final class FlightTrip {
     private static final double EARTH_BODY = 384.0;
     /** The main engines go off this far before a planet: the ship coasts about 11 times its speed. */
     private static final double COAST = 500.0;
+    private static final int LEVER_DELAY = 15;
 
     private enum Leg {
-        EARTH_UP("up from Earth", 90), HANDS_OFF("a minute in space, hands off", 70), TO_THE_MOON("over to the Moon", 200), MOON_HOVER("hovering over the Moon", 100),
-        MOON_DOWN("landing on the Moon", 180), MOON_STANDS("standing on the Moon", 12), MOON_UP_SAME("up from the Moon on Earth's lever", 40), MOON_UP("up from the Moon, full lever", 90),
+        EARTH_UP("up from Earth", 90), HANDS_OFF("a minute in space, hands off", 70), TO_THE_MOON("over to the Moon", 200), CARELESS("into the Moon's sky with the lift left on", 60), MOON_HOVER("hovering over the Moon", 100),
+        MOON_DOWN("landing on the Moon", 180), MOON_STANDS("standing on the Moon", 12), MOON_UP_SAME("up from the Moon on Earth's lever", 120), MOON_UP("up from the Moon, full lever", 90),
         ROUND("turning round in space", 90), TO_EARTH("over to Earth", 200), EARTH_DOWN("landing on Earth", 180), EARTH_STANDS("standing on Earth", 12);
 
         private final String what;
@@ -73,12 +76,16 @@ final class FlightTrip {
     private static final List<BlockPos> jets = new ArrayList<>();
     private static final List<BlockPos> sensors = new ArrayList<>();
     private static int throttle;
+    private static boolean careless;
+    private static int floor;
+    private static int liftSetAt;
 
     private FlightTrip() {
     }
 
-    static void start(ServerSubLevel ship, int upLever) {
+    static void start(ServerSubLevel ship, int upLever, boolean leavesTheLiftOn, int sensorFloor) {
         throttle = upLever;
+        careless = leavesTheLiftOn;
         var plot = ship.getPlot().getBoundingBox();
         for (BlockPos pos : BlockPos.betweenClosed(plot.minX(), plot.minY(), plot.minZ(), plot.maxX(), plot.maxY(), plot.maxZ())) {
             if (FlightChecks.isBlock(ship.getLevel().getBlockState(pos), "minecraft:lever")) {
@@ -89,6 +96,15 @@ final class FlightTrip {
         }
         jets.sort(Comparator.comparingInt(BlockPos::getZ));
         FlightChecks.expect("two nose jet levers and two gravity sensors aboard", jets.size() == 2 && sensors.size() == 2);
+        for (BlockPos pos : sensors) {
+            if (ship.getLevel().getBlockEntity(pos) instanceof GravitySensorBlockEntity sensor) {
+                if (sensorFloor >= 0) {
+                    sensor.setFloor(sensorFloor);
+                }
+                floor = sensor.floor();
+            }
+        }
+        FlightChecks.log("the gravity sensors' floor is " + floor + (careless ? ", and the pilot leaves the lift on" : ""));
         look(-90.0F);
         begin(Leg.EARTH_UP, ship);
         lift(throttle);
@@ -146,27 +162,35 @@ final class FlightTrip {
             }
             case HANDS_OFF -> {
                 if (ticks == 100) {
-                    FlightChecks.expect("in space a lift thruster hears " + heard(ship) + " of the lever's " + throttle, heard(ship) == 1);
+                    FlightChecks.expect("in space a lift thruster hears " + heard(ship) + " of the lever's " + throttle, heard(ship) == floor);
                 }
-                if (ticks >= 1200) {
-                    FlightChecks.log(String.format("after a minute hands off: rose %.0f blocks, rises %.1f a second, drifted to x %.0f z %.0f", at.y() - startY, speed.y(), at.x(), at.z()));
+                if (ticks >= (careless ? 200 : 1200)) {
+                    FlightChecks.log(String.format("after %d s hands off: rose %.0f blocks, rises %.1f a second, drifted to x %.0f z %.0f", ticks / 20, at.y() - startY, speed.y(), at.x(), at.z()));
                     FlightChecks.expect("hands off in space the ship stays upright and does not spin", tiltMost < 10.0 && turnMost < 10.0);
                     next(Leg.TO_THE_MOON, ship);
-                    lift(0);
+                    lift(careless ? throttle : 0);
                 }
             }
             case TO_THE_MOON -> {
                 if (level.dimension() == MOON) {
                     FlightChecks.log(String.format("into the Moon's sky at y %.0f, up %.1f, along %.1f", at.y(), speed.y(), Math.hypot(speed.x(), speed.z())));
-                    next(Leg.MOON_HOVER, ship);
+                    next(careless ? Leg.CARELESS : Leg.MOON_HOVER, ship);
                     jet(ship, 0);
                     main(0);
                 } else {
                     cruise(ship, MOON_X, MOON_BODY);
                 }
             }
+            case CARELESS -> {
+                if (level.dimension() == SpaceTravel.SPACE || ticks >= 900) {
+                    FlightChecks.log(level.dimension() == SpaceTravel.SPACE
+                            ? String.format("back in space %.1f s after it came into the Moon's sky, the lever still at %d, the floor %d", ticks / 20.0, throttle, floor)
+                            : String.format("still in the Moon's sky after %.0f s, at y %.0f, up %.1f", ticks / 20.0, at.y(), speed.y()));
+                    end();
+                }
+            }
             case MOON_HOVER -> {
-                climbAt(ship, 0.2, still == 0 ? 0.0 : Math.max(-1.0, Math.min(1.0, (startY - at.y()) * 0.3)));
+                climbAt(ship, 0.2, still == 0 ? 0.0 : Math.max(-1.0, Math.min(1.0, (startY - at.y()) * 0.15)));
                 if (still == 0 && Math.abs(speed.y()) < 0.5 && Math.hypot(speed.x(), speed.z()) < 2.0) {
                     FlightChecks.log(String.format("still over the Moon after %.1f s, between y %.0f and %.0f", ticks / 20.0, lowest, highest));
                     still = ticks;
@@ -181,7 +205,7 @@ final class FlightTrip {
             }
             case MOON_DOWN, EARTH_DOWN -> {
                 double clear = clearance(ship);
-                climbAt(ship, leg == Leg.MOON_DOWN ? 0.2 : 1.0, -Math.max(1.0, Math.min(6.0, clear * 0.2)));
+                climbAt(ship, leg == Leg.MOON_DOWN ? 0.2 : 1.0, -Math.max(1.0, Math.min(5.0, clear * 0.15)));
                 if (Math.abs(speed.y()) < 0.15 && clear < 6.0) {
                     if (++still > 20) {
                         lift(0);
@@ -201,6 +225,7 @@ final class FlightTrip {
                     if (leg == Leg.EARTH_STANDS) {
                         end();
                     } else {
+                        FlightChecks.log("the pilot fills the tanks on the Moon, " + FlightChecks.topUp(ship));
                         next(Leg.MOON_UP_SAME, ship);
                         look(90.0F);
                         lift(throttle);
@@ -279,10 +304,10 @@ final class FlightTrip {
         }
     }
 
-    /** Twice a second, sets the lift lever for a climb of {@code wanted} blocks a second where {@code gravity} of Earth's pulls. */
+    /** Once its last setting has reached the thrusters, sets the lift lever for a climb of {@code wanted} blocks a second where {@code gravity} of Earth's pulls. */
     private static void climbAt(ServerSubLevel ship, double gravity, double wanted) {
-        if (ticks % 10 == 0) {
-            double push = EARTH_WEIGHT * gravity + (wanted - ship.latestLinearVelocity.y()) * 0.8;
+        if (ticks < liftSetAt || ticks - liftSetAt >= LEVER_DELAY + 7) {
+            double push = EARTH_WEIGHT * gravity + (wanted - ship.latestLinearVelocity.y()) * 0.5;
             lift((int) Math.max(0, Math.min(15, Math.round(push / (LIFT_PER_STEP * gravity)))));
         }
     }
@@ -291,6 +316,7 @@ final class FlightTrip {
         ServerSubLevel ship = FlightChecks.locate();
         if (ship != null && FlightChecks.lever(ship.getLevel(), 0) != want) {
             leverMoves++;
+            liftSetAt = ticks;
             FlightChecks.labLever(0, want);
         }
     }
@@ -347,6 +373,7 @@ final class FlightTrip {
     private static void begin(Leg following, ServerSubLevel ship) {
         leg = following;
         ticks = still = leverMoves = 0;
+        liftSetAt = -LEVER_DELAY;
         tiltSum = tiltMost = turnMost = fallLast = 0.0;
         startY = lowest = highest = ship.logicalPose().position().y();
         startFuel = FlightChecks.fuelLeft(ship);

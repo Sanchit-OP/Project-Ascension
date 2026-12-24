@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluid;
@@ -75,7 +76,8 @@ import org.joml.Vector3d;
  * real one sees and feels is not covered.
  *
  * <p><b>The whole trip</b> ({@code trip=true}): Earth, space, the Moon and back, with a landing on both ({@link FlightTrip}); {@code throttle} is the
- * lever it climbs with.
+ * lever it climbs with. With {@code careless=true} the pilot leaves the lift on all the way to the Moon, to see what that does, and the flight ends
+ * there; {@code floor} (0 to 3) sets the ship's gravity sensors to another floor than the schematic's.
  *
  * <p><b>Lab mode</b> ({@code lab=true} in the file): the same site, fuel and assembly, then the server is left running instead of
  * flying the ship and stopping. Someone who joins can fly it; and an operator (or RCON) gets {@code /ascension lab status},
@@ -206,7 +208,7 @@ public final class FlightChecks {
                 }
                 if ("true".equals(settings.get("trip"))) {
                     phase = 7;
-                    FlightTrip.start(locate(), intSetting("throttle", 9));
+                    FlightTrip.start(locate(), intSetting("throttle", 9), "true".equals(settings.get("careless")), intSetting("floor", -1));
                 } else {
                     startFlight();
                 }
@@ -574,6 +576,27 @@ public final class FlightChecks {
             }
         }
         return "every tank now holds up to " + mB + " mB; " + fuelLeft(found) + " mB in all";
+    }
+
+    /** Pours fuel into every tank until it is full, and says how much went into the main engines, the jets and the lift. */
+    static String topUp(ServerSubLevel found) {
+        Fluid fuel = BuiltInRegistries.FLUID.get(ResourceLocation.parse(settings.getOrDefault("fuel", FUEL_DEFAULT)));
+        int lift = 0;
+        StringBuilder level = new StringBuilder();
+        for (BlockPos pos : thrusters) {
+            IFluidHandler tank = found.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+            if (tank == null) {
+                continue;
+            }
+            int before = tank.getFluidInTank(0).getAmount();
+            int poured = tank.fill(new FluidStack(fuel, tank.getTankCapacity(0)), IFluidHandler.FluidAction.EXECUTE);
+            if (found.getLevel().getBlockState(pos).getValue(BlockStateProperties.FACING).getAxis().isVertical()) {
+                lift += poured;
+            } else {
+                level.append(String.format(" %d of %d left, %d poured;", before, tank.getTankCapacity(0), poured));
+            }
+        }
+        return "main engines and jets:" + level + " into the lift thrusters " + lift + " mB";
     }
 
     // ------------------------------------------------------------------------------------------ flying
