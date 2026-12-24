@@ -20,7 +20,7 @@ final class Nail extends ByHand {
     private static final int LANDS = 31;
     private static final int TAKES = 44;
 
-    private Vec3 head = Vec3.ZERO;
+    private Vec3 under = Vec3.ZERO;
     private @Nullable Lie falls;
     private @Nullable Lie stuck;
     private Slabs slabs;
@@ -41,8 +41,8 @@ final class Nail extends ByHand {
         if (now < SWEPT || ground == null) {
             return null;
         }
-        Vec3 floor = head.add(0.0, thick(), 0.0);
-        Lie down = upright ? Lie.of(floor.add(way.scale(-HEAD * tall)), way, UP) : Lie.of(floor.add(across.scale(-0.5 * tall)), across, way.scale(-1.0));
+        Vec3 floor = under.add(0.0, thick(), 0.0);
+        Lie down = upright ? Lie.of(floor.add(way.scale(-head)), way, UP) : Lie.of(floor.add(across.scale(-0.5 * tall)), across, way.scale(-1.0));
         Lie lie = falling(standing(centre), down, now, SWEPT, DOWN_AT);
         return now < LANDS ? lie : lie.moved(UP.scale(0.12 * Math.sin(Math.PI * ramp(now, LANDS, LANDS + 6))));
     }
@@ -50,7 +50,7 @@ final class Nail extends ByHand {
     @Override
     void happens(ClientLevel level) {
         if (age <= DOWN_AT) {
-            head = aim();
+            under = aim();
         }
         if (mine) {
             face(level);
@@ -61,19 +61,19 @@ final class Nail extends ByHand {
         if (age == 6) {
             SpectacleClient.play(level, centre, SpectacleContent.FINISH_TRIP.get(), 1.0f, 0.94f);
         } else if (age == DOWN_AT) {
-            puffs(level, head.add(way.scale(-0.7)), 9, 0.09, 1.0f);
-            Slabs.crumbs(level, new Ground(level, head, 1.0), 0.1f, 0.7f, count(6), 0.1, random);
+            puffs(level, under.add(way.scale(-0.7)), 9, 0.09, 1.0f);
+            Slabs.crumbs(level, new Ground(level, under, 1.0), 0.1f, 0.7f, count(6), 0.1, random);
         } else if (age == OPENS) {
             falls = inHand(OPENS);
             stuck = inHand(TAKES);
         } else if (age == LANDS) {
-            SpectacleClient.play(level, head, SpectacleContent.FINISH_NAIL.get(), 1.3f, 1.0f);
-            Ground near = new Ground(level, head, 2.4);
+            SpectacleClient.play(level, under, SpectacleContent.FINISH_NAIL.get(), 1.3f, 1.0f);
+            Ground near = new Ground(level, under, 2.4);
             slabs = new Slabs(level, near, 10, 0.35f, 1.15f, 0.50f, random);
             Slabs.crumbs(level, near, 0.1f, 1.1f, count(34), 0.20, random);
-            puffs(level, head, 12, 0.13, 1.3f);
+            puffs(level, under, 12, 0.13, 1.3f);
             if (bleeds) {
-                Blood.spill(head.add(0.0, 0.2, 0.0), new Vec3(0.0, 0.05, 0.0), 0.13, count(34));
+                Blood.spill(under.add(0.0, 0.2, 0.0), new Vec3(0.0, 0.05, 0.0), 0.13, count(34));
             }
         }
     }
@@ -91,7 +91,7 @@ final class Nail extends ByHand {
             slabs.draw(f.buffers(), f.pose(), f.eye(), age - LANDS, ramp(age, length() - 6.0f, length()));
             float after = age - LANDS;
             if (after < 8.0f) {
-                Vec3 at = head.add(0.0, 0.10, 0.0).subtract(f.eye());
+                Vec3 at = under.add(0.0, 0.10, 0.0).subtract(f.eye());
                 float ring = 0.5f + 2.1f * smooth(ramp(after, -1.0f, 6.0f));
                 Lights.sheet(f.buffers(), f.pose(), Lights.SHOCK, at, new Vec3(ring, 0.0, 0.0), new Vec3(0.0, 0.0, ring), Lights.faint(colour, 0.8f * (1.0f - ramp(after, 1.0f, 8.0f))));
             }
@@ -114,6 +114,9 @@ final class Nail extends ByHand {
 
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
+        if (!upright) {
+            return broad(feet, side);
+        }
         Vec3 right = across.scale(side);
         Vec3 aside = feet.add(right.scale(2.6)).add(way.scale(-0.5)).add(0.0, 1.25, 0.0);
         Vec3 asideTo = feet.add(way.scale(0.7)).add(0.0, 0.8, 0.0);

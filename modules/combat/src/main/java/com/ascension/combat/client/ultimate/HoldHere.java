@@ -250,7 +250,7 @@ final class HoldHere extends Show {
             ground.lay(f.buffers(), f.pose(), since.eye(), Lights.HALO, 9.4f, 0.0f, Lights.faint(PALE, 0.42f * white));
             float cools = 1.0f - ramp(after, 8, 26);
             ground.shade(f.buffers(), f.pose(), since.eye(), Lights.CRACKS, 9.1f, 0.85f * cools);
-            ground.lay(f.buffers(), f.pose(), since.eye(), Lights.CRACKS, 9.0f, 0.0f, Lights.faint(WeaponShape.hot(STEEL, 1.05f - 0.25f * ramp(after, -2, 6)), 0.85f * cools));
+            ground.lay(f.buffers(), f.pose(), since.eye(), Lights.CRACKS, 9.0f, 0.0f, Lights.faint(WeaponShape.hot(STEEL, 0.95f - 0.25f * ramp(after, -2, 3)), 0.70f * cools));
             if (after > 0.0f) {
                 float wide = 4.5f + 7.0f * smooth(ramp(after, -1, 10));
                 Vec3 lift = centre.add(0.0, 0.12, 0.0).subtract(since.eye());

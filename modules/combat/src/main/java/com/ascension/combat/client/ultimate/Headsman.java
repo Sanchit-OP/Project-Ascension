@@ -19,7 +19,7 @@ final class Headsman extends ByHand {
     private static final int LETS_GO = 34;
     private static final int TAKES = 47;
 
-    private Vec3 neck = Vec3.ZERO;
+    private Vec3 block = Vec3.ZERO;
     private @Nullable Lie stands;
     private Slabs slabs;
 
@@ -37,15 +37,15 @@ final class Headsman extends ByHand {
         if (now < TRIPS || ground == null) {
             return null;
         }
-        Vec3 floor = neck.add(0.0, thick(), 0.0);
-        Lie down = upright ? Lie.of(floor.add(way.scale(-NECK * tall)), way, DOWN) : Lie.of(floor.add(across.scale(-0.5 * tall)), across, way.scale(-1.0));
+        Vec3 floor = block.add(0.0, thick(), 0.0);
+        Lie down = upright ? Lie.of(floor.add(way.scale(-neck)), way, DOWN) : Lie.of(floor.add(across.scale(-0.5 * tall)), across, way.scale(-1.0));
         return falling(standing(centre), down, now, TRIPS, DOWN_AT);
     }
 
     @Override
     void happens(ClientLevel level) {
         if (age <= DOWN_AT) {
-            neck = aim();
+            block = aim();
         }
         if (mine) {
             face(level);
@@ -56,20 +56,20 @@ final class Headsman extends ByHand {
         if (age == 6) {
             SpectacleClient.play(level, centre, SpectacleContent.FINISH_TRIP.get(), 1.0f, 1.0f); // it meets the ground at tick 12
         } else if (age == DOWN_AT) {
-            puffs(level, neck.add(way.scale(-0.5)), 9, 0.09, 1.0f);
-            Slabs.crumbs(level, new Ground(level, neck, 1.0), 0.1f, 0.7f, count(6), 0.1, random);
+            puffs(level, block.add(way.scale(-0.5)), 9, 0.09, 1.0f);
+            Slabs.crumbs(level, new Ground(level, block, 1.0), 0.1f, 0.7f, count(6), 0.1, random);
         } else if (age == CHOP) {
-            SpectacleClient.play(level, neck, SpectacleContent.FINISH_CHOP.get(), 1.2f, 1.0f);
-            Ground near = new Ground(level, neck, 1.6);
+            SpectacleClient.play(level, block, SpectacleContent.FINISH_CHOP.get(), 1.2f, 1.0f);
+            Ground near = new Ground(level, block, 1.6);
             slabs = new Slabs(level, near, 6, 0.30f, 0.65f, 0.36f, random);
             Slabs.crumbs(level, near, 0.1f, 0.6f, count(16), 0.16, random);
-            puffs(level, neck, 6, 0.07, 0.8f);
+            puffs(level, block, 6, 0.07, 0.8f);
             for (int i = 0; i < count(10); i++) {
-                sparks.add(neck.add(0.0, 0.1, 0.0), new Vec3(random.nextGaussian() * 0.12, 0.08 + 0.14 * random.nextDouble(), random.nextGaussian() * 0.12), 6 + random.nextInt(6), 0.025f, 0xFFC070, 0.04f);
+                sparks.add(block.add(0.0, 0.1, 0.0), new Vec3(random.nextGaussian() * 0.12, 0.08 + 0.14 * random.nextDouble(), random.nextGaussian() * 0.12), 6 + random.nextInt(6), 0.025f, 0xFFC070, 0.04f);
             }
             if (bleeds) {
-                Blood.spill(neck.add(0.0, 0.2, 0.0), way.scale(0.10).add(across.scale(0.05)), 0.07, count(26));
-                Blood.spill(neck.add(0.0, 0.2, 0.0), way.scale(-0.02).add(0.0, 0.10, 0.0), 0.05, count(10));
+                Blood.spill(block.add(0.0, 0.2, 0.0), way.scale(0.10).add(across.scale(0.05)), 0.07, count(26));
+                Blood.spill(block.add(0.0, 0.2, 0.0), way.scale(-0.02).add(0.0, 0.10, 0.0), 0.05, count(10));
             }
         } else if (age == LETS_GO) {
             stands = inHand(LETS_GO - 1.1f);
@@ -89,11 +89,11 @@ final class Headsman extends ByHand {
         double far = 0.42 * tall * (1.0 - Math.exp(-after / 4.5));
         Vec3 to = way.scale(0.90).add(across.scale(leftHanded ? -0.44 : 0.44));
         double half = 0.115 * tall;
-        Vec3 middle = lie.place(0.0, HEAD * tall, 0.0);
+        Vec3 middle = lie.place(0.0, head, 0.0);
         Vec3 there = middle.add(to.scale(far));
         double hop = 0.35 * Math.max(0.0, Math.sin(Math.PI * ramp(after, 0.0f, 5.0f)));
         there = new Vec3(there.x, ground.at(there.x, there.z) + half + hop, there.z);
-        head(f, lie.rolled(new Vec3(0.0, HEAD * tall, 0.0), there, UP.cross(to).normalize(), (float) (far / half)));
+        head(f, lie.rolled(new Vec3(0.0, head, 0.0), there, UP.cross(to).normalize(), (float) (far / half)));
     }
 
     @Override
@@ -124,6 +124,9 @@ final class Headsman extends ByHand {
 
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
+        if (!upright) {
+            return broad(feet, side);
+        }
         Vec3 right = across.scale(side);
         // From the side, for the leg; then lower and a little before them, so that the axe goes up against the sky.
         Vec3 aside = feet.add(right.scale(2.7)).add(way.scale(0.1)).add(0.0, 1.15, 0.0);

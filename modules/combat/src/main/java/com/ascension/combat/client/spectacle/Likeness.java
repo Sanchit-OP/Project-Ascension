@@ -148,6 +148,17 @@ public final class Likeness {
         return many == 0 ? null : new Vec3(x / many, y / many, z / many);
     }
 
+    /** How high it reaches, from its feet. */
+    public float top() {
+        float top = 0.0f;
+        for (Tape tape : tapes) {
+            for (int o = 0; o < tape.corners.length; o += CORNER) {
+                top = Math.max(top, tape.corners[o + 1]);
+            }
+        }
+        return top;
+    }
+
     private void send(Tape tape, VertexConsumer out, PoseStack.Pose pose, Vec3 feet, Vec3 facing, int light, Look look, boolean solid) {
         float fx = (float) facing.x;
         float fz = (float) facing.z;

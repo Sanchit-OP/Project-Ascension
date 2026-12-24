@@ -144,6 +144,9 @@ final class Pinned extends ByHand {
 
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
+        if (!upright) {
+            return broad(feet, side);
+        }
         Vec3 right = across.scale(side);
         Vec3 behind = feet.add(way.scale(-2.1)).add(right.scale(1.75)).add(0.0, 1.20, 0.0);
         Vec3 behindTo = feet.add(way.scale(2.2)).add(0.0, 1.15, 0.0);

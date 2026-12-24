@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -34,10 +35,7 @@ abstract class ByHand extends Show {
     static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
     /** From the way a blade and its edge point to how an item sits in a hand: {@code Skeleton}'s own blade and edge, back. */
     private static final Quaternionf IN_HAND = inHand();
-    /** How high up a mob on two legs its neck is, and the middle of its head. */
-    static final double NECK = 0.74;
-    static final double HEAD = 0.86;
-    private static final double SHOULDER = 0.66;
+    private static final double SHOULDER = 0.705;
 
     /** Where something is, and how it is turned: a body stands on {@code at}; a weapon is held there, its blade is its top and its edge its front. */
     record Lie(Vec3 at, Quaternionf turn) {
@@ -79,6 +77,9 @@ abstract class ByHand extends Show {
     /** On two legs: it falls over its feet. Whatever is as long as it is high rolls on its side. */
     final boolean upright;
     final boolean bleeds;
+    /** How high up its neck is, and the middle of its head, in blocks. */
+    final double neck;
+    final double head;
     /** Where the caster stood when it began. */
     final Vec3 from;
     final Dust dust = new Dust();
@@ -86,6 +87,10 @@ abstract class ByHand extends Show {
     private @Nullable Likeness likeness;
     /** How far each of its arms is from hanging down, in radians: right, left. Null if it has none. */
     private float @Nullable [] arms;
+    /** Half as wide as its body is without them. */
+    private float ribs;
+    /** The game draws no shadow of whom it takes for unseen, and there is nobody where that shadow would be. */
+    private boolean veiled;
     private int lit;
     /** Something saved it: the game has its body back. */
     private boolean spared;
@@ -100,6 +105,8 @@ abstract class ByHand extends Show {
         this.tall = mob.getBbHeight();
         this.upright = tall > 1.45f * wide;
         this.bleeds = Blood.has(mob);
+        this.neck = (mob instanceof Creeper ? 0.665 : 0.78) * tall; // a creeper has no shoulders, and a big head
+        this.head = (mob instanceof Creeper ? 0.81 : 0.895) * tall;
     }
 
     private static Quaternionf inHand() {
@@ -139,6 +146,21 @@ abstract class ByHand extends Show {
         return entity == target && !spared && lies(age + partial) != null;
     }
 
+    /** Until this frame's mobs are drawn. */
+    void veil(LivingEntity mob) {
+        if (!mob.isInvisible()) {
+            mob.setInvisible(true);
+            veiled = true;
+        }
+    }
+
+    private void unveil(ClientLevel level) {
+        if (veiled && level.getEntity(target) instanceof LivingEntity mob) {
+            mob.setInvisible(false);
+        }
+        veiled = false;
+    }
+
     /** As it stands there, looking at whoever does this. */
     Lie standing(Vec3 at) {
         return Lie.of(at, UP, way.scale(-1.0));
@@ -159,6 +181,7 @@ abstract class ByHand extends Show {
 
     @Override
     final void tick(ClientLevel level) {
+        unveil(level);
         if (ground == null) {
             ground = new Ground(level, centre, 5.0);
         }
@@ -178,6 +201,7 @@ abstract class ByHand extends Show {
 
     @Override
     final void draw(Frame f) {
+        unveil(f.level());
         Lie lie = spared ? null : lies(f.age());
         if (lie != null) {
             if (likeness == null && f.level().getEntity(target) instanceof LivingEntity mob) {
@@ -206,6 +230,8 @@ abstract class ByHand extends Show {
                 || !(renderer.getModel() instanceof HumanoidModel<?>)) {
             return null;
         }
+        // Such a body is eight parts wide and thirty-two high, and a cap or its hair stands a little above that; some are drawn larger than others.
+        ribs = of.top() / 32.75f * 4.12f;
         float[] held = new float[2];
         for (int i = 0; i < 2; i++) {
             Vec3 middle = of.middle(new Likeness.Side(i == 0 ? 1.0f : -1.0f, 0.0f, 0.0f, 0.5f * wide));
@@ -223,7 +249,7 @@ abstract class ByHand extends Show {
      * @param t how far they have fallen, 0 to 1
      */
     final void limp(Frame f, Lie lie, float t, boolean head) {
-        float neck = (float) (NECK * tall);
+        float neck = (float) this.neck;
         if (arms == null) {
             if (head) {
                 part(f, lie);
@@ -232,8 +258,12 @@ abstract class ByHand extends Show {
             }
             return;
         }
-        float ribs = 0.405f * wide;
-        part(f, lie, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs), Likeness.Side.below(neck));
+        // The inner side of a raised arm lies exactly where its body ends, so what stands out before the breast is left out.
+        Likeness.Side right = new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs);
+        Likeness.Side left = new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs);
+        float breast = 0.63f * tall;
+        part(f, lie, right, left, Likeness.Side.below(breast));
+        part(f, lie, right, left, Likeness.Side.above(breast), Likeness.Side.below(neck), new Likeness.Side(0.0f, 0.0f, -1.0f, -0.11f * tall));
         if (head) {
             head(f, lie);
         }
@@ -243,20 +273,19 @@ abstract class ByHand extends Show {
             float down = Math.max(0.0f, arms[i] - 0.10f) * t;
             Lie arm = down <= 0.0f ? lie : lie.rolled(shoulder, lie.place(0.0, shoulder.y, 0.0), lie.way(1.0, 0.0, 0.0), down);
             part(f, arm, out, Likeness.Side.below(neck));
-            part(f, arm, out, Likeness.Side.above(neck), new Likeness.Side(0.0f, 0.0f, 1.0f, 0.15f * tall));
+            part(f, arm, out, Likeness.Side.above(neck), new Likeness.Side(0.0f, 0.0f, 1.0f, 0.17f * tall));
         }
     }
 
     /** Its head alone, with whatever it wears on it; not the hands it holds up beside it. */
     final void head(Frame f, Lie lie) {
-        Likeness.Side above = Likeness.Side.above((float) (NECK * tall));
+        Likeness.Side above = Likeness.Side.above((float) neck);
         if (arms == null) {
             part(f, lie, above);
             return;
         }
-        float ribs = 0.405f * wide;
-        part(f, lie, above, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs));
-        Likeness.Side back = new Likeness.Side(0.0f, 0.0f, -1.0f, -0.15f * tall);
+        Likeness.Side back = new Likeness.Side(0.0f, 0.0f, -1.0f, -0.17f * tall);
+        part(f, lie, above, back, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs));
         part(f, lie, above, back, new Likeness.Side(1.0f, 0.0f, 0.0f, ribs));
         part(f, lie, above, back, new Likeness.Side(-1.0f, 0.0f, 0.0f, ribs));
     }
@@ -334,6 +363,11 @@ abstract class ByHand extends Show {
             self.setYRot(self.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - self.getYRot()) * quick);
             self.setXRot(self.getXRot() + (4.0f - self.getXRot()) * quick);
         }
+    }
+
+    /** The view of something so big that it would stand before any other: from behind them, over the shoulder. */
+    UltimateCamera.Shot broad(Vec3 feet, int side) {
+        return new UltimateCamera.Shot(feet.add(way.scale(-2.2)).add(across.scale(side * (1.7 + 0.35 * wide))).add(0.0, 1.55, 0.0), feet.add(way.scale(0.9)).add(0.0, 1.35, 0.0));
     }
 
     // --- small things ---

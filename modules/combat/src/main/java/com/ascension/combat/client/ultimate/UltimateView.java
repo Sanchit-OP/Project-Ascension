@@ -245,6 +245,9 @@ public final class UltimateView {
             }
             if (show.hides(event.getEntity().getId(), event.getPartialTick())) {
                 event.setCanceled(true);
+                if (show instanceof ByHand byHand) {
+                    byHand.veil(event.getEntity());
+                }
             } else if (show instanceof FinishShow finish && finish.lifts(event.getEntity().getId())) {
                 event.getPoseStack().translate(0.0, finish.lift(event.getPartialTick()), 0.0);
             }
