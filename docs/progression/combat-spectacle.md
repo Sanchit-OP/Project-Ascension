@@ -608,7 +608,7 @@ A mob that your next swing would kill shows a jagged crack of light on its breas
 |---|---|---|
 | The ring, three states, four paths | Yes, 2026-12-24 | |
 | Four moves, through the player's own eyes and from outside, with eight weapons | Yes, 2026-12-24, by day, shaders off, on flat ground against four zombies | Rules: yes |
-| Finishers | @FIN@ | Rules: yes, 22 checks |
+| Finishers: all three, own eyes and from outside, six weapons | Yes, 2026-12-24: mark, note, weapon, cut, death, the 5% health | Rules: yes, 22 checks |
 | All damage checks | | 661 checks, no failures |
 | **Not seen** | Shaders on. Night, slopes, caves, water. A real boss. A second player's view of either. On a ship | A real second player |
 | **Not heard by anybody** | Fifteen new sounds. The game started each at the right moment, and the films carry them | |

@@ -18,7 +18,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   your damage burns the enemy for 2% of its max health as magic. No flames, only a sign on the enemy that something is eating it. "We can explore these type of ideas": a second proposal, no code yet.
   **The burn's rules (2:55 pm):** 2% of max health over three seconds, and a debuff of its own kind: only one burns an enemy at a time, so several players cannot stack it.
   Not answered: the World slot, and the two new keystones.
-- [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Ultimates: rules, charge and damage are built, key and look are not. Finishers: design only. **Both are in 1.0 for sure** (Sanchit, 2026-12-24, 3:25 pm), after the runes and magic.
+- [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Built and filmed 2026-12-24 (section 13 there); his verdict, a second player's view and a real boss are still open. **Both are in 1.0 for sure** (Sanchit, 2026-12-24, 3:25 pm), after the runes and magic.
 - [ ] **Nobody stays seated when a ship changes worlds** (Sanchit, 3:25 pm: "everone gets off there seats"). Since `14432d48` (15 December, in beta.2) the server sits a rider down again, proved with one stand-in in a Create seat.
   **Checked with a real client the same day** (`SeatChecks`, ADR-0035): beta.1 has no such repair, beta.2 does and keeps everyone in ordinary seats through all four crossings, client and stand-ins alike. Mended now: seats on a turning Create part, and the
   seat at login. 44 checks, none failed, with a slow client on a slow line. Only Create has seats; a boat, minecart or animal on the deck stays behind. Open: seen by people, several real players in one ship.
@@ -43,7 +43,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 - [x] **A player who logged out in space was found on Earth** at the next login. Understood and mended (ADR-0040): whoever logs out aboard a ship logs in aboard it, also after a restart, after the ship was put away and after the others took it to
   another world; if the ship is gone they wake at their bed. 24 checks on a dedicated server with stand-ins, seat and deck, none failed (3:01 pm). Not yet seen with a person.
 - [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
-- [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). First the six that still borrow a Minecraft sound, then the silent ones.
+- [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). Made for twelve more items 2026-12-24 (`docs/progression/legendary-sounds.md`); six of them wait for his pick of A or B, and three items are still silent (Veigo's Blade, Ragefang, Mortal Reminder).
 - [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
 - [ ] A world from beta.2 loads in it, with a party, items, runes and growth kept.
 
