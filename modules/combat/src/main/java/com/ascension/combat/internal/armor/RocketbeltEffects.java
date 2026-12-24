@@ -2,7 +2,6 @@ package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
 import com.ascension.combat.internal.net.DashPayload;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
@@ -10,6 +9,7 @@ import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.Dash;
 import com.ascension.combat.internal.mechanics.DurationState;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -59,7 +59,7 @@ public final class RocketbeltEffects {
             return;
         }
 
-        Presence.burstBehind(player, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 0.8f, ParticleTypes.FLAME, 25, 0.4);
+        Presence.dash(player, SpectacleContent.ROCKETBELT_DASH.get(), ParticleTypes.FLAME, 25, 0.4);
         Dash.forward(player, DASH_DISTANCE, DashPayload.Trail.FIRE);
 
         long now = player.level().getGameTime();
@@ -83,6 +83,7 @@ public final class RocketbeltEffects {
             return;
         }
 
+        Presence.carried(player, SpectacleContent.ROCKETBELT_VENT.get());
         for (LivingEntity target
                 : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BURST_RADIUS))) {
             if (target == player || !target.isAlive()) {
