@@ -178,7 +178,8 @@ def plate(s, w, h, split=None):
 
 
 def vitals_under(s):
-    c = Canvas(-6, 2, 194, 30, s)
+    c = Canvas(-6, -6, 194, 38, s)
+    c.paint(c.blur(c.cover(box(c.X, c.Y, 91, 8, 73, 5.5, 5)), 3.2), '#04060a', .52)      # the figures stand in this, over snow
     bx, by, bw, bh = SPOTS['vitals.bar']
     lx, ly, ls = SPOTS['vitals.level']
     fx = SPOTS['vitals.food'][0]

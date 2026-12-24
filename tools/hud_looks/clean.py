@@ -85,9 +85,10 @@ def lane(c, grow=0.0):
 
 
 def vitals_under(s):
-    c = Canvas(-8, 0, 198, 34, s)
+    c = Canvas(-8, -6, 198, 40, s)
     d = box(c.X, c.Y, 91, 14, 88, 9, 8)
     c.paint(c.blur(c.cover(d), 4), NIGHT, .38)
+    c.paint(c.blur(c.cover(box(c.X, c.Y, 91, 8, 73, 5.5, 5)), 3.2), NIGHT, .30)
     c.paint(c.cover(lane(c, 1)), NIGHT, .66)
     line = c.cover(lane(c, 1)) * (1 - c.cover(lane(c, 1) + c.hair(.25)))
     c.light(line * .30, ICE)
