@@ -19,7 +19,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   **The burn's rules (2:55 pm):** 2% of max health over three seconds, and a debuff of its own kind: only one burns an enemy at a time, so several players cannot stack it.
   **The burn's first drawing is rejected (5:15 pm):** "that look to much too extra ... Dot effect dont look like that". No shadow over the body. One shared piece for every damage over time, ours to call from anywhere ("we need a class or fuction which we
   can use as we need this effort everyehere"), with one quiet look, and nothing flashes or restarts when it is set again. The combat session builds that now.
-  Not answered: the World slot, and the two new keystones.
+  **Yes to the plan (5:30 pm):** "I like the decisions you can build them as you metioned". The World slot (Vein Breaker, Scholar, Cloudstep), Not Yet for Vanguard, Magic Power (Ragefang pure; Darken Blade, Heartwood and Divine Sunderer mixed; Zonia's
+  and Wizard's Agony carry the stat only), the burn as Aetherwright's third main rune with its two changes. Being built by the combat session, after ultimates, finishers and the shared damage over time.
 - [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Ultimates: rules, charge and damage are built, key and look are not. Finishers: design only. **Both are in 1.0 for sure** (Sanchit, 2026-12-24, 3:25 pm), after the runes and magic.
 - [ ] **The Gravity Sensor's look** is rejected: "the block design is ass and low res" (5:15 pm). Redrawn in high resolution by the start-screens session, two designs to pick from; what it does stays.
 - [ ] **Nobody stays seated when a ship changes worlds** (Sanchit, 3:25 pm: "everone gets off there seats"). Since `14432d48` (15 December, in beta.2) the server sits a rider down again, proved with one stand-in in a Create seat.
