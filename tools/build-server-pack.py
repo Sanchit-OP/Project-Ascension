@@ -11,7 +11,8 @@ What goes in, and why it differs from the CurseForge pack (that one names mods b
               output (modules/*/build/libs, the same place the CurseForge pack takes them from; the instance's copies can be
               old, which is how the alpha.2 server got the runes the pack had already replaced). A jar, ours too, is left off
               when its neoforge.mods.toml declares only CLIENT-side dependencies (Sodium, Iris, Entity Culling ...) or its
-              name is in `dev_mods_server_exclude` in gradle.properties. The three mods whose third-party distribution is off
+              name is in `dev_mods_server_exclude` in gradle.properties, and so is a mod the client pack leaves out
+              (`leave_out_mods` in pack/pack.json): a server with a mod its players lack can refuse them. The three mods whose third-party distribution is off
               (Create Aeronautics, Entity Culling, Keybind Atlas) ARE here, copied from the instance: this is for your own server.
               After writing, our jars are compared with the CurseForge pack of the same version in build/pack, and a
               difference fails the run (build that pack first: `python tools/build-curseforge-pack.py`).
@@ -101,8 +102,21 @@ def our_jars():
     return sorted(found.items(), key=lambda item: item[0].lower())
 
 
+def left_out_of_the_pack(mods_dir):
+    """{jar: why} for what pack/pack.json leaves out; the launcher's own record says which jar each name is."""
+    with open(os.path.join(ROOT, 'pack', 'pack.json'), encoding='utf-8') as handle:
+        names = json.load(handle).get('leave_out_mods', {})
+    record = os.path.join(os.path.dirname(mods_dir), 'minecraftinstance.json')
+    if not os.path.isfile(record):
+        sys.exit('no launcher record at %s, so the mods the pack leaves out cannot be found' % record)
+    with open(record, encoding='utf-8') as handle:
+        addons = json.load(handle)['installedAddons']
+    return {a.get('fileNameOnDisk') or (a.get('installedFile') or {}).get('fileName'): names[a['name']] for a in addons if a['name'] in names}
+
+
 def collect_mods():
     mods_dir = gradle_property('dev_mods_dir').replace('/', os.sep)
+    left_out = left_out_of_the_pack(mods_dir)
     excludes = [e.strip().lower() for e in gradle_property('dev_mods_server_exclude', '').split(',') if e.strip()]
     keep, skipped = [], []
     for name, path in our_jars():
@@ -116,7 +130,9 @@ def collect_mods():
             continue
         if name.startswith('ascension_'):
             continue  # the instance's copy of ours is not trusted; see our_jars()
-        if any(e in name.lower() for e in excludes):
+        if name in left_out:
+            skipped.append((name, 'not in the pack: ' + left_out[name]))
+        elif any(e in name.lower() for e in excludes):
             skipped.append((name, 'named in dev_mods_server_exclude'))
         elif declares_client_only(path):
             skipped.append((name, 'declares only client-side dependencies'))
@@ -203,6 +219,10 @@ replacement). A world from alpha.2 loads too, with what the alpha.3 notes said: 
 so players should empty them first), Create Simulated's thrusters are replaced by Create Propulsion's, and a player who spent skill points that came from one of six places is given the
 tree back to spend again. Quest progress is kept. **Alpha.2 and alpha.3 clients cannot join a beta server, and neither can alpha.3's** (the network protocol changed): every player
 updates together.
+
+**Coming from beta.2 or older, FTB Chunks is gone: claims stop protecting, and chunks kept loaded with it unload.** Tell players before you update. The log
+then warns that it drops FTB Chunks' chunk loading; that is expected. For a machine that must run with nobody near it, an operator can use the game's own
+`/forceload add <from> <to>`. The claims themselves stay unread in `world/ftbchunks/`; delete that folder once you are sure.
 
 1. Tell players to leave, then stop the server.
 2. **Back up the world** (the panel's backup, or download the `world/` folder). It takes a minute and undoes any surprise.

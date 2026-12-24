@@ -214,6 +214,20 @@ Kept: the trailer's music, cards and thumbnails, and the server pack of beta.2 (
 5. Hunters (3), last, research only. He is open to **both**: a mod that exists, or a boss of our own that learns from what makes good monsters good (how they move, hunt and look; never copying a model or a texture).
    Bring both ways with pictures. Building starts when he is back.
 
+**MixAuth, tested 2026-12-24, 10:43 to 11:02 am (main session; the local test server, two real game windows, players without an official account; architectury and the three FTB mods, not yet the whole pack): 43 of 44 checks, and
+the one miss is a safety rule of the mod.** The server runs with `online-mode=false`, the mod checks the official names itself. Setting: `config/mixauth-server.toml`, shortest password 8 (the mod's own default is 1).
+
+- **Before the password** a player is blind, cannot walk, chat, or use a command other than `/register` and `/login`, and sees an empty inventory. Too short, common and mistyped passwords are refused. After it: everything back, items,
+  party and login survive a restart, and a party with a quest done together works **without TeamsOffliner**.
+- **A wrong password three times** throws the player out and keeps the name out for five minutes. **An official name without its account** ("Notch", tried here) stays out.
+- **Within 24 hours no password** from the same address, but only while one player without an account uses that address: with two behind it, the mod asks (that was the miss).
+- **Weak sides, all only for friends without an account:** somebody who joins under such a friend's name throws the friend out of the game before giving a password, and can keep them out by typing three wrong ones; Minecraft writes the
+  password readably into `command_history.txt` on the player's own computer (it is not in the server's log); menus of other mods open before the password, and nothing in the mod stops what they send (read in its code, not tried).
+- **TeamsOffliner is still of use for one case:** a friend whose launcher makes up its own id (not the usual one from the name) has the broken party screen. Official players should not need it; that shows in the evening.
+- **Still to do:** an official account's login, with Sanchit at the keyboard; the whole beta.2 server with it is prepared in `run/evening-server` (address `localhost:25571`). Then a copy of the real world, then the server pack.
+- **The whole beta.2 server starts with it** (11:18 am, 25 seconds, the same 17 errors as without it, all from other mods' own test recipes). Started once more **without FTB Chunks on a world that has its data**: it starts, the parties are
+  there, the world saves, and the only word about FTB Chunks is that it is missing. So `claude/no-ftb-chunks` now needs only its look in a client.
+
 **The jobs:**
 
 1. Combat: the first-person films of the dash.

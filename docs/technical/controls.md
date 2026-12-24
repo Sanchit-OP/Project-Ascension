@@ -25,6 +25,10 @@ moves a saved key off M if it still holds it. Its minimap is off too (its own se
 false). FTB Chunks stays for claims and protection; its claim screen has a key of its own (Claim Manager, unbound)
 that a player binds in Controls.
 
+**FTB Chunks removed 2026-12-24, for the version after beta.2** (Sanchit, 2026-12-22; `pack-extras.md`): its line is out of the
+defaults file and out of `tools/sync-pack-config.py`. Its seven bindings go with it, so **=** and **-** are free in play. **M** is
+Xaero's World Map. A line for it left in a player's `options.txt` does nothing. Not in the audit TSV until it is rerun.
+
 **What is left on a default key, on purpose:** Create's three Left Alt keys (modifier, tool belt,
 tool menu), Cataclysm's own weapon-ability and boots-ability pair on V, Create's Ponder key on W (it
 only acts over an item in a screen), and Tab, which is both the player list and Create Simulated's

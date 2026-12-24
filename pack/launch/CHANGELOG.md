@@ -1,5 +1,14 @@
 # Changelog
 
+## Next version (after 0.1.0-beta.2, not released)
+
+**One map instead of two: FTB Chunks is gone.** Beta.1 and beta.2 showed two minimaps at once. Xaero's stay, on **M** as before. Parties, the quest book and everything they hold are untouched: they are
+other mods (FTB Teams and FTB Quests). A beta.2 world should load as it is (**not tried yet with one**, so back it up). **Read this before you update**, because FTB Chunks did three more things:
+
+- **Base claims stop working.** Anyone on the server can then open and break what was protected. Move what you care about, or agree on it with the others first.
+- **Chunks you kept loaded unload when nobody is near.** A farm or machine there stops until someone comes back. An operator can keep one running with the game's own `/forceload`.
+- **The map shows only the players near you**, no longer your whole party at any distance. Waypoints set in FTB's map do not move over: write down their coordinates first.
+
 ## 0.1.0-beta.2 (2026-12-15)
 
 The second beta, the same day's work after beta.1 went out: the starter ship and the pilot's chart that were held back, a pilot who stays in their seat across a crossing, and the Cloudstep jump fixed

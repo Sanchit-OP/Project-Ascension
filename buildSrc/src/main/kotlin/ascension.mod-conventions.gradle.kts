@@ -4,6 +4,7 @@
 // Everything below is deliberately derived rather than declared, so that adding
 // a module cannot drift from the conventions in ADR-0003.
 
+import groovy.json.JsonSlurper
 import net.neoforged.moddevgradle.dsl.NeoForgeExtension
 import java.util.zip.ZipFile
 
@@ -116,12 +117,35 @@ fun instanceMods(): List<File> {
         )
         return emptyList()
     }
+    val leftOut = leftOutOfThePack(dir)
     return (dir.listFiles() ?: emptyArray())
         .filter { it.isFile && it.name.endsWith(".jar") }
+        .filterNot { it.name in leftOut }
         // Our own jars: the dev run already has this code from source, and loading the built
         // jar alongside it is a duplicate mod id and an immediate crash.
         .filterNot { it.name.startsWith("ascension_") }
         .sortedBy { it.name }
+}
+
+/**
+ * The jars in the instance that the pack does not carry: `leave_out_mods` in pack/pack.json, by the
+ * launcher's own names, which its record turns into file names.
+ *
+ * Both pack builders read the same list, so a dev run plays with the mods players will have. One
+ * list, because a server with a mod its clients lack can refuse them.
+ */
+fun leftOutOfThePack(modsDir: File): Set<String> {
+    val pack = rootProject.file("pack/pack.json")
+    val record = File(modsDir.parentFile, "minecraftinstance.json")
+    if (!pack.isFile || !record.isFile) {
+        return emptySet()
+    }
+    val names = (JsonSlurper().parse(pack) as Map<*, *>)["leave_out_mods"] as? Map<*, *> ?: return emptySet()
+    val addons = (JsonSlurper().parse(record) as Map<*, *>)["installedAddons"] as? List<*> ?: return emptySet()
+    return addons.filterIsInstance<Map<*, *>>()
+        .filter { it["name"] in names.keys }
+        .mapNotNull { it["fileNameOnDisk"] as? String }
+        .toSet()
 }
 
 /**
