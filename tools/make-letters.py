@@ -16,7 +16,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SCREENS = [
     ('modules/combat/src/main/java/com/ascension/combat/client/smooth/SmoothText.java',
      'modules/combat/src/main/resources/assets/ascension_combat/font/smooth', 'ascension_combat:smooth/'),
-    ('modules/startscreens/src/main/java/com/ascension/startscreens/client/screen/Ink.java',
+    ('modules/startscreens/src/main/java/com/ascension/startscreens/client/screen/Letters.java',
      'modules/startscreens/src/main/resources/assets/ascension_startscreens/font', 'ascension_startscreens:'),
 ]
 KEEP = ('OS/2', 'cmap', 'cvt ', 'fpgm', 'gasp', 'glyf', 'head', 'hhea', 'hmtx', 'loca', 'maxp', 'name', 'prep')
