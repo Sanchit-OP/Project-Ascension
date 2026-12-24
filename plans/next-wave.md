@@ -147,6 +147,8 @@ A job that ends early takes the next one in its row at once. What is not reached
   session put up a card to check and fix it; he starts it, or says to do it here.
 - **New at 6:55 am, about the freezes:** the shaders session had them without Distant Horizons too, with shaders on, and never in its own lab. The mod may only set them off. The world leak session looks for the
   cause now; until then the averages stand, and what to do with the mod waits.
+- **FTB Chunks is out, on `claude/no-ftb-chunks`** (`f9b8404a`, built, not seen in a game). To see first: a server on a copy of a beta.2 world with a party and a claim; the claims stop protecting anything, and
+  chunks kept loaded no longer are. At the release he takes the jar out of Ascension Dev.
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
