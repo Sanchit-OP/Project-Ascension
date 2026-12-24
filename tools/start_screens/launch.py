@@ -129,7 +129,7 @@ def main():
             if a.every and now - last >= a.every and shown:
                 last = now
                 hwnd, _, wide, high = shown[0]
-                picture(hwnd, wide, high).save(os.path.join(out, 'seen-%05.1f.png' % now))
+                picture(hwnd, wide, high).save(os.path.join(out, 'seen-%06.2f.png' % now), compress_level=1)
                 n += 1
             time.sleep(0.05)
         if run.poll() is None:

@@ -22,6 +22,15 @@ public record Frame(double progress, double rise, double up, double seconds, dou
         return eased(since / SUNRISE_SECONDS);
     }
 
+    /**
+     * How much of the Mojang Studios logo shows, {@code since} seconds after Minecraft can draw: it comes, stands for two
+     * seconds and leaves. When the light is nearly round it leaves at once, so that nobody ever waits for it.
+     */
+    public static double credit(double since, double progress) {
+        double stands = Math.min(eased((since - 0.6) / 0.6), eased((3.9 - since) / 0.7));
+        return Math.min(stands, eased((0.995 - progress) / 0.095));
+    }
+
     /** Slow at both ends. */
     public static double eased(double share) {
         double t = Math.max(0, Math.min(1, share));
