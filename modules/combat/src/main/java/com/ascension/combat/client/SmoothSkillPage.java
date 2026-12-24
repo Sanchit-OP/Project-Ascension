@@ -81,6 +81,7 @@ final class SmoothSkillPage {
         g.pose().scale(screen.scale, screen.scale, 1);
         SmoothBatch b = SmoothBatch.begin(g, SmoothPages.SHEET).strength(opened);
         SmoothFrame.page(b, "sky", GrowthScreen.W, GrowthScreen.H, 19.5f);
+        SmoothFrame.hush(b, 210, GrowthScreen.H - 25, 268, GrowthScreen.H - 1);      // the planet's bright edge runs behind this corner's name
         button(b, screen.confirmX, screen.confirmW, !marked.isEmpty(), true, x, y);
         button(b, screen.respecX, screen.respecW, screen.canRespec(), false, x, y);
         b.at("xp", costX - 6, 11);

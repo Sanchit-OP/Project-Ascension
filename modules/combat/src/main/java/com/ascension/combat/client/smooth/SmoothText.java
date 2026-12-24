@@ -1,6 +1,8 @@
 package com.ascension.combat.client.smooth;
 
 import com.ascension.combat.AscensionCombat;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +10,7 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -30,7 +33,7 @@ import org.joml.Matrix4f;
 public final class SmoothText {
 
     /** The heights, in pixels of the screen, that letters are made for. Read by make-letters.py. */
-    private static final int[] REGULAR = {9, 10, 16, 18, 20, 27, 30, 36, 40, 60, 80};
+    private static final int[] REGULAR = {9, 10, 14, 16, 18, 20, 27, 30, 36, 40, 60, 80};
     private static final int[] SEMIBOLD = {10, 13, 16, 20, 24, 26, 30, 36, 40, 48, 52, 80};
     /** What the trimmed fonts hold beside the letters below U+0180, and what they lack there. Read by make-letters.py. */
     private static final String MORE = "\u2010\u2013\u2014\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2021\u2022\u2026\u2030\u2032\u2033\u2039\u203a\u2044\u20ac\u2122\u2212\u221e\u2248\u2260\u2264\u2265";
@@ -46,8 +49,17 @@ public final class SmoothText {
     private static final Map<Key, List<Line>> LINES = new HashMap<>();
     private static Language language;
 
-    /** Words made ready: their letters, how wide they are and one unit of them, both in pixels of the screen. */
-    public record Line(FormattedCharSequence words, float width, float unit, boolean ours) {
+    /** The words of the page being drawn, until {@link #all} draws them. */
+    private static final List<Placed> PLACED = new ArrayList<>();
+
+    /**
+     * Words made ready: their letters, how wide they are and one unit of them, both in pixels of the screen, and a number for
+     * the pictures they use, 0 for Minecraft's own.
+     */
+    public record Line(FormattedCharSequence words, float width, float unit, int pictures) {
+    }
+
+    private record Placed(Line line, Matrix4f place, int argb) {
     }
 
     private record Key(Component words, boolean bold, float pixels, float room, boolean cut) {
@@ -61,14 +73,28 @@ public final class SmoothText {
         LINES.clear();
     }
 
-    /** Draws all of a page's words in one go. */
+    /**
+     * Draws all of a page's words. {@code words} only says where they go; they are drawn afterwards, those with the same letters
+     * together, since every change of picture is a draw call and those are what a page of words costs. No two may overlap.
+     */
     public static void all(GuiGraphics graphics, Runnable words) {
         graphics.flush();
         boolean before = NeoForgeRenderTypes.enableTextTextureLinearFiltering;
-        NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;       // for the few sizes no picture was made for
         try {
-            graphics.drawManaged(words);
+            words.run();
+            PLACED.sort(Comparator.comparingInt(placed -> placed.line.pictures));
+            NeoForgeRenderTypes.enableTextTextureLinearFiltering = false;
+            for (Placed placed : PLACED) {
+                if (placed.line.pictures > 0 && !NeoForgeRenderTypes.enableTextTextureLinearFiltering) {
+                    graphics.flush();
+                    NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;       // for the few sizes no picture was made for
+                }
+                font().drawInBatch(placed.line.words, 0, 0, placed.argb, false, placed.place, graphics.bufferSource(),
+                        Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            }
+            graphics.flush();
         } finally {
+            PLACED.clear();
             NeoForgeRenderTypes.enableTextTextureLinearFiltering = before;
         }
     }
@@ -100,20 +126,22 @@ public final class SmoothText {
         if (known != null) {
             return known;
         }
-        boolean ours = ours(words.getString());
         float unit;
+        int pictures;
         Function<Component, Component> set;
-        if (ours) {
+        if (ours(words.getString())) {
             int[] made = bold ? SEMIBOLD : REGULAR;
             int height = made[0];
             for (int each : made) {                      // the nearest, shown as it is; or if none is near, the next larger one made smaller
                 height = Math.abs(each - pixels) < Math.abs(height - pixels) || height < pixels * (1 - NEAR) ? each : height;
             }
             unit = (Math.abs(height - pixels) <= pixels * NEAR ? height : pixels) / DECLARED;
+            pictures = height + (bold ? 1000 : 0);
             ResourceLocation name = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "smooth/" + (bold ? "semibold_" : "regular_") + height);
             set = some -> some.copy().withStyle(style -> style.withFont(name));
         } else {
             unit = Math.max(1, Math.round(pixels / DECLARED));       // Minecraft's own letters are only right at whole sizes
+            pictures = 0;
             set = some -> some;
         }
         Font font = font();
@@ -127,7 +155,7 @@ public final class SmoothText {
         } else {
             lines = font.split(set.apply(words), Mth.floor(room / unit));
         }
-        List<Line> ready = lines.stream().map(line -> new Line(line, font.width(line) * unit, unit, ours)).toList();
+        List<Line> ready = lines.stream().map(line -> new Line(line, font.width(line) * unit, unit, pictures)).toList();
         if (LINES.size() >= KEPT) {
             LINES.clear();
         }
@@ -158,6 +186,7 @@ public final class SmoothText {
         return ready(words, size * pixels(graphics), bold, room * pixels(graphics), true).getFirst();
     }
 
+    /** Only while {@link #all} runs. */
     public static void line(GuiGraphics graphics, Line line, float x, float y, int argb, float from) {
         if (argb >>> 24 < 4) {                           // Minecraft draws nearly clear letters fully solid
             return;
@@ -168,19 +197,8 @@ public final class SmoothText {
         int capitals = Math.round(FOOT * line.unit);
         float left = Math.round(x * across + pose.m30() * gui - from * line.width);
         float top = Math.round((y * pose.m11() + pose.m31()) * gui + capitals / 2f) - FOOT * line.unit;
-        if (!line.ours) {
-            graphics.flush();
-            NeoForgeRenderTypes.enableTextTextureLinearFiltering = false;
-        }
-        graphics.pose().pushPose();
-        graphics.pose().translate((left / gui - pose.m30()) / pose.m00(), (top / gui - pose.m31()) / pose.m11(), 0);
-        graphics.pose().scale(line.unit / across, line.unit / across, 1);
-        graphics.drawString(font(), line.words, 0, 0, argb, false);
-        graphics.pose().popPose();
-        if (!line.ours) {
-            graphics.flush();
-            NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;
-        }
+        PLACED.add(new Placed(line, new Matrix4f(pose).translate((left / gui - pose.m30()) / pose.m00(), (top / gui - pose.m31()) / pose.m11(), 0)
+                .scale(line.unit / across, line.unit / across, 1), argb));
     }
 
     /** {@code argb} with its strength scaled. */

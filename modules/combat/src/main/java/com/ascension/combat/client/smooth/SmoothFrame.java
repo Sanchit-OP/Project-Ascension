@@ -50,6 +50,11 @@ public final class SmoothFrame {
         b.line(width / 2, rule, width - 9, rule, 0.9f, 0xB0000000 | clear, clear);
     }
 
+    /** Takes the light out of the picture behind some words. */
+    public static void hush(SmoothBatch b, float left, float top, float right, float bottom) {
+        b.plate("plate/shadow", left, top, right, bottom, 8, 0xC0000000);
+    }
+
     /** A button's plate: gold for the page's main act, an outline for any other, a faint one when it can't be pressed. */
     public static void button(SmoothBatch b, float x, float y, float w, float h, boolean enabled, boolean main, boolean over) {
         if (enabled && main) {

@@ -67,6 +67,7 @@ final class SmoothStatPage {
         g.pose().translate(left(), top(), 0);
         SmoothBatch b = SmoothBatch.begin(g, SmoothPages.SHEET).strength(opened);
         SmoothFrame.page(b, "sky", WIDTH, HEIGHT, 19.5f);
+        SmoothFrame.hush(b, WIDTH / 2f - 88, HEIGHT - 20, WIDTH / 2f + 88, HEIGHT + 2);
         SmoothFrame.button(b, WIDTH - 66, 4, 52, 13, true, false, x >= WIDTH - 66 && x < WIDTH - 14 && y >= 4 && y < 17);
         Row hovered = null;
         float at = FIRST;
