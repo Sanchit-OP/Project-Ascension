@@ -66,6 +66,9 @@ public final class LoginChecks {
     private static final int WATCH_TICKS = 100;
     private static final int PUT_AWAY_LIMIT_TICKS = 1200;
 
+    /** Where a ship comes out over the Moon: high enough that nothing is under its deck when it is destroyed five seconds later. */
+    private static final Vec3 HIGH_OVER_THE_MOON = new Vec3(300.0, 290.0, 300.0);
+
     private enum Phase { SETTLE, ASSEMBLE, CROSS, FOLLOW, ABOARD, OUT_BRIEFLY, BACK, OUT_LONG, BACK_LATE, AFTER_RESTART, BACK_AFTER_RESTART, SHIP_WENT_ON, BACK_ON_THE_MOON, SHIP_GONE, BACK_AT_HOME }
 
     private static MinecraftServer server;
@@ -215,7 +218,7 @@ public final class LoginChecks {
                 org.joml.Vector3dc pose = found.logicalPose().position();
                 server.getPlayerList().getPlayer(STANDING).moveTo(pose.x() - 2.5, pose.y() + 0.4, pose.z() + 2.5);
                 logOut();
-                ShipCrossings.request(ShipTransfer.board(found), server.getLevel(MOON), new Vec3(300.0, 0.0, 300.0), ShipCrossings.Kind.MANUAL);
+                ShipCrossings.request(ShipTransfer.board(found), server.getLevel(MOON), HIGH_OVER_THE_MOON, ShipCrossings.Kind.MANUAL);
                 next(Phase.SHIP_WENT_ON, 800);
             }
             case SHIP_WENT_ON -> {
@@ -246,7 +249,12 @@ public final class LoginChecks {
             case BACK_AT_HOME -> {
                 for (UUID id : WHO) {
                     ServerPlayer player = server.getPlayerList().getPlayer(id);
-                    log("their ship is gone: " + player.level().dimension().location() + " " + player.position());
+                    BlockPos.MutableBlockPos below = player.blockPosition().mutable();
+                    while (below.getY() > player.level().getMinBuildHeight() && player.level().getBlockState(below).isAir()) {
+                        below.move(0, -1, 0);
+                    }
+                    log("their ship is gone: " + player.level().dimension().location() + " " + player.position() + ", the next block below is "
+                            + player.level().getBlockState(below) + " at " + below.getY());
                     expect("somebody whose ship is gone is at home, near the spawn", player.level() == server.overworld()
                             && player.blockPosition().distSqr(server.overworld().getSharedSpawnPos().atY(player.blockPosition().getY())) < 64 * 64);
                 }
