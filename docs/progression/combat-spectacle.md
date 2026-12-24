@@ -466,12 +466,37 @@ All thirteen were flat 64x32 pictures on the game's armour boxes. Each is now a 
 
 Galeforce and Rocketbelt carry the player six blocks in a quarter of a second, along the way they face; looking up or down changes nothing.
 
-- **It is walking, only faster:** walls and steps of a whole block stop it, slabs and stairs do not, and a sneaking player stops at an edge. It goes through nothing.
+- **It is walking, only faster:** walls and steps of a whole block stop it, slabs and stairs do not, and a sneaking player stops at an edge.
 - **It is no trick against falling:** what was fallen before still counts, and past an edge the fall goes on.
 - **On an elytra** it carries the player on without making the glide faster.
 - **Not from a boat, a seat or a bed.** The key then does nothing, and no cooldown is spent.
-- Everybody sees the player travel, with cut air behind Galeforce and burning fuel behind Rocketbelt. The view widens a little, by the game's own setting for that and by ours for camera motion.
+- Everybody sees the player travel, with cut air behind Galeforce and burning fuel behind Rocketbelt.
 - Ambush and Drop In count it, as they did the teleport.
+
+**When something is in the way:**
+
+| In the way | What happens |
+|---|---|
+| A wall, a shut door, a fence or its gate, a step of a whole block | The player stops dead in front of it, unhurt; the rest of the dash is lost. A door stays shut |
+| A wall met at a slant | They slide along it, as long as they go more along it than into it (up to 60 degrees off); steeper than that they stop |
+| A slab, a stair, a carpet | Up and on, if they are on the ground. In a jump a slab stops them like a step |
+| A mob or another player | They go through it, as walking does. It neither stops nor hurts, but the mob can hit |
+| Water | Not slowed |
+| A cobweb | Caught in it |
+| A ledge | On at the same height until the dash is over, then they fall, with the usual damage. Sneaking, they stop at the edge |
+
+The cooldown is spent in full whatever is in the way, because the server starts it with the key and is never told how far the player got. For the same reason Galeforce's
+shot flies and Rocketbelt's burst goes off half a second after the key, wherever the player stands then.
+
+**Through the player's own eyes** (2026-12-24, after Sanchit asked to see it):
+
+- Soft streaks of air, or of fire down at the belt, hang along the way still to go and rush past on every side, never in the middle (`DashRush`). Before, the dasher saw nothing
+  of their own trail: it lies behind them.
+- The view widens by up to 18% (it was 12% and slow to come), by the game's own setting for that and by ours for camera motion.
+- The dash counts no strides. It counted a block and a half of them in one tick, which made the view jump up and down and ran five footsteps together.
+- Galeforce's arrow leaves from the bow and the launch's puff stays behind. Both were right in front of the eyes. Close to a wall the arrow still leaves from the eyes.
+- A dash out of a run or a jump runs out into the speed it came from. In the air it ended a quarter slower than the jump had been.
+- A mob the eyes pass through is not drawn while they are inside it, or its red inside would fill the view.
 
 The server decides and says so once (`Dash`, `DashPayload`); the player's own game does the moving (`client/Dashes`), because that is what moves a player in this game.
 **Why the first dash never moved anybody:** it pushed the player on the server and never told their game. That is why it became a teleport on 2026-09-20.
@@ -493,7 +518,8 @@ Two things the design left open were chosen here: with nobody to hit, nothing st
 | Stasis: locks, no harm, released at logout, old saves freed | | Yes, seven checks |
 | Frozen: each thing refused in Zonia's and in Guardian's Wing's stasis, and working again after it | Only that the keys are let go | Yes, 2026-12-24 |
 | The gold running off | Yes, 2026-12-24, day and night | Nothing to check: only drawn |
-| The dash | Yes, 2026-12-24, by a scripted client on a dedicated server with 100 ms each way: 14 checks, no failures (open ground, wall, step, slab, a ledge while sneaking and not, a fall, elytra, boat, paraglider). Not on a ship's deck, and no second player has watched one | The rules around it, in part: see "Open" |
+| The dash | Yes, 2026-12-24, by a scripted client on a dedicated server with 100 ms each way: 23 checks, no failures (open ground, wall, step, slab, fence, gate, door, water, cobweb, a zombie, a wall at a slant, a ledge while sneaking and not, a fall, elytra, boat, paraglider). Not on a ship's deck, and no second player has watched one | The rules around it, in part: see "Open" |
+| The dash through the player's own eyes, on free ground, out of a jump, into a wall and a zombie and over a ledge; both items | Yes, 2026-12-24, shaders off, at 120 pictures a second of the game's time | |
 | The gauntlet with a shield, a torch, a stone, a pickaxe and an apple in that hand | Yes, 2026-12-24, through the player's own eyes and from outside | Nothing to check: only drawn |
 | Heartwood's sounds follow what the player does | Yes, 2026-12-24: 20 checks of what the game played and for how long, no failures. **No person has heard them in the game yet**, only the .mp3 files | |
 | Ultimates' rules | Nothing to see yet | Yes, 22 checks |
@@ -523,12 +549,13 @@ Nearly all of it is the processor's work and not the graphics card's (0.03 ms fo
 **Open:**
 
 - Sanchit has not heard any of our sounds in the game, nor said yes to the four choices under "Sound".
-- Seen from the side, the gauntlet's claws and its stone poke through a shield in that hand. Holding the shield three pixels further out, in `WideFist`, should do; not tried.
+- Whether a dash into a mob should stop at it. It goes through now.
 - A dash on a moving ship's deck, and one seen by a second real player.
-- A pale column stands behind the player in their own third-person view. It was there with the old look too, so it is not from this work; its cause is unknown.
+- The pale column in our test world, which we had put down as unknown, is FTB Chunks' marker in the world, not ours: it was gone with that mod's `in_world_waypoints` off, and the mod itself has left the pack since.
 
 **Next, in this order** (written 2026-12-24, 7:30 am):
 
-1. **Sanchit looks and listens:** the films of the dash and of the stasis, and Heartwood's sounds as the game played them, are in the shared notes folder (`combat-window-2`).
+1. **Sanchit looks and listens:** Heartwood's sounds as the game played them (`combat-window-2` in the shared notes folder) and the dash through the player's own eyes (`combat-window-3`).
+   He likes the dash from outside, and is content with the end of the stasis and with the claws through a shield as they are.
 2. **A dash on a moving ship's deck,** which needs a ship in the test world.
 3. **How the ultimates look,** once he has seen Heartwood's effects in the game.
