@@ -1,6 +1,8 @@
 # Runes, growth and magic: what I would change
 
-**A proposal, second round, 2026-12-24. Nothing here is built.** This first page is all you need; the rest is the evidence.
+**Accepted by Sanchit on 2026-12-24 at 5:30 pm ("I like the decisions you can build them as you metioned") and built the same evening** (ADR-0044; what each rune does now is in `docs/technical/rune-system.md`, the numbers as built in
+`balance.md` section 3c). Below is the proposal as he read it. Two things came out differently: the burn is called **Slow Burn**, because Wax and Wane was named after a look he rejected at 5:15, and it has the quiet look of all damage over
+time (`docs/technical/lingering-damage.md`) instead of the drawing below; and in the simulation magic comes out even with sword and bow against bosses (0.99 and 1.00 times), where the proposal said 0.93 and 0.91.
 
 ## The two-minute version
 

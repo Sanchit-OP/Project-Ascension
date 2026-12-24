@@ -95,6 +95,7 @@ These are the stat definitions this session owns. Other sessions ask for new one
 |---|---|---|---|---|
 | `health` | Health | vanilla max health | `4` = +4 health (2 hearts) | flat |
 | `attack_damage` | Attack Damage | vanilla attack damage | `5` = +5 | flat |
+| `magic_power` | Magic Power | combat's own | `12` = +12 | flat |
 | `attack_speed` | Attack Speed | vanilla attack speed | `20` = +20% | % of the weapon's speed, summed |
 | `move_speed` | Move Speed | vanilla movement speed | `10` = +10% | % of walking speed, summed |
 | `armor` | Armor | combat's own | `40` = +40 | flat |
@@ -104,6 +105,8 @@ These are the stat definitions this session owns. Other sessions ask for new one
 | `armor_penetration` | Armor Penetration | combat's own | `15` = 15% | flat |
 | `magic_penetration` | Magic Penetration | combat's own | `15` = 15% | flat |
 
+- **Magic Power** (2026-12-24, ADR-0044) is what our magic grows with, as blows grow with Attack Damage; by itself it does nothing. Five items carry it: Ragefang, Darken Blade, Heartwood of Pallas, Zonia's
+  Hourglass and Wizard's Agony, 12 each. Growth's web gives up to 19, Attunement 40% of your Attack Damage, Gathering Charge up to 12.
 - **Percent stats are written as you say them:** `8` means 8%, not 0.08.
 - **Attack Speed and Move Speed bonuses add up first, then scale the speed.** Two +20% bonuses make
   +40%, as in League. Today Berserker's Greaves multiplies instead. The move to data fixes that.

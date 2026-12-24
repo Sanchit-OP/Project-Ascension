@@ -13,16 +13,18 @@ Evoker fangs, guardian beams, Wither, dragon breath, sonic boom. Cataclysm: see 
 
 | What | Does | Numbers (placeholders) |
 |---|---|---|
-| **Arcane Edge** (enchantment, melee weapons, I-III) | each melee hit adds magic damage | `level x (4 + 12% of Attack Damage)` |
+| **Arcane Edge** (enchantment, melee weapons, I-III) | each melee hit adds magic damage | `level x (4 + 12% of Magic Power)` (of Attack Damage until 2026-12-24) |
 | **Aether Tip** (enchantment, bows and crossbows, I-III) | each arrow that hits adds magic damage (level read from the weapon that fired it) | same |
 | **Spellpiercing** (enchantment, weapons, I-III) | your magic damage ignores part of the target's Magic Resist (plain data: Magic Penetration) | +5% a level |
 | **Shulker bullets** | now a magic attack (the levitation bolt), so Magic Resist answers it | tag entry |
 
 Arcane Edge and Aether Tip add to the hit that is landing (`MagicDamage.apply`), so invulnerability frames cannot swallow them and the
-Aetherwright boosters (Attunement, Gathering Charge, Siphon) count them. `damage-checks` has a check for Arcane Edge; Aether
+Aetherwright runes (Slow Burn's growth, Siphon) count them. `damage-checks` has a check for Arcane Edge; Aether
 Tip has none yet (an arrow needs a stand-in shooter).
 
 ## Still to decide (the bigger half of what Sanchit asked)
+
+**Settled 2026-12-24 (ADR-0044): magic has a stat, Magic Power, and five items carry it** (`item-stats.md` section 3). What follows was written before that.
 
 - **Items:** which of the 26 give magic damage or Magic Penetration. Today only one item (Wizard's Agony) gives Magic Penetration, and
   only five deal magic. The balance tools (`tools/check-balance.py`, `time-to-kill.py`) hold item numbers, so each change needs a

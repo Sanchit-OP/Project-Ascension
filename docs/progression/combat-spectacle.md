@@ -52,9 +52,10 @@ The other six items are boots with stats only: nothing to draw.
 
 | Path | Draws something in the world | Only a chip or a message | Nothing at all |
 |---|---|---|---|
-| **Vanguard** | Cadence | Conqueror's Resolve, Second Wind, Momentum, Relentless Strikes, Killing Surge, Blooded | Giant Slayer, Vein Breaker (the blocks break) |
+| **Vanguard** | Cadence | Conqueror's Resolve, Second Wind, Momentum, Relentless Strikes, Killing Surge, Blooded | Giant Slayer |
 | **Reaver** | Ambush, Deadeye (headshots), Vanish | Predator, Drop In, Trophy Hunter | Pounce, Finishing Blow, Overkill |
-| **Aetherwright** | Starfall, Arc, Cloudstep | Gathering Charge | Scholar, Attunement, Unweave, Siphon, Quickening |
+| **Aetherwright** | Starfall, Arc | Gathering Charge | Slow Burn, Heavy Sky, Attunement, Unweave, Siphon, Quickening |
+| **World** (since 2026-12-24) | Cloudstep |  | Scholar, Vein Breaker (the blocks break) |
 | **Bulwark** | Brace, Pack Leader (only the save), Riposte | Plating, Deep Roots | Unbowed, Revitalize, Challenge, Overheal (golden hearts) |
 
 **Different things look the same.** The crit spark is Stone Skin, Brace, Ambush, Deadeye and an ordinary critical hit. The totem burst is both stases and a saved pet. The white rod is Sunder and Starfall.

@@ -97,7 +97,7 @@ CHAPTER = Chapter(
             icon=item_icon('minecraft:iron_chestplate'), shape=LESSON, size=0.9,
             deps=['web'],
             text=[
-                'Power: Attack Damage, Lethality and Penetration. Fury: Attack Speed and Omnivamp.',
+                'Power: Attack Damage, Lethality and Penetration. Fury: Attack Speed and Omnivamp. Between them, at the top, Magic Power.',
                 'Guard: Health, Armor and Magic Resist. Wayfarer: Move Speed, mining speed, reach and safe falls.',
                 'A small node is about 3% of what a geared player has: +1 Attack Damage, +3 Health or +5 Armor.',
                 'Notables and the outer ring give several times that. The corners shade into one another, so you can drift.',
@@ -155,10 +155,9 @@ CHAPTER = Chapter(
             icon=item_icon('minecraft:nether_star'), shape=LESSON, size=0.9,
             deps=['paths'],
             text=[
-                'Your main path gives one keystone and one small rune from each of its two rows. Each path has three '
-                'keystones: two for fighting and a third that stands apart.',
-                'The third one stands apart on the dial: vein mining, Lethality as damage, more experience, or healing that becomes a shield.',
+                'Your main path gives one of its three keystones and one small rune from each of its two rows.',
                 'Your second path gives two small runes and no keystone.',
+                'The World slot stands apart and costs no fighting rune. Pick one: vein mining, more experience, or a second jump in the air.',
             ],
             tasks=[checkmark()],
             rewards=[give('minecraft:cooked_beef', 8)],

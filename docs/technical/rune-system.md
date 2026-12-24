@@ -19,13 +19,17 @@
 > **Silent Step** by **Predator** (Lethality is damage) and **Cat's Eye** by **Overheal** (healing becomes a shield); a page saved with either keeps a keystone in
 > that place (Predator, Overheal). Buffed: Vein Breaker, Scholar. **The growing runes cap at 20 kinds** (was 12). **Riposte's parry window is 1 s** (was 0.5).
 > Proved on a dedicated server by `damage-checks.txt` (307 checks); not yet seen in a client.
+>
+> **Second rework, 2026-12-24 (ADR-0044; the plan he said yes to is [`power-rework.md`](../progression/power-rework.md)).** Magic grows with a stat of its own, **Magic Power**. **Vein Breaker, Scholar and Cloudstep**
+> have a **World slot** that everyone has and that costs no fighting rune. New: **Not Yet** (Vanguard), **Slow Burn** (Aetherwright) and **Heavy Sky** (small). Changed: Momentum, Starfall, Arc, Attunement, Unweave, Gathering Charge, Challenge.
+> **A page from an earlier build** loads: a moved rune goes to the World slot if that is empty, and its old seat is left empty, which is free to fill. Proved on a dedicated server.
 
 ## 1. In short
 
 - **Four paths:** Vanguard, Reaver, Aetherwright, Bulwark. Each has **three keystones**: two for
-  combat and a **third keystone** that stands apart on the dial (vein mining, Predator's Lethality, more XP, Overheal's shield). Then **two rows of three minors**. 36 runes; all built.
+  combat above the hub and a third below it (Not Yet, Predator, Slow Burn, Overheal). Then **two rows of three minors**. 36 runes, and three **world runes** beside them; all built.
 - **A page:** a primary path (one keystone, one minor from each row), a secondary path (one minor
-  from each of its rows) and three **stat shards**.
+  from each of its rows), three **stat shards** and one **world rune**.
 - **Slots open as you grow**, through growth's milestones. Every rune can be tried from the start.
 - **Changing costs something:** removing or replacing a rune uses a **Rune Chalk and some XP
   levels**, out of combat. Filling an empty slot is free.
@@ -46,9 +50,8 @@
 The skill tree never holds procs. Runes give plain stats in two places only, both lost when you
 change them: stat shards, and the four growing runes (§4.5).
 
-**Third keystones are behaviours, never growth's numbers.** (Until 2026-10-22 they were all "world" keystones; two were replaced by combat ones, see the box above.)
-Growth's Wayfarer arm gives exploring stats (speed, mining speed, safe falls, reach). Vein Breaker and Scholar are about the world; Predator and Overheal
-are about the fight.
+**World runes are behaviours, never growth's numbers.** Growth's Wayfarer arm gives exploring stats (speed, mining speed, safe falls, reach); Vein Breaker, Scholar and Cloudstep
+do things. (Until 2026-12-24 they sat in seats meant for fighting: the first two as third keystones, Cloudstep as a small rune.)
 
 **Stats** are given and read only through the stats session's API (`item-stats.md` §6): runes add
 attribute modifiers under a prefix registered with `StatSources` (`ascension_combat:rune/`, shown
@@ -62,8 +65,9 @@ base/bonus split (Sanchit, 2026-10-15): a rune that scales off Attack Damage rea
 | **Primary path** | 1 keystone + 2 minors | One of the path's three keystones. One minor from each of its two rows. |
 | **Secondary path** | 2 minors | Any other path. One minor from each of its two rows. No keystone. |
 | **Stat shards** | 3 | One from each row: offence, flex, defence. |
+| **World slot** | 1 | Vein Breaker, Scholar or Cloudstep. Open to everyone from the start; needs no path. |
 
-That is **eight picks**, against League's nine and today's five. Two rows rather than League's
+That is **nine picks**, as many as League's. Two rows rather than League's
 three, because Minecraft has fewer combat verbs and filler was League's worst lesson (research §2).
 
 **What the server checks** before saving a page (the client is never trusted):
@@ -81,17 +85,21 @@ A page may be left part-empty. An empty slot is simply nothing.
 Each path has a colour, an emblem and a one-line promise. Colours avoid teal (the gateway network's,
 `art-guide.md`).
 
-| Path | Promise | Colour | Plays like | World keystone |
+| Path | Promise | Colour | Plays like | Third keystone |
 |---|---|---|---|---|
-| **Vanguard** | *Keep hitting.* Damage that grows the longer you fight. | Forged gold | A duellist who wins long fights | Vein Breaker |
+| **Vanguard** | *Keep hitting.* Damage that grows the longer you fight. | Forged gold | A duellist who wins long fights | Not Yet |
 | **Reaver** | *Strike first, finish fast.* Burst, ambush, the long shot. | Crimson | A hunter who picks the moment | Predator |
-| **Aetherwright** | *Make the magic do more.* Stars and lightning from your weapon. | Violet | A fighter whose weapon does the casting | Scholar |
+| **Aetherwright** | *Make the magic do more.* Stars and lightning from your weapon. | Violet | A fighter whose weapon does the casting | Slow Burn |
 | **Bulwark** | *Stand in front.* Defence, pets, the team. | Steel blue | The one the others stand behind | Overheal |
 
-**World keystones are meant to be hard to give up** (Sanchit: make them good enough that choosing
-hurts). Each is strong for how you live in the world, and taking one costs you that path's combat
-keystone. On the screen they stand **apart** from the two combat keystones, in their own socket
-shape, so the choice is plain.
+**World runes are meant to be hard to choose between** (Sanchit: make them good enough that choosing
+hurts), but they no longer cost a fighting rune: three sockets at the right end of the keystone box, in a leaf green of their own.
+
+| World rune | What it does | Numbers |
+|---|---|---|
+| **Vein Breaker** | Mine an ore or a log **while sneaking**, and the connected blocks of the same ore (stone and deepslate alike) or the same logs break with it. The drops fly to you, the tool keeps half the wear, and it costs no hunger. | Up to **64** blocks |
+| **Scholar** | More experience from everything, and enchanting costs less. (The lore says the Observers are generous with those who enchant.) | **+75%** experience; **2 levels** less (never below 1) |
+| **Cloudstep** | Jump higher, and once more in mid-air higher still; landing from it gives a burst of speed and a little extra damage. Not while gliding or wearing wings (section 4.3a). | Your jump clears **2 blocks** and falls hurt **3 blocks later**; one extra jump that clears **3 more**; after landing from it **+20% move speed fading over 2 s and +10% of all damage dealt**, then a **10 s** rest |
 
 Status: **Built** (exists today), **New**. **Grows** marks the four growing runes (§4.5).
 
@@ -101,9 +109,9 @@ Status: **Built** (exists today), **New**. **Grows** marks the four growing rune
 |---|---|---|---|---|
 | Keystone | **Conqueror's Resolve** | Every second in combat you gain a stack. Each stack gives Attack Damage and omnivamp. Stacks clear when the fight ends. | 10 stacks; **+2% Attack Damage** and +1% omnivamp each (a percent since 2026-10-22; it was +0.5 flat) | Built |
 | Keystone | **Cadence** | Land three **fully charged** hits (melee at full swing, or fully drawn arrows) on one enemy within 4 s. The third deals bonus damage and **Exposes** it: it takes more damage from everyone. | **+40%** on the third hit; Exposed: **+20%** damage taken for **6 s** (2026-10-22; it was +3 and 10% for 5 s) | Built; raised 2026-10-22 |
-| World keystone | **Vein Breaker** | Mine an ore or a log **while sneaking**, and the connected blocks of the same ore (stone and deepslate alike) or the same logs break with it. **The drops fly to you, the tool keeps half the wear, and it costs no hunger.** | Up to **64** blocks (was 32) | Built; buffed 2026-10-22, proved on a server |
+| Third keystone | **Not Yet** | Part of every blow you take waits and is paid bit by bit; every full hit you land strikes off some of what you still owe. What waits shows dark on the health bar, and fills again as you hit. | **33%** waits, paid over **4 s**; a full hit strikes off **15%** of the rest | **New 2026-12-24**; proved on a server |
 | Row 1: *how do you stay in the fight?* | **Second Wind** | Regenerate while in combat and below half HP. | **2.5% of max health** a second (was 1 HP) | Built |
-| | **Momentum** | Chaining hits quickly builds stacks; each stack heals you for a share of the damage you deal, **counted before Armor**. | 5 stacks, 2 s to chain; **1.5%** per stack | Built; reworked 2026-10-22 |
+| | **Momentum** | Hits in quick succession make you faster; at full speed nothing can push you. | **+3% Move Speed** a hit, up to **5**; 2 s to land the next | Changed 2026-12-24 (it healed, as Blooded beside it does) |
 | | **Blooded** *(grows)* | Omnivamp that grows with every new kind of enemy you defeat. | **+0.75%** per kind, up to **20** kinds (+15%) | Built |
 | Row 2: *how does your damage grow?* | **Relentless Strikes** | Hits build a stack that fades if you stop. Each stack adds damage to every hit. | 4 stacks, **+4% damage** each (a percent; it was +0.75 flat), 3 s to fade | Built |
 | | **Killing Surge** | A kill gives a burst of attack speed. | +25% for 4 s | Built |
@@ -144,20 +152,20 @@ that skips the arrow's impact (`client/dev/RuneEffectChecks`), not yet with a re
 ### 4.3 Aetherwright: make the magic do more
 
 ADR-0012 rules out spells. Magic damage comes from procs: a few combat items' (Ragefang, Darken
-Blade, Heartwood of Pallas, Unending Despair), and this path's own. **Both combat keystones make
-their own magic damage**, so the path works with any weapon and grows with the magic items.
+Blade, Heartwood of Pallas, Unending Despair), and this path's own. **All three keystones make
+their own magic damage**, which grows with **Magic Power** (`item-stats.md` section 3), and Attunement makes that out of any weapon.
 
 | Slot | Rune | What it does | Placeholder numbers | Status |
 |---|---|---|---|---|
-| Keystone | **Starfall** | A fully charged hit, or any magic damage you deal, calls a star down on the target. It lands a second later and hurts everything near it. Magic hits shorten its cooldown. | **150% of Attack Damage** as magic (it was 4 + 20%), 3 blocks, lands after 1 s; **8 s** cooldown, a magic hit takes 1 s off it **at most once a second** | Raised 2026-10-22 |
-| Keystone | **Arc** | **Three hits charge your weapon, and it stays charged until the fight ends:** every hit then throws a bolt of four strikes, shared among up to four enemies near the one you hit. A lone enemy takes all four, each weaker than the last. Using an item's active charges it at once. | A strike is **5% of Attack Damage** as magic; x0.7 each time round; a bolt at most every 0.3 s | Redesigned 2026-10-22 (Sanchit's design); proved on a server |
-| World keystone | **Scholar** | More experience from everything, and enchanting costs a level less. (The lore says the Observers are generous with those who enchant.) | **+75%** experience; enchanting costs **2 levels** less (never below 1) | Built; small buff 2026-10-22 |
-| Row 1: *what makes your damage hit harder?* | **Attunement** | All your magic damage is stronger. | **+15%** | Built |
-| | **Unweave** | Your magic damage ignores part of Magic Resist. | 15% | Built |
-| | **Cloudstep** | Jump higher, and once more in mid-air higher still; landing from it gives a burst of speed and a little extra damage. Not while gliding or wearing wings (section 4.3a). | Your jump clears **2 blocks** (vanilla 1) and falls hurt **3 blocks later**; one extra jump per airtime that clears **3 more**; after landing from it **+20% move speed fading over 2 s and +10% of all damage dealt**, then a **10 s** rest | Built 2026-12-15 (replaced Clarity; Sanchit's design after Terraria's Cloud in a Bottle); **seen in Sanchit's game on 2026-12-15** (he reports he saw it; the jump feel, the HUD chip and a real paraglider or wings blocking it were not itemised) |
+| Keystone | **Starfall** | A fully charged hit, or any magic damage you deal, calls a star down on the target. It lands a second later and hurts everything near it. Magic hits shorten its cooldown. | **10 + 160% of Magic Power** as magic, 3 blocks, lands after 1 s; **8 s** cooldown, a magic hit takes 1 s off it **at most once a second** | Changed 2026-12-24, with a new look (section 8) |
+| Keystone | **Arc** | **Three hits charge your weapon, and it stays charged until the fight ends:** every hit then throws a bolt of four strikes, shared among up to four enemies near the one you hit. A lone enemy takes all four, each weaker than the last. Using an item's active charges it at once. | A strike is **0.8 + 5.5% of Magic Power** as magic; x0.7 each time round; a bolt at most every 0.3 s | Changed 2026-12-24, with a new look (section 8) |
+| Third keystone | **Slow Burn** | An enemy you hit burns away: a share of its full health as magic damage, one burn on an enemy whoever set it. And your magic grows stronger for every second the fight goes on. (Sanchit's idea; the plan called it Wax and Wane, after a look that is gone.) | **1%** of its health over **3 s**, **2%** with 50 Magic Power; magic damage **+2%** a second up to **+10%** | **New 2026-12-24**; proved on a server; damage over time (`lingering-damage.md`) |
+| Row 1: *what does your magic do to them?* | **Attunement** | Part of your Attack Damage also counts as Magic Power, so any weapon feeds your magic. | **40%** | Changed 2026-12-24 (it was +15% magic damage, which beat Unweave against everything) |
+| | **Unweave** | Each magic hit takes some of the enemy's Magic Resist away for a while, for everyone who fights it. | **3** a hit, up to **30**, for **5 s** after the last | Changed 2026-12-24 (it ignored 15%) |
+| | **Heavy Sky** | Enemies your magic hits are slowed for a moment. | **30%** for **1.5 s** | **New 2026-12-24**; proved on a server |
 | Row 2: *what does your magic give back?* | **Siphon** | Heal for part of the magic damage you deal. | **25%** | Built |
 | | **Quickening** | Items' active abilities recharge faster. | **25%** faster | Built |
-| | **Gathering Charge** *(grows)* | Magic damage that grows with every new kind of enemy you defeat. | **+1.25%** per kind, up to **20** kinds (+25%) | Built |
+| | **Gathering Charge** *(grows)* | Magic Power that grows with every new kind of enemy you defeat. | **+0.6** a kind, up to **20** kinds (+12) | Changed 2026-12-24 (it was a percent of magic damage) |
 
 ### 4.4 Bulwark: stand in front
 
@@ -174,7 +182,7 @@ never by scanning every tick. So the team runes still do something for a solo pl
 | | **Deep Roots** *(grows)* | Max HP that grows with every new kind of enemy you defeat. League's Overgrowth, Sanchit's example. | **+1.5** HP per kind, up to **20** kinds (+30) | Built |
 | Row 2: *what does your defence give back?* | **Riposte** | Raise your shield just as a hit lands (a parry): the attacker is stunned and your next hit is a critical. | Within **1 s** of raising it; stun **1.5 s**; crit within **3 s** | Built |
 | | **Revitalize** | Heals and shields you give or receive are stronger, more so on someone low. | +15%; +30% below 40% HP | Built |
-| | **Challenge** | Mobs you hit keep attacking you instead of your allies, pets or villagers. | 4 s | Built |
+| | **Challenge** | Mobs you hit keep attacking you instead of your allies, pets or villagers, and hurt you less. | 4 s; **10%** less | Changed 2026-12-24 (alone it did nothing for you) |
 
 **No oxygen keystone** (Sanchit, 2026-10-15: "I don't even know if we want an oxygen type
 keystone"). The Bulwark oxygen tie-in in `combat-api.md` §7 is dropped, and its open question in §9
@@ -255,7 +263,7 @@ Chalk and some XP levels**, so nobody swaps on the spot.
 Research §2 lesson 5: a rune you can't feel might as well not exist.
 
 - **Every keystone shows when it fires**: particles in its path's colour, and a vanilla sound.
-  Starfall's streak, Cadence's third hit, Deadeye's ding, Brace's shockwave ring, Arc's jumps.
+  Cadence's third hit, Deadeye's ding, Brace's shockwave ring. Starfall and Arc are drawn, not made of particles (below).
 - **Stacks you build** (Conqueror's) show as a small counter beside the hotbar, using the screen's
   art. One HUD element for every rune, not one each.
 - **Exposed** is a timer on the target, not a vanilla mob effect: the Wither and Cataclysm's bosses
@@ -263,6 +271,20 @@ Research §2 lesson 5: a rune you can't feel might as well not exist.
   them. So the rune draws its own particles on the target when it lands. Cadence's data sets how
   strong (`exposed_amplify`, 10%) and how long (`exposed_seconds`); a second Exposed never weakens
   a stronger one (`ExposedState`).
+- **What waits under Not Yet** is the dark part of the health bar, between the health you have and the health you would have lost.
+
+### Starfall and Arc (2026-12-24)
+
+Sanchit called the comet's old look "trash" and likes the drawings in [`power-rework.md`](../progression/power-rework.md) section 5. Code: `client/magic/` (`MagicLooks`, `StarfallLook`, `ArcLook`,
+`LightLines`); pictures: `tools/generate-magic-art.py`.
+
+- **Starfall:** a ring on the ground as wide as the star reaches, and a second one that closes inside it, so the second you have can be read off it. A dark stone comes in from the side, away
+  from your eyes, with light only in its cracks. The ground breaks upward out to the ring and is down again after a third of a second. A star chart stays on the ground for two seconds.
+- **Arc:** three small lights circle the weapon while it is charged. A bolt leaves the weapon and is one jagged line from enemy to enemy for 0.3 seconds; whoever it strikes cracks with light, with more
+  cracks where more strikes came round.
+- **The server says it once:** `StarCallPayload` (who, where, how wide, in how many ticks) and `ArcPayload` (whom the bolt struck, in turn; or that a weapon is charged, or no longer). The rest runs on each client's
+  own clock. A teammate's is fainter, by the setting `otherPlayersEffects`.
+- **Sounds:** still the game's own. Their places are in `StarfallEffects.call` and its landing, and in `ArcEffects.throwBolt`.
 
 ## 9. How it's built
 
@@ -345,8 +367,8 @@ a sky map of constellations; commit `3773f06`). He chose the orrery. The mockups
 
 - **The primary path is a brass dial** on the left.
   - Its **hub** is the path's emblem.
-  - Its **three keystones** sit on an inner ring: the two combat keystones above the hub, and the
-    world keystone below it, in a socket with an orbit round it, so it stands apart.
+  - Its **three keystones** sit on an inner ring: two above the hub, and the
+    third below it, in a socket with an orbit round it.
   - Its **six minors** sit on the outer ring: row 1 on the left half, row 2 on the right half,
     each half traced by a faint arc in the path's colour.
   - **Spokes** of light run from the hub to the chosen keystone and the two chosen minors.
@@ -357,7 +379,8 @@ a sky map of constellations; commit `3773f06`). He chose the orrery. The mockups
   dark: an empty ring, a padlock in the hub, "Opens at your 1st milestone".
 - **The shards** are three rows of three small moons below it: offence, flex, defence. A locked row
   shows padlocks.
-- **The keystone box** at the bottom right says what the chosen keystone does, in one sentence.
+- **The keystone box** at the bottom right says what the chosen keystone does, in one sentence. At its right end stand the three **world runes** (2026-12-24), under the word World,
+  with the chosen one's name below them.
 - **The title bar** holds Save and Reset, and the cost of this save: a Rune Chalk and 3 levels, or
   "free" when the save only fills empty slots.
 
@@ -539,7 +562,7 @@ tag `#ascension_combat:blocks_double_jump` in either hand. Other mods join by da
 
 ### How the paths were built (notes for whoever changes them)
 
-- **Shared hooks, not copies.** Magic damage has boosters (Attunement, Gathering Charge)
+- **Shared hooks, not copies.** Magic damage has boosters (Slow Burn's growth)
   and observers (Siphon, Starfall) in `MagicDamage`; shields have boosters (Revitalize) in `Shield`;
   every item's active asks `ItemAbilities.cooldown` for its cooldown, which is where Quickening's
   haste and Arc's "using an active charges it" live; `Dash` and `Blink` tell `Movements` (Drop In).

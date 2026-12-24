@@ -405,7 +405,7 @@ reward, in two columns that meet in one quest at the bottom.
 |---|---|
 | What skill points are (earned for firsts, never farmed; 41 in all) | The rune page (behaviours, not numbers; Save and Reset) |
 | Points from bosses (3 each, seven bosses, the whole team) | Four paths (Vanguard, Reaver, Aetherwright, Bulwark) |
-| Points from gates (2 each, four gates) | Keystones (two to fight with, a third that stands apart: vein mining, Predator, Scholar, Overheal) |
+| Points from gates (2 each, four gates) | Keystones (three to fight with, one of them yours; and the World slot beside them: vein mining, more experience, or the double jump) |
 | Points from places (1 each, for the first of a kind; yours alone) | Slots that open (the second path at the first boss or gate, then three shards) |
 | The Skill Web (K; mark, Confirm; a node must touch one you hold) | Changing a rune (free to fill, one Rune Chalk and 3 levels to change; two chalk as the reward) |
 | What each corner gives (Power, Fury, Guard, Wayfarer; a small node is about 3%) | Runes that grow (four, up to 20 kinds of enemy since 2026-10-22; it was 12) |
