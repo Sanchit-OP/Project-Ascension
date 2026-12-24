@@ -23,9 +23,17 @@ import net.minecraft.resources.ResourceLocation;
  * @param emissive the body's own light, if any: a mostly transparent texture added unshaded over the
  *                face and weighted to the night side, so a burning world's lava glows where the sun
  *                is not (proposed by the Planet 3 design session, 2026-10-11)
+ * @param emissiveByDay how much of that light still shows at noon, 0 (Earth's villages) to 1
  */
 record SpaceBody(ResourceLocation planet, ResourceLocation texture, boolean lit, Optional<Integer> glow,
-                 Optional<ResourceLocation> emissive, Optional<Belt> belt) {
+                 Optional<ResourceLocation> emissive, float emissiveByDay, Optional<Belt> belt) {
+
+    /** What is left at noon of a body's own light unless its file says otherwise. */
+    static final float EMISSIVE_BY_DAY = 0.15F;
+
+    LitTextures.Look look() {
+        return new LitTextures.Look(texture, emissive, emissiveByDay, glow);
+    }
 
     /**
      * An asteroid belt (Sanchit, 2026-10-20: the End is not a planet-shaped planet). A wide, thin, flat band of many
@@ -73,6 +81,7 @@ record SpaceBody(ResourceLocation planet, ResourceLocation texture, boolean lit,
                     Codec.BOOL.optionalFieldOf("lit", true).forGetter(SpaceBody::lit),
                     Codec.INT.optionalFieldOf("glow").forGetter(SpaceBody::glow),
                     ResourceLocation.CODEC.optionalFieldOf("emissive").forGetter(SpaceBody::emissive),
+                    Codec.floatRange(0.0F, 1.0F).optionalFieldOf("emissive_by_day", EMISSIVE_BY_DAY).forGetter(SpaceBody::emissiveByDay),
                     Belt.CODEC.optionalFieldOf("belt").forGetter(SpaceBody::belt))
             .apply(instance, SpaceBody::new));
 }

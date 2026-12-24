@@ -2,6 +2,7 @@ package com.ascension.worlds.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ascension.worlds.client.FaceLight.DiscLight;
@@ -31,11 +32,31 @@ class FaceLightTest {
     @Test
     void aFullFaceIsBrightInTheMiddleAndSunlitFromTheRightIsDarkOnTheLeft() {
         int[] full = lit(new DiscLight(0, 0, 1), null);
-        assertEquals(128, red(full, SIZE / 2, SIZE / 2), 1);
+        assertTrue(red(full, SIZE / 2, SIZE / 2) > 128);
 
         int[] half = lit(new DiscLight(1, 0, 0), null);
         assertTrue(red(half, SIZE - 2, SIZE / 2) > 110);
-        assertEquals(Math.round(128 * SkyBodyGeometry.NIGHT_SIDE), red(half, 2, SIZE / 2));
+        assertTrue(red(half, 2, SIZE / 2) < 25);
+        assertTrue(red(half, 2, SIZE / 2) > 0, "the night side is dark, not a hole");
+    }
+
+    @Test
+    void dayPassesIntoNightSoftly() {
+        int[] half = lit(new DiscLight(1, 0, 0), null);
+        for (int x = 1; x < SIZE; x++) {
+            assertTrue(red(half, x, SIZE / 2) >= red(half, x - 1, SIZE / 2));
+        }
+    }
+
+    @Test
+    void airGlowsAlongTheLitEdgeAndReddensWhereTheSunSets() {
+        int blue = 0x6FB4FF;
+        int[] bare = lit(new DiscLight(0.8F, 0, 0.6F), null);
+        int[] airy = lit(new DiscLight(0.8F, 0, 0.6F), null, 0, blue);
+        assertTrue(blue(airy, SIZE - 1, SIZE / 2) > blue(bare, SIZE - 1, SIZE / 2));
+        int[] dusk = lit(new DiscLight(1, 0, 0), null, 0, blue);
+        int middle = SIZE / 2;
+        assertTrue(red(dusk, middle, middle) > blue(dusk, middle, middle));
     }
 
     @Test
@@ -47,11 +68,24 @@ class FaceLightTest {
     @Test
     void itsOwnLightShowsWhereTheSunIsNot() {
         int[] lava = {0xFF0000FF};
-        int[] night = lit(new DiscLight(0, 0, -1), lava);
-        int[] day = lit(new DiscLight(0, 0, 1), lava);
-        int own = 255;
-        assertEquals(Math.min(255, Math.round(128 * SkyBodyGeometry.NIGHT_SIDE + own)), red(night, SIZE / 2, SIZE / 2), 1);
-        assertEquals(Math.round(128 + own * (1.0 - FaceLight.EMISSIVE_DAY_DIMMING)), red(day, SIZE / 2, SIZE / 2), 1);
+        int[] none = {0xFF000000};
+        DiscLight night = new DiscLight(0, 0, -1);
+        DiscLight day = new DiscLight(0, 0, 1);
+        int middle = SIZE / 2;
+        assertEquals(255, red(lit(night, lava), middle, middle), 1);
+        assertEquals(red(lit(day, none), middle, middle), red(lit(day, lava), middle, middle), "lamps are out by day");
+        assertTrue(red(lit(day, lava, 0.5F, FaceLight.NO_AIR), middle, middle) > red(lit(day, none), middle, middle));
+    }
+
+    @Test
+    void aSmallerPictureKeepsTheLight() {
+        int[] oneLamp = new int[16];
+        oneLamp[5] = 0xFFFFFFFF;
+        int[] small = FaceLight.smaller(oneLamp, 4, 2);
+        assertEquals(4, small.length);
+        assertEquals(255 * Math.pow(0.25, 1.0 / 2.2), small[0] & 0xFF, 1.5);
+        assertEquals(0xFF000000, small[3]);
+        assertSame(oneLamp, FaceLight.smaller(oneLamp, 4, 8));
     }
 
     @Test
@@ -86,9 +120,21 @@ class FaceLightTest {
     }
 
     private static int[] lit(DiscLight light, int[] glow) {
+        return lit(light, glow, 0, FaceLight.NO_AIR);
+    }
+
+    private static int[] lit(DiscLight light, int[] glow, float glowByDay, int air) {
         int[] out = new int[SIZE * SIZE];
-        FaceLight.light(new int[] {GREY}, 1, glow, 1, light, out, SIZE);
+        int[] row = new int[SIZE];
+        for (int y = 0; y < SIZE; y++) {
+            FaceLight.lightRow(new int[] {GREY}, 1, glow, 1, glowByDay, air, light, y, row);
+            System.arraycopy(row, 0, out, y * SIZE, SIZE);
+        }
         return out;
+    }
+
+    private static int blue(int[] picture, int x, int y) {
+        return picture[y * SIZE + x] >> 16 & 0xFF;
     }
 
     private static int red(int[] picture, int x, int y) {

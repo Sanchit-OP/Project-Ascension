@@ -8,7 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
@@ -33,10 +33,22 @@ import org.joml.Matrix4f;
 final class LitSphere {
 
     private static final int SEGMENTS = 96;
-    /** Halo width, as a fraction of the body's radius. */
-    private static final float GLOW_WIDTH = 0.08F;
-    private static final float GLOW_STRENGTH = 0.6F;
+    /** How wide the air's glow is outside the edge, as a part of the radius; most of its light is in the first quarter. */
+    static final float GLOW_WIDTH = 0.12F;
+    private static final float GLOW_STRENGTH = 0.8F;
     private static final double RIM_SAMPLE = 0.9;
+
+    /** Each segment's direction on the disc, the last one the first again: every body draws every one of them every frame. */
+    private static final float[] COS = new float[SEGMENTS + 1];
+    private static final float[] SIN = new float[SEGMENTS + 1];
+
+    static {
+        for (int segment = 0; segment <= SEGMENTS; segment++) {
+            double angle = segment % SEGMENTS * (Math.PI * 2.0) / SEGMENTS;
+            COS[segment] = (float) Math.cos(angle);
+            SIN[segment] = (float) Math.sin(angle);
+        }
+    }
 
     private LitSphere() {
     }
@@ -63,15 +75,17 @@ final class LitSphere {
     }
 
     /**
-     * The face: {@code texture}'s inscribed circle on the disc, shaded into a phase when {@code lit}, with the body's own
-     * light {@code emissive} (a burning world's lava seas) showing where the sun is not. {@code additive} adds its light
+     * The face: the look's texture, its inscribed circle on the disc, shaded into a phase when {@code lit}, with the body's own
+     * light (a burning world's lava seas) showing where the sun is not. {@code additive} adds its light
      * to what is behind it, the way vanilla draws its sun and moon; otherwise it covers what is behind it.
      */
-    static void drawFace(Disc disc, ResourceLocation texture, Optional<ResourceLocation> emissive, boolean lit,
-                         boolean additive, float visibility) {
+    static void drawFace(Disc disc, LitTextures.Look look, boolean lit, boolean additive, float visibility) {
         ResourceLocation face = lit
-                ? LitTextures.face(texture, emissive, FaceLight.DiscLight.of(disc.direction, disc.right, disc.up, disc.light))
-                : texture;
+                ? LitTextures.face(look, FaceLight.DiscLight.of(disc.direction, disc.right, disc.up, disc.light), pixelsAcross(disc))
+                : look.texture();
+        if (face == null) {
+            return;
+        }
         if (additive) {
             additiveBlend(visibility);
         } else {
@@ -79,10 +93,16 @@ final class LitSphere {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, visibility);
         }
         fan(disc, face);
-        if (!lit && emissive.isPresent()) {
+        if (!lit && look.glow().isPresent()) {
             additiveBlend(visibility);
-            fan(disc, LitTextures.glow(emissive.get()));
+            fan(disc, LitTextures.glow(look.glow().get()));
         }
+    }
+
+    /** How many pixels wide the disc is on the screen, under whatever projection is set. */
+    static float pixelsAcross(Disc disc) {
+        float distance = (float) Math.sqrt(disc.centre[0] * disc.centre[0] + disc.centre[1] * disc.centre[1] + disc.centre[2] * disc.centre[2]);
+        return disc.halfSize / distance * RenderSystem.getProjectionMatrix().m11() * Minecraft.getInstance().getWindow().getHeight();
     }
 
     /** The disc as a triangle fan, showing {@code texture} as it is. */
@@ -92,7 +112,7 @@ final class LitSphere {
         BufferBuilder face = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_TEX_COLOR);
         facePoint(face, disc, 0.0F, 0.0F);
         for (int segment = 0; segment <= SEGMENTS; segment++) {
-            facePoint(face, disc, (float) Math.cos(angle(segment)), (float) Math.sin(angle(segment)));
+            facePoint(face, disc, COS[segment], SIN[segment]);
         }
         BufferUploader.drawWithShader(face.buildOrThrow());
     }
@@ -100,9 +120,11 @@ final class LitSphere {
     /**
      * A thin additive ring just outside the disc, brightest on the lit limb and gone on the dark
      * one: the atmosphere catching sunlight. Its strength at each point is the daylight just inside
-     * the rim, so the halo follows the phase.
+     * the rim, so the halo follows the phase, but never less than {@code least}: in space a world shows its edge even at night.
+     *
+     * @param width how far it reaches, as a part of the radius; {@link #GLOW_WIDTH} is an atmosphere's
      */
-    static void drawGlow(Disc disc, boolean lit, int colour, float visibility) {
+    static void drawGlow(Disc disc, boolean lit, int colour, float visibility, float width, float least) {
         float[] rgb = SkyBodyGeometry.rgb(colour);
         float red = rgb[0] * GLOW_STRENGTH;
         float green = rgb[1] * GLOW_STRENGTH;
@@ -112,14 +134,13 @@ final class LitSphere {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, LitTextures.halo());
         BufferBuilder ring = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_TEX_COLOR);
-        float outer = 1.0F + GLOW_WIDTH;
+        float outer = 1.0F + width;
         float near = LitTextures.haloV(0.0F);
         float far = LitTextures.haloV(1.0F);
         for (int segment = 0; segment <= SEGMENTS; segment++) {
-            double a = angle(segment);
-            float cos = (float) Math.cos(a);
-            float sin = (float) Math.sin(a);
-            float daylight = LitTextures.haloU(lit ? rimDaylight(disc, a) : 1.0F);
+            float cos = COS[segment];
+            float sin = SIN[segment];
+            float daylight = LitTextures.haloU(lit ? Math.max(least, rimDaylight(disc, cos, sin)) : 1.0F);
             disc.vertex(ring, cos, sin).setUv(daylight, near).setColor(red, green, blue, 1.0F);
             disc.vertex(ring, outer * cos, outer * sin).setUv(daylight, far).setColor(red, green, blue, 1.0F);
         }
@@ -152,11 +173,7 @@ final class LitSphere {
      * Sampled just inside the rim, not on it: exactly on the rim the sphere's normal lies in the
      * disc's plane, which would leave a full Earth (sun behind the viewer) with no halo.
      */
-    private static float rimDaylight(Disc disc, double angle) {
-        return (float) disc.daylight(RIM_SAMPLE * Math.cos(angle), RIM_SAMPLE * Math.sin(angle));
-    }
-
-    private static double angle(int segment) {
-        return segment * Math.PI * 2.0 / SEGMENTS;
+    private static float rimDaylight(Disc disc, float cos, float sin) {
+        return (float) disc.daylight(RIM_SAMPLE * cos, RIM_SAMPLE * sin);
     }
 }

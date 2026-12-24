@@ -161,7 +161,8 @@ not a build limit.
 
 #### Apparent size is the navigation
 
-A planet is drawn at a size derived from its distance, `2 * atan(radius / distance)`.
+A planet is drawn at a size derived from its distance, `2 * atan(radius / distance)`, and since 2026-12-24 a far one a little larger
+than that ("Easy to find", under Space bodies): never less than 2.4 degrees across, and still growing with every block.
 
 | Distance | Moon, `body_radius` 192 | Earth, `body_radius` 384 |
 |---|---|---|
@@ -690,13 +691,21 @@ vanilla sky the bodies also fade with rain, as vanilla's moon does.
   mod can put its planet in our Moon's sky without touching our file.
 - **Drawn after the sky and before terrain**, like the vanilla sun: the ground covers it. Hidden
   under blindness, darkness, or in lava; faded by a planet weather event.
-- Textures come from `tools/generate-sky-art.py` (Earth, the Moon, and the blank vanilla moon); its preview sheets (`design/sky/`) show each
-  texture flat and as lit in game.
+- The planets' faces come from `tools/generate-planet-faces.py` (see "Faces" below); the Nether's sun and the blank vanilla moon from
+  `tools/generate-sky-art.py`.
+- `emissive` and `emissive_by_day` work here as for a space body: Earth's villages show on its night side from the Moon.
 
-**Emissive (added 2026-10-11, for the Nether).** A space body can carry `"emissive": <texture>`: a
-mostly transparent layer added unshaded over the lit face and weighted to its night side
-(`1 - 0.85 x daylight`), so the Nether's lava seas glow where the sun is not. Proposed by the design
-session; the Nether's is `nether_glow.png`.
+**Emissive (added 2026-10-11, for the Nether).** A body can carry `"emissive": <texture>`: a mostly transparent layer of its own light,
+added over the lit face, full where it is dark and `emissive_by_day` of it (0 to 1, default 0.15) at noon. The Nether's lava seas are
+`nether_glow.png` at 0.55; Earth's villages are `earth_lights.png` at 0, out by day.
+
+**Faces (2026-12-24; Sanchit: "maybe we can actually improve the quality of the planets as well").** `earth`, `moon` and `nether` are 1,024
+pixels square, drawn by `tools/generate-planet-faces.py` with the painter of First Light's planets, `design/sky/planets.png` shows them lit.
+The light is worked out in the picture, not by a shader, so every shader pack shows it the same (`shaders.md`): `FaceLight` adds light up
+as light, with a soft edge between day and night, air that glows along the rim in the `glow` colour and reddens where the sun sets.
+`LitTextures` works a face out at 128, 256, 512 or 1,024 pixels, the smallest that is as large as the body looks, beside the game on a
+background thread, again when the light has turned by half a degree; the game's own thread only uploads it. A face of 64 pixels from
+another mod still works.
 
 **Haze (added 2026-10-11, for the Nether).** A sky file can also say how far the dimension's air
 lets you see, in place of its own fog. `bodies` is optional, so a file can carry only this:
@@ -745,6 +754,14 @@ bodies: `assets/<namespace>/ascension_space/<any>.json`, read by `client/SpaceBo
   outline when the viewer is close (`SkyBodyGeometry.silhouetteHalfSize`).
 - **Covers what is behind it**, never additive: space has no air for anything to show through.
 - **Farthest first**, so a nearer planet covers a farther one.
+- **Easy to find (2026-12-24;** Sanchit: "too many stars... our planets get hidden... stars are not interactive, our planets are").** A far
+  world is drawn a little larger than it is: `sqrt(real² + smallest²)`, the smallest 2.4 degrees, by placing the eye nearer to it on the
+  same line (`SpaceView`), so belts and spheres both follow and a world still grows all the way in; at the approach shell the
+  difference is under half a percent. Every world has a rim of light in its own colour, its `glow` or else its `Planet.color`, on the
+  night side too. Its name and the distance to its approach shell stand under it while one looks at it (`SpaceNames`; the name is the
+  translation `planet.<namespace>.<path>`).
+- **The stars leave it alone.** 1,100 of them over the whole sky, some 180 in view, most faint and small, a handful bright, none within a degree of a world's edge and all of them
+  back at full light six degrees out (`SpaceStarField`). They are laid out again when a world has moved a third of a degree.
 - Earth and the Moon reuse their sky textures (Sanchit 2026-10-11: "can we use those models when
   we are in the space as well", replacing the flat discs). The same day, the Moon in Earth's sky
   went from 10 to 8 degrees, so it reads smaller than Earth does from the Moon (12).

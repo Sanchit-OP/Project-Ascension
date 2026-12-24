@@ -11,7 +11,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * Registers {@link SpaceSpecialEffects} against {@link SpaceDimension}'s own id, so
@@ -55,6 +57,11 @@ final class SpaceClientSetup {
         event.registerReloadListener(SkyBodies.INSTANCE);
         event.registerReloadListener(SpaceBodies.INSTANCE);
         event.registerReloadListener((ResourceManagerReloadListener) resources -> LitTextures.clear());
+    }
+
+    @SubscribeEvent
+    static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(AscensionWorlds.MOD_ID, "space_names"), SpaceNames::render);
     }
 
     @SubscribeEvent
