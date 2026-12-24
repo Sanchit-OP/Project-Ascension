@@ -14,6 +14,7 @@ GREEN = ('#1f9a4c', '#4fdc78', '#c8ffd2')
 WHITE = ('#b9c6d6', '#f4f8ff', '#ffffff')
 GREY = ('#4c5669', '#78849b', '#a7b3c9')
 RED = ('#b01f30', '#ff4d5c', '#ffc0b8')
+OWED = ('#54101e', '#8c2338', '#d07888')                     # health that is still there and already lost (core's HealthOwed)
 
 SPOTS = {
     'vitals.bar': (22, 15, 138, 5), 'vitals.edge': (2.5,), 'vitals.health': (23, 7.5), 'vitals.right': (159, 7.5),
@@ -253,6 +254,7 @@ def pieces(s):
     yield 'vitals/shield', fill(s, WHITE)
     yield 'vitals/due', fill(s, GREY)
     yield 'vitals/lost', fill(s, RED)
+    yield 'vitals/owed', fill(s, OWED)
     yield 'vitals/flash', flash(s)
     yield 'vitals/spill', spill(s)
     yield 'vitals/edge', bar_edge(s)
