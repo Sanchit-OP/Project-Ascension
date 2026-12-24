@@ -1,5 +1,6 @@
 """Sounds for combat effects (docs/progression/combat-spectacle.md): Heartwood of Pallas, and stasis. Made from noise and sine waves here, from nothing.
-Heartwood's draw, hold, loose, flight and hit come from generate-bow-sounds.py, and are written into the game from here.
+Heartwood's draw, hold, loose, flight and hit come from generate-bow-sounds.py, and the dashes of Galeforce and Rocketbelt from generate-dash-sounds.py; all of
+them are written into the game from here.
 
     python tools/generate-combat-sounds.py             write them
     python tools/generate-combat-sounds.py --report    also print each one's length, peak, loudness and where its energy sits
@@ -193,12 +194,16 @@ HEARTWOOD = {
 }
 
 
-def bow_sounds():
-    """generate-bow-sounds.py, which is built out of what is above."""
-    spec = importlib.util.spec_from_file_location("bow_sounds", Path(__file__).resolve().parent / "generate-bow-sounds.py")
-    bow = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bow)
-    return bow
+def beside(name):
+    """A sound script next to this one, which is built out of what is above."""
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), Path(__file__).resolve().parent / f"generate-{name}.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    return script
+
+
+# How far each dash sound is heard, in blocks. It is played on the player, who carries it along.
+DASHES = {"dash": 24, "vent": 20}
 
 
 # The game plays an arrow's hit up to a third higher than it was made: this takes that back.
@@ -251,9 +256,12 @@ def main():
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--listen", type=Path)
     args = parser.parse_args()
-    bow = bow_sounds()
+    bow = beside("bow-sounds")
+    dashes = beside("dash-sounds").made()
     made_by = [("heartwood_of_pallas", bow.YEW, bow.made), ("heartwood_of_pallas", HEARTWOOD, made),
                ("stasis", STASIS, lambda name, maker, version, peak: made(name, maker, version, peak, turns=name == "hold"))]
+    made_by += [(item, {name: (track, 1, DASHES[name], 0) for name, track in sounds.items()}, lambda name, track, version, peak: track)
+                for item, sounds in dashes.items()]
     events = {}
     count = 0
     for item, sounds, maker_of in made_by:

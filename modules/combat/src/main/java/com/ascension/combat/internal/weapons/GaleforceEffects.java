@@ -1,7 +1,6 @@
 package com.ascension.combat.internal.weapons;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
@@ -13,6 +12,7 @@ import com.ascension.combat.internal.mechanics.LastDamageTarget;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.DashPayload;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -123,7 +123,7 @@ public final class GaleforceEffects {
         }
 
         LivingEntity target = findTarget(player, level);
-        Presence.burstBehind(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8f, 1.2f, ParticleTypes.CLOUD, 20, 0.4);
+        Presence.dash(player, SpectacleContent.GALEFORCE_DASH.get(), ParticleTypes.CLOUD, 20, 0.4);
         Dash.forward(player, DASH_DISTANCE, DashPayload.Trail.WIND);
         fireHomingShot(player, level, stack, ammo, target);
 

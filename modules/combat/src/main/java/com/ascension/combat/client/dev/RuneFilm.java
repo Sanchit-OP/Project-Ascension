@@ -1,0 +1,97 @@
+package com.ascension.combat.client.dev;
+
+import com.ascension.combat.api.rune.RunePath;
+import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.rune.RuneAttachments;
+import com.ascension.combat.internal.rune.RunePage;
+import com.ascension.combat.internal.rune.Runes;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Zombie;
+
+/**
+ * Films of what a rune looks like when it goes off: Starfall and Arc, each through the player's own eyes and from behind them, on four zombies that stand
+ * still. A part of {@link RadianceShots}: the word {@code runefilm} in {@code worn-shots.txt}.
+ */
+final class RuneFilm {
+
+    private static final int PER_TICK = 3;
+    private static DevScript script;
+
+    private RuneFilm() {
+    }
+
+    static void steps(DevScript into) {
+        script = into;
+        into.add(20, () -> {
+            for (String line : new String[] {"gamemode survival", "time set 2500", "clear @s", "kill @e[type=!player,distance=..90]", "effect give @s minecraft:resistance 600 4 true",
+                "item replace entity @s hotbar.0 with ascension_combat:spear_of_shojin"}) {
+                GalleryShots.command(line);
+            }
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        for (String rune : new String[] {"starfall", "arc"}) {
+            take(rune, "eyes", CameraType.FIRST_PERSON, 8.0f);
+            take(rune, "behind", CameraType.THIRD_PERSON_BACK, 16.0f);
+        }
+    }
+
+    private static void take(String rune, String from, CameraType camera, float pitch) {
+        script.add(24, () -> {
+            for (String line : new String[] {"tp @e[type=minecraft:zombie,distance=..60] 0 -200 0", "fill -16 181 -14 16 196 16 minecraft:air",
+                "fill -16 180 -14 16 180 16 minecraft:grass_block", "tp @s 0.5 181 -3.0 0 " + pitch}) {
+                GalleryShots.command(line);
+            }
+            for (String at : new String[] {"0.5 181 -0.4", "-1.9 181 1.6", "2.9 181 1.8", "0.7 181 3.9"}) {
+                GalleryShots.command("summon minecraft:zombie " + at + " {PersistenceRequired:1b,Health:600f,Rotation:[180f,0f],DeathLootTable:\"minecraft:empty\","
+                        + "ArmorItems:[{},{},{},{id:\"minecraft:leather_helmet\",count:1}],attributes:[{id:\"minecraft:generic.movement_speed\",base:0.0d},"
+                        + "{id:\"minecraft:generic.max_health\",base:600.0d},{id:\"minecraft:generic.knockback_resistance\",base:1.0d}]}");
+            }
+            RadianceShots.pitch = pitch;
+            SpectacleShots.ownEyes();
+            Minecraft.getInstance().options.setCameraType(camera);
+            onServer(player -> {
+                player.getData(CombatAttachments.RUNE_PAGE).set(new RunePage(Optional.of(RunePath.AETHERWRIGHT), Optional.of(Runes.id(rune)), List.of(), Optional.empty(), List.of(), List.of()));
+                player.removeData(RuneAttachments.STARFALL.get());
+                player.removeData(RuneAttachments.ARC.get());
+            });
+        });
+        if (rune.equals("arc")) {
+            for (int i = 0; i < 4; i++) {   // three hits charge it, the fourth throws
+                script.add(14, RuneFilm::hit);
+            }
+        }
+        script.add(6, () -> GalleryShots.command("tick rate " + 20.0f / Film.SLOW));
+        script.add(5, () -> {
+            Minecraft.getInstance().gui.getChat().clearMessages(false);
+            Minecraft.getInstance().getToasts().clear();
+            Film.roll(rune + "-" + from, PER_TICK);
+        });
+        script.add(rune.equals("arc") ? 14 : 34, RuneFilm::hit);
+        if (rune.equals("arc")) {
+            script.add(14, RuneFilm::hit);
+        }
+        script.add(3, () -> {
+            Film.cut();
+            GalleryShots.command("tick rate 20");
+        });
+    }
+
+    /** A full swing at the nearest zombie, dealt on the server as the player's own. */
+    private static void hit() {
+        Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        onServer(player -> player.level().getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(4.0)).stream()
+                .min(java.util.Comparator.comparingDouble((LivingEntity zombie) -> zombie.distanceToSqr(player))).ifPresent(player::attack));
+    }
+
+    private static void onServer(java.util.function.Consumer<ServerPlayer> act) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().forEach(act));
+        }
+    }
+}

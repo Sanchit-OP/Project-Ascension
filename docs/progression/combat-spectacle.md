@@ -549,7 +549,9 @@ Nearly all of it is the processor's work and not the graphics card's (0.03 ms fo
 **Open:**
 
 - Sanchit has not heard any of our sounds in the game, nor said yes to the four choices under "Sound".
-- Whether a dash into a mob should stop at it. It goes through now.
+- The two dash sounds are Sanchit's picks (2026-12-24): a gust for Galeforce, a turbine for Rocketbelt with a vent for the burst half a second later. They stay on the player, so that a dash does not run
+  away from its own sound. What the other legendaries play, and what they should, is in `legendary-sounds.md`. Runes, growth and magic: a proposal waits for his answer in `power-rework.md`.
+- That a dash goes through mobs has his yes.
 - A dash on a moving ship's deck, and one seen by a second real player.
 - The pale column in our test world, which we had put down as unknown, is FTB Chunks' marker in the world, not ours: it was gone with that mod's `in_world_waypoints` off, and the mod itself has left the pack since.
 

@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * This module's own particles and sounds. The pictures come from {@code tools/generate-combat-effects.py} and the sounds from
- * {@code tools/generate-combat-sounds.py} and {@code tools/generate-bow-sounds.py}; all of them are ours from nothing.
+ * {@code tools/generate-combat-sounds.py} and the two scripts it calls, for the bow and for the dashes; all of them are ours from nothing.
  */
 public final class SpectacleContent {
 
@@ -45,6 +45,13 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> HEARTWOOD_THORN = sound("item.heartwood_of_pallas.thorn");
     public static final Supplier<SoundEvent> HEARTWOOD_BURST = sound("item.heartwood_of_pallas.burst");
     public static final Supplier<SoundEvent> HEARTWOOD_MISS = sound("item.heartwood_of_pallas.miss");
+
+    /** The storm let out of the bow. */
+    public static final Supplier<SoundEvent> GALEFORCE_DASH = sound("item.galeforce.dash");
+    /** A small turbine that spools up, carries its wearer and runs down. */
+    public static final Supplier<SoundEvent> ROCKETBELT_DASH = sound("item.rocketbelt.dash");
+    /** The pressure left over, let go half a second later: the moment it hurts whoever stands near. */
+    public static final Supplier<SoundEvent> ROCKETBELT_VENT = sound("item.rocketbelt.vent");
 
     private SpectacleContent() {
     }

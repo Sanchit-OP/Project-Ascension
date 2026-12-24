@@ -130,5 +130,32 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "item.galeforce.dash": {
+    "subtitle": "subtitles.ascension_combat.galeforce.dash",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/galeforce/dash1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.rocketbelt.dash": {
+    "subtitle": "subtitles.ascension_combat.rocketbelt.dash",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/rocketbelt/dash1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.rocketbelt.vent": {
+    "subtitle": "subtitles.ascension_combat.rocketbelt.vent",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/rocketbelt/vent1",
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

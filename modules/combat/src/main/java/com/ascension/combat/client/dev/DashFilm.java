@@ -50,7 +50,8 @@ final class DashFilm {
     private DashFilm() {
     }
 
-    static void steps(DevScript into, IEventBus bus) {
+    /** {@code shorter}: only the dash on free ground, which is enough to know what is heard. */
+    static void steps(DevScript into, IEventBus bus, boolean shorter) {
         script = into;
         bus.addListener(EventPriority.LOWEST, (PlaySoundEvent event) -> {
             SoundInstance sound = event.getSound();
@@ -72,6 +73,9 @@ final class DashFilm {
         for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.HELD, AbilitySlot.LEGS}) {
             String item = slot == AbilitySlot.HELD ? "galeforce" : "rocketbelt";
             take(slot, item + "-normal", false, 4.0f);
+            if (shorter) {
+                continue;
+            }
             take(slot, item + "-jump", true, 4.0f);
             take(slot, item + "-wall", false, 4.0f, "fill -6 181 -2 6 185 -2 minecraft:stone_bricks", "fill -1 181 -2 1 181 -2 minecraft:mossy_stone_bricks");
             take(slot, item + "-mob", false, 4.0f, "summon minecraft:zombie 0.5 181 " + (BLOCK + 0.5) + " {PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\",Health:300f,Rotation:[180f,0f],"
