@@ -35,8 +35,8 @@ seconds, 2% with 50 Magic Power, and up to 10% more magic damage the longer the 
 
 - **Pages from earlier builds load.** A moved rune goes to the World slot if that is empty; its old seat is left empty and costs nothing to fill.
 - `GrowthState` is saved with an edition number, so the points come back exactly once. A later change of the web can do the same by raising it.
-- `tools/check-balance.py` holds who carries Magic Power and how much; `tools/time-to-kill.py` knows the stat. A magic player now needs as long as a sword or bow player against bosses, in the middle game and
-  late (0.99 and 1.00 times), where Ragefang alone used to make them a quarter faster.
+- `tools/check-balance.py` holds who carries Magic Power and how much; `tools/time-to-kill.py` knows the stat. As built, Darken Blade and Heartwood put a magic player
+  beside a sword player (1.06 and 1.17 times the time). Ragefang stays ahead as it was (0.81 late), but only in a fight nobody interrupts; `balance.md` 3c has the table. (Corrected 2026-12-25; this said "even".)
 - Two enchantments of old swords are weaker without Magic Power: Arcane Edge III gives a late swordsman 12 a swing, where it gave 30. That was the strongest magic in the game, and it was on a sword.
 - **Sweeping Edge** still grows with Attack Damage. It was not in the plan.
 
