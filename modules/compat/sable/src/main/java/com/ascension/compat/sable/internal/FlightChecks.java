@@ -77,7 +77,8 @@ import org.joml.Vector3d;
  *
  * <p><b>The whole trip</b> ({@code trip=true}): Earth, space, the Moon and back, with a landing on both ({@link FlightTrip}); {@code throttle} is the
  * lever it climbs with. With {@code careless=true} the pilot leaves the lift on all the way to the Moon, to see what that does, and the flight ends
- * there; {@code floor} (0 to 3) sets the ship's gravity sensors to another floor than the schematic's.
+ * there; with {@code thrifty=true} it flies as a player with buckets has to: no waiting, no hover, the main engines run dry, and on the Moon only whole
+ * buckets into empty tanks; {@code floor} (0 to 3) sets the ship's gravity sensors to another floor than the schematic's.
  *
  * <p><b>Lab mode</b> ({@code lab=true} in the file): the same site, fuel and assembly, then the server is left running instead of
  * flying the ship and stopping. Someone who joins can fly it; and an operator (or RCON) gets {@code /ascension lab status},
@@ -208,7 +209,7 @@ public final class FlightChecks {
                 }
                 if ("true".equals(settings.get("trip"))) {
                     phase = 7;
-                    FlightTrip.start(locate(), intSetting("throttle", 9), "true".equals(settings.get("careless")), intSetting("floor", -1));
+                    FlightTrip.start(locate(), intSetting("throttle", 9), "true".equals(settings.get("careless")), "true".equals(settings.get("thrifty")), intSetting("floor", -1));
                 } else {
                     startFlight();
                 }
@@ -578,8 +579,11 @@ public final class FlightChecks {
         return "every tank now holds up to " + mB + " mB; " + fuelLeft(found) + " mB in all";
     }
 
-    /** Pours fuel into every tank until it is full, and says how much went into the main engines, the jets and the lift. */
-    static String topUp(ServerSubLevel found) {
+    /**
+     * Pours fuel into every tank until it is full, and says how much went into the main engines, the jets and the lift. With {@code buckets} only
+     * where a whole one fits: a thruster refuses a bucket as long as its tank (1,000 mB) holds anything.
+     */
+    static String topUp(ServerSubLevel found, boolean buckets) {
         Fluid fuel = BuiltInRegistries.FLUID.get(ResourceLocation.parse(settings.getOrDefault("fuel", FUEL_DEFAULT)));
         int lift = 0;
         StringBuilder level = new StringBuilder();
@@ -589,7 +593,7 @@ public final class FlightChecks {
                 continue;
             }
             int before = tank.getFluidInTank(0).getAmount();
-            int poured = tank.fill(new FluidStack(fuel, tank.getTankCapacity(0)), IFluidHandler.FluidAction.EXECUTE);
+            int poured = buckets && tank.getTankCapacity(0) - before < 1000 ? 0 : tank.fill(new FluidStack(fuel, tank.getTankCapacity(0)), IFluidHandler.FluidAction.EXECUTE);
             if (found.getLevel().getBlockState(pos).getValue(BlockStateProperties.FACING).getAxis().isVertical()) {
                 lift += poured;
             } else {

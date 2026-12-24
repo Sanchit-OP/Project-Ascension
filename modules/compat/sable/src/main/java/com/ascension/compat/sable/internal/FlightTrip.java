@@ -77,15 +77,17 @@ final class FlightTrip {
     private static final List<BlockPos> sensors = new ArrayList<>();
     private static int throttle;
     private static boolean careless;
+    private static boolean thrifty;
     private static int floor;
     private static int liftSetAt;
 
     private FlightTrip() {
     }
 
-    static void start(ServerSubLevel ship, int upLever, boolean leavesTheLiftOn, int sensorFloor) {
+    static void start(ServerSubLevel ship, int upLever, boolean leavesTheLiftOn, boolean savesFuel, int sensorFloor) {
         throttle = upLever;
         careless = leavesTheLiftOn;
+        thrifty = savesFuel;
         var plot = ship.getPlot().getBoundingBox();
         for (BlockPos pos : BlockPos.betweenClosed(plot.minX(), plot.minY(), plot.minZ(), plot.maxX(), plot.maxY(), plot.maxZ())) {
             if (FlightChecks.isBlock(ship.getLevel().getBlockState(pos), "minecraft:lever")) {
@@ -138,7 +140,7 @@ final class FlightTrip {
             FlightChecks.log(String.format("%s, %d s: x %.0f y %.1f z %.0f, up %.2f, along %.2f, tilt %.1f, turns %.1f deg/s, lever %d, a lift thruster hears %d, fuel %d", leg.what, ticks / 20,
                     at.x(), at.y(), at.z(), speed.y(), Math.hypot(speed.x(), speed.z()), tilt, turnLast, FlightChecks.lever(level, 0), heard(ship), FlightChecks.fuelLeft(ship)));
         }
-        if (ticks % 10 == 0 && level.dimension() != SpaceTravel.SPACE && leg != Leg.MOON_STANDS && leg != Leg.EARTH_STANDS && lowestTank(level) < 60) {
+        if (!thrifty && ticks % 10 == 0 && level.dimension() != SpaceTravel.SPACE && leg != Leg.MOON_STANDS && leg != Leg.EARTH_STANDS && lowestTank(level) < 60) {
             refills++;
             FlightChecks.log("a lift tank is nearly empty: all filled again, " + leg.what);
             FlightChecks.labFuel(1000);
@@ -164,7 +166,7 @@ final class FlightTrip {
                 if (ticks == 100) {
                     FlightChecks.expect("in space a lift thruster hears " + heard(ship) + " of the lever's " + throttle, heard(ship) == floor);
                 }
-                if (ticks >= (careless ? 200 : 1200)) {
+                if (ticks >= (careless || thrifty ? 200 : 1200)) {
                     FlightChecks.log(String.format("after %d s hands off: rose %.0f blocks, rises %.1f a second, drifted to x %.0f z %.0f", ticks / 20, at.y() - startY, speed.y(), at.x(), at.z()));
                     FlightChecks.expect("hands off in space the ship stays upright and does not spin", tiltMost < 10.0 && turnMost < 10.0);
                     next(Leg.TO_THE_MOON, ship);
@@ -174,7 +176,7 @@ final class FlightTrip {
             case TO_THE_MOON -> {
                 if (level.dimension() == MOON) {
                     FlightChecks.log(String.format("into the Moon's sky at y %.0f, up %.1f, along %.1f", at.y(), speed.y(), Math.hypot(speed.x(), speed.z())));
-                    next(careless ? Leg.CARELESS : Leg.MOON_HOVER, ship);
+                    next(careless ? Leg.CARELESS : thrifty ? Leg.MOON_DOWN : Leg.MOON_HOVER, ship);
                     jet(ship, 0);
                     main(0);
                 } else {
@@ -205,7 +207,7 @@ final class FlightTrip {
             }
             case MOON_DOWN, EARTH_DOWN -> {
                 double clear = clearance(ship);
-                climbAt(ship, leg == Leg.MOON_DOWN ? 0.2 : 1.0, -Math.max(1.0, Math.min(5.0, clear * 0.15)));
+                climbAt(ship, leg == Leg.MOON_DOWN ? 0.2 : 1.0, -Math.max(1.0, Math.min(!thrifty ? 5.0 : leg == Leg.MOON_DOWN ? 7.0 : 10.0, clear * 0.15)));
                 if (Math.abs(speed.y()) < 0.15 && clear < 6.0) {
                     if (++still > 20) {
                         lift(0);
@@ -223,9 +225,11 @@ final class FlightTrip {
                     int blocks = FlightChecks.scanPlot(ship);
                     FlightChecks.expect(String.format("it stands: %d blocks, moved %.2f up or down, tilt %.1f, %s", blocks, highest - lowest, tilt, leg.what), blocks == FlightChecks.blocksPlaced() && tilt < 20.0);
                     if (leg == Leg.EARTH_STANDS) {
+                        FlightChecks.log("home with " + lowestTank(level) + " mB in the emptiest lift thruster");
+                        FlightChecks.expect("home without a refill in the air", refills == 0);
                         end();
                     } else {
-                        FlightChecks.log("the pilot fills the tanks on the Moon, " + FlightChecks.topUp(ship));
+                        FlightChecks.log("the pilot fills the tanks on the Moon, " + FlightChecks.topUp(ship, thrifty));
                         next(Leg.MOON_UP_SAME, ship);
                         look(90.0F);
                         lift(throttle);
@@ -277,7 +281,7 @@ final class FlightTrip {
         boolean straight = steer(ship, x, z);
         double left = Math.hypot(x, z) - body;
         if (ticks % 10 == 0) {
-            main(left > COAST && (straight || FlightChecks.lever(ship.getLevel(), 1) > 0) ? 15 : 0);
+            main(left > (thrifty && planetX > 0.0 ? 0.0 : COAST) && (straight || FlightChecks.lever(ship.getLevel(), 1) > 0) ? 15 : 0);
         }
     }
 
