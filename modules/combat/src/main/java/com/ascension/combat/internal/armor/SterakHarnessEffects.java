@@ -1,7 +1,6 @@
 package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.api.WornStacks;
-import net.minecraft.sounds.SoundEvents;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
@@ -9,6 +8,7 @@ import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.Shield;
 import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import com.ascension.core.api.CombatStateRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -154,7 +154,7 @@ public final class SterakHarnessEffects {
         }
 
         float shield = player.getMaxHealth() * SHIELD_MAX_HEALTH_PERCENT;
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 0.8f);
+        player.level().playSound(null, player, SpectacleContent.STERAKS_TRIGGER.get(), SoundSource.PLAYERS, 0.9f, 1.0f); // stays with them: the heart goes on for some seconds
         new SpectaclePayload(SpectacleCue.LIFELINE, player.getId(), -1, player.position(), Vec3.ZERO, 1.0f, FLARE_TICKS).sendAround(player);
         Shield.grant(player, shield);
         player.getData(CombatAttachments.STERAKS_LIFESTEAL).arm();

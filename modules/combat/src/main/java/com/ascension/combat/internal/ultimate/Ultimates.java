@@ -9,9 +9,13 @@ import com.ascension.combat.internal.mechanics.TeamFire;
 import com.ascension.combat.internal.rune.RuneConfig;
 import com.ascension.combat.internal.rune.RuneTargets;
 import com.ascension.core.api.TeamRegistry;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.net.UltimateStatusPayload;
+import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -31,6 +35,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -38,7 +43,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Ultimates, on the server: how they charge, when one may be used, and what each does (docs/progression/combat-spectacle.md section 4, approved by Sanchit
- * 2026-12-22). A player's rune path decides the move. Nothing is drawn yet, so {@link UltimateConfig} keeps them off.
+ * 2026-12-22). A player's rune path decides the move. What it looks like is the client's: it is told once, as it begins ({@link SpectacleCue#ULTIMATE}).
  *
  * <p>Foes are looked for when a blow falls, in a box, never on every tick (ADR-0007).
  */
@@ -50,8 +55,12 @@ public final class Ultimates {
     private static final double SIGHT = 24.0;
     private static final double REAVER_REACH = 8.0;
     private static final int REAVER_CUTS = 5;
+    /** How many ticks before a cut everybody is told of it, so that the blade arrives with the blow. */
+    private static final int CUT_LEAD = 4;
     private static final int LIGHTS = 8;
     private static final double RING = 5.0;
+    /** How long the client counts by itself at most, in ticks. */
+    private static final int AGAIN = 200;
 
     private Ultimates() {
     }
@@ -71,10 +80,15 @@ public final class Ultimates {
     // --- charging ---
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !UltimateConfig.ENABLED.get()) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
         UltimateState state = state(player);
+        if (!UltimateConfig.ENABLED.get()) {
+            state.path = -1;
+            tell(player, state);
+            return;
+        }
         if (state.rest > 0) {
             state.rest--;
         } else if (state.charge < UltimateRules.FULL && player.level().getGameTime() < state.fightingUntil) {
@@ -83,6 +97,29 @@ public final class Ultimates {
         if (state.cast != null) {
             advance(player, state);
         }
+        if (player.tickCount % 20 == 0) {
+            state.path = player.getData(CombatAttachments.RUNE_PAGE).page().primary().filter(path -> !isLocked(player)).map(Enum::ordinal).orElse(-1);
+        }
+        tell(player, state);
+    }
+
+    /**
+     * Tells the player's own client how the ring by the hotbar stands, if it would get it wrong by itself: it counts on from what it was last told. While
+     * something moves it is told again every ten seconds, in case the two clocks have drifted.
+     */
+    private static void tell(ServerPlayer player, UltimateState state) {
+        UltimateStatusPayload told = state.told;
+        int ago = ++state.toldAgo;
+        boolean filling = state.rest <= 0 && state.charge < UltimateRules.FULL && player.level().getGameTime() < state.fightingUntil;
+        int charge = told.filling() ? Math.min(UltimateRules.FULL, told.charge() + ago) : told.charge();
+        boolean moving = filling || state.rest > 0;
+        if (state.path == told.path() && (state.path < 0 || filling == (told.filling() && charge < UltimateRules.FULL) && Math.abs(charge - state.charge) <= 2
+                && Math.abs(Math.max(0, told.rest() - ago) - state.rest) <= 2) && !(moving && state.path >= 0 && ago >= AGAIN)) {
+            return;
+        }
+        state.told = new UltimateStatusPayload(state.charge, state.rest, filling, state.path);
+        state.toldAgo = 0;
+        PacketDistributor.sendToPlayer(player, state.told);
     }
 
     /** A blow between the player and a hostile mob, either way, is a fight; falling down a hole is not. Bulwark's ring halves what its friends take. */
@@ -116,8 +153,15 @@ public final class Ultimates {
 
     private static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            player.getExistingData(UltimateContent.STATE.get()).ifPresent(state -> state.cast = null);
+            player.getExistingData(UltimateContent.STATE.get()).filter(state -> state.cast != null).ifPresent(state -> {
+                state.cast = null;
+                over(player);
+            });
         }
+    }
+
+    private static void over(ServerPlayer player) {
+        new SpectaclePayload(SpectacleCue.ULTIMATE_END, player.getId(), -1, player.position(), Vec3.ZERO, 0.0f, 0).sendAround(player);
     }
 
     // --- the key ---
@@ -145,7 +189,7 @@ public final class Ultimates {
     /** Why this player cannot use one now, as the end of a message's name, or null if they can. */
     static String refusal(ServerPlayer player) {
         UltimateState state = state(player);
-        if (RuneConfig.INSTANCE.unlocks.get() == RuneConfig.Unlocks.PROGRESSIVE && GrowthProgress.milestonesReached(player) < UltimateRules.MILESTONE) {
+        if (isLocked(player)) {
             return "locked";
         }
         if (player.getData(CombatAttachments.RUNE_PAGE).page().primary().isEmpty()) {
@@ -161,6 +205,23 @@ public final class Ultimates {
             return "charging";
         }
         return player.getMainHandItem().isEmpty() ? "no_weapon" : null;
+    }
+
+    /** Whether this player is in the middle of one. */
+    public static boolean isUsing(ServerPlayer player) {
+        return player.getExistingData(UltimateContent.STATE.get()).map(state -> state.cast != null).orElse(false);
+    }
+
+    /** Some charge for something well done: this share of a full one. Nothing while it rests. */
+    public static void reward(ServerPlayer player, float share) {
+        UltimateState state = state(player);
+        if (UltimateConfig.ENABLED.get() && state.rest <= 0) {
+            state.charge = Math.min(UltimateRules.FULL, state.charge + Math.round(UltimateRules.FULL * share));
+        }
+    }
+
+    private static boolean isLocked(ServerPlayer player) {
+        return RuneConfig.INSTANCE.unlocks.get() == RuneConfig.Unlocks.PROGRESSIVE && GrowthProgress.milestonesReached(player) < UltimateRules.MILESTONE;
     }
 
     private static boolean inStasis(ServerPlayer player) {
@@ -186,6 +247,10 @@ public final class Ultimates {
                 if (cast.path.isEmpty()) {
                     return false;
                 }
+                // With fewer than five about, round again: always five cuts, and each foe takes no more for being cut twice.
+                for (int i = 0; cast.path.size() < REAVER_CUTS; i++) {
+                    cast.path.add(cast.path.get(i));
+                }
                 for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SIGHT), mob -> mob.getTarget() == player)) {
                     mob.setTarget(null);
                 }
@@ -194,6 +259,7 @@ public final class Ultimates {
             }
         }
         state(player).cast = cast;
+        new SpectaclePayload(SpectacleCue.ULTIMATE, player.getId(), cast.target, cast.centre, player.getLookAngle(), 1.0f, move.ordinal()).sendAround(player);
         return true;
     }
 
@@ -215,6 +281,7 @@ public final class Ultimates {
         UltimateState.Cast cast = state.cast;
         if (!player.isAlive()) {
             state.cast = null;
+            over(player);
             return;
         }
         cast.age++;
@@ -228,11 +295,15 @@ public final class Ultimates {
                 }
             }
             case NOBODY_SAW -> {
+                if (cast.age % 8 == 8 - CUT_LEAD && cast.age / 8 < cast.path.size() && player.level().getEntity(cast.path.get(cast.age / 8)) instanceof LivingEntity next) {
+                    new SpectaclePayload(SpectacleCue.ULTIMATE_CUT, next.getId(), player.getId(), next.position(), player.getLookAngle(), 1.0f, cast.age / 8 + 1)
+                            .sendAround(player);
+                }
                 if (cast.age % 8 == 0 && cast.age / 8 <= cast.path.size()
                         && player.level().getEntity(cast.path.get(cast.age / 8 - 1)) instanceof LivingEntity foe && mayHit(player, foe)) {
                     cast.centre = foe.position();
                     cast.target = foe.getId();
-                    strike(player, cast, foe, 1.0f);
+                    strike(player, cast, foe, 1.0f / Collections.frequency(cast.path, foe.getId()));
                 }
                 if (cast.age == cast.move.length - 2) {
                     stepOutBehind(player, cast);
@@ -283,7 +354,23 @@ public final class Ultimates {
         } else if (foe instanceof Player) {
             damage = UltimateRules.againstPlayer(damage, foe.getMaxHealth(), part);
         }
-        MagicDamage.applyStrike(foe, player.damageSources().indirectMagic(player, player), damage);
+        striking = true;
+        try {
+            MagicDamage.applyStrike(foe, player.damageSources().indirectMagic(player, player), damage);
+        } finally {
+            striking = false;
+        }
+    }
+
+    /** Set for the length of one blow, on the server's thread only. */
+    private static boolean striking;
+
+    /**
+     * Whether the damage being dealt now is an ultimate's own blow. It is not a hit with the weapon, only drawn as one: eight falling stars that each set off
+     * what the weapon does on a hit would take several times what an ultimate may.
+     */
+    public static boolean isStriking() {
+        return striking;
     }
 
     private static float share(UltimateState.Cast cast, LivingEntity boss) {

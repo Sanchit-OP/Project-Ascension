@@ -46,6 +46,7 @@ public final class CombatNetwork {
         registrar.playToServer(SetRunePagePayload.TYPE, SetRunePagePayload.STREAM_CODEC, CombatNetwork::onSetRunePage);
         registrar.playToServer(DoubleJumpPayload.TYPE, DoubleJumpPayload.STREAM_CODEC, CombatNetwork::onDoubleJump);
         registrar.playToServer(UseUltimatePayload.TYPE, UseUltimatePayload.STREAM_CODEC, CombatNetwork::onUseUltimate);
+        registrar.playToServer(FinishPayload.TYPE, FinishPayload.STREAM_CODEC, CombatNetwork::onFinish);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             registrar.playToClient(
@@ -80,6 +81,10 @@ public final class CombatNetwork {
                     DashPayload.TYPE,
                     DashPayload.STREAM_CODEC,
                     com.ascension.combat.client.ClientNetworkHandlers::onDash);
+            registrar.playToClient(
+                    UltimateStatusPayload.TYPE,
+                    UltimateStatusPayload.STREAM_CODEC,
+                    com.ascension.combat.client.ClientNetworkHandlers::onUltimateStatus);
         } else {
             // Registered so the server can encode and send; never received here.
             registrar.playToClient(StasisSyncPayload.TYPE, StasisSyncPayload.STREAM_CODEC, (payload, context) -> {
@@ -98,6 +103,8 @@ public final class CombatNetwork {
             registrar.playToClient(SpectaclePayload.TYPE, SpectaclePayload.STREAM_CODEC, (payload, context) -> {
             });
             registrar.playToClient(DashPayload.TYPE, DashPayload.STREAM_CODEC, (payload, context) -> {
+            });
+            registrar.playToClient(UltimateStatusPayload.TYPE, UltimateStatusPayload.STREAM_CODEC, (payload, context) -> {
             });
         }
     }
@@ -127,6 +134,14 @@ public final class CombatNetwork {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.ascension.combat.internal.ultimate.Ultimates.tryUse(player);
+            }
+        });
+    }
+
+    private static void onFinish(FinishPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.ascension.combat.internal.finisher.Finishers.tryFinish(player, payload.mobId());
             }
         });
     }
