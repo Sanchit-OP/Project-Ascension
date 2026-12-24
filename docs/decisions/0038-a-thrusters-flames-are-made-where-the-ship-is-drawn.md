@@ -9,11 +9,11 @@ Sanchit, about the film of a climbing ship: "the ship was going up and down a lo
 smoother". Two things trembled, and only one of them was the film's.
 
 - **The hull, in the film only.** The lab's camera took the ship's place once a tick while the ship is drawn between ticks. In the game the
-  ship is even (measured below).
+  ship is even: in 294 ticks of a climb its height never went down, and its steps differ from one to the next by 0.006 blocks.
 - **The flames and the smoke, in the game, for everyone.** Create Propulsion makes every puff on the server, at the place the ship has
   there, and sends it to each player near it. Sable draws a ship some ticks late on each client, so that it moves evenly. A puff therefore
-  starts where the ship will be, not where one sees it: MEASURED_AHEAD, and by another distance every time the server and the client do not
-  keep the same pace. A new puff also stands still for its first tick, and then flies along at the ship's speed for the rest of its life,
+  starts where the ship will be, not where one sees it: at 14 blocks a second 1.2 blocks ahead on average and up to 3.9, a distance that changes
+  every time the server and the client do not keep the same pace. A new puff also stands still for its first tick, and then flies along at the ship's speed for the rest of its life,
   so smoke does not stay behind, and overtakes a ship that slows down.
 
 ## Decision
@@ -39,6 +39,7 @@ the mod changes these methods, the file is not required: the log says so and the
 
 ## Consequences
 
-- One packet for every puff and every player near it is gone from the server: MEASURED_PACKETS.
+- One packet for every puff and every player near it is gone from the server: with the mod's limit of four puffs a tick for each thruster, up to 1,360 a second for each
+  player near the starter ship and its seventeen.
 - A client without this jar sees no flames from a server that has it. Our pack always ships both sides together.
 - The version of Create Propulsion is checked by eye after each update: fly the lab ship (`docs/technical/dev-environment.md`).

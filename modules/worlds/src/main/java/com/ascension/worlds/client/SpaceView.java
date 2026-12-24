@@ -1,5 +1,7 @@
 package com.ascension.worlds.client;
 
+import org.joml.Matrix4f;
+
 /**
  * What makes the worlds easy to find in space, as plain numbers in and out (Sanchit, 2026-12-24: "stars are not interactive, our planets
  * are"): how large a far world is shown, how the stars make room for it, and when its name appears.
@@ -46,6 +48,16 @@ final class SpaceView {
         int blue = rgb & 0xFF;
         int most = Math.max(1, Math.max(red, Math.max(green, blue)));
         return red * 255 / most << 16 | green * 255 / most << 8 | blue * 255 / most;
+    }
+
+    /** The same projection with other clipping planes. Its near and far stand in the third row alone, whatever else (a bob) is multiplied in. */
+    static Matrix4f withFarPlane(Matrix4f projection, float near, float far) {
+        float scale = (far + near) / (far - near);
+        return new Matrix4f(projection)
+                .m02(scale * projection.m03())
+                .m12(scale * projection.m13())
+                .m22(scale * projection.m23())
+                .m32(scale * projection.m33() - 2.0F * far * near / (far - near));
     }
 
     private static double smooth(double t) {

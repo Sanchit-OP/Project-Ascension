@@ -74,7 +74,7 @@ final class SpaceNames {
         last = now;
         shown += Mth.clamp((now - told > FORGOTTEN_MILLIS ? 0.0F : wanted) - shown, -step, step);
         // Fainter than this the font draws nothing or, below four parts in 255, full strength.
-        if (shown < 0.03F) {
+        if (shown < 0.03F || Minecraft.getInstance().options.hideGui) {
             return;
         }
         Font font = Minecraft.getInstance().font;

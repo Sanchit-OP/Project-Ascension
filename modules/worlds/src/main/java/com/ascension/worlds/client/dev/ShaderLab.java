@@ -62,6 +62,9 @@ import org.lwjgl.glfw.GLFW;
  *       many pictures in each (3 make a clip of 60 a second, 0 only rides along). {@code WHO} is a player's or a mob's name, or {@code ship}, the lab
  *       ship. The camera goes along in every frame, not in every tick. The game cannot store 60 pictures a second in real time:
  *       slow it down first ({@code cmd tick rate 5});</li>
+ *   <li>{@code await WHO TICKS}: until the subject {@code WHO} is there, and so many ticks more;</li>
+ *   <li>{@code probe NAME}: log what the graphics card is set to as space is drawn, and how many pixels that lit;</li>
+ *   <li>{@code cost NAME}: over 400 frames, what drawing them costs by itself, on the processor and on the graphics card;</li>
  *   <li>{@code fps NAME SECONDS}: frame times with nothing else going on; {@code dh on|off}: Distant Horizons;</li>
  *   <li>{@code copy FILE TO}: a file of the lab's folder over one of the game's, for a setting that is read again as it changes;</li>
  *   <li>{@code flywheel}: log which backend Create's renderer is using; {@code quit}.</li>
@@ -138,7 +141,7 @@ public final class ShaderLab {
             return;
         }
         hold(mc);
-        if (sampling != null || chase != null) {
+        if (sampling != null || chase != null || DrawProbe.busy()) {
             return;
         }
         if (wait > 0) {
@@ -276,6 +279,9 @@ public final class ShaderLab {
             case "shot" -> add(4, () -> shoot(t[1]));
             case "film" -> film(t);
             case "chase" -> chase(t);
+            case "await" -> add(0, () -> await(t[1], Integer.parseInt(t[2]), 0));
+            case "probe" -> add(4, () -> DrawProbe.next(t[1]));
+            case "cost" -> add(1, () -> DrawProbe.time(t[1]));
             case "fps" -> add(1, () -> sample(t[1], Double.parseDouble(t[2])));
             case "dh" -> add(20, () -> distantHorizons(t[1].equals("on")));
             case "flywheel" -> add(1, ShaderLab::flywheel);
@@ -369,6 +375,17 @@ public final class ShaderLab {
     /** Something the lab's camera can go beside: where it is drawn in this very frame, or null while it is nowhere. */
     public interface Subject {
         Vec3 drawnAt(float partialTick);
+    }
+
+    /** Looks for the subject twice a second, for a minute at most, and goes on {@code after} ticks later. */
+    private static void await(String who, int after, int looks) {
+        if (looks < 120 && (!SUBJECTS.containsKey(who) || SUBJECTS.get(who).drawnAt(0.0F) == null)) {
+            STEPS.addFirst(new Step(0, () -> await(who, after, looks + 1)));
+            STEPS.addFirst(new Step(10, () -> { }));
+        } else {
+            STEPS.addFirst(new Step(after, () -> { }));
+            log(who + (looks < 120 ? " is there" : " never came"));
+        }
     }
 
     private record Chase(String name, int pictures, int perTick, Subject subject, Vec3 offset, float yaw, float pitch) {

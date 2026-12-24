@@ -4,7 +4,6 @@ import com.ascension.worlds.AscensionWorlds;
 import com.ascension.worlds.api.Planet;
 import com.ascension.worlds.api.WorldsRegistries;
 import com.ascension.worlds.internal.SpaceDimension;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -30,6 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * Draws every registered planet as a camera-facing sphere, sized and positioned by its real
@@ -126,17 +126,14 @@ public final class SpaceSkyRenderer {
         SpaceStarField.render(event.getModelViewMatrix(), event.getProjectionMatrix(), spots, worlds);
         nameWhatIsLookedAt(planets, cameraPos, camera.getLookVector(), event.getModelViewMatrix(), event.getProjectionMatrix());
 
-        // Minecraft's own projection far plane is renderDistance(chunks) * 64 blocks -- a
+        // The game's own projection, so that a zoom, a sprint and the bob of a step move the worlds as they move everything else, but for its
+        // far plane. That is renderDistance(chunks) * 64 blocks -- a
         // generous 64-chunk render distance only reaches ~4096 blocks, and the Moon alone sits at
         // 4000 (Planet 7 at 100,000). Left alone, that clips a planet out of existence well before
         // a player could ever see it. Space has nothing else in it worth clipping against, so
         // swap in a projection whose far plane covers the whole dimension's world border for the
         // duration of this draw, and put the real one back immediately after.
-        Window window = Minecraft.getInstance().getWindow();
-        float aspectRatio = (float) window.getWidth() / (float) window.getHeight();
-        float fovDegrees = Minecraft.getInstance().options.fov().get().floatValue();
-        Matrix4f farProjection = new Matrix4f()
-                .perspective((float) Math.toRadians(fovDegrees), aspectRatio, 0.05F, FAR_PLANE);
+        Matrix4f farProjection = SpaceView.withFarPlane(event.getProjectionMatrix(), 0.05F, FAR_PLANE);
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(farProjection, VertexSorting.DISTANCE_TO_ORIGIN);
 
@@ -204,7 +201,7 @@ public final class SpaceSkyRenderer {
             spots[at++] = (float) (-cameraPos.y / distance);
             spots[at++] = (float) ((planet.space().z() - cameraPos.z) / distance);
             double radius = planet.space().bodyRadius();
-            spots[at++] = (float) Math.atan(radius / SpaceView.shownDistance(radius, distance));
+            spots[at++] = (float) Math.asin(Math.min(1.0, radius / SpaceView.shownDistance(radius, distance)));
         }
         return at / SpaceStarField.SPOT;
     }
@@ -224,10 +221,13 @@ public final class SpaceSkyRenderer {
             best = strength;
             Planet.SpacePosition space = entry.getValue().space();
             double shell = Math.hypot(space.x() - cameraPos.x, space.z() - cameraPos.z) - space.approachRadius();
+            SpaceBody body = SpaceBodies.forPlanet(entry.getKey().location());
+            float height = body == null ? 1.0F : body.belt().map(SpaceBody.Belt::thickness).orElse(1.0F);
             Vector3f seen = view.transformDirection(direction);
-            float ahead = Math.max(0.05F, -seen.z);
-            SpaceNames.look(entry.getKey().location(), shell, seen.x * projection.m00() / ahead,
-                    (seen.y / ahead - (float) Math.tan(Math.min(1.2F, halfAngle))) * projection.m11(), strength);
+            // Straight down from the middle by the angle to the lower edge; what is behind the eye can only be a world one stands in.
+            Vector4f edge = projection.transform(new Vector4f(seen.x, seen.y - (float) Math.tan(Math.min(1.2F, halfAngle * height)), seen.z, 0.0F));
+            float ahead = Math.max(0.05F, edge.w);
+            SpaceNames.look(entry.getKey().location(), shell, edge.x / ahead, edge.y / ahead, strength);
         }
         if (best <= 0.0F) {
             SpaceNames.lookAway();

@@ -18,7 +18,9 @@ final class FaceLight {
     private static final float SUN = 1.2F;
     private static final float RIM_LIGHT = 0.95F;
     private static final float RIM_DIMMING = 0.6F;
-    private static final float SUNSET = 0.17F;
+    /** A sunset is red where one looks along the air, at the ends of the line between day and night, and only a breath across the middle. */
+    private static final float SUNSET = 0.16F;
+    private static final float SUNSET_IN_THE_MIDDLE = 0.08F;
     private static final int SUNSET_COLOUR = 0xFF7434;
 
     private static final int STEPS = 1024;
@@ -105,7 +107,7 @@ final class FaceLight {
             float blue = LIGHT[base >> 16 & 0xFF] * day;
             if (air != NO_AIR) {
                 float lit = rim * AIR_DAY[turned];
-                float dusk = DUSK[turned] * (0.35F + rim);
+                float dusk = DUSK[turned] * (SUNSET_IN_THE_MIDDLE + rim);
                 red += airRed * lit + LIGHT[SUNSET_COLOUR >> 16 & 0xFF] * dusk;
                 green += airGreen * lit + LIGHT[SUNSET_COLOUR >> 8 & 0xFF] * dusk;
                 blue += airBlue * lit + LIGHT[SUNSET_COLOUR & 0xFF] * dusk;

@@ -3,6 +3,7 @@ package com.ascension.worlds.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 
 class SpaceViewTest {
@@ -41,6 +42,14 @@ class SpaceViewTest {
         assertEquals(1.0F, SpaceView.nameStrength(0.0, half));
         assertEquals(1.0F, SpaceView.nameStrength(half, half));
         assertEquals(0.0F, SpaceView.nameStrength(Math.toRadians(10), half));
+    }
+
+    @Test
+    void onlyTheClippingPlanesOfAProjectionChange() {
+        Matrix4f bob = new Matrix4f().translate(0.02F, -0.05F, 0.0F).rotateZ(0.01F).rotateX(0.02F);
+        Matrix4f near = new Matrix4f().perspective(1.2F, 1.78F, 0.05F, 800.0F).mul(bob);
+        Matrix4f wanted = new Matrix4f().perspective(1.2F, 1.78F, 0.05F, 200_000.0F).mul(bob);
+        assertTrue(wanted.equals(SpaceView.withFarPlane(near, 0.05F, 200_000.0F), 1.0e-5F));
     }
 
     @Test
