@@ -18,7 +18,11 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   your damage burns the enemy for 2% of its max health as magic. No flames, only a sign on the enemy that something is eating it. "We can explore these type of ideas": a second proposal, no code yet.
   **The burn's rules (2:55 pm):** 2% of max health over three seconds, and a debuff of its own kind: only one burns an enemy at a time, so several players cannot stack it.
   Not answered: the World slot, and the two new keystones.
-- [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Ultimates: rules, charge and damage are built, key and look are not. Finishers: design only. Which of them is in 1.0 is his to say.
+- [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Ultimates: rules, charge and damage are built, key and look are not. Finishers: design only. **Both are in 1.0 for sure** (Sanchit, 2026-12-24, 3:25 pm), after the runes and magic.
+- [ ] **Nobody stays seated when a ship changes worlds** (Sanchit, 3:25 pm: "everone gets off there seats"). Since `14432d48` (15 December, in beta.2) the server sits a rider down again, proved with one stand-in in a Create seat. Not proved: a real client,
+  several people, seats of other mods. To do: a scripted client in a seat through a crossing, then two riders; and at login too, sit them down again (`ShipBerths` keeps the spot, not the seat).
+- [ ] **A ship spins out of control where there is no gravity** (same message): the thrusters that carry it on Earth keep pushing in space, and nothing slows the turning. Ideas sent to him: ships steady themselves in space; lift that follows
+  the gravity, by itself or through a sensor block. Also seen: on the Moon a ship falls with great weight (233 blocks in five seconds in `LoginChecks`), because only space has its own gravity data for ships.
 - [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter is still open.
 - Worlds from the beta do **not** have to work in 1.0 (Sanchit, 2:50 pm). No check of old worlds, no conversion; the release page says to start a new world.
 - [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
