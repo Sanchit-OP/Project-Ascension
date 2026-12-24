@@ -1,14 +1,15 @@
-"""Darken Blade, redrawn after Aatrox's sword: two designs to choose from (docs/technical/combat-art-reference.md says why they look as they do).
+"""Darken Blade, after Aatrox's sword: "the Prisoner" (docs/technical/combat-art-reference.md says why it looks as it does).
 
-    python tools/generate-darken-blade.py --preview DIR             pictures of both without the game
-    python tools/generate-darken-blade.py --look prisoner --into X  one of them as a resource pack in folder X
-    python tools/generate-darken-blade.py --look ribcage --awake --into X     the same with its light after a few blows
+    python tools/generate-darken-blade.py                 writes the held model, its pictures, its light at rest and awake, and the slot's picture
+    python tools/generate-darken-blade.py --check         only says whether the files are what this script makes
+    python tools/generate-darken-blade.py --preview DIR   a picture of it without the game
 
 The shape is a list of facets. The painting is made from those facets: the script looks at the blade straight from the side, sees at every point which part lies
 on top, how high and which way it faces, and paints plate, flesh, horn or cord there. So the picture always fits the shape, and no edge is painted where none is.
 
 Coordinates as in tools/smooth_weapon.py: (s, f, z), along the weapon, toward the edge that leads the swing, and sideways.
 """
+import io
 import json
 import math
 import pathlib
@@ -27,7 +28,7 @@ STRIP = 17.6                                # units of f in the picture
 SMALL = 4                                   # from a distance a copy at a quarter of the size is shown, so that nothing sparkles
 SMALL_Y = 180
 
-PLATE, HORN, EDGE, FLESH, HEART, CORD, BONE, EMBER = range(8)
+PLATE, HORN, FLESH, HEART, CORD, EMBER = range(6)
 faces = []                                  # (corners 4x3, outward hint, material, (along, across) for each corner)
 
 
@@ -122,8 +123,8 @@ def heart(s, f, long, wide, deep):
            HEART, 8, f, math.pi / 8)
 
 
-def prisoner():
-    """A: Aatrox's own sword in outline. Two black rails hold a red body between them; it is narrow in the middle and ends in a broad split head."""
+def sword():
+    """Two black rails hold a red body between them; it is narrow in the middle and ends in a broad split head."""
     # the rails
     at = thin([1.6, 3.2, 4.8, 6.2, 7.6, 9.2, 11.2, 13.6, 16.2, 18.8, 21.2, 23.4, 26.6])
     rim = [(1.6, 1.7), (3.2, 2.75), (4.8, 2.95), (6.2, 3.1), (7.6, 3.6), (9.2, 3.55), (13.6, 2.95), (18.8, 2.5), (23.4, 2.85), (26.6, 3.55)]
@@ -168,67 +169,11 @@ def prisoner():
     turned([(-12.6, .02, .02), (-10.2, .92, .72), (-9.5, .55, .5), (-9.0, .98, .84), (-8.2, .66, .6)], HORN, 4)
 
 
-# B's lines, all along s
-FRONT = [(1.6, 1.7), (3.2, 2.7), (4.8, 2.9), (6.0, 3.1), (7.6, 3.4), (12.0, 3.95), (18.0, 4.2), (24.0, 4.75), (29.0, 5.75), (32.6, 6.05), (35.6, 5.35), (38.4, 3.75), (40.4, 2.35)]
-BOW = [(1.6, 1.1), (3.2, 1.8), (4.8, 1.9), (6.0, 1.8), (7.6, 1.62), (12.0, 1.62), (20.2, 1.85), (26.0, 2.15), (31.0, 2.45), (36.0, 2.5), (40.4, 2.3)]
-BACK = [(1.6, -1.1), (3.2, -1.8), (4.8, -1.9), (6.0, -1.85), (7.6, -1.7), (12.0, -1.6), (20.2, -1.15), (26.0, -.25), (31.0, 1.75), (36.0, 2.3), (40.4, 2.28)]
-SPINE = [(1.6, -1.7), (3.2, -2.7), (4.8, -2.85), (6.0, -2.95), (7.6, -3.05), (14.6, -3.15), (23.0, -2.75), (30.0, -1.55), (35.0, .05), (38.4, 1.35), (40.4, 2.25)]
-NICKS = ((14.9, .55), (22.6, .85), (27.4, .45))
-
-
-def ribcage():
-    """B: the sword is a chest. A backbone with thorns, ribs over an open wound, and where the breastbone would be one great ground edge."""
-    at = [1.6, 3.2, 4.8, 6.0, 7.6, 9.6, 12.0, 14.5, 14.9, 15.5, 18.0, 20.2, 22.0, 22.6, 23.4, 25.6, 27.0, 27.4, 27.9, 30.0, 32.6, 34.6, 36.4, 38.4, 40.4]
-    at = [s for s in at if not sw.far or s in (1.6, 3.2, 6.0, 12.0, 18.0, 23.4, 27.9, 32.6, 36.4, 40.4)]
-    front, bow, back, spine = (along(line, at) for line in (FRONT, BOW, BACK, SPINE))
-    ground = [b + (f - b) * .66 for f, b in zip(front, bow)]
-    front = [f - sum(d for n, d in NICKS if abs(n - s) < .01) for s, f in zip(at, front)]
-    high = along([(1.6, .5), (3.2, .95), (6.0, 1.0), (7.6, 1.0), (12.0, 1.02), (28.4, .86), (36.0, .55), (40.4, .05)], at)
-    # fewer steps behind the ground edge, where nothing is notched
-    calm = [i for i, s in enumerate(at) if s not in (14.5, 14.9, 22.0, 22.6, 27.0, 27.4)]
-    ground, high = (np.interp(at, [at[i] for i in calm], [line[i] for i in calm]) for line in (ground, high))
-    loft([[(s, f, .02) for s, f in zip(at, front)], [(s, g, h * .66) for s, g, h in zip(at, ground, high)]], EDGE)
-    loft([[(at[i], ground[i], high[i] * .66) for i in calm], [(at[i], bow[i] + (ground[i] - bow[i]) * .45, high[i]) for i in calm], [(at[i], bow[i], high[i] * .74) for i in calm]], PLATE)
-    loft([[(at[i], back[i], high[i] * .74) for i in calm], [(at[i], spine[i] * .55 + back[i] * .45, high[i] * 1.12) for i in calm], [(at[i], spine[i], .02) for i in calm]], PLATE)
-    # the wound: the flesh lies deep and swells between the ribs
-    deep = [i for i in calm if at[i] <= 36.5]
-    loft([[(at[i], bow[i], high[i] * .74) for i in deep], [(at[i], bow[i] - .14, .05) for i in deep]], PLATE, out=(0, -1, .4), seen=(.10, .42))
-    loft([[(at[i], back[i], high[i] * .74) for i in deep], [(at[i], back[i] + .14, .05) for i in deep]], PLATE, out=(0, 1, .4), seen=(-.10, -.42))
-    loft([[(at[i], bow[i] + .12, .15) for i in deep], [(at[i], (bow[i] + back[i]) / 2, max(.52 * high[i], .16)) for i in deep], [(at[i], back[i] - .12, .15) for i in deep]], FLESH)
-    # ribs: rooted in the backbone, bent over the wound and on into the edge plate; each a little shorter than the last
-    for n, s in enumerate((8.4, 11.5, 14.9, 17.9, 21.3, 24.2) if not sw.far else (8.4, 14.9, 21.3)):
-        a, b, c = along(BACK, [s])[0], along(BOW, [s + 2.6])[0], 1 - .055 * n
-        claw([(s - .9, a - 1.2, .75), (s - .2, a + .1, 1.36 * c + .1), (s + .9, a + (b - a) * .62, 1.62 * c), (s + 2.7, b + .35, 1.26 * c), (s + 4.7, b + 1.0, .78 * c)],
-             .86 * c, .50 * c, 5, BONE, power=.55, lying=True)
-    # the backbone's thorns, each leaning into the blow; one is broken off
-    for s, size in ((7.6, .85), (10.9, 1.3), (13.9, .55), (16.8, 1.5), (20.6, 1.05), (23.6, 1.25), (27.4, .75), (30.6, .55)):
-        f = along(SPINE, [s])[0]
-        claw([(s - .5, f + .9), (s - .3, f - .5 * size), (s + .35 * size, f - 1.3 * size), (s + 1.75 * size, f - 2.0 * size)], 1.15 * size, .66 * size, 3, power=1.05)
-    # the guard: one great horn toward the enemy, one that sweeps back over the hand
-    claw([(2.4, .5), (2.2, 3.4), (4.4, 6.2), (9.0, 8.2)], 1.3, .95, 7)
-    claw([(7.0, 1.9), (6.9, 3.9), (8.6, 5.4), (11.6, 6.0)], .95, .72, 5)
-    claw([(2.4, -.5), (2.6, -3.2), (.9, -5.8), (-2.9, -7.9)], 1.22, .92, 7)
-    if not sw.far:
-        for s, side_, lean, reach in ((2.6, 1, 1.5, -.35), (4.5, 1, 1.5, -.1), (3.4, -1, 1.5, .2), (5.3, -1, 1.4, .1)):
-            claw([(s - .2, side_ * 2.75, .55), (s + lean * .2, side_ * 2.0, 1.34), (s + lean * .65, side_ * 1.0, 1.66), (s + lean, reach, 1.62)], .60, .40, 4, BONE, lying=True, power=.7)
-    heart(4.5, 0, 2.7, 1.74, 1.36)
-    turned([(.2, .85, .8), (.8, 1.5, 1.1), (2.2, 1.85, 1.2), (3.0, 1.35, .9)], HORN, 8, 0, math.pi / 8)
-    turned([(-8.4, .62, .58), (-6.4, .80, .70), (-4.0, .74, .66), (-1.6, .82, .72), (.4, .90, .78)], CORD, 8)
-    # the pommel: a fist of claws shut round an ember
-    turned([(-9.1, .55, .5), (-8.7, .95, .85), (-8.1, .7, .64)], HORN, 8)
-    turned([(-11.4, .05, .05), (-10.7, .62, .62), (-9.7, .66, .66), (-9.0, .05, .05)], HEART, 6)
-    claw([(-8.8, .7), (-9.9, 1.3), (-11.3, 1.05), (-12.4, .12)], .46, .42, 4, mirror=True)
-    claw([(-8.8, 0, .7), (-9.9, 0, 1.15), (-11.2, 0, .9), (-12.0, 0, .2)], .36, .30, 4 if not sw.far else 2, lying=True)
-
-
-LOOKS = {"prisoner": prisoner, "ribcage": ribcage}
-
-
-def shape(look, simple=False, thick=1.0):
+def shape(simple=False, thick=1.0):
     """Builds it and hands every facet to the shared kit, which knows how a weapon lies in the game's own frame."""
     sw.begin(sw.HANDLE, simple, 1.0)
     faces.clear()
-    LOOKS[look]()
+    sword()
     fat = np.array([1, thick, thick])
     for p, out, _, _, seen in faces:
         at = p if seen is None else seen
@@ -300,35 +245,26 @@ def noise(shape, cell, rng, stretch=1.0):
 
 
 IRON = [sw.rgb(c) for c in ("#07080d", "#10131c", "#1b202d", "#2a3242", "#3d485b", "#5a6a7e", "#8a9fae", "#d2e4e8")]
-STEEL = [sw.rgb(c) for c in ("#1c222c", "#3a4452", "#5f6d7c", "#8b9aa6", "#b9c6cc", "#e6eef0", "#ffffff")]
 MEAT = [sw.rgb(c) for c in ("#0e0207", "#26040d", "#4a0715", "#760d1e", "#a41a28", "#d03a36", "#f08a6a")]
 FIRE = [sw.rgb(c) for c in ("#2e030c", "#6e0a18", "#b8161c", "#e83c1a", "#ff7a22", "#ffb650", "#ffeab8")]
 SINEW = [sw.rgb(c) for c in ("#12050a", "#2c0a14", "#4e1220", "#74202c", "#9c3a3e", "#c86a5e")]
-IVORY = [sw.rgb(c) for c in ("#120c12", "#2a2128", "#4a3d42", "#75655f", "#a3917f", "#cfbfa4", "#f2e8d0")]
 
 
-def warmth(look, s, f, made):
-    """How hot the body is there, 0 to 1: the heart most, then less and less down the blade; the split in A's head lights up once more."""
-    base = np.exp(-np.clip(s - 5.0, 0, None) / (11.0 if look == "prisoner" else 13.0))
-    if look == "prisoner":
-        base = np.maximum(base, .55 * np.exp(-((s - 27.8) / 2.6) ** 2))
-        base = np.where(made == EMBER, .30 + .55 * np.exp(-np.clip(s - 27, 0, None) / 6), base)
-    return base
+def warmth(s, made):
+    """How hot the body is there, 0 to 1: the heart most, then less and less down the blade; the split in the head lights up once more."""
+    base = np.maximum(np.exp(-np.clip(s - 5.0, 0, None) / 11.0), .55 * np.exp(-((s - 27.8) / 2.6) ** 2))
+    return np.where(made == EMBER, .30 + .55 * np.exp(-np.clip(s - 27, 0, None) / 6), base)
 
 
-def vessels(look, s, f):
+def vessels(s, f):
     """How deep inside a blood vessel a point lies, 0 at its wall and 1 in its middle: one great one that winds down from the heart, and branches."""
-    rng, lines = np.random.default_rng(17), []
-    if look == "prisoner":
-        middle, half, end = lambda q: .42 * math.sin(q * .62 + .6) * math.exp(-q * .015), along([(5.0, 1.9), (9.2, 1.75), (13.6, 1.45), (18.8, 1.22), (23.4, 1.4), (28, 1.6)], range(5, 29)), 27.0
-    else:
-        middle, half, end = lambda q: float(np.mean([along(BOW, [q])[0], along(BACK, [q])[0]])) + .30 * math.sin(q * .7) * max(0, 1 - q / 40), None, 36.0
+    rng, lines, end = np.random.default_rng(17), [], 27.0
+    middle = lambda q: .42 * math.sin(q * .62 + .6) * math.exp(-q * .015)
     trunk = [(q, middle(q)) for q in np.arange(4.6, end, .5)]
     lines.append((trunk, .36, .10, 1.0))
     q, way = 6.2, 1
     while q < end - 4:
-        reach = 1.75 if look == "prisoner" else .56 * (along(BOW, [q])[0] - along(BACK, [q])[0])
-        far_, long = rng.uniform(.55, 1.0) * reach, rng.uniform(4.0, 8.5)
+        far_, long = rng.uniform(.55, 1.0) * 1.75, rng.uniform(4.0, 8.5)
         at = lambda k, side: (q + long * k, middle(q + long * k) + way * side + .16 * rng.normal())
         lines.append(([(q, middle(q)), at(.14, far_ * .55), at(.40, far_), at(.68, far_ * .80), at(1.0, far_ * .95)], rng.uniform(.13, .22), .03, .62))
         k = rng.uniform(.3, .55)
@@ -346,7 +282,7 @@ def vessels(look, s, f):
     return out
 
 
-def paint(look, awake=False):
+def paint():
     """The picture, its light at rest and its light after a few blows."""
     over = 2
     high, facing, made, param = seen_from_the_side(over)
@@ -363,7 +299,7 @@ def paint(look, awake=False):
     sharp = np.clip(np.abs(np.gradient(facing[..., 1], axis=0)) + np.abs(np.gradient(facing[..., 0], axis=1)) + .6 * np.abs(np.gradient(facing[..., 2], axis=0)), 0, 1)
     sharp = blur(sharp, 1)
     long, lump, fine = noise((h, w), 5, rng, 16), noise((h, w), 46, rng, 1.6), noise((h, w), 2.4, rng, 1)
-    heat = warmth(look, s, f, made)
+    heat = warmth(s, made)
     colour, glow, wake = np.zeros((h, w, 3)), np.zeros((h, w, 3)), np.zeros((h, w, 3))
     # flesh and plate have grown into each other: along the wound the flesh creeps up over the plate's rim
     creep = blur((made == FLESH).astype(float), 11) + .34 * (noise((h, w), 9, rng, 1.6) - .5) + .16 * (fine - .5)
@@ -384,21 +320,12 @@ def paint(look, awake=False):
     rings = np.abs(((k * 11 + .6 * lump) % 1) - .5) * 2
     value = .08 + .44 * light ** 2 + .30 * k ** 2 + .14 * (long - .5) - .6 * hollow + .8 * crest + .5 * sharp * (light > .4) - .12 * (rings < .10)
     put(made == HORN, sw.ramp(IRON, value, 40) + near_flesh[..., None] * np.array([110, 16, 12]))
-    # the ground edge: pale, with the marks of the stone across it
-    stone = noise((h, w), 1.6, rng, .25)
-    value = .30 + .55 * (1 - t) ** 1.4 + .16 * (light - .5) + .13 * (stone - .5) + .08 * (long - .5) - .10 * (np.abs(t - .93) < .07)
-    put(made == EDGE, sw.ramp(STEEL, value, 40))
-    # ribs
-    value = .20 + .66 * light ** 2 + .22 * (long - .5) + .12 * (fine - .5) - .4 * hollow + .9 * crest + .45 * sharp - .26 * np.clip(1 - k * 4, 0, 1)      # dark where they root
-    put(made == BONE, sw.ramp(IVORY, value * (.80 + .2 * np.sin(np.pi * k)), 40) + near_flesh[..., None] * np.array([90, 14, 8]))
+    noise((h, w), 1.6, rng, .25)            # thrown away: with it the numbers that follow, and so the picture, stay the ones Sanchit chose
 
     # flesh: long strands that draw together, wet along the top, and the vessels with the light in them
-    blood = np.where(grown, np.minimum(vessels(look, s, f), -.9), vessels(look, s, f))
+    blood = np.where(grown, np.minimum(vessels(s, f), -.9), vessels(s, f))
     inside = np.clip(blood, 0, 1)
-    if look == "prisoner":
-        run, middle = np.abs(f) * 5.4 - s * .55, 1 - np.clip(np.abs(f) / 1.9, 0, 1)
-    else:
-        run, middle = f * 5.0 - s * .75, np.sin(np.pi * np.clip(t, 0, 1))
+    run, middle = np.abs(f) * 5.4 - s * .55, 1 - np.clip(np.abs(f) / 1.9, 0, 1)
     strand = .5 + .5 * np.sin(run * 1.7 + 6.5 * noise((h, w), 26, rng, 3.5))
     thread = .5 + .5 * np.sin(run * 5.2 + 9 * noise((h, w), 14, rng, 6))
     value = .13 + .22 * heat + .24 * middle + .24 * (strand - .5) + .11 * (thread - .5) - .5 * hollow - .16 * ((blood > -.8) & (blood < 0))
@@ -492,68 +419,95 @@ def hold():
     return {"thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": first, "firstperson_lefthand": first}
 
 
-def write(look, into, awake=False):
+def files():
+    """Every file the sword is made of, as (path, bytes)."""
     sw.DETAIL = 4
-    shape(look)
-    base, rest, wake = paint(look)
-    glow = wake if awake else rest
-    near = mesh(np.maximum(rest, wake))
-    face, light = sw.icon(lambda thick=1.0: shape(look, thick=thick), base, glow, 1.12, 1.18)
-    shape(look, simple=True)
-    distant = mesh(np.maximum(rest, wake))
-    home = pathlib.Path(into) / "assets/ascension_combat"
-    for folder in ("textures/entity/weapon", "textures/item", "weapon_models", "models/item"):
-        (home / folder).mkdir(parents=True, exist_ok=True)
-    for name, a in ((f"{NAME}.png", base), (f"{NAME}_glow.png", glow)):
-        Image.fromarray(a[:HIGH]).save(home / "textures/entity/weapon" / name, optimize=True)
-    Image.fromarray(face).save(home / f"textures/item/{NAME}_icon.png", optimize=True)
-    Image.fromarray(light).save(home / f"textures/item/{NAME}_icon_glow.png", optimize=True)
-    where = f"ascension_combat:textures/entity/weapon/{NAME}"
-    sw.write_json(home / f"weapon_models/{NAME}.json", {"texture": where + ".png", "glow_texture": where + "_glow.png", "texture_size": [WIDE // 4, HIGH // 4], "mesh": near, "far_mesh": distant}, True)
-    sw.write_json(home / f"models/item/{NAME}_3d.json", {"parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": f"ascension_combat:item/{NAME}_icon"}, "display": hold()})
-    (pathlib.Path(into) / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 34, "description": "Darken Blade: " + look}}) + "\n", encoding="utf-8", newline="\n")
-    print(f"{look}: {len(near)} facets, from far {len(distant)}")
+    shape()
+    base, rest, awake = paint()
+    near = mesh(np.maximum(rest, awake))
+    face, light = sw.icon(lambda thick=1.0: shape(thick=thick), base, rest, 1.12, 1.18)
+    shape(simple=True)
+    distant = mesh(np.maximum(rest, awake))
+    print(f"{NAME}: {len(near)} facets, {len(distant)} from far")
+    held, item = "ascension_combat:textures/entity/weapon/" + NAME, "ascension_combat:item/" + NAME
+    lit = {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}
+    flat = [{"from": [0, 0, 7.5], "to": [16, 16, 8.5], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#layer%d" % i}}} for i in (0, 1)]
+    layers = {"layer0": item + "_icon", "layer1": item + "_icon_glow"}
+    for name, a in ((f"textures/entity/weapon/{NAME}.png", base[:HIGH]), (f"textures/entity/weapon/{NAME}_glow.png", rest[:HIGH]), (f"textures/entity/weapon/{NAME}_awake_glow.png", awake[:HIGH]),
+                    (f"textures/item/{NAME}_icon.png", face), (f"textures/item/{NAME}_icon_glow.png", light)):
+        out = io.BytesIO()
+        Image.fromarray(a).save(out, "PNG", optimize=True)
+        yield name, out.getvalue()
+    yield f"weapon_models/{NAME}.json", text({"texture": held + ".png", "glow_texture": held + "_glow.png", "awake_glow_texture": held + "_awake_glow.png", "texture_size": [WIDE // 4, HIGH // 4],
+                                              "mesh": near, "far_mesh": distant}, True)
+    # in the hand the model, in a slot its picture, on the ground and in a frame its picture with some thickness; {NAME}_classic is the 16x16 item of before, for a dev client
+    yield f"models/item/{NAME}.json", text({"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_3d"},
+                                            "perspectives": {"gui": {"parent": item + "_flat"}, "ground": {"parent": item + "_icon"}, "fixed": {"parent": item + "_icon"}},
+                                            "overrides": [{"predicate": {"ascension_combat:classic": 1}, "model": item + "_classic"}]})
+    yield f"models/item/{NAME}_3d.json", text({"parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": item + "_icon"}, "display": hold()})
+    yield f"models/item/{NAME}_flat.json", text({"gui_light": "front", "textures": {"particle": item + "_icon", **layers}, "elements": flat})
+    yield f"models/item/{NAME}_icon.json", text({"parent": "neoforge:item/default", "loader": "neoforge:item_layers", "textures": layers, "neoforge_data": {"layers": lit}})
+
+
+def text(data, tight=False):
+    return (json.dumps(data, separators=(",", ":")) if tight else json.dumps(data, indent=2)).encode() + b"\n"
+
+
+def same(path, made):
+    """Whether the file says this, however it was packed or its lines were ended."""
+    if not path.exists():
+        return False
+    there = path.read_bytes()
+    if path.suffix == ".png":
+        a, b = (np.asarray(Image.open(io.BytesIO(raw)).convert("RGBA")) for raw in (there, made))
+        return a.shape == b.shape and (a == b).all()
+    return json.loads(there) == json.loads(made)
 
 
 def preview(folder):
     sw.DETAIL = 4
-    for look in LOOKS:
-        shape(look)
-        base, rest, wake = paint(look)
-        page = Image.new("RGB", (1500, 1130), (112, 116, 124))
-        def lay(a, at):
-            im = Image.fromarray(a)
-            page.paste(im, at, im)
-        sw.L, sw.F = np.array([1.0, 0, 0]), np.array([0, 1.0, 0])         # lying down, so that the whole of it fits
-        lay(sw.picture(base, rest, 1480), (10, -480))
-        lay(sw.picture(base, wake, 740, 0, 0, 1.0), (10, 230))
-        lay(sw.picture(base, rest, 740, 0, .5, -.7), (750, 230))
-        lay(sw.picture(base, None, 740), (10, 480))
-        sw.L, sw.F = sw.DIAGONAL
-        face, light = sw.icon(lambda thick=1.0: shape(look, thick=thick), base, rest, 1.12, 1.18)
-        small = Image.fromarray(face)
-        small.alpha_composite(Image.fromarray(light))
-        page.paste((139, 139, 139), (780, 760, 1500, 1130))
-        for size, at in ((256, (800, 790)), (96, (1080, 800)), (64, (1200, 800)), (32, (1290, 800))):
-            im = small.resize((size, size), Image.NEAREST if size >= 64 else Image.BOX)
-            page.paste(im, at, im)
-        shape(look, simple=True)
-        lay(sw.picture(base, rest, 150), (1330, 800))
-        page.paste(Image.fromarray(base[:HIGH]).resize((740, 370)), (10, 950))
-        page.save(pathlib.Path(folder) / f"blade-{look}.png")
-        shape(look)
-        print(look, len(sw.quads), "facets")
+    shape()
+    base, rest, awake = paint()
+    page = Image.new("RGB", (1500, 1130), (112, 116, 124))
+    def lay(a, at):
+        im = Image.fromarray(a)
+        page.paste(im, at, im)
+    sw.L, sw.F = np.array([1.0, 0, 0]), np.array([0, 1.0, 0])             # lying down, so that the whole of it fits
+    lay(sw.picture(base, rest, 1480), (10, -480))
+    lay(sw.picture(base, awake, 740, 0, 0, 1.0), (10, 230))
+    lay(sw.picture(base, rest, 740, 0, .5, -.7), (750, 230))
+    lay(sw.picture(base, None, 740), (10, 480))
+    sw.L, sw.F = sw.DIAGONAL
+    face, light = sw.icon(lambda thick=1.0: shape(thick=thick), base, rest, 1.12, 1.18)
+    small = Image.fromarray(face)
+    small.alpha_composite(Image.fromarray(light))
+    page.paste((139, 139, 139), (780, 760, 1500, 1130))
+    for size, at in ((256, (800, 790)), (96, (1080, 800)), (64, (1200, 800)), (32, (1290, 800))):
+        im = small.resize((size, size), Image.NEAREST if size >= 64 else Image.BOX)
+        page.paste(im, at, im)
+    shape(simple=True)
+    lay(sw.picture(base, rest, 150), (1330, 800))
+    page.paste(Image.fromarray(base[:HIGH]).resize((740, 370)), (10, 950))
+    page.save(pathlib.Path(folder) / f"{NAME}.png")
 
 
 def main():
     args = sys.argv[1:]
-    after = lambda key: args[args.index(key) + 1]
     if "--preview" in args:
-        preview(after("--preview"))
-    elif "--look" in args and "--into" in args:
-        write(after("--look"), after("--into"), "--awake" in args)
-    else:
-        sys.exit(__doc__)
+        return preview(args[args.index("--preview") + 1])
+    home, wrong = pathlib.Path(args[args.index("--into") + 1]) if "--into" in args else sw.ASSETS, 0
+    for name, made in files():
+        path = home / name
+        if same(path, made):
+            continue
+        wrong += 1
+        if "--check" in args:
+            print("differs:", name)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(made)
+    print(wrong, "files differ" if "--check" in args else "files written")
+    sys.exit(wrong > 0 and "--check" in args)
 
 
 main()
