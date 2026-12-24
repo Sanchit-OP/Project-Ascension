@@ -72,7 +72,7 @@ SETUPS = [
          weapon='divine_sunderer', first='steraks_harness', worn=('protean_mask', 'guardian_wing', 'collectors_pants', 'mercury_treads', 'steraks_harness'), shards=('ad', 'ad', 'health')),
     dict(key='not_yet', path='Vanguard', minors=('blooded', 'relentless_strikes'), second=('Bulwark', 'deep_roots', 'revitalize'), world='vein_breaker', web=SPEED + VAMP + LIFE + AD,
          weapon='endless_hunger', pair=True, first='tasted_blood', worn=('protean_mask', 'guardian_wing', 'collectors_pants', 'tasted_blood'), shards=('speed', 'ad', 'health')),
-    dict(key='starfall', path='Aetherwright', minors=('attunement', 'gathering_charge'), second=('Reaver', 'vanish', 'finishing_blow'), world='scholar', web=MAGIC + AD + LIFE,
+    dict(key='starfall', path='Aetherwright', minors=('attunement', 'siphon'), second=('Reaver', 'vanish', 'finishing_blow'), world='scholar', web=MAGIC + AD + LIFE,
          weapon='heartwood_of_pallas', first='wizards_agony', worn=('edge_of_night', 'guardian_wing', 'collectors_pants', 'wizards_agony', 'zonias_hourglass'), shards=('ad', 'ad', 'health')),
     dict(key='arc', path='Aetherwright', minors=('attunement', 'gathering_charge'), second=('Vanguard', 'momentum', 'giant_slayer'), world='cloudstep', web=MAGIC + SPEED + AD + VAMP,
          weapon='ragefang', first='zonias_hourglass', worn=('edge_of_night', 'guardian_wing', 'rocketbelt', 'wizards_agony', 'zonias_hourglass'), shards=('speed', 'ad', 'health')),
@@ -260,7 +260,7 @@ def attack(p, foes, t):
         armor = foe.armor * (1 - 0.05 * foe.shred) * (1 - (s['armor_penetration'] + (r('drop_in', 'penetration') if drop else 0.0)) / 100)
         cut = 1 - ttk.mult(max(0.0, armor - leth))
         m = magic * grow * ttk.mult(max(0.0, (foe.mr - foe.weave) * (1 - s['magic_penetration'] / 100)))
-        done = (physical * (1 - cut * (1 - ignore)) + m + true) * (1.2 if t < foe.exposed else 1.0)
+        done = (physical * (1 - cut * (1 - ignore)) + m + true) * (1 + RUNES['cadence']['exposed_amplify'] if t < foe.exposed else 1.0)
         done = min(done, foe.hp)
         foe.hp -= done
         if 'collectors_pants' in p.worn and 0 < foe.hp < 0.05 * foe.max:
@@ -287,7 +287,7 @@ def attack(p, foes, t):
     if p.wave:                                                                  # Brace's shockwave
         p.wave = False
         for foe in alive:
-            deal(foe, physical=5 + 0.4 * (s['armor'] + 80))
+            deal(foe, physical=RUNES['brace']['base_damage'] + RUNES['brace']['armor_ratio'] * (s['armor'] + 80))
     if 'gargoyle_stoneplate' in p.worn and p.off('stone', t, 20.0, True):
         p.shield += (4 + 0.05 * s['armor']) * len(alive)
     if 'rocketbelt' in p.worn and p.off('burst', t, 15.0, True):
