@@ -119,7 +119,7 @@ pack; the last column compares the median frame, because a freeze ruins an avera
   (1920 x 1080, render distance 12, no Distant Horizons, each measured twice in turn). It needs sixteen small files and one guard in `lib/light.glsl`
   (`#if defined FRAGMENT && defined HAS_SHADOWS`): Colorwheel compiles functions a program never calls, Iris drops them. **Without them, whoever adds Colorwheel to our pack sees no
   moving machinery at all, only its shadows.** Looked at the same day on
-  the Moon, in space, in the Nether, in the End and on the deck of a Sable ship at rest: it looks as today everywhere, with shadows wherever our pack throws them (not in the Nether or the
+  the Moon, in space, in the Nether, in the End and on the deck of a Sable ship, at rest and tumbling through the air: the wheels stay on the deck, and it looks as today everywhere, with shadows wherever our pack throws them (not in the Nether or the
   End). One small machine gains no frames (129 against 133). A hall of cogwheels about 100 blocks away was drawn too, which it is not today. Not tried: a second graphics card. Not in any pack until Sanchit has seen it.
 - **Distant Horizons works with ours.** The pack has its own `dh_terrain` and `dh_water`, so the far land has the same light and haze as
   the near land and no seam showed on land. The sea had one: near a ship high up the near water was bluer, with a jagged edge, because the far water was one flat colour. Since 2026-12-24
