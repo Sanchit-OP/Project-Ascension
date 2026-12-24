@@ -7,13 +7,13 @@ import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -294,7 +294,7 @@ public final class HeartwoodOfPallasEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

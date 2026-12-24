@@ -66,7 +66,7 @@ public final class StarfallEffects {
     }
 
     private static void onMagicDealt(LivingEntity attacker, LivingEntity target, float amount) {
-        if (LANDING.active() || !(attacker instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
+        if (LANDING.active() || com.ascension.combat.internal.lingering.Lingering.isBeat() || !(attacker instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
             return;
         }
 

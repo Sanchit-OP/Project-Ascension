@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.rune.bulwark;
 
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.rune.RuneDefinition;
 import com.ascension.combat.internal.rune.Runes;
@@ -36,6 +37,9 @@ public final class ChallengeEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getAmount() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer attacker)
                 || !(event.getEntity() instanceof Mob mob)) {
             return;

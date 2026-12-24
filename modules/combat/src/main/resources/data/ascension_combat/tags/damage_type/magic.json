@@ -9,6 +9,7 @@
     "minecraft:wither",
     "minecraft:wither_skull",
     "minecraft:dragon_breath",
-    "minecraft:sonic_boom"
+    "minecraft:sonic_boom",
+    "ascension_combat:lingering_magic"
   ]
 }

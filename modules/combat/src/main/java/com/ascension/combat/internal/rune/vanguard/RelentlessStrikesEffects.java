@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.rune.vanguard;
 
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.rune.RuneDefinition;
@@ -38,6 +39,9 @@ public final class RelentlessStrikesEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getAmount() <= 0.0f) {
             return;
         }

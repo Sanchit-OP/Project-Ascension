@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.rune.reaver;
 
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.rune.Reentry;
 import com.ascension.combat.internal.rune.RuneDefinition;
 import com.ascension.combat.internal.rune.RuneTargets;
@@ -39,6 +40,9 @@ public final class OverkillEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (SPLASH.active() || !(event.getSource().getEntity() instanceof ServerPlayer attacker)) {
             return;
         }

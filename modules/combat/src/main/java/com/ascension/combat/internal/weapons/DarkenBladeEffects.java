@@ -2,6 +2,7 @@ package com.ascension.combat.internal.weapons;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
 import net.minecraft.core.particles.ParticleTypes;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
@@ -9,7 +10,6 @@ import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.MagicDamage;
 import com.ascension.combat.internal.mechanics.Shield;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -51,7 +51,7 @@ public final class DarkenBladeEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

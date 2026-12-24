@@ -55,6 +55,10 @@ public final class ClientNetworkHandlers {
         context.enqueueWork(() -> com.ascension.combat.client.ultimate.ClientUltimate.accept(payload));
     }
 
+    public static void onLingeringBeat(com.ascension.combat.internal.net.LingeringBeatPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.lingering.LingeringLook.receive(payload));
+    }
+
     public static void onSpectacle(com.ascension.combat.internal.net.SpectaclePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> com.ascension.combat.client.spectacle.SpectacleClient.receive(payload));
     }
