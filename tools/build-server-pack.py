@@ -7,16 +7,16 @@
 
 What goes in, and why it differs from the CurseForge pack (that one names mods by id; a server needs the files):
 
-  mods/       every third-party jar of the test instance's mods folder that belongs on a server, plus our own 18 from the build
+  mods/       every third-party jar of the test instance's mods folder that belongs on a server, plus our own from the build
               output (modules/*/build/libs, the same place the CurseForge pack takes them from; the instance's copies can be
-              old, which is how the alpha.2 server got the runes the pack had already replaced). A third-party jar is left off
+              old, which is how the alpha.2 server got the runes the pack had already replaced). A jar, ours too, is left off
               when its neoforge.mods.toml declares only CLIENT-side dependencies (Sodium, Iris, Entity Culling ...) or its
               name is in `dev_mods_server_exclude` in gradle.properties. The three mods whose third-party distribution is off
               (Create Aeronautics, Entity Culling, Keybind Atlas) ARE here, copied from the instance: this is for your own server.
               After writing, our jars are compared with the CurseForge pack of the same version in build/pack, and a
               difference fails the run (build that pack first: `python tools/build-curseforge-pack.py`).
   config/     pack/config (the pack's settings, the quest book) and serverpack/config (Chunky), without the first-launch client
-              options (pack/config/defaultoptions).
+              options (pack/config/defaultoptions) and the first window (pack/config/fml.toml).
   server.properties, user_jvm_args.txt, SERVER-README.md
               the settings with a reason behind them (serverpack/README.md), the garbage collector, and the steps.
 
@@ -49,14 +49,16 @@ import sys
 import urllib.request
 import zipfile
 
+import pack_jars
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT = os.path.join(ROOT, 'build', 'server')
 FIXED_DATE = (2026, 10, 21, 0, 0, 0)
-EXPECTED_OUR_JARS = 20
 NEOFORGE_INSTALLER = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/%s/neoforge-%s-installer.jar'
 NEOFORGE_DIR = os.path.join(ROOT, 'build', 'neoforge')
 LAUNCHER_SOURCE = os.path.join(ROOT, 'serverpack', 'launcher', 'Launcher.java')
 LAUNCHER_NAMES = ('forge.jar', 'server.jar')
+WINDOW_SERVICE = 'META-INF/services/net.neoforged.neoforgespi.earlywindow.ImmediateWindowProvider'
 
 
 def gradle_property(name, default=None):
@@ -71,11 +73,14 @@ def gradle_property(name, default=None):
 
 
 def declares_client_only(path):
-    """The same test as the build's `declaresClientOnly`: every dependency side in neoforge.mods.toml is CLIENT."""
+    """The same test as the build's `declaresClientOnly`: every dependency side in neoforge.mods.toml is CLIENT.
+
+    A jar without that file is no mod. If it offers FML the first loading window (ascension_firstwindow), it is for a client: a server has none.
+    """
     try:
         with zipfile.ZipFile(path) as jar:
             if 'META-INF/neoforge.mods.toml' not in jar.namelist():
-                return False
+                return WINDOW_SERVICE in jar.namelist()
             toml = jar.read('META-INF/neoforge.mods.toml').decode('utf-8', 'replace')
     except (zipfile.BadZipFile, OSError):
         return False
@@ -89,17 +94,10 @@ def read_pack():
 
 
 def our_jars():
-    """Our own jars as the build wrote them; the same search as tools/build-curseforge-pack.py."""
-    version = gradle_property('mod_version')
-    found = {}
-    for folder, _, names in os.walk(os.path.join(ROOT, 'modules')):
-        if os.sep + 'build' + os.sep + 'libs' not in folder + os.sep:
-            continue
-        for name in names:
-            if re.fullmatch(r'ascension_[a-z_]+-%s\.jar' % re.escape(version), name):
-                found[name] = os.path.join(folder, name)
-    if len(found) != EXPECTED_OUR_JARS:
-        sys.exit('expected %d built ascension jars, found %d (run ./gradlew build)' % (EXPECTED_OUR_JARS, len(found)))
+    """Our own jars as the build wrote them; the same list as tools/build-curseforge-pack.py."""
+    found, missing = pack_jars.built(gradle_property('mod_version'))
+    if missing:
+        sys.exit('not built (run ./gradlew build): %s' % ', '.join(missing))
     return sorted(found.items(), key=lambda item: item[0].lower())
 
 
@@ -108,8 +106,8 @@ def collect_mods():
     excludes = [e.strip().lower() for e in gradle_property('dev_mods_server_exclude', '').split(',') if e.strip()]
     keep, skipped = [], []
     for name, path in our_jars():
-        if name.startswith('ascension_soundtrack-'):
-            skipped.append((name, 'ours, client only: a server never plays music (ADR-0034)'))
+        if declares_client_only(path):
+            skipped.append((name, 'ours, and the jar itself says it is for the client only'))
         else:
             keep.append((name, path))
     for name in sorted(os.listdir(mods_dir), key=str.lower):
@@ -128,8 +126,9 @@ def collect_mods():
 
 
 def collect_config():
+    # The first-launch options and the first loading window (fml.toml) are for players; the server's own fml.toml stays its owner's.
     files = []
-    for base, skip_top in ((os.path.join(ROOT, 'pack', 'config'), ('defaultoptions',)), (os.path.join(ROOT, 'serverpack', 'config'), ())):
+    for base, skip_top in ((os.path.join(ROOT, 'pack', 'config'), ('defaultoptions', 'fml.toml')), (os.path.join(ROOT, 'serverpack', 'config'), ())):
         for folder, dirs, names in os.walk(base):
             rel_folder = os.path.relpath(folder, base)
             if rel_folder != '.' and rel_folder.split(os.sep)[0] in skip_top:
@@ -137,6 +136,8 @@ def collect_config():
             if rel_folder == '.':
                 dirs[:] = [d for d in dirs if d not in skip_top]
             for name in names:
+                if rel_folder == '.' and name in skip_top:
+                    continue
                 files.append(('config/' + (name if rel_folder == '.' else rel_folder.replace(os.sep, '/') + '/' + name),
                               os.path.join(folder, name)))
     return sorted(set(files))
