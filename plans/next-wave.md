@@ -194,6 +194,14 @@ Everything rests from here until the limit resets at 10:40 am.
   4. pictures of the same places old and new, with and without Film, and what it costs a frame. Two branches already change this code (`LitSphere` in the world leak branch; `LitTextures`, `SkyBodyRenderer` and `SpaceSkyRenderer` in
      the shaders branch), so build on both together.
 
+**Merged and pushed, 2026-12-24, about 8:05 am, on Sanchit's word:** start screens, the redrawn pages, our own shaders and the materials are in `main`. Together: the full build passes with 640 unit tests, and one scripted start of
+the merged game drew Earth, space and the Moon under Film with no error from our mods. In that picture of space Earth is darker than the stars around it, which belongs to the space job. Not in yet: combat (his first-person films first),
+world leak (measuring), FTB Chunks (one server start on a beta.2 world and one look in a client).
+
+**Standing rule from Sanchit, 2026-12-24:** work that is finished and tested is merged into `main` **and pushed to GitHub**, without asking each time. Unfinished or untested work stays on its branch. The repository is public.
+
+**Standing rule, cleaning up:** a session deletes its own test pictures, films, copied worlds and unpacked mod files when a job is done, and keeps only what the documents show or what Sanchit has still to judge.
+
 **From 10:41 am, one game at a time:**
 
 1. Combat: the first-person films of the dash.
