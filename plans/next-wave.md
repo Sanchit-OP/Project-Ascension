@@ -228,7 +228,7 @@ the one miss is a safety rule of the mod.** The server runs with `online-mode=fa
 - **The whole beta.2 server starts with it** (11:18 am, 25 seconds, the same 17 errors as without it, all from other mods' own test recipes). Started once more **without FTB Chunks on a world that has its data**: it starts, the parties are
   there, the world saves, and the only word about FTB Chunks is that it is missing. So `claude/no-ftb-chunks` now needs only its look in a client.
 
-**Merged and pushed, 2026-12-24, 11:45 am: the world leak branch and FTB Chunks' removal** (`65825b66`). Full build with 640 unit tests, one scripted start with no error from our mods and no word of FTB Chunks. Our HUD looks the same before
+**Merged and pushed, 2026-12-24, 11:40 am: the world leak branch and FTB Chunks' removal** (`65825b66`). Full build with 640 unit tests, one scripted start with no error from our mods and no word of FTB Chunks. Our HUD looks the same before
 and after (seen side by side in the measuring runs; `runDevClient` does not load the HUD module, so a start through it never shows our HUD) and costs half. Without Distant Horizons, average frames a second, one 12-second reading each:
 
 | Scene | Plain, distance 8 | Pack, 8 | Plain, 12 | Pack, 12 (what we ship) |
@@ -238,6 +238,13 @@ and after (seen side by side in the measuring runs; `runDevClient` does not load
 | Nether | 501 | 488 | 241 | 438 |
 
 Still with that session: distance 16, Distant Horizons 2.4.5 loading and loaded, the far land with its drawing on and off, the freezes.
+
+**Sanchit on the first-person films of the dash, 2026-12-24, about 12:10 pm:**
+
+- **A dash goes through mobs**, as now. Into a wall it stops half a body in front of it (checked: 3.20 blocks run where the wall stands at 3.50), so nobody is stuck in it.
+- **Both dash sounds are rejected:** Galeforce plays the game's own firework launch, Rocketbelt its firework blast. "Take help from league if you can or we need to think better for the persona of these weapons." So: first who the item is,
+  then its sound; learn from how League stages them, copy nothing. Three versions each, under the real film, for him to pick.
+- **Endless Hunger** exists in the new look (pictures sent); he wants to see it in the hand and two at once. Films ordered, Ragefang too. A table of all legendaries that still play an ordinary Minecraft sound follows, for him to decide.
 
 **The jobs:**
 
