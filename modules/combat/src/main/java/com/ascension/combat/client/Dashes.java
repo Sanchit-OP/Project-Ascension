@@ -1,5 +1,6 @@
 package com.ascension.combat.client;
 
+import com.ascension.combat.client.spectacle.DashRush;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.internal.mechanics.Dash;
 import com.ascension.combat.internal.net.DashPayload;
@@ -15,10 +16,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -28,7 +31,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * for those five ticks and then goes on; what they have already fallen still counts, so a dash saves nobody from the ground. On an elytra it is carried out
  * on top of the glide, which keeps its speed.
  *
- * <p>Every client draws the trail, along the way the dasher really went: from where they were seen a tick ago to where they are seen now.
+ * <p>Every client draws the trail, along the way the dasher really went: from where they were seen a tick ago to where they are seen now. The dasher's
+ * own eyes are ahead of it, so for them {@link DashRush} draws the way still to go.
  *
  * <p>Holds ids, places and numbers, never a player (ADR-0007), and nothing once the last trail is out.
  */
@@ -39,6 +43,11 @@ public final class Dashes {
     private static final double SEEN_TO = 64.0;
     /** The pull that keeps a walker on the ground; without it they would count as in the air, and stop at every slab. */
     private static final double GROUND_PULL = -0.0784;
+    /** Blocks a tick: how fast a dash ends for somebody who was standing, and the most of a run it hands back. */
+    private static final double RUN_OUT = 0.2;
+    private static final double MOST_KEPT = 0.6;
+    /** How much wider the view gets, at the most: a little more than sprinting does. */
+    private static final float WIDER = 0.18f;
 
     private static final class Trail {
         private final DashPayload.Trail kind;
@@ -56,6 +65,8 @@ public final class Dashes {
     private static int tick = -1;
     private static float yaw;
     private static float blocks;
+    /** How fast they were already going that way when it began, in blocks a tick. */
+    private static double kept;
     private static float rush;
 
     private Dashes() {
@@ -65,6 +76,7 @@ public final class Dashes {
         bus.addListener(Dashes::beforePlayerTick);
         bus.addListener(Dashes::onClientTick);
         bus.addListener(Dashes::widenView);
+        bus.addListener(EventPriority.HIGHEST, false, RenderLivingEvent.Pre.class, Dashes::notFromInside); // before anything is set up for a statue
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clear());
         bus.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) {
@@ -96,6 +108,7 @@ public final class Dashes {
             tick = 0;
             yaw = dash.yaw();
             blocks = dash.blocks();
+            kept = Mth.clamp(mc.player.getDeltaMovement().dot(Vec3.directionFromRotation(0.0f, yaw)), RUN_OUT, MOST_KEPT);
         }
     }
 
@@ -115,8 +128,13 @@ public final class Dashes {
             player.setDeltaMovement(0.0, player.onGround() ? GROUND_PULL : 0.0, 0.0);
         }
         boolean stood = player.onGround();
+        float walked = player.walkDist;
+        float paced = player.moveDist;
         player.move(MoverType.SELF, way.scale(step));
         player.setOnGround(stood);
+        // No strides are taken: counted as walked, a block and a half in one tick shook the view up and down with every tick and ran five footsteps together.
+        player.walkDist = walked;
+        player.moveDist = paced;
         tick++;
         // How far it got along its own way: sliding along a wall is not getting there.
         double got = player.position().subtract(before).dot(way);
@@ -125,13 +143,13 @@ public final class Dashes {
         } else if (tick >= Dash.TICKS) {
             stop();
             if (!gliding) {
-                player.setDeltaMovement(way.x * 0.2, player.getDeltaMovement().y, way.z * 0.2); // runs out, and does not stop dead
+                player.setDeltaMovement(way.x * kept, player.getDeltaMovement().y, way.z * kept); // runs out into the run it came from, and does not stop dead
             }
         }
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
-        rush = Mth.clamp(rush + (tick >= 0 ? 0.35f : -0.16f), 0.0f, 1.0f);
+        rush = tick >= 0 ? 1.0f : Math.max(0.0f, rush - 0.16f); // the game itself eases the view into it
         ClientLevel level = Minecraft.getInstance().level;
         if (TRAILS.isEmpty() || level == null || Minecraft.getInstance().isPaused()) {
             return;
@@ -149,6 +167,9 @@ public final class Dashes {
             if (now.distanceToSqr(eye) < SEEN_TO * SEEN_TO) {
                 boolean own = dasher == Minecraft.getInstance().player;
                 draw(level, trail, now, dasher.getBbHeight(), own ? 1.0f : CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue());
+                if (own && tick > 0 && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                    DashRush.stream(trail.kind, now, dasher.getBbHeight(), Vec3.directionFromRotation(0.0f, yaw), blocks * Dash.share(tick), level.random);
+                }
             }
             trail.last = now;
         }
@@ -177,11 +198,20 @@ public final class Dashes {
         }
     }
 
-    /** The view widens a little while it lasts, by the game's own setting for that and by ours for moving cameras. */
+    /** A dash goes through a mob, as walking does; this quickly, all one would see of it is the red inside of its head, right before the eyes. */
+    private static void notFromInside(RenderLivingEvent.Pre<?, ?> event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (rush > 0.0f && event.getEntity() != mc.player && mc.options.getCameraType().isFirstPerson()
+                && event.getEntity().getBoundingBox().inflate(0.2).contains(mc.gameRenderer.getMainCamera().getPosition())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** The view widens while it lasts, by the game's own setting for that and by ours for moving cameras. */
     private static void widenView(ComputeFovModifierEvent event) {
         if (rush > 0.0f) {
             float setting = Minecraft.getInstance().options.fovEffectScale().get().floatValue() * CombatClientConfig.INSTANCE.cameraMotion.get().floatValue();
-            event.setNewFovModifier(event.getNewFovModifier() * (1.0f + 0.12f * rush * setting));
+            event.setNewFovModifier(event.getNewFovModifier() * (1.0f + WIDER * rush * setting));
         }
     }
 }

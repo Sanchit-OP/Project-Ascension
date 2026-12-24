@@ -59,7 +59,7 @@ public final class RocketbeltEffects {
             return;
         }
 
-        Presence.burst(player, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 0.8f, ParticleTypes.FLAME, 25, 0.4);
+        Presence.burstBehind(player, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 0.8f, ParticleTypes.FLAME, 25, 0.4);
         Dash.forward(player, DASH_DISTANCE, DashPayload.Trail.FIRE);
 
         long now = player.level().getGameTime();

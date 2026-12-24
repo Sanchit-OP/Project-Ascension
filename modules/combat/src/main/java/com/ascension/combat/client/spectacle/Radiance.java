@@ -31,6 +31,8 @@ final class Radiance {
     static final ResourceLocation GLINT = texture("glint");
     static final ResourceLocation SHEEN = texture("sheen");
     static final ResourceLocation EDGE = texture("gold_edge");
+    /** White, for a colour of its own. */
+    static final ResourceLocation STREAK = texture("streak");
 
     /** What gold light does to the colour of whatever it falls on. */
     static final float RED = 1.0f;

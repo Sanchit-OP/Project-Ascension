@@ -39,7 +39,8 @@ public final class CombatClientConfig {
         cameraMotion = builder
                 .comment(
                         "How far your camera kicks and your view narrows for your own legendary items.",
-                        "It is never more than 2 degrees. 0 turns it off. Nobody else's attack ever moves your camera.")
+                        "A kick is never more than 2 degrees. A dash also widens your view for a quarter of a second, a little more than",
+                        "sprinting does. 0 turns all of it off. Nobody else's attack ever moves your camera.")
                 .defineInRange("cameraMotion", 1.0, 0.0, 1.0);
 
         otherPlayersEffects = builder

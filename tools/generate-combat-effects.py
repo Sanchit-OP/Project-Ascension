@@ -3,7 +3,7 @@
 Everything is drawn here from a seed, in the bow's own colours. Writes into ascension-combat's assets:
 
     textures/effect/heartwood/   bark, the light in its cracks, dead bark, veins for four stages, the tail and the ring
-    textures/effect/radiance/    gold light, for a dropped legendary and for stasis: halo, rays, dial, ring, curtain, glint, sheen, the screen's edge
+    textures/effect/radiance/    gold light, for a dropped legendary and for stasis: halo, rays, dial, ring, curtain, glint, sheen, streak, the screen's edge
     textures/particle/           light, embers and chips
     textures/item/               the lit core of a bow holding a ready Hunt
 
@@ -315,8 +315,17 @@ def feather(width=32, height=128):
     return image
 
 
+def streak(width=128, height=16):
+    """Something thin going by very fast: soft across, thin at both ends. White, because air and fire each colour it."""
+    y, x = (np.mgrid[0:height, 0:width] + 0.5) / np.array([height, width])[:, None, None] * 2 - 1
+    thin = np.clip(1 - np.abs(x) ** 2, 0, 1) ** 1.5
+    light = np.exp(-(y / (0.12 + 0.36 * thin)) ** 2) * thin * np.clip((1 - np.abs(y)) * 4, 0, 1)
+    grey = (np.clip(light, 0, 1) * 255).round().astype(np.uint8)
+    return Image.fromarray(np.dstack([grey, grey, grey, np.full_like(grey, 255)]), "RGBA")
+
+
 def radiance():
-    return {"feather": feather(), "halo": halo(), "rays": rays(3, 13), "rays_fine": rays(12, 21), "dial": dial(), "ring": forged_ring(), "curtain": curtain(), "glint": glint(),
+    return {"streak": streak(), "feather": feather(), "halo": halo(), "rays": rays(3, 13), "rays_fine": rays(12, 21), "dial": dial(), "ring": forged_ring(), "curtain": curtain(), "glint": glint(),
             "sheen": sheen(), "gold_edge": gold_edge()}
 
 

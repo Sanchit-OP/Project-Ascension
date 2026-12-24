@@ -84,6 +84,7 @@ public final class SpectacleClient {
         LifelineFlare.clear();
         LegendaryDrops.clear();
         Gilding.clear();
+        DashRush.clear();
     }
 
     public static void receive(SpectaclePayload cue) {
@@ -160,12 +161,14 @@ public final class SpectacleClient {
         Statues.tick(mc.level, clock);
         StasisView.tick(clock);
         LifelineFlare.tick(mc.level, clock);
+        DashRush.tick(clock);
         LegendaryDrops.tick(mc.level, mc.gameRenderer.getMainCamera().getPosition());
     }
 
     private static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES
-                || CorruptionMarks.isEmpty() && ThornBursts.isEmpty() && HuntBolts.isEmpty() && Statues.isEmpty() && LegendaryDrops.isEmpty()) {
+                || CorruptionMarks.isEmpty() && ThornBursts.isEmpty() && HuntBolts.isEmpty() && Statues.isEmpty() && LegendaryDrops.isEmpty()
+                && DashRush.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -186,6 +189,7 @@ public final class SpectacleClient {
             buffers.endBatch();
         }
         HuntBolts.renderLight(level, pose, buffers, camera, partial, now);
+        DashRush.render(pose.last(), buffers, camera, now);
         Statues.renderLight(level, pose, buffers, event.getCamera(), now);
         com.ascension.combat.client.dev.Meter.piece(null, buffers);
         LegendaryDrops.render(level, pose, buffers, event.getCamera(), partial, now);
