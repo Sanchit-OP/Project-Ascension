@@ -32,6 +32,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -49,6 +50,7 @@ final class ActFilm {
     private static DevScript script;
     /** Where it is played: found once, level grass with nothing on it. */
     private static volatile Vec3 stage;
+    private static volatile boolean moved;
 
     private ActFilm() {
     }
@@ -56,17 +58,23 @@ final class ActFilm {
     static void steps(DevScript into, Set<String> words) {
         script = into;
         into.addUntil(() -> {
-            commands("fill -16 180 -14 16 196 16 minecraft:air", "gamemode survival", "weather clear 100000", "gamerule doMobSpawning false", "gamerule doDaylightCycle false", "gamerule doImmediateRespawn true", "clear @s",
-                    "kill @e[type=!player,distance=..120]", "effect give @s minecraft:resistance 1200 4 true");
-            onServer(player -> stage = stage == null ? flat(player.serverLevel(), player.blockPosition()) : stage);
+            commands("fill -16 180 -14 16 196 16 minecraft:air", "gamemode spectator", "weather clear 100000", "gamerule sendCommandFeedback false", "gamerule doMobSpawning false",
+                    "gamerule doDaylightCycle false", "gamerule doImmediateRespawn true", "clear @s", "effect give @s minecraft:resistance 1200 4 true", "time set 3200");
+            onServer(player -> {
+                var plains = player.serverLevel().findClosestBiome3d(biome -> biome.is(Biomes.PLAINS), player.blockPosition(), 6400, 32, 64);
+                BlockPos there = plains == null ? player.blockPosition() : plains.getFirst();
+                player.teleportTo(player.serverLevel(), there.getX() + 0.5, 110.0, there.getZ() + 0.5, 0.0f, 30.0f);
+                moved = true;
+            });
             KeyMapping key = key();
             key.setKey(InputConstants.getKey("key.keyboard.g"));
             KeyMapping.resetMapping();
             Minecraft.getInstance().player.getInventory().selected = 0;
-        }, () -> stage != null, 5);
+        }, () -> moved, 260);
+        into.addUntil(() -> onServer(player -> stage = flat(player.serverLevel(), player.blockPosition())), () -> stage != null, 5);
         into.add(100, () -> {
             into.log("the stage is at " + stage);
-            commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 5");
+            commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 5", "gamemode survival", "kill @e[type=!player,distance=..160]");
         });
         if (words.contains("aimchecks")) {
             aimChecks();

@@ -184,7 +184,7 @@ public final class Ultimates {
     }
 
     /** The move is done or broken off: they are free. */
-    private static void drop(ServerPlayer player, UltimateState state) {
+    static void drop(ServerPlayer player, UltimateState state) {
         state.cast = null;
         Rooting.set(player, ROOTED, false);
     }
@@ -345,11 +345,11 @@ public final class Ultimates {
         }
         switch (cast.move) {
             case LAST_WORD -> {
-                if (cast.age >= PRESS && cast.age < THROW) {
-                    press(player, cast);
-                }
                 if (cast.age == LAND) {
                     strikeAll(player, cast, cast.move.reach, 1.0f);
+                }
+                if (cast.age >= PRESS && cast.age < THROW) {
+                    press(player, cast); // after the blow, whose own push would move them while everything holds still
                 } else if (cast.age == THROW) {
                     throwOut(player, cast);
                 }

@@ -147,9 +147,9 @@ public final class UltimateChecks {
         husk.setPos(there);
         expect.accept("aimed at a place with a foe on it: it starts, there", Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, there.add(1.5, 0.0, 0.0)))
                 && near((float) state.cast.centre.x, (float) there.x + 1.5f));
-        state.cast = null;
+        Ultimates.drop(player, state);
         expect.accept("aimed at a foe: it follows that one", Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), there)) && state.cast.target == husk.getId());
-        state.cast = null;
+        Ultimates.drop(player, state);
         expect.accept("aimed where nobody stands: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, home.add(-9.0, 0.0, 0.0))));
         husk.setPos(home.add(31.0, 0.0, 0.0));
         expect.accept("aimed further than anybody can: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), husk.position()))
