@@ -116,11 +116,21 @@ See the register or the linked doc for reasoning:
 
 ## Pack-level polish
 
-- **The client keeps every world it leaves (found 2026-12-23, cause unknown).** A dev client that changed dimension about 150 times in 35 minutes held 76
-  `ClientLevel` and 76 `LocalPlayer` objects after a full collection (each should be 1) and 80,481 chunks, filled its 6 GB and nearly stopped. Pack reloads do not
-  leak, and the server side is right. No static field of ours holds a level or a player, so look for a listener, a lambda or an instance field, ours or another
-  mod's (Sable, Veil, Distant Horizons, Xaero, Ponder and Iris all keep something per level). Not known: whether it also happens with shaders off, and whether
-  the released betas have it. Reproduce with `ShaderLab` on `claude/own-shaders-dd12f9` (ten changes are enough to count), then follow what holds an old `LocalPlayer`.
+- **(Fixed 2026-12-24, on `claude/relaxed-hopper-69cf69`, not in either beta.) The client kept a world when you left it with a ship in sight,** about 80 MB each time, because
+  Create Aeronautics 1.3.2 keeps every ship it has drawn until the ship is marked removed. `ShipsLeftBehind` in `ascension-compat-sable` now marks them when the client drops the world
+  (Sanchit's pick). Ships left behind stay, are drawn and fly, on a dedicated server too. Aeronautics has not been told: a report to them would be Sanchit's to send.
+- **On a dedicated server the client keeps every world it leaves (found 2026-12-24; Distant Horizons', not fixed, waits for Sanchit).** With or without a ship, about 20 MB a trip, also
+  after quitting to the title screen; single-player does not have it. Distant Horizons 2.4.5-b uses the world itself as the key of a map it never clears (`ClientOnlySaveStructure`), and old
+  requests to the server for far terrain wait in its queue. Both betas have it. Numbers: `docs/technical/performance-log.md`, 2026-12-24. The choices:
+  - A newer Distant Horizons is ruled out (Sanchit, 2026-12-24: he keeps 2.4.5, because land looked broken far away with the newer one).
+  - **A small teardown in `ascension-compat-distanthorizons`:** take a world out of that map when the client drops it. It has to reach into a private field, so it can break with any
+    update of theirs, and it does not cover the waiting requests.
+  - **Report it to Distant Horizons** and leave it until they fix it: a restart of the game clears it.
+
+- **Distant Horizons makes the pack slower than plain Minecraft while it loads (measured 2026-12-24).** Without it the pack gives half to three quarters more frames than plain; with it, on a first
+  visit, about half of plain's, and freezes of 4 to 6 seconds. **Decided (Sanchit, 2026-12-24): 2.4.5 stays,** and slower minutes while it loads are fine if the rate is good afterwards.
+  Being measured: the rate once it has finished, how long that takes, render distances 8, 12 and 16, and what sets off the freezes. Numbers: `docs/technical/performance-log.md`, 2026-12-24.
+- **Frame rate, next** (2026-12-24): the End loses a millisecond a frame to plain and nobody knows to what; shaders against Complementary; take the other mods out in halves without Distant Horizons.
 
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
   minimaps, because the setting that hides FTB's was only ever made in the Ascension Dev instance. Not started. To do, together with the release:

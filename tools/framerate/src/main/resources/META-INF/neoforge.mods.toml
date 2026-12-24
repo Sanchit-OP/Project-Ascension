@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "framerate_check"
+version = "1"
+displayName = "Frame Rate Check"
+description = "Measures frames. Not part of the pack."
+
+[[dependencies.framerate_check]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"

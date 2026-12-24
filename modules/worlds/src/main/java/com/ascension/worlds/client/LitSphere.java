@@ -38,6 +38,18 @@ final class LitSphere {
     private static final float GLOW_STRENGTH = 0.6F;
     private static final double RIM_SAMPLE = 0.9;
 
+    /** Each segment's direction on the disc, the last one the first again: every body draws every one of them every frame. */
+    private static final float[] COS = new float[SEGMENTS + 1];
+    private static final float[] SIN = new float[SEGMENTS + 1];
+
+    static {
+        for (int segment = 0; segment <= SEGMENTS; segment++) {
+            double angle = segment % SEGMENTS * (Math.PI * 2.0) / SEGMENTS;
+            COS[segment] = (float) Math.cos(angle);
+            SIN[segment] = (float) Math.sin(angle);
+        }
+    }
+
     private LitSphere() {
     }
 
@@ -92,7 +104,7 @@ final class LitSphere {
         BufferBuilder face = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_TEX_COLOR);
         facePoint(face, disc, 0.0F, 0.0F);
         for (int segment = 0; segment <= SEGMENTS; segment++) {
-            facePoint(face, disc, (float) Math.cos(angle(segment)), (float) Math.sin(angle(segment)));
+            facePoint(face, disc, COS[segment], SIN[segment]);
         }
         BufferUploader.drawWithShader(face.buildOrThrow());
     }
@@ -116,10 +128,9 @@ final class LitSphere {
         float near = LitTextures.haloV(0.0F);
         float far = LitTextures.haloV(1.0F);
         for (int segment = 0; segment <= SEGMENTS; segment++) {
-            double a = angle(segment);
-            float cos = (float) Math.cos(a);
-            float sin = (float) Math.sin(a);
-            float daylight = LitTextures.haloU(lit ? rimDaylight(disc, a) : 1.0F);
+            float cos = COS[segment];
+            float sin = SIN[segment];
+            float daylight = LitTextures.haloU(lit ? rimDaylight(disc, cos, sin) : 1.0F);
             disc.vertex(ring, cos, sin).setUv(daylight, near).setColor(red, green, blue, 1.0F);
             disc.vertex(ring, outer * cos, outer * sin).setUv(daylight, far).setColor(red, green, blue, 1.0F);
         }
@@ -152,11 +163,7 @@ final class LitSphere {
      * Sampled just inside the rim, not on it: exactly on the rim the sphere's normal lies in the
      * disc's plane, which would leave a full Earth (sun behind the viewer) with no halo.
      */
-    private static float rimDaylight(Disc disc, double angle) {
-        return (float) disc.daylight(RIM_SAMPLE * Math.cos(angle), RIM_SAMPLE * Math.sin(angle));
-    }
-
-    private static double angle(int segment) {
-        return segment * Math.PI * 2.0 / SEGMENTS;
+    private static float rimDaylight(Disc disc, float cos, float sin) {
+        return (float) disc.daylight(RIM_SAMPLE * cos, RIM_SAMPLE * sin);
     }
 }
