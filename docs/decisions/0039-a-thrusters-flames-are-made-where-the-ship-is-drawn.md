@@ -25,13 +25,18 @@ smoother". Two things trembled, and only one of them was the film's.
    client already.
 2. **`PlumePuffMixin`**: a puff follows its own ship. Each tick it takes the very step its ship is drawn with (`NozzleStep`), a tenth less of
    it for every tick it is old, so it stays behind evenly in the air; in space it takes all of it. When a packet is late the ship is drawn
-   standing still for a tick and then jumping, and the puffs now do the same with it. It is also on its way from its first frame.
+   standing still for a tick and then jumping, and the puffs now do the same with it (ADR-0041 makes that rare). It is also on its way from
+   its first frame, and the puffs of one tick are spread over that tick: all made at its end, they hung together, and behind a fast ship each
+   tick's bunch showed as a bead on a string.
 3. **Ships leave a puff alone**, by Sable's own switch (`ParticleSubLevelKickable`): Sable carries every particle that touches a hull along
    with it, once for each time the particle moves, and Create Propulsion moves a puff in up to a dozen small steps a tick. A puff that
    brushed the hull shot past a climbing ship, several times as fast.
 
-Tried first and thrown out: the ship's speed at the moment the puff is made, even as the middle one of the last five ticks. A client knows
-that speed only from the last tick's movement, so whenever the game stuttered a column of flame climbed past the ship, worse than before.
+Tried first and given up: the ship's speed at the moment the puff is made, even as the middle one of the last five ticks. A client knows
+that speed only from the last tick's movement, so a stutter would set a puff flying at the wrong speed for its whole life. (The films this
+was judged by at the time prove nothing: `PlumePuffMixin` was not in the game then. Mixin had refused it over a `@Shadow` without
+`remap = false`, which a mixin with several targets needs, and because this file is not required that was one line in the log. After any
+change here, look for `PlumePuff` in the log of a start before judging a film.)
 
 Per ADR-0003 rule 2: Tier 2 only, and this ADR is the justification. The mixins have their own file,
 `sable_compat_propulsion.mixins.json`, applied only when Create Propulsion is installed; Sable ships fly without it. If a later version of
