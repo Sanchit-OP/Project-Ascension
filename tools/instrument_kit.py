@@ -88,15 +88,6 @@ def box(x, z, cx, cz, hx, hz, r=0.0, turn=0.0):
     return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - r
 
 
-def drop(x, z, cx, cz, big, tip, small):
-    """The hull of a circle and a smaller one north of it: a drop with its point to the north."""
-    px, py, h = np.abs(x - cx), cz - z, cz - tip
-    b = (big - small) / h
-    a = math.sqrt(1 - b * b)
-    k = -b * px + a * py
-    return np.where(k < 0, np.hypot(px, py) - big, np.where(k > a * h, np.hypot(px, py - h) - small, px * a + py * b - big))
-
-
 def polygon(x, z, points):
     d, inside = np.full(x.shape, 1e9), np.zeros(x.shape, bool)
     for (ax, az), (bx, bz) in zip(points, points[1:] + points[:1]):
@@ -489,12 +480,6 @@ def rounded(cx, cz, hx, hz, r, corner=5):
     for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
         out += arc(cx + sx * (hx - r), cz + sz * (hz - r), r, r, a0, a0 + 90, corner)
     return np.array(out)
-
-
-def dropped(cx, cz, big, tip, small, count=48, point=6):
-    """The outline of `drop`."""
-    b = math.degrees(math.asin((big - small) / (cz - tip)))
-    return np.array(arc(cx, tip, small, small, -90 - (90 - b), -90 + (90 - b), point) + arc(cx, cz, big, big, -b, 180 + b, count))
 
 
 # ---------------------------------------------------------------- looking at it without the game
