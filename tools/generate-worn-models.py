@@ -66,7 +66,7 @@ def lames(a, b, count, region, sides=16, lip=.10):
 def spike(root, tip, wide, region, sides=5, bend=(0, 0, 0)):
     root, tip = np.array(root, float), np.array(tip, float)
     middle = (root + tip) / 2 + np.array(bend, float)
-    sw.sweep([root, middle, tip], region, sides, lambda k: wide * (1 - k) ** .85 + .015, 5)
+    sw.sweep([root, middle, tip], region, sides, lambda k: wide * (1 - k) ** .85 + .015, 4)
 
 
 # ================================================================ Sterak's Harness: one great fist of plate
@@ -79,24 +79,24 @@ def steraks_harness(simple=False, thick=1.0):
     sw.begin(np.array([8.0, 1.5, 8.0]), simple, thick, upright=True)
     # the forearm: three plates over leather, wide at the elbow
     loft([(0, (.6, 0, 0), 2.25, 2.25, 3, 0), (1, (7.6, 0, 0), 2.3, 2.3, 3, 0)], G_PALM, 12)
-    lames(((.9, .15, 0), 3.35, 3.2, 2.7, -.75), ((6.7, .15, 0), 2.75, 2.75, 2.7, -.25), 3, G_PLATE, 16, .15)
-    loft([(k, (.55 + .75 * k, .15, 0), 3.55 + .28 * math.sin(math.pi * k), 3.4 + .28 * math.sin(math.pi * k), 2.7, -.8) for k in (0, .33, .66, 1)], G_GOLD)
+    lames(((.9, .15, 0), 3.35, 3.2, 2.7, -.75), ((6.7, .15, 0), 2.75, 2.75, 2.7, -.25), 3, G_PLATE, 12, .15)
+    loft([(k, (.55 + .75 * k, .15, 0), 3.55 + .28 * math.sin(math.pi * k), 3.4 + .28 * math.sin(math.pi * k), 2.7, -.8) for k in (0, .5, 1)], G_GOLD, 12)
     # the wrist: a gold band
-    loft([(k, (6.35 + 1.0 * k, .1, 0), 2.86 + .26 * math.sin(math.pi * k), 2.9 + .26 * math.sin(math.pi * k), 2.8, 0) for k in (0, .3, .7, 1)], G_GOLD)
+    loft([(k, (6.35 + 1.0 * k, .1, 0), 2.86 + .26 * math.sin(math.pi * k), 2.9 + .26 * math.sin(math.pi * k), 2.8, 0) for k in (0, .5, 1)], G_GOLD, 12)
     # the hand: leather inside, a broad plate on its back in two steps
     loft([(0, (7.0, -.1, 0), 2.3, 2.7, 3, 0), (.5, (8.6, -.25, 0), 2.55, 3.45, 3.4, 0), (1, (11.0, -.2, 0), 2.35, 3.6, 3.4, 0)], G_PALM, 12)
-    lames(((7.0, .55, 0), 2.35, 3.2, 3.0, -.35), ((11.2, .6, 0), 2.55, 4.05, 3.6, -.1), 2, G_HAND, 16, .11)
+    lames(((7.0, .55, 0), 2.35, 3.2, 3.0, -.35), ((11.2, .6, 0), 2.55, 4.05, 3.6, -.1), 2, G_HAND, 14, .11)
     # four fingers, closed: over the knuckles, down the front and back into the palm
     for i, z in enumerate(FINGERS):
         reach = (0, .35, .3, -.1)[i]
         across = z * 1.02
         path = [(10.2, 1.9, across), (11.9 + reach, 1.75, across), (12.75 + reach, .3, across), (12.55 + reach, -1.55, across * .98), (11.2 + reach, -2.95, across * .95), (9.6, -2.75, across * .92)]
-        sw.sweep(path, G_FINGER, 8, lambda k: 1.06 * (1.0 + .16 * (1 - (k * 3.0) % 1) ** 2 - .16 * k), 15)
+        sw.sweep(path, G_FINGER, 6, lambda k: 1.10 * (1.0 + .16 * (1 - (k * 3.0) % 1) ** 2 - .16 * k), 9)
         # its knuckle: a steel boss and a spike
-        sw.sweep([(10.0, 2.2, across), (11.2 + reach, 2.75, across), (12.3 + reach, 2.0, across)], G_STEEL, 7, lambda k: .98 * math.sin(math.pi * (.12 + .76 * k)) ** .7, 5)
-        spike((11.0 + reach, 2.5, across), (14.6 + reach * 1.6 - abs(z) * .1, 4.3, across * 1.12), .74, G_STEEL, 5, (.1, .32, 0))
+        sw.sweep([(10.0, 2.2, across), (11.2 + reach, 2.75, across), (12.3 + reach, 2.0, across)], G_STEEL, 6, lambda k: 1.0 * math.sin(math.pi * (.12 + .76 * k)) ** .7, 4)
+        spike((11.0 + reach, 2.5, across), (14.6 + reach * 1.6 - abs(z) * .1, 4.3, across * 1.12), .74, G_STEEL, 4, (.1, .32, 0))
     # the thumb, forward of the fist and across it (forward is -z)
-    sw.sweep([(7.9, -.5, -3.2), (9.4, -1.5, -4.25), (11.2, -2.5, -4.1), (12.1, -3.45, -2.6), (12.0, -3.9, -.9)], G_FINGER, 8, lambda k: 1.12 * (1.0 + .15 * (1 - (k * 3.0) % 1) ** 2 - .2 * k), 14)
+    sw.sweep([(7.9, -.5, -3.2), (9.4, -1.5, -4.25), (11.2, -2.5, -4.1), (12.1, -3.45, -2.6), (12.0, -3.9, -.9)], G_FINGER, 6, lambda k: 1.16 * (1.0 + .15 * (1 - (k * 3.0) % 1) ** 2 - .2 * k), 9)
     spike((9.5, -1.2, -5.0), (10.7, -.7, -6.6), .5, G_STEEL)
     # horns up the outside of the forearm, swept back to the elbow
     for s, long in ((5.5, 2.0), (3.5, 2.7), (1.6, 3.4)):
@@ -106,10 +106,10 @@ def steraks_harness(simple=False, thick=1.0):
     # the heart of it on the back of the hand, in a gold setting, and the channels its light runs in
     sw.stone((8.8, 3.05), 1.25, .92, G_GEM, 8)
     for k in (-1, 1):
-        sw.sweep([(7.5, 3.1, 0), (8.0, 3.2, 1.0 * k), (8.8, 3.2, 1.35 * k), (9.6, 3.2, 1.0 * k), (10.2, 3.1, 0)], G_GOLD, 5, lambda t: .30, 8)
+        sw.sweep([(7.5, 3.1, 0), (8.0, 3.2, 1.0 * k), (8.8, 3.2, 1.35 * k), (9.6, 3.2, 1.0 * k), (10.2, 3.1, 0)], G_GOLD, 4, lambda t: .30, 6)
     for z, out in ((-1, -2.9), (0, 0), (1, 2.9)):
-        sw.sweep([(10.1, 3.25, .5 * z), (10.7, 3.22, .55 * out), (11.1, 2.85, .95 * out)] if z else [(10.1, 3.25, 0), (10.6, 3.25, 0), (11.0, 3.0, 0)], G_VEIN, 4, lambda t: .17, 4)
-        sw.sweep([(7.5, 3.15, .5 * z), (6.2, 3.35, 1.0 * z), (4.4, 3.35, 1.7 * z), (2.4, 3.6, 2.2 * z)], G_VEIN, 4, lambda t: .15 * (1 - .5 * t), 6)
+        sw.sweep([(10.1, 3.25, .5 * z), (10.7, 3.22, .55 * out), (11.1, 2.85, .95 * out)] if z else [(10.1, 3.25, 0), (10.6, 3.25, 0), (11.0, 3.0, 0)], G_VEIN, 3, lambda t: .18, 3)
+        sw.sweep([(7.5, 3.15, .5 * z), (6.2, 3.35, 1.0 * z), (4.4, 3.35, 1.7 * z), (2.4, 3.6, 2.2 * z)], G_VEIN, 3, lambda t: .16 * (1 - .5 * t), 4)
 
 
 def paint_steraks_harness():

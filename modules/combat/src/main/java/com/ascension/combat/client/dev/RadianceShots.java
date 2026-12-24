@@ -1,6 +1,8 @@
 package com.ascension.combat.client.dev;
 
 import com.ascension.combat.client.spectacle.HeartwoodDraw;
+import com.ascension.combat.client.weapon.Facing;
+import com.ascension.combat.client.weapon.WeaponClient;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.net.AbilitySlot;
@@ -15,6 +17,8 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -27,7 +31,9 @@ import org.lwjgl.glfw.GLFW;
  * Pictures of gold light and of what is worn, taken by the game itself: dormant unless one of its trigger files is in the game directory.
  * {@code glow-shots.txt} takes dropped legendaries in every look and stasis from outside and from inside, by day, by night and in a cave, with shaders
  * off, with Complementary and with our own pack if it is there; {@code worn-shots.txt} takes the player in every worn legendary, front and back. Each
- * word in a trigger file leaves the others out: {@code drops}, {@code stasis}, {@code wing}, {@code lifeline}, {@code shaders}, {@code cost}.
+ * word in a trigger file leaves the others out: {@code drops}, {@code stasis}, {@code wing}, {@code lifeline}, {@code shaders}, {@code cost}; and for
+ * {@code worn-shots.txt} {@code holding} (Sterak's gauntlet with things in its hand), {@code sounds} ({@link BowSounds}) and {@code film} ({@link Film}: the
+ * dash and a whole stasis); {@code faces} shows in magenta whatever {@link Facing} would leave out by mistake.
  *
  * <p>Stasis is real: the ability's own packet starts it, and Guardian's Wing is woken by a killing blow. Files: {@code screenshots/glow-<pack>-*.png}.
  */
@@ -66,9 +72,24 @@ public final class RadianceShots {
             glow(glow);
         }
         if (wearing) {
+            boolean asked = false;
+            if (worn.contains("sounds")) {
+                BowSounds.steps(SCRIPT, bus);
+                asked = true;
+            }
             if (worn.contains("holding")) {
                 holding();
-            } else {
+                asked = true;
+            }
+            if (worn.contains("faces")) {
+                faces();
+                asked = true;
+            }
+            if (worn.contains("film")) {
+                film();
+                asked = true;
+            }
+            if (!asked) {
                 worn(worn.contains("pairs"), worn.contains("relics"));
             }
         }
@@ -79,6 +100,7 @@ public final class RadianceShots {
         });
         bus.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
+            Film.tick();
             if (mc.player != null && !SCRIPT.idle()) {
                 if (mc.screen != null) {
                     mc.setScreen(null);
@@ -96,6 +118,7 @@ public final class RadianceShots {
             long now = System.nanoTime();
             FRAMES.add(now - lastFrame);
             lastFrame = now;
+            Film.frame();
         });
     }
 
@@ -383,13 +406,13 @@ public final class RadianceShots {
         measure("empty hands", 80);
         for (String weapon : new String[] {"veigos_blade", "heartwood_of_pallas", "darius_axe"}) {
             add(20, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + weapon));
-            both(weapon + " in the own hand", 60);
+            three(weapon + " in the own hand", 60);
         }
         add(20, () -> {
             strip();
             relic("steraks_harness");
         });
-        both("Sterak's gauntlet on the own hand", 60);
+        three("Sterak's gauntlet on the own hand", 60);
         stand(PLAYER);
         add(20, () -> {
             strip();
@@ -402,7 +425,7 @@ public final class RadianceShots {
                 strip();
                 dress(set);
             });
-            both("a full set, " + (i + 1), 60);
+            three("a full set, " + (i + 1), 60);
         }
         add(20, () -> {
             strip();
@@ -425,6 +448,14 @@ public final class RadianceShots {
             SpectacleShots.ownEyes();
         });
         measure("empty hands", 80);
+    }
+
+    /** The old look, the new one, and the new one with the faces that nobody sees sent as well. */
+    private static void three(String name, int ticks) {
+        both(name, ticks);
+        add(10, () -> Facing.everyFace(true));
+        measure(name + ", every face", ticks);
+        add(1, () -> Facing.everyFace(false));
     }
 
     private static void both(String name, int ticks) {
@@ -529,6 +560,126 @@ public final class RadianceShots {
             add(0, () -> shoot("holding-" + hands[0] + "-front"));
         }
         add(10, SpectacleShots::ownEyes);
+    }
+
+    /** Everything smooth, from many sides, with the faces that would be left out drawn in magenta: none of it may show. */
+    private static void faces() {
+        add(10, () -> {
+            Facing.mark(true);
+            GalleryShots.command("gamemode survival");
+            GalleryShots.command("time set 2500");
+        });
+        stand(PLAYER);
+        List<Vec3> sides = List.of(new Vec3(-0.9, 1.5, 2.4), new Vec3(0.9, 1.5, -2.4), new Vec3(2.0, 0.3, 0.6), new Vec3(-1.6, 3.0, -1.2));
+        for (int i = 0; i < SETS.length; i++) {
+            String set = SETS[i];
+            String relic = i == 0 ? "zonias_hourglass" : "steraks_harness";
+            add(12, () -> {
+                strip();
+                dress(set);
+                relic(relic);
+            });
+            from(sides, "faces-set" + (i + 1));
+        }
+        for (String item : List.of("rocketbelt", "ninja_tabi", "swifty", "wizards_agony", "tasted_blood")) {
+            add(12, () -> {
+                strip();
+                put(item);
+            });
+            from(sides, "faces-" + item);
+        }
+        for (Item weapon : WeaponClient.smooth()) {
+            String name = BuiltInRegistries.ITEM.getKey(weapon).getPath();
+            add(16, () -> {
+                strip();
+                relic("steraks_harness");
+                GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + name);
+                GalleryShots.command("item replace entity @s hotbar.8 with minecraft:arrow 9");
+                SpectacleShots.ownEyes();
+            });
+            add(2, () -> shoot("faces-" + name + "-own"));
+            if (weapon instanceof BowItem) {
+                add(26, () -> Minecraft.getInstance().options.keyUse.setDown(true));
+                add(0, () -> shoot("faces-" + name + "-own-drawn"));
+                add(4, () -> lookAt(at().add(-2.0, 1.4, 1.2), at().add(0.0, 1.1, 0.4)));
+                add(2, () -> shoot("faces-" + name + "-drawn"));
+                add(4, () -> Minecraft.getInstance().options.keyUse.setDown(false));
+            }
+            from(sides.subList(0, 2), "faces-" + name);
+        }
+        add(10, () -> {
+            Facing.mark(false);
+            SpectacleShots.ownEyes();
+        });
+    }
+
+    private static void from(List<Vec3> sides, String name) {
+        for (int i = 0; i < sides.size(); i++) {
+            Vec3 side = sides.get(i);
+            String numbered = name + "-" + (i + 1);
+            add(4, () -> lookAt(at().add(side.x, side.y, side.z), at().add(0.0, 0.98, 0.0)));
+            add(0, () -> shoot(numbered));
+        }
+    }
+
+    /** The dash of Galeforce and of Rocketbelt, and one whole stasis: from outside, and through the player's own eyes. */
+    private static void film() {
+        add(20, () -> {
+            GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720);
+            GalleryShots.command("gamemode survival");
+            GalleryShots.command("time set 2500");
+            strip();
+            dress("rocketbelt mercury_treads");
+            GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:galeforce");
+            GalleryShots.command("kill @e[type=!player,distance=..90]");
+        });
+        for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.HELD, AbilitySlot.LEGS}) {
+            for (boolean outside : new boolean[] {true, false}) {
+                stand(PLAYER);
+                add(slot == AbilitySlot.LEGS ? 320 : 190, RadianceShots::rested);
+                scene("dash-" + (slot == AbilitySlot.HELD ? "galeforce" : "rocketbelt"), outside, PLAYER.add(-6.6, 2.3, 3.2), PLAYER.add(0.0, 0.9, 3.2), 3);
+                add(16, () -> PacketDistributor.sendToServer(new ActivateAbilityPayload(slot)));
+                cut();
+            }
+        }
+        add(20, () -> {
+            strip();
+            dress(SETS[0]);
+            relic("zonias_hourglass");
+            GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:veigos_blade");
+        });
+        for (boolean outside : new boolean[] {true, false}) {
+            stand(PLAYER);
+            add(10, RadianceShots::rested);
+            scene("stasis", outside, PLAYER.add(-2.6, 1.9, 3.9), PLAYER.add(0.0, 1.0, 0.0), 2);
+            add(3, () -> KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+            add(86, () -> PacketDistributor.sendToServer(new ActivateAbilityPayload(AbilitySlot.OFF_HAND)));
+            cut();
+        }
+    }
+
+    private static void scene(String name, boolean outside, Vec3 from, Vec3 at, int perTick) {
+        add(6, () -> {
+            if (outside) {
+                lookAt(from, at);
+            } else {
+                SpectacleShots.ownEyes();
+                Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            }
+            Minecraft.getInstance().gui.getChat().clearMessages(false);
+            Minecraft.getInstance().getToasts().clear();
+        });
+        add(3, () -> GalleryShots.command("tick rate " + Film.SLOW));
+        add(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        add(6, () -> Film.roll(name + (outside ? "" : "-own"), perTick));
+    }
+
+    private static void cut() {
+        add(5, () -> {
+            Film.cut();
+            GalleryShots.command("tick rate 20");
+            SpectacleShots.ownEyes();
+        });
     }
 
     private static void around(String name, boolean pairs) {
