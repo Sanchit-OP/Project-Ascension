@@ -14,8 +14,8 @@ they were the game's own fireworks, and asked for sounds that come from who the 
 
 | Item | Who it is | Plays today | Should sound like |
 |---|---|---|---|
-| **Galeforce** | A storm somebody caught and strung into a bow; restless, not angry | Firework launch | Air and cord. **Three versions made, waiting for the pick** (`tools/generate-dash-sounds.py`) |
-| **Rocketbelt** | An old machine by a careful maker, proud of being on time | Firework blast | A catch, pressure, thrust, shut. **Three versions made, waiting for the pick** |
+| **Galeforce** | A storm somebody caught and strung into a bow; restless, not angry | Firework launch | Air and cord. **In the game: the gust, Sanchit's pick of three** (2026-12-24, `tools/generate-dash-sounds.py`) |
+| **Rocketbelt** | An old machine by a careful maker, proud of being on time | Firework blast | A catch, pressure, thrust, shut. **In the game: the turbine, Sanchit's pick of three**, with a vent for the burst half a second later |
 | **Wraithblade** | A blade that is only half here, and drags you across with it | Enderman teleport | Cloth torn slowly, run backwards, then nothing for an instant; where you arrive the same tear closes, and a cold breath |
 | **Darken Blade** | Black iron with a fire shut inside that wants out | Wither's shot | The iron creaks as it heats, then one deep crack and a short roar of furnace air; the shield closes with a hot hiss |
 | **Divine Sunderer** | A judge's hammer: slow to speak, and final | Beacon switched on | Primed: one low choir-like note that waits under everything. The hit: a great bell struck with the hand on it, cut off short |

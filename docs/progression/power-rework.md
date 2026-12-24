@@ -161,7 +161,30 @@ weakest of the four paths, and nobody wants to stand where you have been fightin
 
 ## 5. Starfall and Arc: the look
 
-LOOK
+**What is wrong today,** from a film of both, taken in the game on 2026-12-24 (`client/dev/RuneFilm`, four zombies standing still):
+
+![Today](power-rework/today.jpg)
+
+- **Starfall** is a dotted line of white squares. Through your own eyes it is one square above the enemy's head. Nothing on the ground says where it lands or how wide it reaches, and the three
+  enemies it hits only flash red, as they do for any hit.
+- **Arc** starts at your own eyes, so its first sparks are huge pink crosses across the middle of the screen, while the jump to the other enemies, the whole point of it, is a faint row of dots.
+- Both use Minecraft's own firework and end-rod specks. Nothing about them is ours, and nothing has weight.
+
+**What I want instead.** These are drawings, painted over shots of the game. None of it is in the game.
+
+![Starfall as proposed](power-rework/starfall-proposed.jpg)
+
+**Starfall:** a ring as wide as the star reaches appears on the ground and a second ring closes inside it, so you can read the second you have. A dark stone comes in at a slant with light only in its
+cracks. When it lands, the ground breaks upward out to the ring. A star-chart mark stays for two seconds.
+
+![Arc as proposed](power-rework/arc-proposed.jpg)
+
+**Arc:** three small lights circle the weapon while it is charged, which today nothing shows. The bolt leaves the weapon, not your eyes, and is one jagged line you can follow from enemy to enemy.
+Each one it strikes cracks with light for a moment.
+
+**The budget, as for the other effects:** Starfall at most a quarter of the screen and the crosshair clear again 0.3 seconds after it lands; Arc 0.3 seconds and at most 5% of the screen, because it can go off
+three times a second. Drawn as a few shapes and not as particles, nothing kept after the world unloads, one message to the players nearby for each star or bolt. Teammates see yours at reduced strength.
+All of it is measured in the game before you are shown it.
 
 ## 6. If you say yes, in this order
 

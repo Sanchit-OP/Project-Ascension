@@ -1,9 +1,9 @@
 package com.ascension.combat.client.dev;
 
+import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.rune.RunePage;
-import com.ascension.combat.internal.rune.RunePath;
 import com.ascension.combat.internal.rune.Runes;
 import java.util.List;
 import java.util.Optional;
