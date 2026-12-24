@@ -16,6 +16,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   **His first answer (2026-12-24, 2:50 pm):** magic gets a stat of its own, yes. But which items carry it has to be thought through: one item pure magic, a few mixed, most stay physical. He likes the comet's drawing, but
   fears for the frame rate and for comets raining at a high attack speed, and would rather explore a **burn**, like Liandry's in League: your damage grows for every second in combat, 10% at most, and
   your damage burns the enemy for 2% of its max health as magic. No flames, only a sign on the enemy that something is eating it. "We can explore these type of ideas": a second proposal, no code yet.
+  **The burn's rules (2:55 pm):** 2% of max health over three seconds, and a debuff of its own kind: only one burns an enemy at a time, so several players cannot stack it.
   Not answered: the World slot, and the two new keystones.
 - [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter is still open.
 - Worlds from the beta do **not** have to work in 1.0 (Sanchit, 2:50 pm). No check of old worlds, no conversion; the release page says to start a new world.
