@@ -72,6 +72,7 @@ looks wrong in the game, we learn that cheaply.
   - The choice not to kill Pip, and the name on his collar, stay as written in `planet-5.md`.
   - The Wardhound is built first: a normal mob of the planet and the first part of the boss, so it shows early whether we can do this.
 - **Drawn on 2026-12-24:** three directions for Pip and his four hunters, below. **Not chosen yet, and nothing is built.**
+- **The fight itself, on paper:** [`hunters-fight.md`](hunters-fight.md). Every attack with its sign and its answer, two hunters to a player, numbers, how we would make it, and the order of building. It holds for all three directions.
 
 ### Pip and his four hunters: three rough directions (2026-12-24)
 
@@ -124,7 +125,7 @@ wild and without a bell. The hunter is the same model a little larger, with the 
 2. **Does "one breed, one sense" stand for Planet 5? Decided, yes** (Sanchit, 2026-12-22).
 3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
 4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
-5. **Pip and his four: which of the three directions?** My pick is 3, the empty leads. If it is 3: may the story have the three additions named there?
+5. **Pip and his four: which of the three directions?** My pick is 3, the empty leads. If it is 3: may the story have the three additions named there? Four more questions about the fight are in [`hunters-fight.md`](hunters-fight.md) section 6.
 6. **Which of the rest do you want?** Six are my order above. Cross out or add. With small mobs coming from mods, section 9 says which of mine they could replace.
 7. **Which mods, if any, may be added?** My three are in section 9. Each is a yes or no of its own.
 
