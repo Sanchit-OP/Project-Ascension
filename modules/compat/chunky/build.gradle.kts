@@ -59,7 +59,10 @@ evaluationDependsOn(":modules:compat:ftbteams")
 // client and `runDevServer` need it here to show or check the book at all.
 evaluationDependsOn(":modules:compat:ftbquests")
 evaluationDependsOn(":modules:soundtrack")
+// What a dedicated server writes down about itself (ADR-0045), so `runDevServer` is where it is exercised.
+evaluationDependsOn(":modules:journal")
 evaluationDependsOn(":modules:startscreens")
+evaluationDependsOn(":modules:compat:playeranimator")
 
 neoForge {
     mods {
@@ -93,8 +96,14 @@ neoForge {
         register("ascension_compat_ftbquests") {
             sourceSet(project(":modules:compat:ftbquests").sourceSets["main"])
         }
+        register("ascension_journal") {
+            sourceSet(project(":modules:journal").sourceSets["main"])
+        }
         register("ascension_soundtrack") {
             sourceSet(project(":modules:soundtrack").sourceSets["main"])
+        }
+        register("ascension_compat_playeranimator") {
+            sourceSet(project(":modules:compat:playeranimator").sourceSets["main"])
         }
         register("ascension_startscreens") {
             sourceSet(project(":modules:startscreens").sourceSets["main"])

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:skeleton", "minecraft:stray", "minecraft:bogged", "minecraft:wither_skeleton", "minecraft:skeleton_horse", "minecraft:wither",
+    "minecraft:blaze", "minecraft:breeze", "minecraft:magma_cube", "minecraft:slime", "minecraft:creeper", "minecraft:enderman", "minecraft:endermite",
+    "minecraft:ghast", "minecraft:vex", "minecraft:phantom", "minecraft:shulker", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:warden",
+    "minecraft:armor_stand",
+    { "id": "cataclysm:ender_golem", "required": false },
+    { "id": "cataclysm:ender_guardian", "required": false },
+    { "id": "cataclysm:netherite_monstrosity", "required": false },
+    { "id": "cataclysm:ignis", "required": false }
+  ]
+}

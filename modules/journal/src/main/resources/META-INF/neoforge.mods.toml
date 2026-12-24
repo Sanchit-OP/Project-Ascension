@@ -1,0 +1,42 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+issueTrackerURL = "https://github.com/Sanchit-OP/Project-Ascension/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "Ascension Journal"
+authors = "${mod_authors}"
+description = '''
+A dedicated server writes down how it is doing: one small compressed file per session of play, in
+logs/ascension-journal. How long the ticks took and what the long ones were busy with, each error once
+with a count, how each player's connection held up, and what the players did. Anybody can mark a moment
+with /journal note.
+
+The files stay on the server's disk. They hold player names and places, and never an IP address, a
+uuid, a token or chat; nothing is sent anywhere. One setting turns it off.
+
+Does nothing on a client, and nothing in a single-player world unless asked to.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ascension_core"
+type = "required"
+versionRange = "[0.1.0,)"
+ordering = "AFTER"
+side = "BOTH"

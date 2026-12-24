@@ -2,7 +2,6 @@ package com.ascension.combat.client;
 
 import com.ascension.combat.internal.net.AbilitySlot;
 import com.ascension.combat.internal.net.ActivateAbilityPayload;
-import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.EnumMap;
 import java.util.Map;
@@ -110,6 +109,7 @@ public final class CombatKeybinds {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(CombatKeybinds::onRegisterKeyMappings);
+        com.ascension.combat.client.body.Bodies.register(modBus);
         com.ascension.combat.client.dev.RuneScreenshots.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.PageChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.smooth.SmoothPages.register(modBus, NeoForge.EVENT_BUS);
@@ -140,9 +140,7 @@ public final class CombatKeybinds {
                 PacketDistributor.sendToServer(new ActivateAbilityPayload(slot));
             }
         });
-        while (ULTIMATE.consumeClick()) {
-            PacketDistributor.sendToServer(new UseUltimatePayload());
-        }
+        com.ascension.combat.client.ultimate.Aiming.tick(ULTIMATE);
         while (OPEN_RUNE_PAGE.consumeClick()) {
             Minecraft.getInstance().setScreen(new RuneScreen());
         }

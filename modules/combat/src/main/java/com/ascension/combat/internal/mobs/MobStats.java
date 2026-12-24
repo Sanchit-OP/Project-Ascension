@@ -6,11 +6,14 @@ import com.ascension.combat.api.stat.CombatStats;
 import com.ascension.combat.api.stat.StatSources;
 import com.ascension.combat.internal.stat.StatDataMaps;
 import com.ascension.combat.internal.stat.StatMap;
+import com.ascension.combat.internal.ultimate.Ultimates;
+import com.ascension.core.api.journal.Journal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.Mob;
@@ -83,6 +86,10 @@ public final class MobStats {
         apply(living);
         if (living instanceof Mob && living.isAlive() && living.getMaxHealth() != mostBefore) {
             living.setHealth(full || newToTheWorld ? living.getMaxHealth() : living.getHealth());
+            if (full && !newToTheWorld && living.getType().is(Ultimates.BOSSES)) {
+                Journal.entry(Journal.Mark.GUARD, "boss_health_mended").at(living.level().dimension(), living.position())
+                        .put("boss", EntityType.getKey(living.getType())).put("from", Math.round(mostBefore)).put("to", Math.round(living.getMaxHealth())).write();
+            }
         }
     }
 

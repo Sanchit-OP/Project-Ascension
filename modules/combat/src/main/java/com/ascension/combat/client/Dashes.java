@@ -101,7 +101,7 @@ public final class Dashes {
             return;
         }
         Entity dasher = mc.level.getEntity(dash.playerId());
-        if (dasher != null) {
+        if (dasher != null && dash.trail() != DashPayload.Trail.NONE) {
             TRAILS.put(dash.playerId(), new Trail(dash.trail(), dasher.position()));
         }
         if (dash.playerId() == mc.player.getId()) {

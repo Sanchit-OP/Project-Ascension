@@ -9,6 +9,10 @@ other mods (FTB Teams and FTB Quests). A beta.2 world should load as it is (**no
 - **Chunks you kept loaded unload when nobody is near.** A farm or machine there stops until someone comes back. An operator can keep one running with the game's own `/forceload`.
 - **The map shows only the players near you**, no longer your whole party at any distance. Waypoints set in FTB's map do not move over: write down their coordinates first.
 
+**A server keeps a journal.** A dedicated server writes one small compressed file for each session of play into `logs/ascension-journal`: how fast it ran and what the slow moments were busy with, each error once, how everybody's
+connection held up, bosses, deaths and crossings. It is there so that what went wrong can be found afterwards. **Anybody can mark a moment with `/journal note it lagged here`.** The files hold player names and places, and never an IP address, a
+password or chat; they stay on the host's disk and nothing is sent anywhere. `enabled = false` in `config/ascension_journal-common.toml` turns it off. **Seen on a server with two stand-in players, not yet with real ones.**
+
 ## 0.1.0-beta.2 (2026-12-15)
 
 The second beta, the same day's work after beta.1 went out: the starter ship and the pilot's chart that were held back, a pilot who stays in their seat across a crossing, and the Cloudstep jump fixed

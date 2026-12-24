@@ -1,0 +1,46 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+issueTrackerURL = "https://github.com/Sanchit-OP/Project-Ascension/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "Ascension Compat: Player Animator"
+authors = "${mod_authors}"
+description = '''
+The player's own body acts in ascension-combat's ultimates and finishers: raises the weapon, drives it into the ground, cuts and stands still. Seen by
+everybody near who has this jar.
+
+Optional. Without it, or without Player Animator, everything else about those moves is the same and the body stands still.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+# Asks its api.client.BodyMotions what each player's body is doing.
+[[dependencies.${mod_id}]]
+modId = "ascension_combat"
+type = "required"
+versionRange = "[0.1.0,)"
+ordering = "BEFORE"
+side = "CLIENT"
+
+# Required, not optional: this jar has no other reason to exist. Better Combat brings it into the pack.
+[[dependencies.${mod_id}]]
+modId = "playeranimator"
+type = "required"
+versionRange = "${playeranimator_version_range}"
+ordering = "NONE"
+side = "CLIENT"

@@ -54,6 +54,10 @@ public final class FinisherChecks {
             expect.accept("what is held does not hit back", blow.isCanceled());
             tick(player, Finishers.KILL - 1);
             expect.accept("it still lives a tick before the blow", zombie.isAlive());
+            player.invulnerableTime = 0;
+            player.hurt(level.damageSources().generic(), player.getMaxHealth() * 0.30f);
+            expect.accept("after the cut not even a hard blow saves it", state.hold != null);
+            hurt = player.getHealth();
             tick(player, 1);
             expect.accept("and is dead after it, by this player's hand", zombie.isDeadOrDying() && zombie.getKillCredit() == player);
             float healed = player.getHealth() - hurt;
