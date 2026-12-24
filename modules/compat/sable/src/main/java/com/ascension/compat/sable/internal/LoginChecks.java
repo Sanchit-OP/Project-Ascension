@@ -212,7 +212,8 @@ public final class LoginChecks {
                 Vec3 deck = middle(found);
                 friend.teleportTo(space, deck.x, deck.y, deck.z, 0.0F, 0.0F);
                 // The ship sinks and a stand-in hangs still: without this the one on the deck logs out two blocks above it.
-                standOnDeck(space);
+                org.joml.Vector3dc pose = found.logicalPose().position();
+                server.getPlayerList().getPlayer(STANDING).moveTo(pose.x() - 2.5, pose.y() + 0.4, pose.z() + 2.5);
                 logOut();
                 ShipCrossings.request(ShipTransfer.board(found), server.getLevel(MOON), new Vec3(300.0, 0.0, 300.0), ShipCrossings.Kind.MANUAL);
                 next(Phase.SHIP_WENT_ON, 800);

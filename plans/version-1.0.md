@@ -18,6 +18,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   your damage burns the enemy for 2% of its max health as magic. No flames, only a sign on the enemy that something is eating it. "We can explore these type of ideas": a second proposal, no code yet.
   **The burn's rules (2:55 pm):** 2% of max health over three seconds, and a debuff of its own kind: only one burns an enemy at a time, so several players cannot stack it.
   Not answered: the World slot, and the two new keystones.
+- [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Ultimates: rules, charge and damage are built, key and look are not. Finishers: design only. Which of them is in 1.0 is his to say.
 - [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter is still open.
 - Worlds from the beta do **not** have to work in 1.0 (Sanchit, 2:50 pm). No check of old worlds, no conversion; the release page says to start a new world.
 - [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
@@ -26,7 +27,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 
 - [x] **Bosses lost most of their health** whenever their area unloaded or the server restarted (the Ender Dragon 200 of 4,550), and a boss its own structure was built with never had its full health at all (Ignis 450 of 3,380). Mended 2026-12-24,
   proved on a dedicated server (628 checks, 0 failures; 24 failed before). **So nobody has yet fought most bosses at their real strength:** the play test decides whether that is too much.
-- [ ] **A player who logged out in space was found on Earth** at the next login. Not understood.
+- [x] **A player who logged out in space was found on Earth** at the next login. Understood and mended (ADR-0040): whoever logs out aboard a ship logs in aboard it, also after a restart, after the ship was put away and after the others took it to
+  another world; if the ship is gone they wake at their bed. 24 checks on a dedicated server with stand-ins, seat and deck, none failed (3:01 pm). Not yet seen with a person.
 - [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
 - [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). First the six that still borrow a Minecraft sound, then the silent ones.
 - [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
