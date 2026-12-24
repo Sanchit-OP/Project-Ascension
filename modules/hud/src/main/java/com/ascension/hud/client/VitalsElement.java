@@ -23,8 +23,8 @@ import net.neoforged.api.distmarker.OnlyIn;
  * so the HUD works with only {@code core} present (ADR-0024).
  *
  * <p>Reads the local player's own cached fields each frame and keeps only numbers: no player is
- * stored (ADR-0007). Allocates nothing per frame; the numbers beside the bar are drawn from
- * strings cached until the value changes.
+ * stored (ADR-0007). The numbers beside the bar are drawn from strings cached until the value
+ * changes, all of them in one draw after the sprites, which none of them lies under.
  */
 @OnlyIn(Dist.CLIENT)
 public final class VitalsElement implements HudElement {
@@ -86,12 +86,14 @@ public final class VitalsElement implements HudElement {
 
     @Override
     public void render(GuiGraphics g, HudTheme theme, float partialTick, float opacity) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null) {
-            return;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            g.drawManaged(() -> draw(g, player, opacity));
         }
-        Font font = mc.font;
+    }
+
+    private void draw(GuiGraphics g, LocalPlayer player, float opacity) {
+        Font font = Minecraft.getInstance().font;
 
         MobEffectInstance regen = player.getEffect(MobEffects.REGENERATION);
         float forecast = regen == null ? 0.0f : RegenForecast.pending(regen.getDuration(), regen.getAmplifier());
