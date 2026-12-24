@@ -31,14 +31,17 @@ final class Fight {
         this.x = x;
         this.z = z;
         this.maxHealth = maxHealth;
+        this.healthLeft = maxHealth;
         this.began = now;
         this.last = now;
     }
 
     void hit(String who, double amount, float left, double now) {
         hits++;
-        damage += amount;
-        by.merge(who, amount, Double::sum);
+        // The last blow does more than there was left to take away.
+        double counted = left <= 0 ? Math.min(amount, healthLeft) : amount;
+        damage += counted;
+        by.merge(who, counted, Double::sum);
         healthLeft = Math.max(0, left);
         last = now;
     }

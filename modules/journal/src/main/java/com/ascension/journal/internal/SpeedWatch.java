@@ -71,7 +71,7 @@ final class SpeedWatch {
     private long pausesUntold;
     private long censusAt;
 
-    /** The journal's own time on the server's thread since the minute began. */
+    /** The journal's own time on the server's thread since the minute began, but for the clock being read twice for each world. */
     private long own;
     private long ownTotal;
     private long tickTotal;
@@ -310,16 +310,17 @@ final class SpeedWatch {
         int timed = count;
         double budget = period / 1.0e6;
         long lost = between;
-        long cost = own;
         int told = pauses;
         long untold = pausesUntold;
         ticks = new long[Math.max(1300, timed + 100)];
         count = 0;
         between = 0;
-        ownTotal += own;
-        own = 0;
         pauses = 0;
         pausesUntold = 0;
+        long looks = watcher == null ? 0 : watcher.takeLookNanos();
+        long cost = own + looks;
+        ownTotal += cost;
+        own = 0;
         Supplier<Map<String, Object>> where = watcher == null ? Map::of : watcher::take;
         if (quiet) {
             where.get();

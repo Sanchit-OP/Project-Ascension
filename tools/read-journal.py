@@ -151,7 +151,7 @@ class Journal:
     def why(error):
         stack = error.get('stack') or []
         causes = [line for line in stack if not line.startswith(' ')]
-        return causes[-1].replace('caused by ', '') if causes else error.get('says', '?').split('\n')[0]
+        return causes[-1].replace('caused by ', '') if causes else error.get('says', '?').strip().split('\n')[0]
 
 
 # --- what was bad -----------------------------------------------------------------------------------------------------
@@ -170,6 +170,7 @@ ADVICE = {
     'saving': 'Writing the world to disk held up the tick. A slow disk or an antivirus looking into the world folder does this.',
     'putting a chunk into the world': 'New land being put into the world. Generating ahead (Chunky) spares players this.',
     'chunks': 'The chunks\' own work: tracking, random ticks, spawning. A smaller simulation distance makes all of it cheaper.',
+    'a mod\'s own work around the tick': 'A mod does this by itself every so often, outside the worlds\' own tick. The method says which.',
     'a command': 'A command did this. Not a fault of the server, unless a command block does it again and again.',
 }
 
@@ -204,7 +205,7 @@ def pauses(journal):
         if saved:
             facts.append('the world was being saved')
         slowest = max(worst.get('worlds', {}).items(), key=lambda each: each[1].get('ms', 0), default=None)
-        if slowest and slowest[1].get('ms'):
+        if slowest and slowest[1].get('ms', 0) > 0.4 * worst['ms']:
             facts.append('most of the longest in %s (%d ms)' % (short(slowest[0]), slowest[1]['ms']))
         if worst.get('gc_ms') and area != 'Java collecting garbage':
             facts.append('%d ms of the longest were garbage collection' % worst['gc_ms'])
@@ -215,7 +216,7 @@ def pauses(journal):
         elif area == 'not seen':
             title, advice = 'Pauses whose cause was not seen', 'They were over before anybody looked, or the whole machine was busy. See the processor\'s load below.'
         else:
-            title = 'Pauses in %s: %s%s' % (area, '' if mod == 'minecraft' else mod + ', ', where)
+            title = 'Pauses, %s: %s%s' % (area, '' if mod == 'minecraft' else mod + ', ', where)
             advice = ADVICE.get(area, 'The stack below shows the place.')
         yield Bad(hurt, title, facts, advice, stack=worst.get('stack'))
 
@@ -264,7 +265,7 @@ def connections(journal):
                   'If only one player has this, it is their line. If all have it at the same time, it is the host\'s.', guess=True)
     for who, minutes in by_tcp.items():
         if minutes > 1:
-            yield Bad(3 * minutes, '%s\'s ships came over TCP in %d of %d minutes' % (who, minutes, on[who]), ['the UDP way was not there'],
+            yield Bad(minutes, '%s\'s ships came over TCP in %d of %d minutes' % (who, minutes, on[who]), ['the UDP way was not there'],
                       'Ships look jerky that way. The host has to let UDP through on the server\'s port, in the firewall and the router as for TCP.', guess=True)
     for line in journal.of['join']:
         if line.get('login_s', 0) > 20:
@@ -279,13 +280,17 @@ def connections(journal):
 def errors(journal):
     for line in journal.of['error']:
         count = journal.seen[line['id']]
-        says = line.get('says', '').split('\n')[0]
+        says = next((part.strip() for part in line.get('says', '').split('\n') if part.strip()), journal.why(line))
+        if journal.crash and line is not journal.crash and abs(line['t'] - journal.crash['t']) < 2:
+            continue   # the crash again, in the words of whoever passed it on
         if line is journal.crash:
             yield Bad(100000, 'The server crashed: %s' % journal.why(line), ['at %s' % journal.when(line['t'])], 'Nothing else matters before this one.', guess=True, stack=line.get('stack'))
             continue
         error = line.get('level') != 'WARN'
         in_play = line['t'] > journal.settings.get('t', 0)
-        hurt = (min(50, 4 * math.log2(1 + count)) if error else min(8, math.log2(1 + count))) * (1 if in_play else 0.3)
+        # An error weighs what a freeze of a few seconds weighs, a warning less than one of half a second, and less if nobody was on yet.
+        hurt = min(30, 3 * math.log2(1 + count)) if error else min(2, 0.2 * math.log2(1 + count))
+        hurt *= 1 if in_play else 0.2
         facts = ['%s from `%s`, first at %s%s' % ('error' if error else 'warning', line.get('by', '?'), journal.when(line['t']), '' if in_play else ', while starting')]
         if journal.also[line['id']]:
             facts.append('also: ' + some(journal.also[line['id']], 4))
@@ -456,7 +461,7 @@ def page(journal, name):
                 journal.when(line['t']), line['who'], journal.place(line) if 'world' in line else 'console', line['text'], tick.get('mid', '?'), tick.get('max', '?'))
             if near:
                 text += '; %d pause%s in the last three quarters of a minute, the longest %d ms (%s)' % (len(near), '' if len(near) == 1 else 's', max(pause['ms'] for pause in near),
-                                                                                                        some({'%s, %s' % cause(pause)[:2] if cause(pause)[1] else cause(pause)[0] for pause in near}, 3))
+                                                                                                        some(sorted({'%s: %s' % (cause(pause)[0], cause(pause)[1]) if cause(pause)[1] else cause(pause)[0] for pause in near}), 3))
             elif line.get('ping', 0) > 150:
                 text += '; no pause of the server, but this player\'s ping was %d ms' % line['ping']
             else:
@@ -502,7 +507,10 @@ def page(journal, name):
         for (area, mod, _), count in seen.items():
             by_part[(area, mod)] += count
         out += table(('share', 'part of the tick', 'whose'), [('%d %%' % round(100 * count / busy), area, mod) for (area, mod), count in by_part.most_common(12)])
-        out += table(('share', 'method', 'whose'), [('%.1f %%' % (100 * count / busy), method, mod) for (area, mod, method), count in seen.most_common(12)])
+        by_method = Counter()
+        for (_, mod, method), count in seen.items():
+            by_method[(mod, method)] += count
+        out += table(('share', 'method', 'whose'), [('%.1f %%' % (100 * count / busy), method, mod) for (mod, method), count in by_method.most_common(12)])
     if journal.minutes:
         full = max(journal.minutes, key=lambda minute: sum(world.get('entities', 0) + world.get('machines', 0) for world in minute.get('worlds', {}).values()))
         out += ['The fullest minute, at %s:' % journal.when(full['t'])[:5], '']

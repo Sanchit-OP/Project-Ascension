@@ -26,6 +26,14 @@ class FightTest {
     }
 
     @Test
+    void theLastBlowCountsForWhatWasLeft() {
+        Fight fight = new Fight("minecraft:warden", "minecraft:overworld", 0, 0, 800, 0);
+        fight.hit("A", 300, 500, 1);
+        fight.hit("A", 100000, 0, 2);
+        assertEquals(800L, fight.toMap(true).get("damage"));
+    }
+
+    @Test
     void aFightNobodyGoesOnWithIsOver() {
         Fight fight = new Fight("minecraft:wither", "minecraft:overworld", 0, 0, 400, 0);
         fight.hit("A", 100, 300, 10);

@@ -42,6 +42,7 @@ final class StackWatcher implements Runnable {
     private final Map<StackReading, Integer> tally = new HashMap<>();
     private int busy;
     private int idle;
+    private long lookNanos;
 
     StackWatcher(Thread server, int lookEveryMillis, BiConsumer<Double, StackTraceElement[]> stuck) {
         this.server = server;
@@ -110,8 +111,12 @@ final class StackWatcher implements Runnable {
             if (lookEveryMillis > 0 && now >= nextLook) {
                 // Not on the beat: a tick begins every 50 ms, and looking every 500 would always see the same part of it.
                 nextLook = now + (long) (lookEveryMillis * (0.75 + ThreadLocalRandom.current().nextDouble() * 0.5) * 1.0e6);
-                StackReading seen = inTick ? StackReading.of(server.getStackTrace()) : null;
+                long before = System.nanoTime();
+                StackTraceElement[] stack = inTick ? server.getStackTrace() : null;
+                long looked = System.nanoTime() - before;
+                StackReading seen = stack == null ? null : StackReading.of(stack);
                 synchronized (tally) {
+                    lookNanos += looked;
                     if (seen == null) {
                         idle++;
                     } else {
@@ -157,6 +162,15 @@ final class StackWatcher implements Runnable {
             }
         }
         return false;
+    }
+
+    /** How long the looks have taken since the last call. The server's thread is held for a part of that, so this is the most it can have cost. */
+    long takeLookNanos() {
+        synchronized (tally) {
+            long nanos = lookNanos;
+            lookNanos = 0;
+            return nanos;
+        }
     }
 
     /** Where the time went since the last call: the most seen first. */

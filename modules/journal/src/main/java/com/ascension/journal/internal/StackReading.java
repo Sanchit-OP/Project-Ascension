@@ -34,6 +34,10 @@ public record StackReading(String area, String mod, String where) {
             new Area("ServerConnectionListener", "tick", "connections"),
             new Area("PlayerList", "tick", "players"),
             new Area("Commands", "performCommand", "a command"),
+            new Area("EventHooks", "fireServerTickPre", "a mod's own work around the tick"),
+            new Area("EventHooks", "fireServerTickPost", "a mod's own work around the tick"),
+            new Area("EventHooks", "fireLevelTickPre", "a mod's own work around a world's tick"),
+            new Area("EventHooks", "fireLevelTickPost", "a mod's own work around a world's tick"),
             new Area("PacketUtils", "lambda$ensureRunningOnSameThread$0", "a packet"),
             new Area("ChunkStatusTasks", "lambda$full$2", "putting a chunk into the world"),
             new Area("ServerChunkCache", "tick", "chunks"),
@@ -61,7 +65,7 @@ public record StackReading(String area, String mod, String where) {
             String type = frame.getClassName();
             String method = frame.getMethodName();
             boolean minecraft = type.startsWith("net.minecraft.") || type.startsWith("com.mojang.");
-            if (minecraft && area == null) {
+            if (area == null && (minecraft || type.startsWith("net.neoforged."))) {
                 area = areaOf(simple(type), method);
             }
             if (mod == null) {
