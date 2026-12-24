@@ -1,0 +1,32 @@
+{
+  "length": 40,
+  "in": 3,
+  "out": 4,
+  "moments": [
+    { "at": 0, "why": "straightens up; there is no hurry",
+      "hips": [0, 0, 0], "chest": [0, 0, 0], "head": [0, 0, 0], "both": 0, "right_hand": [7, 13, 4], "left_hand": [-6.5, 11.5, 1],
+      "right_foot": [2.2, 0, 0], "left_foot": [-2.2, 0, 0], "blade": [10, 0, 0] },
+    { "at": 5, "why": "the blade upright before the face, chin down, the other hand behind the back", "ease": "out",
+      "chest": [-4, -14, 0], "head": [16, 4, 0], "right_hand": [1.5, 21.5, 8.5], "left_hand": [-4, 12.5, -4.5],
+      "right_foot": [2.4, 0, 1.5], "left_foot": [-2.4, 0, -1.8], "blade": [91, 0, 90] },
+    { "at": 13, "why": "held; only the light on it moves", "ease": "both",
+      "chest": [-6, -16, 0], "head": [18, 4, 0], "right_hand": [1.5, 22.2, 8.3], "blade": [92, 0, 90] },
+    { "at": 16.5, "why": "down and wound up, the blade behind the left hip", "ease": "both",
+      "hips": [0, -2.8, -1], "chest": [14, -48, 0], "head": [4, -6, 0], "right_hand": [-6, 16, 5], "left_hand": [-8, 12, 1],
+      "right_foot": [3, 0, 6], "left_foot": [-3, 0, -7], "blade": [3, -128, -80] },
+    { "at": 17.5, "ease": "still" },
+    { "at": 19, "why": "through", "ease": "even",
+      "hips": [0, -3.2, 4], "chest": [13, 34, 0], "head": [6, 6, 0], "right_hand": [12, 20, 6.5], "left_hand": [-9, 13, -5],
+      "right_foot": [3, 0, 9], "left_foot": [-3.5, 0, -7.5], "blade": [5, 96, -84] },
+    { "at": 22, "why": "and past it, low, the arm still out", "ease": "out",
+      "hips": [0, -3.8, 4], "chest": [14, 40, 0], "head": [14, -2, 0], "right_hand": [13.5, 20, 1], "blade": [0, 118, -80] },
+    { "at": 26, "ease": "both",
+      "hips": [0, -4.4, 3.6], "chest": [17, 38, 0], "head": [18, -4, 0] },
+    { "at": 31, "why": "stands up without looking round", "ease": "both",
+      "hips": [0, 0, 0], "chest": [-3, 10, 0], "head": [12, -6, 0], "right_hand": [10.5, 14, 2], "left_hand": [-6.8, 11.5, 0.5],
+      "right_foot": [2.4, 0, 1], "left_foot": [-2.6, 0, -1.5], "blade": [8, 62, -20] },
+    { "at": 33, "why": "and shakes it off the blade", "ease": "in",
+      "chest": [2, 14, 0], "right_hand": [9.5, 10.5, 1.5], "blade": [-42, 58, 0] },
+    { "at": 40, "ease": "both", "chest": [0, 0, 0], "right_hand": [7.5, 11, 1.5], "head": [6, 0, 0], "blade": [-30, 30, 0] }
+  ]
+}

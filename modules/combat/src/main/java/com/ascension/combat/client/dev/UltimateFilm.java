@@ -121,7 +121,7 @@ final class UltimateFilm {
             Meter.measure(true);
         });
         boolean turns = move.equals("nobodysaw");
-        script.add(turns ? 49 : ticks, () -> PacketDistributor.sendToServer(new UseUltimatePayload()));
+        script.add(turns ? 49 : ticks, () -> PacketDistributor.sendToServer(UseUltimatePayload.AT_ONCE));
         if (turns) {
             script.add(ticks - 49, () -> RadianceShots.yaw = 180.0f); // as the server turned them; the script holds their head otherwise
         }

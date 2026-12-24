@@ -1,5 +1,6 @@
 package com.ascension.worlds.internal;
 
+import com.ascension.core.api.journal.Journal;
 import com.ascension.worlds.internal.gateway.GatewayFrame;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -114,6 +115,8 @@ final class GatewayPortalActivation {
         boolean newlyLit = level.getServer().overworld().getData(SpaceAttachments.GATEWAY_NETWORK_STATE)
                 .activate(level.dimension().location(), new BlockPos(arrival[0], arrival[1], arrival[2]));
         if (newlyLit) {
+            Journal.entry(Journal.Mark.GOOD, "gate_lit").at(level.dimension(), new BlockPos(arrival[0], arrival[1], arrival[2]).getCenter())
+                    .put("gates", GateProgress.markStage(level.getServer())).write();
             GateProgress.networkChanged(level.getServer());
         }
     }

@@ -20,6 +20,7 @@ include(":modules:atmosphere")
 include(":modules:worlds")
 include(":modules:combat")
 include(":modules:hud")
+include(":modules:journal")       // ADR-0045: what a server writes down about itself; needs only core
 include(":modules:soundtrack")     // ADR-0034: client only, depends on nothing
 include(":modules:firstwindow")    // ADR-0036: not a mod but an early service, the first loading window
 include(":modules:startscreens")   // ADR-0036: client only, depends on nothing
@@ -41,6 +42,7 @@ include(":modules:compat:ftbquests")
 include(":modules:compat:jei")
 include(":modules:compat:curios")
 include(":modules:compat:paraglider")
+include(":modules:compat:playeranimator")   // ADR-0042: client only
 
 // --- Measuring tools, never shipped (outside modules/ so the pack builders cannot pick them up) ---
 include(":tools:framerate")

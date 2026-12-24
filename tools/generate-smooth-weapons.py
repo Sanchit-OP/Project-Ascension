@@ -457,64 +457,6 @@ def shaft(a, b, region, depth, width, steps=5, sides=8):
     sw.fixed([(a + (b - a) * i / 4, 0.0) for i in range(5)], region, sides, depth, width, steps)
 
 
-# ================================================================ Darken Blade: Aatrox's greatsword
-K_BLADE, K_BARB, K_HILT, K_WRAP = (0, 0, 128, 72), (0, 72, 64, 24), (64, 72, 64, 24), (0, 96, 64, 24)
-K_EYE = (64, 96, 32, 24)
-DUSK = [sw.rgb(c) for c in ("#0f0f16", "#1d1d28", "#2e2e3a", "#40414f", "#55576a", "#7c7f96", "#b4b8cc")]
-CRIMSON = [sw.rgb(c) for c in ("#2a0610", "#6a0e22", "#c0203a", "#ff5060", "#ffb0a8")]
-
-
-def darken_blade(simple=False, thick=1.0):
-    sw.begin(sw.HANDLE, simple, thick)
-    blade([(3.6, 0, 2.3, .75), (5.0, 0, 3.0, .80), (9.0, .1, 3.2, .78), (14.0, .2, 3.4, .75), (19.0, .3, 3.7, .72), (24.0, .4, 4.1, .68), (28.0, .5, 4.5, .62),
-           (30.5, .7, 4.3, .56), (33.5, 1.4, 3.1, .44), (36.0, 2.3, 1.7, .28), (38.4, 3.4, .03, .02)], K_BLADE)
-    # hooked barbs down both edges, no two alike
-    for s, side, size in ((7.0, 1, 2.2), (12.4, 1, 2.9), (18.2, 1, 2.4), (24.6, 1, 3.2), (9.6, -1, 2.6), (15.6, -1, 2.2), (21.4, -1, 3.1), (27.4, -1, 2.5)):
-        edge = side * (2.7 + .055 * s)
-        sw.fixed([(s - .9, edge - side * .5), (s - .3, edge + side * size * .40), (s + size * .55, edge + side * size * .72), (s + size * 1.25, edge + side * size * .74)],
-                 K_BARB, 4, lambda k: 1.05 * (1 - k) ** .8 + .02, lambda k: .42 * (1 - k) + .02, 5)
-    for way in (1, -1):                               # the guard: two horns that rise toward the blade, and two that fall
-        sw.fixed([(2.7, .5 * way), (2.6, 2.6 * way), (3.6, 4.8 * way), (6.4, 6.3 * way)], K_HILT, 6, lambda k: 1.15 * (1 - k) ** .7 + .03, lambda k: .85 * (1 - k) ** .7 + .03, 7)
-        sw.fixed([(2.2, .6 * way), (1.3, 2.0 * way), (-.4, 3.2 * way)], K_HILT, 5, lambda k: .6 * (1 - k) + .03, lambda k: .5 * (1 - k) + .03, 4)
-    shaft(1.4, 4.4, K_HILT, lambda k: 1.5 - .3 * abs(2 * k - 1), lambda k: 1.05, 3)
-    shaft(-6.0, 1.6, K_WRAP, lambda k: .68 + .14 * math.sin(math.pi * k), lambda k: .60 + .1 * math.sin(math.pi * k), 6)
-    shaft(-9.6, -5.8, K_HILT, lambda k: .04 + 1.15 * math.sin(math.pi * k ** .55) ** .8 * (k > 0), lambda k: .04 + .9 * math.sin(math.pi * k ** .55) ** .8 * (k > 0), 6, 6)
-    sw.stone((2.9, 0), 1.5, 1.22, K_EYE)
-
-
-def paint_darken_blade():
-    base, glow = np.zeros((sw.SIZE, sw.SIZE, 3)), np.zeros((sw.SIZE, sw.SIZE, 3))
-    at, u, v = sw.area(K_BLADE)
-    side = np.minimum(np.abs(v * 2 % 1 - 0), 1 - v * 2 % 1) * 2    # 0 at either edge, 1 in the middle of a flat
-    value = .34 + .10 * side + sw.grain(u.shape, .05)
-    value = np.where(side < .34, .52 + .42 * (1 - side * 3) + .06 * np.sin(u * 120), value)
-    value = np.where(np.abs(side - .35) < .03, .06, value)
-    scale = np.abs(((u * 9 + side * .8) % 1) - .02) < .035
-    value = np.where(scale & (side > .4), value - .2, value)
-    base[at] = sw.ramp(DUSK, value)
-    # the channel: wide at the guard, a thread at the point, with cracks that run from it to the edges
-    wide = .30 * (1 - u) ** .6 + .05
-    way = 1 - side + .05 * np.sin(u * 34) + .03 * np.sin(u * 91)
-    heat = 1 - way / wide
-    crack = (np.abs((u * 6.0 + .55 * side) % 1 - .5) < .018) & (side > .42)
-    hot = heat > 0
-    base[at] = np.where((np.abs(heat) < .25)[..., None] & ~hot[..., None], sw.ramp(DUSK, .03 + 0 * u), base[at])
-    base[at] = np.where(hot[..., None], sw.ramp(CRIMSON, .30 + .75 * heat), base[at])
-    base[at] = np.where((crack & ~hot)[..., None], sw.ramp(CRIMSON, .45 + 0 * u), base[at])
-    glow[at] = sw.ramp(CRIMSON, .35 + .6 * heat) * np.where(hot, .45, np.where(crack, .30, 0))[..., None]
-    at, u, v = sw.area(K_BARB)
-    base[at] = sw.ramp(DUSK, .28 + .55 * u + .16 * np.cos(4 * np.pi * v) + sw.grain(u.shape, .04))
-    at, u, v = sw.area(K_HILT)
-    base[at] = sw.ramp(DUSK, .20 + .24 * np.abs(np.cos(2 * np.pi * v)) + .34 * u ** 2 + sw.grain(u.shape, .05) - np.where((u * 8) % 1 < .1, .14, 0))
-    at, u, v = sw.area(K_WRAP)
-    wound = (u * 9 + v) % 1
-    base[at] = sw.ramp(CRIMSON, .04 + .30 * np.sin(np.pi * wound) + sw.grain(u.shape, .04))
-    at, u, v = sw.area(K_EYE)
-    base[at] = sw.ramp(CRIMSON, .92 - 1.3 * np.abs(v - .5) - .12 * ((u * 4).astype(int) % 2))
-    glow[at] = base[at] * .5
-    return np.clip(base, 0, 255).astype(np.uint8), np.clip(glow, 0, 255).astype(np.uint8), None
-
-
 # ================================================================ Wraithblade: Youmuu's ghostly longsword
 W_BLADE, W_GOLD, W_WRAP, W_GEM = (0, 0, 128, 64), (0, 64, 64, 32), (64, 64, 64, 24), (0, 96, 32, 28)
 PALE = [sw.rgb(c) for c in ("#4e5264", "#7c8296", "#a4aabc", "#c6ccda", "#e4e8f0", "#ffffff")]
@@ -919,9 +861,6 @@ WEAPONS = {
     "mortal_reminder": (mortal_reminder, paint_mortal_reminder, {"grip": (-2.2, 0), "string_rest": (2.0, M_BACK), "string_drawn": (2.0, M_FULL)},
                         BOW_HOLD, old_bow(), 1.45, 1.35),
     "divine_sunderer": (sunderer, paint_sunderer, {}, long_hold(.75), HELD("divine_sunderer"), 1.25, 1.1),
-    # smaller and further out than the others: so broad a blade covered the middle of the screen (Sanchit, 2026-12-23)
-    # --fit 0,-50,0.45 --point 0.32,0.32,8:0.90,1.12 --point 30.65,30.65,8:0.72,0.24
-    "darken_blade": (darken_blade, paint_darken_blade, {}, long_hold(.72, sw.hold([0, -50, 62.35], [3.69, 1.14, -3.24], .45)), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/darken_blade", "layer1": "ascension_combat:item/darken_blade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "wraithblade": (wraithblade, paint_wraithblade, {}, long_hold(.85), [({}, "_classic", {"parent": "neoforge:item/default-tool", "loader": "neoforge:item_layers", "textures": {"layer0": "ascension_combat:item/wraithblade", "layer1": "ascension_combat:item/wraithblade_glow"}, "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})], 1.3, 1.25),
     "endless_hunger": (endless_hunger, paint_endless_hunger, {}, long_hold(.75), [({}, "_classic", {'parent': 'neoforge:item/default-tool', 'loader': 'neoforge:item_layers', 'textures': {'layer0': 'ascension_combat:item/endless_hunger', 'layer1': 'ascension_combat:item/endless_hunger_glow'}, 'neoforge_data': {'layers': {'1': {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}}}})], 1.3, 1.25),
     "veigos_blade": (veigos_blade, paint_veigos_blade, {}, old_hold("veigos_blade"), [({}, "_classic", None)], 1.35, 1.2),

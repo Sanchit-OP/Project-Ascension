@@ -1,5 +1,6 @@
 package com.ascension.worlds.internal;
 
+import com.ascension.core.api.journal.Journal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -81,6 +82,8 @@ public final class EndGate {
         BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,
                 new BlockPos(ARRIVAL_OFFSET, 0, 0));
         if (network.activate(here, ground)) {
+            Journal.entry(Journal.Mark.GOOD, "gate_lit").at(level.dimension(), ground.getCenter())
+                    .put("gates", GateProgress.markStage(level.getServer())).write();
             GateProgress.networkChanged(level.getServer());
         }
     }

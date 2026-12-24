@@ -13,6 +13,8 @@ dependencies {
     implementation(project(":modules:worlds"))
     // Air aboard ships (ADR-0026): registers a ship space with atmosphere's api package only.
     implementation(project(":modules:atmosphere"))
+    // What the server's journal is told (ADR-0045): a contract in core, which worlds brings along at runtime.
+    implementation(project(":modules:core"))
     // Compile-only, never bundled: this jar's own neoforge.mods.toml requires Sable, so NeoForge
     // never loads it without the real thing (ADR-0006).
     compileOnly("maven.modrinth:sable:$sableVersion")

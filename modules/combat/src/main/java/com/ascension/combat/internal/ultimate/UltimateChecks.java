@@ -2,10 +2,12 @@ package com.ascension.combat.internal.ultimate;
 
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
+import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.rune.RuneConfig;
 import java.util.List;
 import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -100,6 +103,9 @@ public final class UltimateChecks {
             float mob = cost(player, state, UltimateMove.LAST_WORD, husk);
             expect.accept("a normal mob takes five times the attack (" + mob + ")", near(mob, (float) (5.0 * player.getAttributeValue(Attributes.ATTACK_DAMAGE))));
 
+            aiming(level, player, state, husk, home, expect);
+            lastWord(level, player, state, husk, home, expect);
+
             // The ring protects while it stands, and the vanished cannot be chosen.
             Ultimates.begin(player, UltimateMove.HOLD_HERE);
             var hit = new LivingIncomingDamageEvent(player, new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(husk), 10.0f));
@@ -133,6 +139,90 @@ public final class UltimateChecks {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.teleportTo(came.x, came.y, came.z);
         }
+    }
+
+    /** Where somebody aimed is their client's word: the server takes it only if it could be so. */
+    private static void aiming(ServerLevel level, ServerPlayer player, UltimateState state, Mob husk, Vec3 home, BiConsumer<String, Boolean> expect) {
+        Vec3 there = home.add(9.0, 0.0, 0.0);
+        husk.setPos(there);
+        expect.accept("aimed at a place with a foe on it: it starts, there", Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, there.add(1.5, 0.0, 0.0)))
+                && near((float) state.cast.centre.x, (float) there.x + 1.5f));
+        husk.setPos(there.add(0.0, 0.0, 2.0));
+        tick(player, 1);
+        expect.accept("and goes along with that one when it walks", near((float) state.cast.centre.x, (float) there.x + 1.5f) && near((float) (state.cast.centre.z - there.z), 2.0f));
+        husk.setPos(there);
+        Ultimates.drop(player, state);
+        expect.accept("aimed at a foe: it follows that one", Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), there)) && state.cast.target == husk.getId());
+        Ultimates.drop(player, state);
+        expect.accept("aimed where nobody stands: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, home.add(-9.0, 0.0, 0.0))));
+        husk.setPos(home.add(31.0, 0.0, 0.0));
+        expect.accept("aimed further than anybody can: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), husk.position()))
+                && !Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, husk.position())));
+        expect.accept("a place that is no place: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, new Vec3(Double.NaN, 0.0, Double.POSITIVE_INFINITY))));
+        husk.setPos(there);
+        BlockPos wall = BlockPos.containing(home.add(5.0, 0.0, 0.0));
+        BlockPos.betweenClosed(wall.offset(0, -2, -3), wall.offset(0, 4, 3)).forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2));
+        expect.accept("aimed through a wall: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), there)) && !Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, there)));
+        BlockPos.betweenClosed(wall.offset(0, -2, -3), wall.offset(0, 4, 3)).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
+        Mob cow = spawn(level, EntityType.COW, home.add(-6.0, 0.0, 0.0));
+        expect.accept("aimed at a cow: nothing", !Ultimates.begin(player, UltimateMove.LAST_WORD, at(cow.getId(), cow.position())));
+        cow.discard();
+    }
+
+    /** Whoever drives their weapon into the ground stands over it, and what stood on the mark is held and then thrown. */
+    private static void lastWord(ServerLevel level, ServerPlayer player, UltimateState state, Mob husk, Vec3 home, BiConsumer<String, Boolean> expect) {
+        double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        husk.setPos(home.add(6.0, 0.0, 0.0));
+        husk.setHealth(husk.getMaxHealth());
+        husk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
+        Mob giant = spawn(level, EntityType.WARDEN, home.add(6.0, 0.0, 1.5));
+        Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), husk.position()));
+        expect.accept("they stand still for Last Word", player.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0);
+        var hit = new LivingIncomingDamageEvent(player, new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(husk), 10.0f));
+        NeoForge.EVENT_BUS.post(hit);
+        expect.accept("a blow counts half while they hold on to it (" + hit.getAmount() + ")", near(hit.getAmount(), 5.0f));
+        player.setDeltaMovement(Vec3.ZERO);
+        player.knockback(1.0, 1.0, 0.0);
+        expect.accept("and nothing pushes them", player.getDeltaMovement().horizontalDistance() < 0.001);
+        tick(player, 20);
+        husk.setDeltaMovement(0.4, 0.4, 0.4);
+        tick(player, 1);
+        expect.accept("what stands on the mark is held there", husk.getDeltaMovement().length() < 0.001);
+        tick(player, 9);
+        expect.accept("nothing is hurt a tick before it lands", husk.getHealth() == husk.getMaxHealth());
+        tick(player, 1);
+        expect.accept("and then it is", husk.getHealth() < husk.getMaxHealth() && husk.getDeltaMovement().length() < 0.001);
+        tick(player, 3);
+        expect.accept("a moment later it is thrown (" + husk.getDeltaMovement() + ")", husk.getDeltaMovement().y > 0.3);
+        expect.accept("a boss is not", giant.getDeltaMovement().y <= 0.0);
+        tick(player, UltimateMove.LAST_WORD.length);
+        expect.accept("then they walk again", state.cast == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed);
+        giant.discard();
+
+        var page = player.getData(CombatAttachments.RUNE_PAGE);
+        var worn = page.page();
+        page.set(new com.ascension.combat.internal.rune.RunePage(java.util.Optional.of(com.ascension.combat.api.rune.RunePath.VANGUARD), java.util.Optional.empty(), List.of(),
+                java.util.Optional.empty(), List.of(), List.of()));
+        state.charge = UltimateRules.FULL;
+        state.rest = 0;
+        player.setOnGround(false);
+        Ultimates.tryUse(player, UseUltimatePayload.AT_ONCE);
+        expect.accept("in the air there is no ground to drive it into, and nothing is spent", state.cast == null && state.charge == UltimateRules.FULL);
+        player.setOnGround(true);
+        Ultimates.tryUse(player, at(-1, home.add(-9.0, 0.0, 0.0)));
+        expect.accept("nor is it by aiming at nobody", state.cast == null && state.charge == UltimateRules.FULL && state.rest == 0);
+        Ultimates.tryUse(player, UseUltimatePayload.AT_ONCE);
+        expect.accept("a tap finds the foe by itself, and spends it", state.cast != null && state.cast.target == husk.getId() && state.charge == 0 && state.rest == UltimateRules.REST);
+        tick(player, UltimateMove.LAST_WORD.length + 1);
+        page.set(worn);
+        state.rest = 0;
+        husk.setHealth(husk.getMaxHealth());
+        husk.setPos(home.add(2.0, 0.0, 0.0));
+        husk.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static UseUltimatePayload at(int target, Vec3 spot) {
+        return new UseUltimatePayload(target, java.util.Optional.of(spot));
     }
 
     /** For the films: turned on, this full, still resting this long, and in a fight for the next minute. */

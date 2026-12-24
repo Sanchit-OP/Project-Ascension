@@ -24,6 +24,20 @@ final class FinisherState {
             this.level = level;
             this.magic = magic;
         }
+
+        /** The tick in which it dies. */
+        int kill() {
+            return magic ? Finishers.UNMADE : Finishers.KILL;
+        }
+
+        int length() {
+            return magic ? Finishers.UNMAKE_LENGTH : Finishers.LENGTH;
+        }
+
+        /** From this tick on a blow no longer breaks it off: the cut is made. */
+        int sure() {
+            return magic ? Finishers.UNMADE : Finishers.CUT;
+        }
     }
 
     /** On the mob: until when it is held. It runs out by itself, whatever becomes of the player. */

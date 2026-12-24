@@ -143,7 +143,7 @@ public final class CombatNetwork {
     private static void onUseUltimate(UseUltimatePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                com.ascension.combat.internal.ultimate.Ultimates.tryUse(player);
+                com.ascension.combat.internal.ultimate.Ultimates.tryUse(player, payload);
             }
         });
     }

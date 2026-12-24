@@ -10,6 +10,7 @@ import com.ascension.compat.sable.internal.SeatChecks;
 import com.ascension.compat.sable.internal.Seating;
 import com.ascension.compat.sable.internal.ShipAir;
 import com.ascension.compat.sable.internal.ShipBerths;
+import com.ascension.compat.sable.internal.ShipFacts;
 import com.ascension.compat.sable.internal.ShipVoyages;
 import com.ascension.compat.sable.internal.dev.ShipChecks;
 import net.neoforged.bus.api.IEventBus;
@@ -52,6 +53,7 @@ public final class AscensionCompatSable {
         GravityChecks.register(NeoForge.EVENT_BUS);
         ShipBerths.register(NeoForge.EVENT_BUS);
         Seating.register(NeoForge.EVENT_BUS);
+        ShipFacts.register();
         LOGGER.info("Ascension Compat: Sable loaded");
     }
 }

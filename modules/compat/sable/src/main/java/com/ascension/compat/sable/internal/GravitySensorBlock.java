@@ -73,7 +73,7 @@ public final class GravitySensorBlock extends DiodeBlock implements EntityBlock 
     }
 
     /** Gravity here as a share of Earth's: 1 on Earth, 0 in space. */
-    static double gravity(Level level) {
+    public static double gravity(Level level) {
         return DimensionPhysicsData.getGravity(level).length() / EARTH;
     }
 
@@ -119,6 +119,15 @@ public final class GravitySensorBlock extends DiodeBlock implements EntityBlock 
         level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.3F, next.getValue(MODE) == Mode.SCALE ? 0.55F : 0.5F);
         refresh(level, pos, next);
         return InteractionResult.CONSUME;
+    }
+
+    /** A block that is moved (a ship put together, or carried to another world) skips this in {@link DiodeBlock}, and would leave its memory behind. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state, level, pos, next, moved);
+        if (!next.is(this)) {
+            level.removeBlockEntity(pos);
+        }
     }
 
     @Override
