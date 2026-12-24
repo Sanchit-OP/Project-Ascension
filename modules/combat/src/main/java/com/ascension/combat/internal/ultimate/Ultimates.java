@@ -267,7 +267,7 @@ public final class Ultimates {
         return begin(player, move, UseUltimatePayload.AT_ONCE);
     }
 
-    private static boolean begin(ServerPlayer player, UltimateMove move, UseUltimatePayload aim) {
+    static boolean begin(ServerPlayer player, UltimateMove move, UseUltimatePayload aim) {
         UltimateState.Cast cast = new UltimateState.Cast(move, player.position());
         switch (move) {
             case LAST_WORD, FALLING_SKY -> {
