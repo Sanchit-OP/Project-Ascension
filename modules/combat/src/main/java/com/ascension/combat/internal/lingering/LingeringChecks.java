@@ -266,9 +266,9 @@ public final class LingeringChecks {
             page(player, rune.path().get(), rune.slot() == RuneSlot.KEYSTONE ? id : null, rune.slot() == RuneSlot.KEYSTONE ? null : id);
             player.setHealth(1.0f);
             float lost = beat(level, mob, player) + beat(level, mob, player);
-            // These make all magic, or all damage, stronger: that is meant, a proc is not.
-            boolean stronger = List.of("attunement", "unweave", "gathering_charge").contains(id.getPath());
-            if (stronger ? lost > 2.7f * BEAT : !near(lost, 2 * BEAT) || near.getHealth() < near.getMaxHealth()) {
+            // It makes all magic stronger the longer a fight goes on: that is meant, a proc is not.
+            boolean stronger = id.getPath().equals("slow_burn");
+            if (stronger ? lost > 2.21f * BEAT : !near(lost, 2 * BEAT) || near.getHealth() < near.getMaxHealth()) {
                 wrong.add(id.getPath() + " " + lost / 2);
             }
             if (id.getPath().equals("siphon")) {
@@ -294,10 +294,10 @@ public final class LingeringChecks {
         List<String> wrong = new ArrayList<>();
         for (var entry : Runes.registry(player).entrySet()) {
             RuneDefinition rune = entry.getValue();
-            if (rune.path().orElse(null) != RunePath.BULWARK || rune.slot() == RuneSlot.SHARD) {
+            ResourceLocation id = entry.getKey().location();
+            if (!id.getPath().equals("not_yet") && rune.path().orElse(null) != RunePath.BULWARK || rune.slot() == RuneSlot.SHARD) {
                 continue;
             }
-            ResourceLocation id = entry.getKey().location();
             page(player, rune.path().get(), rune.slot() == RuneSlot.KEYSTONE ? id : null, rune.slot() == RuneSlot.KEYSTONE ? null : id);
             float due = (float) (BEAT * MagicDamage.passThrough(player, other));
             player.setHealth(player.getMaxHealth());
@@ -306,7 +306,7 @@ public final class LingeringChecks {
                 wrong.add(id.getPath() + " " + lost + " of " + due);
             }
         }
-        expect.accept("no Bulwark rune answers a beat on its wearer " + wrong, wrong.isEmpty());
+        expect.accept("no Bulwark rune, nor Not Yet, answers a beat on its wearer " + wrong, wrong.isEmpty());
         page(player, null, null, null);
         player.setHealth(player.getMaxHealth());
         Lingering.deal(level, player, new LingeringLedger.Beat(player.getUUID(), steelKind, other.getUUID(), BEAT));

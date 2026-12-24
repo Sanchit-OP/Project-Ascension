@@ -440,16 +440,13 @@ def k_cadence():
 
 
 def k_not_yet():
-    """A sword hanging by its thread over a heart: the blow that waits."""
+    """A heart cut across, its lower third held apart: the share of the blow that waits."""
     s = Shape(20)
-    s.stroke([(10, 0.4), (10, 3.0)], 1.0)
-    s.stroke([(6.0, 4.0), (14.0, 4.0)], 1.7)
-    s.poly([(8.4, 4.8), (11.6, 4.8), (11.6, 8.8), (10, 11.6), (8.4, 8.8)])
-    s.ellipse(7.4, 14.0, 2.7, 2.5)
-    s.ellipse(12.6, 14.0, 2.7, 2.5)
-    s.poly([(4.9, 14.8), (15.1, 14.8), (10, 19.6)])
-    s.cut_poly([(8.4, 11.4), (11.6, 11.4), (10, 13.4)])
-    s.shine([(6.4, 13.6), (7.2, 12.8)], 0.9)
+    s.ellipse(6.0, 5.9, 4.0)
+    s.ellipse(13.4, 5.9, 4.0)
+    s.poly([(2.2, 7.0), (17.2, 7.0), (15.4, 9.8), (3.9, 11.6)])
+    s.poly([(5.4, 15.3), (16.4, 13.3), (10.8, 19.2)])
+    s.shine([(4.0, 6.4), (5.4, 4.2)], 0.9)
     return s
 
 

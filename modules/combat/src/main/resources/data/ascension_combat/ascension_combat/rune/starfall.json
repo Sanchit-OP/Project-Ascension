@@ -5,8 +5,8 @@
   "icon": "ascension_combat:rune/starfall",
   "effect": "ascension_combat:starfall",
   "values": {
-    "base_damage": 0,
-    "ad_ratio": 1.5,
+    "base_damage": 10,
+    "power_ratio": 1.6,
     "radius": 3,
     "delay_seconds": 1,
     "cooldown_seconds": 8,
@@ -18,9 +18,12 @@
       "text": "rune.ascension_combat.starfall.n0",
       "parts": [
         {
-          "value": "ad_ratio",
+          "value": "base_damage"
+        },
+        {
+          "value": "power_ratio",
           "format": "percent",
-          "stat": "attack_damage"
+          "stat": "magic_power"
         }
       ]
     },

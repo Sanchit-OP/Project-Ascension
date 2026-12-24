@@ -2,7 +2,7 @@
   "arm": "power",
   "kind": "notable",
   "name": {
-    "translate": "growth.ascension_combat.node.sunder"
+    "translate": "growth.ascension_combat.node.open_sky"
   },
   "position": [
     0.0,
@@ -15,8 +15,8 @@
   ],
   "stats": [
     {
-      "attribute": "ascension_combat:armor_penetration_percent",
-      "amount": 0.1
+      "attribute": "ascension_combat:magic_power",
+      "amount": 6.0
     },
     {
       "attribute": "ascension_combat:magic_penetration_percent",

@@ -1,6 +1,7 @@
 package com.ascension.combat.internal.rune.hud;
 
 import com.ascension.combat.api.lingering.LingeringDamage;
+import com.ascension.combat.internal.rune.aetherwright.SlowBurnEffects;
 import com.ascension.combat.internal.rune.vanguard.NotYetEffects;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.internal.mechanics.CombatStackState;
@@ -47,6 +48,8 @@ public final class RuneHudProbes {
                 CombatStackState s = p.getData(RuneAttachments.CONQUERORS_RESOLVE);
                 return new RuneHudEntry(id, path, Kind.STACKS, s.stacks(), r.count("max_stacks", 10), 0L);
             }),
+            new Registered(SlowBurnEffects.ID, (p, r, id, path, now) ->
+                    new RuneHudEntry(id, path, Kind.STACKS, p.getData(RuneAttachments.SLOW_BURN).stacks(), SlowBurnEffects.steps(r), 0L)),
             new Registered(Runes.id("relentless_strikes"), (p, r, id, path, now) ->
                     stacking(p.getData(RuneAttachments.RELENTLESS_STRIKES), r.count("max_stacks", 4), id, path, now)),
             new Registered(Runes.id("momentum"), (p, r, id, path, now) ->

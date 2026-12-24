@@ -2,7 +2,7 @@
   "arm": "power",
   "kind": "notable",
   "name": {
-    "translate": "growth.ascension_combat.node.rampage"
+    "translate": "growth.ascension_combat.node.starlit"
   },
   "position": [
     0.0,
@@ -14,13 +14,8 @@
   ],
   "stats": [
     {
-      "attribute": "minecraft:generic.attack_damage",
-      "amount": 1.0
-    },
-    {
-      "attribute": "minecraft:generic.attack_speed",
-      "amount": 0.06,
-      "operation": "add_multiplied_base"
+      "attribute": "ascension_combat:magic_power",
+      "amount": 4.0
     }
   ]
 }

@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * again, each {@code falloff} as strong as the last one on the same enemy, so a lone enemy takes four strikes of 100%, 70%, 49% and
  * 34%, and four enemies take one full strike each.
  *
- * <p>A strike is {@code ad_ratio} of the wielder's Attack Damage, as magic damage (so Magic Resist and the Aetherwright boosters
+ * <p>A strike is {@code base_damage} and {@code power_ratio} of the wielder's Magic Power, as magic damage (so Magic Resist and the Aetherwright boosters
  * all apply). The strikes meant for the enemy you hit are <b>added to the landing hit</b>, as Ragefang's magic is ({@link
  * MagicDamage#apply}), so its invulnerability frames cannot swallow them; the rest land as {@link MagicDamage#applyStrike}. A bolt
  * leaves at most once every {@code bolt_gap_seconds}, so a weapon that swings seven times a second does not throw seven. Using an
@@ -108,7 +108,8 @@ public final class ArcEffects {
                 .limit(Math.max(0, strikes - 1))
                 .forEach(targets::add);
 
-        float strike = (float) (values.value("ad_ratio", 0.05) * StatReader.value(player, CombatStats.ATTACK_DAMAGE));
+        float strike = (float) (values.value("base_damage", 0.8)
+                + values.value("power_ratio", 0.055) * StatReader.value(player, CombatStats.MAGIC_POWER));
         float[] shares = shares(targets.size(), strikes, (float) values.value("falloff", 0.7));
         RELEASING.run(() -> {
             // What the enemy you hit takes rides its own hit; the others are struck where they stand.

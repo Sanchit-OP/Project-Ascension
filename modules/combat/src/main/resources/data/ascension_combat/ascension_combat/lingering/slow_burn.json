@@ -4,6 +4,7 @@
   "duration": 60,
   "interval": 10,
   "amount": { "max_health": 0.01 },
+  "per_stat": { "magic_power": { "max_health": 0.0002 } },
   "at_most": { "max_health": 0.02 },
   "again": "one"
 }

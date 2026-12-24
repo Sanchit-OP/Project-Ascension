@@ -33,8 +33,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * own next tick: no entity, no scheduler. While it falls the player's tick draws its streak. Its
  * own damage is magic, so {@link #LANDING} keeps it from calling another star in turn.
  *
- * <p>Its numbers are the rune's data: {@code base_damage}, {@code ad_ratio} (a share of your Attack
- * Damage), {@code radius}, {@code delay_seconds}, {@code cooldown_seconds},
+ * <p>Its numbers are the rune's data: {@code base_damage}, {@code power_ratio} (a share of your Magic
+ * Power), {@code radius}, {@code delay_seconds}, {@code cooldown_seconds},
  * {@code magic_hit_reduction_seconds} and {@code shorten_gap_seconds} (a magic hit shortens the cooldown at most this often).
  */
 public final class StarfallEffects {
@@ -120,8 +120,8 @@ public final class StarfallEffects {
 
         RuneDefinition values = rune.get();
         double radius = values.value("radius", 3.0);
-        float damage = (float) (values.value("base_damage", 0.0)
-                + values.value("ad_ratio", 1.5) * StatReader.value(player, CombatStats.ATTACK_DAMAGE));
+        float damage = (float) (values.value("base_damage", 10.0)
+                + values.value("power_ratio", 1.6) * StatReader.value(player, CombatStats.MAGIC_POWER));
         LANDING.run(() -> {
             for (LivingEntity foe : RuneTargets.foes(level, player, new AABB(where, where).inflate(radius, radius + 1.0, radius))) {
                 MagicDamage.applyStrike(foe, level.damageSources().indirectMagic(player, player), damage);

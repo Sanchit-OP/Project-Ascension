@@ -27,19 +27,22 @@ final class LingeringFilm {
     private LingeringFilm() {
     }
 
-    static void steps(DevScript into) {
+    static void steps(DevScript into, boolean onlyBoss) {
         script = into;
         into.add(20, () -> {
-            for (String line : new String[] {"gamemode survival", "time set 2500", "clear @s", "effect give @s minecraft:resistance 1200 4 true"}) {
+            for (String line : new String[] {"gamemode survival", "time set 2500", "clear @s", "effect give @s minecraft:resistance 1200 4 true",
+                "gamerule sendCommandFeedback false"}) {
                 GalleryShots.command(line);
             }
             Minecraft.getInstance().player.getInventory().selected = 0;
         });
         for (Look look : Look.values()) {
-            zombie(look);
             boss(look);
-            fast(look);
-            ten(look);
+            if (!onlyBoss) {
+                zombie(look);
+                fast(look);
+                ten(look);
+            }
         }
         into.add(5, () -> LingeringLook.look = Look.RISING);
     }
@@ -109,7 +112,8 @@ final class LingeringFilm {
     private static void stage(Look look, double z, float pitch, String type, String... places) {
         script.add(30, () -> {
             LingeringLook.look = look;
-            for (String line : new String[] {"tp @e[type=!player,distance=..60] 0 -200 0", "fill -16 181 -14 16 196 16 minecraft:air",
+            onServer(player -> player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(60.0)).forEach(net.minecraft.world.entity.Entity::discard));
+            for (String line : new String[] {"fill -16 181 -14 16 196 16 minecraft:air",
                 "fill -16 180 -14 16 180 16 minecraft:grass_block", "tp @s 0.5 181 " + z + " 0 " + pitch}) {
                 GalleryShots.command(line);
             }

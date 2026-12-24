@@ -53,6 +53,8 @@ public final class LingeringLook {
     private static final double SEEN_FROM = 32.0;
     private static final int MOST = 48;
     static final int BREATH_TICKS = 4;
+    /** From this height on it is a boss, more or less. */
+    private static final float BIG = 2.8f;
 
     private static final ResourceLocation MOTE = picture("mote");
     private static final ResourceLocation DROP = picture("drop");
@@ -116,7 +118,7 @@ public final class LingeringLook {
             BREATHS.put(target.getId(), (long) clock << 32 | color);
         }
         boolean near = away < SEEN_FROM * SEEN_FROM / 4.0 && alive < MOST / 2;
-        int motes = near ? 2 + RANDOM.nextInt(2) + (target.getBbHeight() > 3.0f ? 2 : 0) : 1;
+        int motes = near ? 2 + RANDOM.nextInt(2) + (target.getBbHeight() > BIG ? 3 : 0) : 1;
         for (int i = 0; i < motes; i++) {
             leave(target, mc.gameRenderer.getMainCamera().getPosition(), color);
         }
@@ -131,9 +133,11 @@ public final class LingeringLook {
             from = camera;
         }
         int i = alive++;
-        float wide = target.getBbWidth() * 0.5f + 0.04f;
         float tall = target.getBbHeight();
-        double angle = Math.atan2(camera.z - target.getZ(), camera.x - target.getX()) + (RANDOM.nextDouble() - 0.5) * Math.PI * 0.9;
+        // The bodies of the big ones reach out of their boxes, so their motes start well in front of them.
+        boolean big = tall > BIG;
+        float wide = target.getBbWidth() * (big ? 0.85f : 0.5f) + 0.04f;
+        double angle = Math.atan2(camera.z - target.getZ(), camera.x - target.getX()) + (RANDOM.nextDouble() - 0.5) * Math.PI * (big ? 0.5 : 0.9);
         X[i] = (float) (target.getX() + Math.cos(angle) * wide - from.x);
         Y[i] = (float) (target.getY() + tall * (0.35 + 0.5 * RANDOM.nextDouble()) - from.y);
         Z[i] = (float) (target.getZ() + Math.sin(angle) * wide - from.z);
@@ -173,14 +177,14 @@ public final class LingeringLook {
         return BREATHS.isEmpty();
     }
 
-    /** The light the breath lays on this body at this moment, or 0 for none. */
-    static int breath(int entityId, float partial) {
+    /** The light the breath lays on this body at this moment, or 0 for none. It is as strong as the skin is light, and the bosses' skins are nearly black. */
+    static int breath(int entityId, float tall, float partial) {
         long breath = BREATHS.get(entityId);
         if (breath < 0L) {
             return 0;
         }
         float age = (clock - (int) (breath >> 32) + partial) / BREATH_TICKS;
-        return age >= 1.0f ? 0 : dimmed((int) breath, 0.34f * Mth.sin(age * Mth.PI));
+        return age >= 1.0f ? 0 : dimmed((int) breath, (tall > BIG ? 0.75f : 0.34f) * Mth.sin(age * Mth.PI));
     }
 
     private static int dimmed(int color, float by) {

@@ -123,7 +123,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class HeartwoodOfPallasEffects {
 
     /** Placeholder -- combat-api.md section 3: Sanchit tunes by playing, not by spec. */
-    private static final float ON_HIT_MAGIC_DAMAGE = 4.5f;
+    private static final float ON_HIT_MAGIC_DAMAGE = 6.0f;
 
     /** Catalog-specified: refreshed while the target's been hit in the last 5s. */
     public static final long CORRUPTION_DECAY_TICKS = 100L;
@@ -305,7 +305,7 @@ public final class HeartwoodOfPallasEffects {
         }
 
         MagicDamage.apply(event,
-                ON_HIT_MAGIC_DAMAGE + AbilityScaling.HEARTWOOD_ON_HIT_PER_AD * AbilityScaling.attackDamage(source.getEntity()));
+                ON_HIT_MAGIC_DAMAGE + AbilityScaling.HEARTWOOD_ON_HIT_PER_MP * AbilityScaling.magicPower(source.getEntity()));
 
         LivingEntity target = event.getEntity();
         if (!(target.level() instanceof ServerLevel serverLevel)) {

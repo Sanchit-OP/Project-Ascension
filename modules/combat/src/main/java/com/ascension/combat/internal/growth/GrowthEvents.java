@@ -97,7 +97,11 @@ final class GrowthEvents {
             return;
         }
         PlayerGrowth.joinTeam(player);
+        boolean handedBack = player.getData(GrowthAttachments.GROWTH).handBack();
         PlayerGrowth.refresh(player, false);
+        if (handedBack) {
+            player.sendSystemMessage(Component.translatable("growth.ascension_combat.handed_back", PlayerGrowth.pointsAvailable(player)));
+        }
     }
 
     /** A party joined, left or disbanded: the player and their new team are made one set. Offline, it waits for login. */

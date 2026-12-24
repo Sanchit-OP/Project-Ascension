@@ -43,13 +43,13 @@ MAX_SWINGS_PER_SECOND = 8.0
 VEIGO_PCT, VEIGO_PER_AD = 0.04, 0.00075      # Veigo's Blade: share of the target's current health, and per Attack Damage
 SPEAR_PCT, SPEAR_PER_AD = 0.008, 0.0002        # Spear of Shojin: true damage, share of max health
 SUNDER_PCT, SUNDER_PER_AD = 0.025, 0.0007     # Divine Sunderer: each half
-DARKEN_PCT, DARKEN_PER_AD = 0.035, 0.0007     # Darken Blade: magic burst
+DARKEN_PCT, DARKEN_PER_MP = 0.047, 0.001       # Darken Blade: magic burst, and per Magic Power
 HUNT_PER_STACK = 0.02            # Heartwood's Hunt: share of the target's missing health per stack
-HEARTWOOD_MAGIC, HEARTWOOD_PER_AD = 4.5, 0.22   # Heartwood's on-hit magic: flat, and per Attack Damage
+HEARTWOOD_MAGIC, HEARTWOOD_PER_MP = 6.0, 0.35   # Heartwood's on-hit magic: flat, and per Magic Power
 GALE_PCT, GALE_PER_AD = 0.25, 0.007             # Galeforce's shot: share of the target's missing health, and per Attack Damage
 ENDLESS_AS_PER_AD, ENDLESS_LIMIT = 0.006, 3.0   # Endless Hunger: attack speed per point of Attack Damage, and the most it may reach
 KIT_AD, KIT_LETHALITY = 8.0, 8.0
-RAGE_MAGIC, RAGE_SCALE, RAGE_PER_HIT, RAGE_LIMIT = 4.5, 0.15, 0.03, 7.5   # Ragefang's on-hit magic (flat, per Attack Damage), attack speed per hit, and the most attack speed it may reach
+RAGE_MAGIC, RAGE_SCALE, RAGE_PER_HIT, RAGE_LIMIT = 4.0, 0.10, 0.03, 7.5   # Ragefang's on-hit magic (flat, per Magic Power), attack speed per hit, and the most attack speed it may reach. Its blow is magic too
 
 DUAL_WIELD = ['ragefang', 'endless_hunger']   # worn as a pair, one in each hand
 MELEE = ['veigos_blade', 'darius_axe', 'spear_of_shojin', 'divine_sunderer', 'darken_blade', 'ragefang',
@@ -128,6 +128,7 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
     stats = e.get('stats', {})
     kit_ad, kit_leth = (KIT_AD, KIT_LETHALITY) if kit else (0.0, 0.0)
     leth = stats.get('lethality', 0.0) + kit_leth
+    mp = stats.get('magic_power', 0.0) * (2 if pair else 1)
     t = 0.0
 
     if name in MELEE:
@@ -151,9 +152,10 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
                     magic_bonus = share
                 elif name == 'darken_blade' and hits % 2 == 0 and t - last_burst >= 8.0:
                     last_burst = t
-                    magic_bonus = boss.max_hp * (DARKEN_PCT + DARKEN_PER_AD * ad)
+                    magic_bonus = boss.max_hp * (DARKEN_PCT + DARKEN_PER_MP * mp)
                 elif name == 'ragefang':
-                    magic_bonus = (RAGE_MAGIC + RAGE_SCALE * ad) * (2 if hits % 3 == 0 else 1)
+                    magic_bonus = raw + (RAGE_MAGIC + RAGE_SCALE * mp) * (2 if hits % 3 == 0 else 1)
+                    raw = 0.0
                 boss.hp -= boss.physical(raw, leth) + boss.magic(magic_bonus) + true_bonus
                 if name == 'darius_axe':
                     boss.shred = min(12, boss.shred + 1)
@@ -180,7 +182,7 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
                 ignore = 0.6 if name == 'mortal_reminder' else 0.0
                 took = 1.0
                 if name == 'heartwood_of_pallas':
-                    magic = HEARTWOOD_MAGIC + HEARTWOOD_PER_AD * ad
+                    magic = HEARTWOOD_MAGIC + HEARTWOOD_PER_MP * mp
                     if t >= hunt_ready and hunt_stacks > 0:
                         hunt_ready, took = t + 15.0, 1.75
                         magic += (boss.max_hp - boss.hp) * hunt_stacks * HUNT_PER_STACK
@@ -300,7 +302,18 @@ MAGIC = {'early': dict(ad=6, speed=1.6, leth=3, kinds=5), 'middle': dict(weapon=
 # The same growth points and pieces, spent on Magic Power instead of on Attack Damage and Lethality.
 MAGIC_NEW = {'early': dict(ad=6, speed=1.6, mp=3, kinds=5), 'middle': dict(weapon='ragefang', ad=12, speed=1.4, mp=12 + 12, mpen=0.0, kinds=12),
              'late': dict(weapon='ragefang', ad=12, speed=1.7, mp=12 + 24 + 19, mpen=0.22, kinds=20)}
-NEW = dict(attune=0.40, kind=0.6, star=(10.0, 1.60), arc=(0.8, 0.055), rage=(4.0, 0.14))
+
+
+def rune(name):
+    """A rune's own numbers, as the game reads them."""
+    with open(os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'data', 'ascension_combat', 'ascension_combat', 'rune', name + '.json'),
+              encoding='utf-8') as f:
+        return json.load(f)['values']
+
+
+STAR, ARC, BURN = rune('starfall'), rune('arc'), rune('slow_burn')
+NEW = dict(attune=rune('attunement')['power_per_attack_damage'], kind=rune('gathering_charge')['power_per_kind'], star=(STAR['base_damage'], STAR['power_ratio']),
+           arc=(ARC['base_damage'], ARC['power_ratio']), rage=(RAGE_MAGIC, RAGE_SCALE))
 
 
 # The burn, "Wax and Wane": a share of the enemy's full health as magic over three seconds, one burn on an enemy whoever set it; and the setter's damage growing

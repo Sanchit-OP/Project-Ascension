@@ -28,14 +28,12 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 public final class TimedModifiers {
 
-    private record Key(UUID target, ResourceLocation id) {
-    }
-
-    private record Running(Holder<Attribute> attribute, long until) {
+    /** One rune may change two attributes under one id, so the attribute is part of it. */
+    private record Key(UUID target, Holder<Attribute> attribute, ResourceLocation id) {
     }
 
     private static final class Ledger {
-        private final Map<Key, Running> running = new HashMap<>();
+        private final Map<Key, Long> running = new HashMap<>();
         private long soonest = Long.MAX_VALUE;
     }
 
@@ -65,7 +63,7 @@ public final class TimedModifiers {
         }
         long until = level.getGameTime() + ticks;
         Ledger ledger = level.getData(LEDGER);
-        ledger.running.put(new Key(target.getUUID(), id), new Running(attribute, until));
+        ledger.running.put(new Key(target.getUUID(), attribute, id), until);
         ledger.soonest = Math.min(ledger.soonest, until);
     }
 
@@ -86,15 +84,15 @@ public final class TimedModifiers {
             return;
         }
         ledger.soonest = Long.MAX_VALUE;
-        for (Iterator<Map.Entry<Key, Running>> all = ledger.running.entrySet().iterator(); all.hasNext();) {
-            Map.Entry<Key, Running> one = all.next();
-            if (now < one.getValue().until()) {
-                ledger.soonest = Math.min(ledger.soonest, one.getValue().until());
+        for (Iterator<Map.Entry<Key, Long>> all = ledger.running.entrySet().iterator(); all.hasNext();) {
+            Map.Entry<Key, Long> one = all.next();
+            if (now < one.getValue()) {
+                ledger.soonest = Math.min(ledger.soonest, one.getValue());
                 continue;
             }
             all.remove();
             LivingEntity target = find(level, one.getKey().target());
-            AttributeInstance instance = target == null ? null : target.getAttribute(one.getValue().attribute());
+            AttributeInstance instance = target == null ? null : target.getAttribute(one.getKey().attribute());
             if (instance != null) {
                 instance.removeModifier(one.getKey().id());
             }

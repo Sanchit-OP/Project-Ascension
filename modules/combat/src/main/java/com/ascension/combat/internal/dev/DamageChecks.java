@@ -78,6 +78,8 @@ public final class DamageChecks {
     private static int failures;
     private static FakeConnection connection;
     private static ServerPlayer standIn;
+    private static boolean lingeringDone;
+    private static boolean runesDone;
 
     private DamageChecks() {
     }
@@ -140,9 +142,15 @@ public final class DamageChecks {
             connection.forget();
         } else if (settle > 390) {
             boolean[] done = {true};
-            guarded(() -> done[0] = com.ascension.combat.internal.lingering.LingeringChecks.tick(server.overworld(), standIn, (what, holds) -> expect(what, holds, true),
+            guarded(() -> done[0] = lingeringDone || com.ascension.combat.internal.lingering.LingeringChecks.tick(server.overworld(), standIn, (what, holds) -> expect(what, holds, true),
                     () -> connection.sent(com.ascension.combat.internal.net.LingeringBeatPayload.class)));
-            if (done[0]) {
+            if (done[0] && !runesDone) {
+                lingeringDone = true;
+                boolean[] over = {true};
+                guarded(() -> over[0] = com.ascension.combat.internal.rune.RuneChecks.tick(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
+                runesDone = over[0];
+            }
+            if (runesDone) {
                 finished = true;
                 log("RESULT: " + checks + " checks, " + failures + " failures");
                 server.halt(false);
@@ -568,7 +576,8 @@ public final class DamageChecks {
                 ResourceLocation.fromNamespaceAndPath("ascension_combat", "arcane_edge"))), 3);
         float[] arcaneHits = sweepPair(arcaneSword, aimed, extra);
         float arcane = 3.0f * (com.ascension.combat.internal.enchanting.ArcaneEnchantEffects.BASE_PER_LEVEL
-                + com.ascension.combat.internal.enchanting.ArcaneEnchantEffects.PER_LEVEL_PER_AD * ad);
+                + com.ascension.combat.internal.enchanting.ArcaneEnchantEffects.PER_LEVEL_PER_MP
+                        * com.ascension.combat.internal.mechanics.AbilityScaling.magicPower(standIn));
         float arcaneThrough = (float) MagicDamage.passThrough(aimed, standIn);
         log("Arcane Edge III: aimed target " + plainHits[0] + " -> " + arcaneHits[0] + " (adds " + arcane + " magic, " + arcaneThrough
                 + " of it gets through)");
@@ -588,8 +597,8 @@ public final class DamageChecks {
      * The eleven legendary weapons carry the raised numbers of 2026-10-22 (Sanchit: the player was far too weak against the bosses), and
      * the two dual-wield pairs add up: the second copy of Ragefang or Endless Hunger counts its damage, and Endless Hunger its Omnivamp and
      * a swing speed that follows the sum. Real swings at a zombie with 1,000 health and no Armor of its own, so a weapon's ability can be
-     * worked out by hand: Veigo's Blade takes 4% of the target's current health plus 0.075% per Attack Damage, Ragefang adds 4.5 magic
-     * plus 0.15 per Attack Damage.
+     * worked out by hand: Veigo's Blade takes 4% of the target's current health plus 0.075% per Attack Damage, Ragefang's blow is magic
+     * itself and adds 4 magic plus 0.1 per Magic Power.
      */
     private static void checkLegendaryWeapons(ServerLevel level) {
         log("--- the legendary weapons");
@@ -600,13 +609,13 @@ public final class DamageChecks {
                 new Expected("Darius's Axe", CombatContent.DARIUS_AXE.get(), 34.0f),
                 new Expected("Spear of Shojin", CombatContent.SPEAR_OF_SHOJIN.get(), 31.0f),
                 new Expected("Divine Sunderer", CombatContent.DIVINE_SUNDERER.get(), 25.5f),
-                new Expected("Darken Blade", CombatContent.DARKEN_BLADE.get(), 29.0f),
-                new Expected("Ragefang", CombatContent.RAGEFANG.get(), 12.0f),
+                new Expected("Darken Blade", CombatContent.DARKEN_BLADE.get(), 28.0f),
+                new Expected("Ragefang", CombatContent.RAGEFANG.get(), 9.0f),
                 new Expected("Endless Hunger", CombatContent.ENDLESS_HUNGER.get(), 24.0f),
                 new Expected("Wraithblade", CombatContent.WRAITHBLADE.get(), 32.0f),
                 // A bow's Attack Damage is the player's 1 plus its stat.
                 new Expected("Mortal Reminder", CombatContent.MORTAL_REMINDER.get(), 24.5f),
-                new Expected("Heartwood of Pallas", CombatContent.HEARTWOOD_OF_PALLAS.get(), 22.5f),
+                new Expected("Heartwood of Pallas", CombatContent.HEARTWOOD_OF_PALLAS.get(), 21.0f),
                 new Expected("Galeforce", CombatContent.GALEFORCE.get(), 23.0f));
         standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         for (Expected weapon : weapons) {
@@ -615,8 +624,14 @@ public final class DamageChecks {
             expectNear(weapon.name() + " carries " + weapon.attackDamage() + " Attack Damage",
                     (float) standIn.getAttributeValue(Attributes.ATTACK_DAMAGE), weapon.attackDamage());
         }
+        for (net.minecraft.world.item.Item item : List.of(CombatContent.RAGEFANG.get(), CombatContent.DARKEN_BLADE.get(), CombatContent.HEARTWOOD_OF_PALLAS.get())) {
+            standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            tickStandIn();
+            expectNear(item + " carries 12 Magic Power", (float) standIn.getAttributeValue(CombatAttributes.MAGIC_POWER), 12.0f);
+        }
         standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.WRAITHBLADE.get()));
         tickStandIn();
+        expectNear("Wraithblade carries no Magic Power", (float) standIn.getAttributeValue(CombatAttributes.MAGIC_POWER), 0.0f);
         expectNear("Wraithblade carries 40 Lethality", (float) standIn.getAttributeValue(CombatAttributes.LETHALITY), 40.0f);
 
         // Endless Hunger: one copy 7% Omnivamp; a pair 14%, 2 x 24 - 1 = 47 Attack Damage, and 2.0 a second grown by 0.6% a point.
@@ -655,11 +670,12 @@ public final class DamageChecks {
 
         // The first hit of a Ragefang is not its third, so its magic is single; the pair swings with the second copy in the off hand.
         float ragefang = swing(new ItemStack(CombatContent.RAGEFANG.get()), zombie);
-        expectNear("a swing of Ragefang is 12 plus 4.5 + 0.15 x 12 magic", ragefang, 12.0f * armor + (4.5f + 0.15f * 12.0f) * magic);
+        expectNear("a swing of Ragefang is 9 plus 4 + 0.1 x 12, all of it magic", ragefang, (9.0f + 4.0f + 0.1f * 12.0f) * magic);
+        expect("and its blow counts as magic", com.ascension.combat.internal.mechanics.DamageKinds.isMagic(level.damageSources().playerAttack(standIn)), true);
         standIn.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(CombatContent.RAGEFANG.get()));
         float pair = swing(new ItemStack(CombatContent.RAGEFANG.get()), zombie);
-        expectNear("a swing of a pair of Ragefang is 23 plus 4.5 + 0.15 x 23 magic (both copies count)", pair,
-                23.0f * armor + (4.5f + 0.15f * 23.0f) * magic);
+        expectNear("a swing of a pair of Ragefang is 17 plus 4 + 0.1 x 24, all magic (both copies count)", pair,
+                (17.0f + 4.0f + 0.1f * 24.0f) * magic);
         log("Veigo's Blade " + veigo + ", Ragefang " + ragefang + ", a pair of Ragefang " + pair);
 
         standIn.getAttribute(Attributes.ATTACK_SPEED).removeModifier(
@@ -719,7 +735,7 @@ public final class DamageChecks {
     /**
      * The runes that were reworked or replaced on 2026-10-22, on a real server with the stand-in player holding each on a page: Ambush's
      * primed strike with Lethality (+100% and 25% of Armor ignored, +2% and +1% a point), Predator (+0.4% damage a Lethality point and 4
-     * Lethality a kill), Momentum healing from the damage before Armor, Overheal's shield, Arc's four strikes (one enemy takes them all,
+     * Lethality a kill), Overheal's shield, Arc's four strikes (one enemy takes them all,
      * two share them), a strike inside invulnerability frames doing its whole damage, and Vein Breaker following an ore across stone and
      * deepslate, keeping half the wear and sending the drops to the player.
      */
@@ -791,20 +807,6 @@ public final class DamageChecks {
         standIn.getAttribute(CombatAttributes.LETHALITY).removeModifier(
                 ResourceLocation.fromNamespaceAndPath("ascension_combat", "rune/predator_lethality"));
 
-        // ---- Momentum: heals from the damage before Armor
-        ResourceLocation adId = ResourceLocation.fromNamespaceAndPath("ascension_combat", "damage_checks_ad4");
-        standIn.getAttribute(Attributes.ATTACK_DAMAGE).addTransientModifier(
-                new AttributeModifier(adId, 100.0, AttributeModifier.Operation.ADD_VALUE));
-        setPage(null, null);
-        float bigPlain = swing(sword, zombie);
-        float bigRaw = bigPlain / m;
-        setPage(com.ascension.combat.api.rune.RunePath.VANGUARD, null, "momentum");
-        standIn.setHealth(5.0f);
-        swing(sword, zombie);
-        expectNear("Momentum's first stack heals 1.5% of the hit before Armor (" + bigRaw + ")", standIn.getHealth() - 5.0f, bigRaw * 0.015f);
-        standIn.getAttribute(Attributes.ATTACK_DAMAGE).removeModifier(adId);
-        standIn.setHealth(standIn.getMaxHealth());
-
         // ---- Overheal
         setPage(com.ascension.combat.api.rune.RunePath.BULWARK, "overheal");
         float max = standIn.getMaxHealth();
@@ -824,7 +826,10 @@ public final class DamageChecks {
         setPage(com.ascension.combat.api.rune.RunePath.AETHERWRIGHT, "arc");
         standIn.removeData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get());
         zombie.setTarget(standIn);
-        float adStat = com.ascension.combat.internal.mechanics.AbilityScaling.attackDamage(standIn);
+        ResourceLocation mpId = ResourceLocation.fromNamespaceAndPath("ascension_combat", "damage_checks_mp");
+        standIn.getAttribute(CombatAttributes.MAGIC_POWER).addTransientModifier(new AttributeModifier(mpId, 20.0, AttributeModifier.Operation.ADD_VALUE));
+        // One strike with 20 Magic Power: 0.8 + 5.5% of it.
+        float strike = 0.8f + 0.055f * 20.0f;
         float through = (float) MagicDamage.passThrough(zombie, standIn);
         // The world spawns mobs of its own; one wandering within the bolt's radius would take a strike and skew the shares.
         for (net.minecraft.world.entity.LivingEntity stray : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
@@ -836,8 +841,8 @@ public final class DamageChecks {
         swing(sword, zombie);
         expect("three hits charge the weapon", standIn.getData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get()).charged(), true);
         float bolt = swing(sword, zombie);
-        float loneExtra = 0.05f * adStat * (1.0f + 0.7f + 0.49f + 0.343f) * through;
-        expectNear("with a lone enemy the bolt strikes it four times (100%, 70%, 49%, 34% of 5% of Attack Damage as magic)",
+        float loneExtra = strike * (1.0f + 0.7f + 0.49f + 0.343f) * through;
+        expectNear("with a lone enemy the bolt strikes it four times (100%, 70%, 49%, 34% of 0.8 + 5.5% of Magic Power)",
                 bolt - armed, loneExtra);
         standIn.removeData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get());
         standIn.getData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get()).charge();
@@ -846,10 +851,23 @@ public final class DamageChecks {
         second.invulnerableTime = 0;
         float secondBefore = second.getHealth();
         float twoTargets = swing(sword, zombie);
-        float pairShare = 0.05f * adStat * 1.7f * through;
+        float pairShare = strike * 1.7f * through;
         expectNear("with two enemies the first takes 1.7 strikes' worth", twoTargets - armed, pairShare);
         expectNear("and the second takes the same", secondBefore - second.getHealth(),
                 pairShare * (float) (MagicDamage.passThrough(second, standIn) / through));
+
+        standIn.getAttribute(CombatAttributes.MAGIC_POWER).removeModifier(mpId);
+
+        // ---- Attunement: 40% of Attack Damage counts as Magic Power as well, on the stat itself
+        setPage(com.ascension.combat.api.rune.RunePath.AETHERWRIGHT, null, "attunement");
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+        tickStandIn();
+        tickStandIn();
+        expectNear("Attunement turns 40% of Attack Damage into Magic Power", (float) standIn.getAttributeValue(CombatAttributes.MAGIC_POWER),
+                0.4f * (float) standIn.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        setPage(null, null);
+        tickStandIn();
+        expectNear("and takes it back with the rune", (float) standIn.getAttributeValue(CombatAttributes.MAGIC_POWER), 0.0f);
 
         // ---- A strike inside invulnerability frames still does its whole damage, and gives the frames back
         zombie.setHealth(zombie.getMaxHealth());
@@ -1047,7 +1065,7 @@ public final class DamageChecks {
                 new Bow("the bow", net.minecraft.world.item.Items.BOW, 6.0f),
                 new Bow("the crossbow", net.minecraft.world.item.Items.CROSSBOW, 5.0f),
                 new Bow("Mortal Reminder", CombatContent.MORTAL_REMINDER.get(), 24.5f),
-                new Bow("Heartwood of Pallas", CombatContent.HEARTWOOD_OF_PALLAS.get(), 22.5f),
+                new Bow("Heartwood of Pallas", CombatContent.HEARTWOOD_OF_PALLAS.get(), 21.0f),
                 new Bow("Galeforce", CombatContent.GALEFORCE.get(), 23.0f))) {
             standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bow.item()));
             tickStandIn();

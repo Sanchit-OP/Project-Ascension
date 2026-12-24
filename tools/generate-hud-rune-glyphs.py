@@ -29,7 +29,8 @@ W = (255, 255, 255, 255)
 CLEAR = (0, 0, 0, 0)
 
 NAMES = ['conquerors_resolve', 'relentless_strikes', 'momentum', 'cadence', 'arc', 'second_wind',
-         'pack_leader', 'starfall', 'brace', 'drop_in', 'riposte', 'killing_surge', 'vanish', 'plating', 'cloudstep']
+         'pack_leader', 'starfall', 'brace', 'drop_in', 'riposte', 'killing_surge', 'vanish', 'plating', 'cloudstep',
+         'not_yet', 'slow_burn']
 
 
 def scale(pts):
@@ -188,11 +189,30 @@ def cloudstep(d):
     poly(d, [(32, 2), (45, 15), (38, 15), (38, 26), (26, 26), (26, 15), (19, 15)])
 
 
+def not_yet(d):
+    # a heart cut across, its lower third held apart: the share of the blow that waits
+    disc(d, 20, 20, 14)
+    disc(d, 43, 20, 14)
+    poly(d, [(6.6, 24), (56.4, 24), (49, 34.5), (13, 41.5)])
+    poly(d, [(18.5, 48.5), (53, 41.5), (35, 62)])
+
+
+def slow_burn(d):
+    # a globe going to motes, as on its card: a bite out of its upper side, and pieces of it rising
+    disc(d, 26, 40, 21)
+    poly(d, [(24, 10), (30, 26), (36, 31), (40, 38), (52, 44), (64, 44), (64, 6), (24, 6)], CLEAR)
+    disc(d, 43, 27, 5.5)
+    disc(d, 35, 14, 4.5)
+    disc(d, 53, 15, 4)
+    disc(d, 45, 4.5, 3)
+
+
 DRAW = {
     'conquerors_resolve': conquerors_resolve, 'relentless_strikes': relentless_strikes, 'momentum': momentum,
     'cadence': cadence, 'arc': arc, 'second_wind': second_wind, 'pack_leader': pack_leader,
     'starfall': starfall, 'brace': brace, 'drop_in': drop_in, 'riposte': riposte,
     'killing_surge': killing_surge, 'vanish': vanish, 'plating': plating, 'cloudstep': cloudstep,
+    'not_yet': not_yet, 'slow_burn': slow_burn,
 }
 
 
@@ -223,7 +243,8 @@ def main():
              'cadence': (235, 184, 72), 'arc': (168, 124, 240), 'second_wind': (235, 184, 72),
              'pack_leader': (110, 160, 220), 'starfall': (168, 124, 240), 'brace': (110, 160, 220),
              'drop_in': (226, 80, 90), 'riposte': (110, 160, 220), 'killing_surge': (235, 184, 72),
-             'vanish': (226, 80, 90), 'plating': (110, 160, 220), 'cloudstep': (168, 124, 240)}
+             'vanish': (226, 80, 90), 'plating': (110, 160, 220), 'cloudstep': (168, 124, 240),
+             'not_yet': (235, 184, 72), 'slow_burn': (168, 124, 240)}
     prev = Image.new('RGBA', (len(NAMES) * 96, 96 + 40), (14, 18, 28, 255))
     for i, name in enumerate(NAMES):
         g = cell(name).resize((72, 72), Image.LANCZOS)

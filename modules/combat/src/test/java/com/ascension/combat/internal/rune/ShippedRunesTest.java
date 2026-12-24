@@ -131,6 +131,25 @@ class ShippedRunesTest {
         }
     }
 
+    /** Slow Burn and Not Yet are damage over time, whose own files say how much and how long: their cards must say the same. */
+    @Test
+    void aCardSaysWhatItsDamageOverTimeDoes() throws Exception {
+        for (Shipped s : shipped()) {
+            try (var in = ShippedRunesTest.class.getResourceAsStream("/data/ascension_combat/ascension_combat/lingering/" + s.id() + ".json")) {
+                if (in == null) {
+                    continue;
+                }
+                JsonObject kind = JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
+                assertEquals(kind.get("duration").getAsLong(), s.rune().ticks("seconds", 0.0), s.id());
+                if (s.id().equals("slow_burn")) {
+                    assertEquals(kind.getAsJsonObject("amount").get("max_health").getAsDouble(), s.rune().value("burn", 0.0));
+                    assertEquals(kind.getAsJsonObject("per_stat").getAsJsonObject("magic_power").get("max_health").getAsDouble(), s.rune().value("burn_per_magic_power", 0.0));
+                    assertEquals(kind.getAsJsonObject("at_most").get("max_health").getAsDouble(), s.rune().value("burn_most", 0.0));
+                }
+            }
+        }
+    }
+
     @Test
     void everyRunesIconSpritesExist() throws Exception {
         for (Shipped s : shipped()) {

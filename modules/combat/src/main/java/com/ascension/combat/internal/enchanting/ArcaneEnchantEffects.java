@@ -19,8 +19,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
  * Magic Penetration to matter).
  *
  * <ul>
- *   <li><b>Arcane Edge</b> (melee weapons): a melee hit adds {@link #BASE_PER_LEVEL} plus {@link #PER_LEVEL_PER_AD} of the
- *       wielder's Attack Damage, per level, as magic damage.</li>
+ *   <li><b>Arcane Edge</b> (melee weapons): a melee hit adds {@link #BASE_PER_LEVEL} plus {@link #PER_LEVEL_PER_MP} of the
+ *       wielder's Magic Power, per level, as magic damage.</li>
  *   <li><b>Aether Tip</b> (bows and crossbows): an arrow that hits adds the same, the level read from the weapon that fired it.</li>
  * </ul>
  *
@@ -32,9 +32,9 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
  */
 public final class ArcaneEnchantEffects {
 
-    /** Magic damage a level adds, plus a share of Attack Damage. Placeholders to tune by playing. */
+    /** Magic damage a level adds, plus a share of Magic Power. Placeholders to tune by playing. */
     public static final float BASE_PER_LEVEL = 4.0f;
-    public static final float PER_LEVEL_PER_AD = 0.12f;
+    public static final float PER_LEVEL_PER_MP = 0.12f;
 
     private static final ResourceKey<Enchantment> ARCANE_EDGE = key("arcane_edge");
     private static final ResourceKey<Enchantment> AETHER_TIP = key("aether_tip");
@@ -71,7 +71,7 @@ public final class ArcaneEnchantEffects {
             return;
         }
         if (level > 0) {
-            MagicDamage.apply(event, level * (BASE_PER_LEVEL + PER_LEVEL_PER_AD * AbilityScaling.attackDamage(player)));
+            MagicDamage.apply(event, level * (BASE_PER_LEVEL + PER_LEVEL_PER_MP * AbilityScaling.magicPower(player)));
         }
     }
 }

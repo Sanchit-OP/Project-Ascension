@@ -47,7 +47,7 @@ final class LingeringTint<T extends LivingEntity, M extends EntityModel<T>> exte
         if (LingeringLook.nobodyBreathes() || entity.isInvisible()) {
             return;
         }
-        int breath = LingeringLook.breath(entity.getId(), partial);
+        int breath = LingeringLook.breath(entity.getId(), entity.getBbHeight(), partial);
         if (breath != 0) {
             getParentModel().renderToBuffer(pose, buffers.getBuffer(AddedLight.withHoles(getTextureLocation(entity))), LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, breath);

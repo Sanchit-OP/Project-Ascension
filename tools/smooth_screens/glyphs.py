@@ -94,12 +94,12 @@ def vein_breaker(i):
 
 
 def not_yet(i):
-    """A sword hanging by its thread over a heart: the blow that waits."""
-    i.piece(0.48, 6, 8).poly(heart(50, 78, 24)).shine([(35, 71), (40, 64)], 3)
-    i.piece(0.40, 2, shadow=0.3).stroke([(50, -10), (50, 4)], 2.4)
-    i.piece(0.78, 6).poly([(41, 13), (59, 13), (59, 40), (50, 55), (41, 40)]).line([(50, 17), (50, 44)], 2)
-    i.piece(0.56, 4, 2).poly(taper([(22, 9), (50, 13), (78, 9)], [3, 5.6, 3]))
-    i.piece(0.86, 3, 3).oval(50, 1, 6)
+    """A heart cut across, its lower third held apart: the share of the blow that waits."""
+    under = [(-20, 74), (120, 46), (120, 130), (-20, 130)]
+    over = [(-20, 74), (120, 46), (120, -30), (-20, -30)]
+    i.piece(0.40, 8).poly([(x + 5, y + 13) for x, y in heart(47, 45, 42)]).cut([(x + 5, y + 13) for x, y in over])
+    i.piece(0.70, 8, 9).poly(heart(47, 45, 42)).cut(under).shine([(19, 34), (27, 21)], 4)
+    i.piece(0.94, 2, shadow=0).poly(taper([(12, 65.5), (46, 58.5), (84, 51)], [0.4, 1.5, 0.4]))
 
 
 def ambush(i):
@@ -557,6 +557,13 @@ def stat_step(i):
         i.piece(tone, 6).poly(rounded(x, y, 96, y + 28, 3))
 
 
+def stat_power(i):
+    """Three crystals out of one root: Magic Power."""
+    for points, tone in (([(20, 40), (33, 52), (40, 90), (30, 92), (14, 66)], 0.44), ([(80, 40), (67, 52), (60, 90), (70, 92), (86, 66)], 0.56)):
+        i.piece(tone, 6, 6, gem=True).poly(points)
+    i.piece(0.66, 8, 10, gem=True).poly([(50, 2), (68, 26), (64, 78), (50, 97), (36, 78), (32, 26)]).line([(50, 8), (50, 92)], 1.6).shine([(41, 58), (41, 28)], 4)
+
+
 def compass(i):
     """The middle of the web: a star with four long points and four short ones."""
     i.piece(0.42, 8).poly(turned(star(50, 50, 32, 12, 4), 45))
@@ -565,7 +572,7 @@ def compass(i):
 
 
 STAT_ONLY = {'leth': (stat_leth, '#f0b060'), 'pen': (stat_pen, '#f0805c'), 'omni': (stat_omni, '#e05858'), 'dig': (stat_dig, '#c8a878'),
-             'reach': (stat_reach, '#a0d8e8'), 'fall': (stat_fall, '#e8ecf4'), 'step': (stat_step, '#c8d0a0')}
+             'reach': (stat_reach, '#a0d8e8'), 'fall': (stat_fall, '#e8ecf4'), 'step': (stat_step, '#c8d0a0'), 'power': (stat_power, '#d07cff')}
 
 
 # ---------------------------------------------------------------- the library page

@@ -98,9 +98,9 @@ public final class RadianceShots {
                 RuneFilm.steps(SCRIPT);
                 asked = true;
             }
-            if (worn.contains("lingerfilm")) {
+            if (worn.contains("lingerfilm") || worn.contains("lingerboss")) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
-                LingeringFilm.steps(SCRIPT);
+                LingeringFilm.steps(SCRIPT, worn.contains("lingerboss"));
                 asked = true;
             }
             if (worn.stream().anyMatch(word -> word.startsWith("ultimate"))) {
