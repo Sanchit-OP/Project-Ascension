@@ -77,12 +77,11 @@ def lit(col, own, air, sun, ambient=0.012):
     """What FaceLight.java makes of a face, for the sheet and for tuning."""
     d = sphere().reshape(SIZE, SMOOTH, SIZE, SMOOTH, 3)[:, 0, :, 0]
     ndl = d @ k.unit(sun)
-    day = k.step(-0.06, 0.55, ndl) * np.clip(ndl * 1.15 + 0.12, 0, 1) * 1.2
+    day = k.step(-0.16, 0.60, ndl) * np.clip(ndl + 0.2, 0, 1) * 1.2
     body = col * (ambient + day)[..., None]
     if air is not None:
         rim = (1 - d[..., 2]) ** 3.2
         body = body * (1 - 0.6 * rim)[..., None] + k.lin(air) * (rim * k.step(-0.12, 0.5, ndl) * 0.95)[..., None]
-        body = body + k.lin((255, 116, 52)) * (np.exp(-((ndl - 0.02) / 0.075) ** 2) * 0.17 * (0.35 + rim))[..., None]
     body = body + own * (1 - k.step(-0.12, 0.10, ndl))[..., None]
     at = (np.arange(SIZE) + 0.5) / SIZE * 2 - 1
     inside = np.hypot(*np.meshgrid(at, at)) <= 1

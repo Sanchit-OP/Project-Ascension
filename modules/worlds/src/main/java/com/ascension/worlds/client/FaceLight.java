@@ -12,22 +12,17 @@ final class FaceLight {
 
     /** What the night side still gets, as a part of full daylight. Not nothing: a black disc reads as a hole in the sky. */
     static final float NIGHT = 0.012F;
-    /** No air: no rim, no sunset. */
+    /** No air: no rim. */
     static final int NO_AIR = -1;
 
     private static final float SUN = 1.2F;
     private static final float RIM_LIGHT = 0.95F;
     private static final float RIM_DIMMING = 0.6F;
-    /** A sunset is red where one looks along the air, at the ends of the line between day and night, and only a breath across the middle. */
-    private static final float SUNSET = 0.16F;
-    private static final float SUNSET_IN_THE_MIDDLE = 0.08F;
-    private static final int SUNSET_COLOUR = 0xFF7434;
 
     private static final int STEPS = 1024;
     /** By how far a spot is turned to the sun, from -1 (midnight) to 1 (noon). */
     private static final float[] DAY = new float[STEPS + 1];
     private static final float[] AIR_DAY = new float[STEPS + 1];
-    private static final float[] DUSK = new float[STEPS + 1];
     private static final float[] DARK = new float[STEPS + 1];
     /** By how far a spot is turned to the viewer, 0 on the rim: the air one looks through. */
     private static final float[] RIM = new float[STEPS + 1];
@@ -38,9 +33,9 @@ final class FaceLight {
     static {
         for (int i = 0; i <= STEPS; i++) {
             double turned = i * 2.0 / STEPS - 1.0;
-            DAY[i] = NIGHT + SUN * (float) (smooth(-0.06, 0.55, turned) * Math.clamp(turned * 1.15 + 0.12, 0.0, 1.0));
+            // Day passes into night over a fifth of the disc, and in no colour of its own: a red line there was tried and turned down.
+            DAY[i] = NIGHT + SUN * (float) (smooth(-0.16, 0.60, turned) * Math.clamp(turned + 0.2, 0.0, 1.0));
             AIR_DAY[i] = RIM_LIGHT * (float) smooth(-0.12, 0.5, turned);
-            DUSK[i] = SUNSET * (float) Math.exp(-Math.pow((turned - 0.02) / 0.075, 2));
             DARK[i] = 1.0F - (float) smooth(-0.12, 0.10, turned);
             RIM[i] = (float) Math.pow(1.0 - (double) i / STEPS, 3.2);
             VALUE[i] = (int) Math.round(255.0 * Math.pow((double) i / STEPS, 2.0 / 2.2));
@@ -107,10 +102,9 @@ final class FaceLight {
             float blue = LIGHT[base >> 16 & 0xFF] * day;
             if (air != NO_AIR) {
                 float lit = rim * AIR_DAY[turned];
-                float dusk = DUSK[turned] * (SUNSET_IN_THE_MIDDLE + rim);
-                red += airRed * lit + LIGHT[SUNSET_COLOUR >> 16 & 0xFF] * dusk;
-                green += airGreen * lit + LIGHT[SUNSET_COLOUR >> 8 & 0xFF] * dusk;
-                blue += airBlue * lit + LIGHT[SUNSET_COLOUR & 0xFF] * dusk;
+                red += airRed * lit;
+                green += airGreen * lit;
+                blue += airBlue * lit;
             }
             if (glow != null) {
                 int own = glow[y * glowSize / size * glowSize + x * glowSize / size];

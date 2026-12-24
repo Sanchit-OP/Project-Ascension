@@ -51,7 +51,7 @@ final class LitTextures {
      *
      * @param glow      its own light, if any: a picture whose alpha is its strength
      * @param glowByDay how much of that light still shows at noon, 0 to 1
-     * @param air       its air's colour, if it has air: the rim it glows in, and a red line where the sun sets
+     * @param air       its air's colour, if it has air: the rim it glows in
      */
     record Look(ResourceLocation texture, Optional<ResourceLocation> glow, float glowByDay, Optional<Integer> air) {
     }

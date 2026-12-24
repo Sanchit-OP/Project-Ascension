@@ -49,14 +49,15 @@ class FaceLightTest {
     }
 
     @Test
-    void airGlowsAlongTheLitEdgeAndReddensWhereTheSunSets() {
+    void airGlowsAlongTheLitEdgeAndNoRedLinePartsDayFromNight() {
         int blue = 0x6FB4FF;
         int[] bare = lit(new DiscLight(0.8F, 0, 0.6F), null);
         int[] airy = lit(new DiscLight(0.8F, 0, 0.6F), null, 0, blue);
         assertTrue(blue(airy, SIZE - 1, SIZE / 2) > blue(bare, SIZE - 1, SIZE / 2));
         int[] dusk = lit(new DiscLight(1, 0, 0), null, 0, blue);
-        int middle = SIZE / 2;
-        assertTrue(red(dusk, middle, middle) > blue(dusk, middle, middle));
+        for (int x = 0; x < SIZE; x++) {
+            assertTrue(red(dusk, x, SIZE / 2) <= blue(dusk, x, SIZE / 2));
+        }
     }
 
     @Test
