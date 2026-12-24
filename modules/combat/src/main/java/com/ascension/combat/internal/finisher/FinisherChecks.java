@@ -94,7 +94,7 @@ public final class FinisherChecks {
 
             state.readyAt = 0;
             Mob third = weak(level, player, EntityType.HUSK, near);
-            Finishers.tryFinish(player, third.getId());
+            expect.accept("a husk as weak as that can be finished", Finishers.tryFinish(player, third.getId()));
             tick(player, 4);
             player.setHealth(player.getMaxHealth() * 0.5f);
             float held = player.getHealth();
@@ -148,8 +148,9 @@ public final class FinisherChecks {
     }
 
     private static Mob weak(ServerLevel level, ServerPlayer player, EntityType<? extends Mob> type, Vec3 at) {
+        // Less than what an unarmed hand takes off somebody in armour: the stand-in's weapons give it nothing until the game has ticked it.
         Mob mob = spawn(level, type, at);
-        mob.setHealth(1.0f);
+        mob.setHealth(0.4f);
         return mob;
     }
 

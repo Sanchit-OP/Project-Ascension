@@ -8,7 +8,9 @@ import com.ascension.combat.client.weapon.WeaponShape;
 import com.ascension.combat.internal.finisher.FinishStyle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -33,8 +35,9 @@ abstract class ByHand extends Show {
     /** From the way a blade and its edge point to how an item sits in a hand: {@code Skeleton}'s own blade and edge, back. */
     private static final Quaternionf IN_HAND = inHand();
     /** How high up a mob on two legs its neck is, and the middle of its head. */
-    static final double NECK = 0.735;
+    static final double NECK = 0.74;
     static final double HEAD = 0.86;
+    private static final double SHOULDER = 0.66;
 
     /** Where something is, and how it is turned: a body stands on {@code at}; a weapon is held there, its blade is its top and its edge its front. */
     record Lie(Vec3 at, Quaternionf turn) {
@@ -81,6 +84,9 @@ abstract class ByHand extends Show {
     final Dust dust = new Dust();
     Ground ground;
     private @Nullable Likeness likeness;
+    /** How far each of its arms is from hanging down, in radians: right, left. Null if it has none. */
+    private float @Nullable [] arms;
+    private int lit;
     /** Something saved it: the game has its body back. */
     private boolean spared;
 
@@ -176,8 +182,10 @@ abstract class ByHand extends Show {
         if (lie != null) {
             if (likeness == null && f.level().getEntity(target) instanceof LivingEntity mob) {
                 likeness = Likeness.of(mob, null, false, f.partial());
+                arms = arms(mob, likeness);
             }
             float gone = smooth(ramp(f.age(), length() - 6.0f, length()));
+            lit = light(f.level(), lie.place(0.0, 0.5 * tall, 0.0).add(0.0, 0.4, 0.0), 0.0f);
             body(f, gone > 0.0f ? lie.moved(DOWN.scale(gone * 0.5 * Math.min(wide, 1.2f))) : lie);
         }
         light(f);
@@ -189,7 +197,68 @@ abstract class ByHand extends Show {
     abstract void light(Frame f);
 
     void body(Frame f, Lie lie) {
-        part(f, lie);
+        limp(f, lie, 1.0f, true);
+    }
+
+    /** How far each arm is held up. What holds them out before itself as it comes, does not do so any longer once it lies there. */
+    private float @Nullable [] arms(LivingEntity mob, Likeness of) {
+        if (!upright || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(mob) instanceof LivingEntityRenderer<?, ?> renderer)
+                || !(renderer.getModel() instanceof HumanoidModel<?>)) {
+            return null;
+        }
+        float[] held = new float[2];
+        for (int i = 0; i < 2; i++) {
+            Vec3 middle = of.middle(new Likeness.Side(i == 0 ? 1.0f : -1.0f, 0.0f, 0.0f, 0.5f * wide));
+            if (middle == null) {
+                return null;
+            }
+            held[i] = (float) Math.atan2(middle.z, SHOULDER * tall - middle.y);
+        }
+        return held;
+    }
+
+    /**
+     * All of it, or without its head, and its arms fall to its sides.
+     *
+     * @param t how far they have fallen, 0 to 1
+     */
+    final void limp(Frame f, Lie lie, float t, boolean head) {
+        float neck = (float) (NECK * tall);
+        if (arms == null) {
+            if (head) {
+                part(f, lie);
+            } else {
+                part(f, lie, Likeness.Side.below(neck));
+            }
+            return;
+        }
+        float ribs = 0.405f * wide;
+        part(f, lie, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs), Likeness.Side.below(neck));
+        if (head) {
+            head(f, lie);
+        }
+        Vec3 shoulder = new Vec3(0.0, SHOULDER * tall, 0.0);
+        for (int i = 0; i < 2; i++) {
+            Likeness.Side out = new Likeness.Side(i == 0 ? 1.0f : -1.0f, 0.0f, 0.0f, ribs);
+            float down = Math.max(0.0f, arms[i] - 0.10f) * t;
+            Lie arm = down <= 0.0f ? lie : lie.rolled(shoulder, lie.place(0.0, shoulder.y, 0.0), lie.way(1.0, 0.0, 0.0), down);
+            part(f, arm, out, Likeness.Side.below(neck));
+            part(f, arm, out, Likeness.Side.above(neck), new Likeness.Side(0.0f, 0.0f, 1.0f, 0.15f * tall));
+        }
+    }
+
+    /** Its head alone, with whatever it wears on it; not the hands it holds up beside it. */
+    final void head(Frame f, Lie lie) {
+        Likeness.Side above = Likeness.Side.above((float) (NECK * tall));
+        if (arms == null) {
+            part(f, lie, above);
+            return;
+        }
+        float ribs = 0.405f * wide;
+        part(f, lie, above, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs));
+        Likeness.Side back = new Likeness.Side(0.0f, 0.0f, -1.0f, -0.15f * tall);
+        part(f, lie, above, back, new Likeness.Side(1.0f, 0.0f, 0.0f, ribs));
+        part(f, lie, above, back, new Likeness.Side(-1.0f, 0.0f, 0.0f, ribs));
     }
 
     /** What of it lies on one side of a cut, or all of it. Its own places: from between its feet, in blocks. */
@@ -198,7 +267,7 @@ abstract class ByHand extends Show {
             return;
         }
         PoseStack stack = at(f, lie);
-        likeness.draw(f.buffers(), stack.last(), Vec3.ZERO, new Vec3(0.0, 0.0, 1.0), light(f.level(), lie.place(0.0, 0.5 * tall, 0.0).add(0.0, 0.4, 0.0), 0.0f), new Likeness.Look(1.0f, 0, 0.0f, kept));
+        likeness.draw(f.buffers(), stack.last(), Vec3.ZERO, new Vec3(0.0, 0.0, 1.0), lit, new Likeness.Look(1.0f, 0, 0.0f, kept));
     }
 
     private static PoseStack at(Frame f, Lie lie) {

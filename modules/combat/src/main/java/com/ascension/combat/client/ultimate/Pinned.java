@@ -104,6 +104,11 @@ final class Pinned extends ByHand {
     }
 
     @Override
+    void body(Frame f, Lie lie) {
+        limp(f, lie, smooth(ramp(f.age(), HIT, STICKS + 4.0f)), true);
+    }
+
+    @Override
     void light(Frame f) {
         float age = f.age();
         if (thrown == null || stuck == null || age < THROWN - 0.4f) {
@@ -140,14 +145,14 @@ final class Pinned extends ByHand {
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
         Vec3 right = across.scale(side);
-        Vec3 behind = feet.add(way.scale(-2.3)).add(right.scale(1.25)).add(0.0, 1.15, 0.0);
+        Vec3 behind = feet.add(way.scale(-2.1)).add(right.scale(1.75)).add(0.0, 1.20, 0.0);
         Vec3 behindTo = feet.add(way.scale(2.2)).add(0.0, 1.15, 0.0);
         // Beside it, low: it hangs there at one side of the picture, and they come into it from the other.
         Vec3 at = there == null ? centre : there;
         double creep = smooth(ramp(now, 16, PULL));
-        Vec3 aside = at.add(right.scale(3.0 - 0.45 * creep)).add(way.scale(0.35)).add(0.0, 0.70, 0.0);
+        Vec3 aside = at.add(right.scale(2.85 - 0.45 * creep)).add(way.scale(0.35)).add(0.0, 0.70, 0.0);
         Vec3 asideTo = at.lerp(feet, 0.45).add(way.scale(0.25)).add(0.0, 0.98, 0.0);
         float t = smooth(ramp(now, 13.0f, 20.0f));
-        return new UltimateCamera.Shot(behind.lerp(aside, t), behindTo.lerp(asideTo, t));
+        return new UltimateCamera.Shot(behind.lerp(aside, t).add(right.scale(1.1 * Math.sin(Math.PI * t))), behindTo.lerp(asideTo, t));
     }
 }

@@ -313,8 +313,8 @@ final class HoldHere extends Show {
         Vec3 right = across.scale(side);
         // Low behind them, and inside: the wall stands up round the view as well, higher than either of them.
         double creep = smooth(ramp(now, STANDS, AGAIN - 2));
-        Vec3 near = feet.add(way.scale(-3.0 + 0.45 * creep)).add(right.scale(1.75 - 0.25 * creep)).add(0.0, 0.85 - 0.20 * creep, 0.0);
-        Vec3 nearTo = feet.add(way.scale(1.8)).add(0.0, 1.45 + 0.10 * creep, 0.0);
+        Vec3 near = feet.add(way.scale(-2.35 + 0.35 * creep)).add(right.scale(2.20 - 0.25 * creep)).add(0.0, 0.85 - 0.20 * creep, 0.0);
+        Vec3 nearTo = feet.add(way.scale(1.5)).add(right.scale(-0.25)).add(0.0, 1.45 + 0.10 * creep, 0.0);
         // It has fallen, and one sees over it.
         Vec3 after = feet.add(way.scale(-3.9)).add(right.scale(1.9)).add(0.0, 2.35, 0.0);
         Vec3 afterTo = feet.add(way.scale(2.6)).add(0.0, 0.85, 0.0);

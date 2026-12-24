@@ -89,6 +89,12 @@ final class ShieldWall {
 
     private static void quad(VertexConsumer to, Show.Frame f, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, Vec3 normal, int colour, int light) {
         Vector3f n = f.pose().normal().transform(normal.toVector3f());
+        corners(to, f, a, b, c, d, u0, v0, u1, v1, n, colour, light);
+        // Light is only drawn on faces turned to the viewer, so it lies there both ways round.
+        corners(to, f, d, c, b, a, u0, v1, u1, v0, n, colour, light);
+    }
+
+    private static void corners(VertexConsumer to, Show.Frame f, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1, Vector3f n, int colour, int light) {
         corner(to, f, a, u0, v0, n, colour, light);
         corner(to, f, b, u1, v0, n, colour, light);
         corner(to, f, c, u1, v1, n, colour, light);

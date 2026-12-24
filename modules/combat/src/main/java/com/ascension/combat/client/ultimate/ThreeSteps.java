@@ -120,16 +120,16 @@ final class ThreeSteps extends ByHand {
 
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
-        Vec3 right = across.scale(side);
-        Vec3 mid = feet.lerp(centre, 0.5);
-        Vec3 aside = mid.add(right.scale(2.9)).add(way.scale(-0.3)).add(0.0, 0.85, 0.0);
-        Vec3 asideTo = mid.add(0.0, 0.85, 0.0);
-        // Before them, on the side of the free hand: the blade stands out across the picture, and it walks away behind.
+        // Always on the side of the free hand: the blade goes through it on the other. Then half before them: the blade held out, their face, and behind their
+        // back the mob, which walks away from them, are side by side.
         Vec3 free = across.scale(leftHanded ? 1.0 : -1.0);
+        Vec3 mid = feet.lerp(centre, 0.5);
+        Vec3 aside = mid.add(free.scale(2.8)).add(way.scale(-0.3)).add(0.0, 0.85, 0.0);
+        Vec3 asideTo = mid.add(0.0, 0.85, 0.0);
         double creep = smooth(ramp(now, 16, APART));
-        Vec3 front = feet.add(way.scale(2.75 - 0.25 * creep)).add(free.scale(0.75)).add(0.0, 1.05, 0.0);
-        Vec3 frontTo = feet.add(way.scale(-0.8)).add(free.scale(-0.35)).add(0.0, 1.22, 0.0);
+        Vec3 front = feet.add(way.scale(1.70 - 0.15 * creep)).add(free.scale(2.25 - 0.15 * creep)).add(0.0, 0.95, 0.0);
+        Vec3 frontTo = feet.add(way.scale(-0.95)).add(free.scale(-0.25)).add(0.0, 1.08, 0.0);
         float t = smooth(ramp(now, 10.0f, 17.0f));
-        return new UltimateCamera.Shot(aside.lerp(front, t).add(right.scale(0.9 * Math.sin(Math.PI * t))), asideTo.lerp(frontTo, t));
+        return new UltimateCamera.Shot(aside.lerp(front, t), asideTo.lerp(frontTo, t), 1.0f - 0.16f * t);
     }
 }

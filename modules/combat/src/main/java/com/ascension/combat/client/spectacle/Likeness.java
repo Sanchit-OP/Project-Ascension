@@ -124,6 +124,30 @@ public final class Likeness {
         return edges;
     }
 
+    /** The middle of whatever of it lies within all of these, from its feet: x to the body's right, y up and z forward. Null if there is nothing. */
+    public @Nullable Vec3 middle(Side... sides) {
+        double x = 0.0;
+        double y = 0.0;
+        double z = 0.0;
+        int many = 0;
+        for (Tape tape : tapes) {
+            float[] all = tape.corners;
+            next:
+            for (int o = 0; o < all.length; o += CORNER) {
+                for (Side side : sides) {
+                    if (-all[o] * side.x + all[o + 1] * side.y + all[o + 2] * side.z < side.from) {
+                        continue next;
+                    }
+                }
+                x -= all[o];
+                y += all[o + 1];
+                z += all[o + 2];
+                many++;
+            }
+        }
+        return many == 0 ? null : new Vec3(x / many, y / many, z / many);
+    }
+
     private void send(Tape tape, VertexConsumer out, PoseStack.Pose pose, Vec3 feet, Vec3 facing, int light, Look look, boolean solid) {
         float fx = (float) facing.x;
         float fz = (float) facing.z;

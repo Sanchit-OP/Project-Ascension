@@ -23,8 +23,8 @@ final class WithoutLooking extends ByHand {
     /** Half way round: from here on they face the other way (and so does the motion). */
     private static final int TURNED = 15;
     private static final int LANDS = 36;
-    private static final int TIPS = 40;
-    private static final int DOWN_AT = 47;
+    private static final int TIPS = 38;
+    private static final int DOWN_AT = 45;
     private static final ItemStack ARROW = new ItemStack(Items.ARROW);
     /** From how an arrow lies in its picture to one that points down. */
     private static final Quaternionf POINTS_DOWN = new Quaternionf().rotationTo(0.70710677f, 0.70710677f, 0.0f, 0.0f, -1.0f, 0.0f);
@@ -37,7 +37,7 @@ final class WithoutLooking extends ByHand {
 
     @Override
     int length() {
-        return LANDS + 26;
+        return LANDS + 28;
     }
 
     @Override
@@ -93,6 +93,11 @@ final class WithoutLooking extends ByHand {
     }
 
     @Override
+    void body(Frame f, Lie lie) {
+        limp(f, lie, smooth(ramp(f.age(), LANDS + 1.0f, LANDS + 5.0f)), true);
+    }
+
+    @Override
     void light(Frame f) {
         float age = f.age();
         Vec3 eye = f.eye();
@@ -107,9 +112,9 @@ final class WithoutLooking extends ByHand {
             streak(f, bow.y + 7.0 * up, 5.0f, bow, 1.0f - ramp(up, 2.0f, 7.0f), 0.05);
         }
         float left = LANDS - age;
-        if (left < 3.0f && age < LANDS + 7.0f) {
+        if (left < 3.0f && age < LANDS + 8.0f) {
             float over = Math.max(0.0f, left);
-            streak(f, centre.y + 0.4 + 11.0 * over + 6.0, 6.0f, centre, 1.0f - ramp(age, LANDS + 1.0f, LANDS + 7.0f), 0.07);
+            streak(f, centre.y + 0.4 + 11.0 * over + 15.0, 15.0f, centre, 1.0f - ramp(age, LANDS + 1.5f, LANDS + 8.0f), 0.11);
         }
         if (age >= LANDS - 1.5f && age < length()) {
             float gone = ramp(age, length() - 4.0f, length());
@@ -154,13 +159,13 @@ final class WithoutLooking extends ByHand {
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
         Vec3 right = across.scale(side);
-        // Low beside them, looking up along the bow; then before them as they walk towards it, with the mob over their shoulder.
+        // Low beside them, looking up along the bow; then far before them through a long lens, so that the mob stands large behind their shoulder.
         Vec3 low = feet.add(way.scale(0.9)).add(right.scale(1.75)).add(0.0, 0.55, 0.0);
         Vec3 lowTo = feet.add(0.0, 1.95, 0.0);
-        Vec3 ahead = from.add(way.scale(-5.0)).add(right.scale(0.95)).add(0.0, 1.05, 0.0);
-        Vec3 aheadTo = from.add(way.scale(0.4)).add(right.scale(-0.35)).add(0.0, 1.30, 0.0);
+        Vec3 ahead = feet.add(way.scale(-4.6 + 0.5 * ramp(now, 19, 47))).add(right.scale(1.75)).add(0.0, 0.70, 0.0);
+        Vec3 aheadTo = feet.add(way.scale(1.9)).add(0.0, 1.12, 0.0);
         float t = smooth(ramp(now, 11.5f, 19.0f));
         // Round them, not through them.
-        return new UltimateCamera.Shot(low.lerp(ahead, t).add(right.scale(1.3 * Math.sin(Math.PI * t))), lowTo.lerp(aheadTo, t));
+        return new UltimateCamera.Shot(low.lerp(ahead, t).add(right.scale(0.9 * Math.sin(Math.PI * t))), lowTo.lerp(aheadTo, t), 1.0f - 0.52f * t);
     }
 }

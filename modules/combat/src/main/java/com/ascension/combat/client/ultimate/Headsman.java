@@ -1,6 +1,5 @@
 package com.ascension.combat.client.ultimate;
 
-import com.ascension.combat.client.spectacle.Likeness;
 import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.client.weapon.WeaponShape;
 import com.ascension.combat.internal.finisher.FinishStyle;
@@ -79,11 +78,12 @@ final class Headsman extends ByHand {
 
     @Override
     void body(Frame f, Lie lie) {
+        float t = smooth(ramp(f.age(), TRIPS, DOWN_AT + 1.0f));
         if (f.age() < CHOP || !upright) {
-            part(f, lie);
+            limp(f, lie, t, true);
             return;
         }
-        part(f, lie, Likeness.Side.below((float) (NECK * tall)));
+        limp(f, lie, t, false);
         // Its head rolls a little way off and lies still.
         float after = f.age() - CHOP;
         double far = 0.42 * tall * (1.0 - Math.exp(-after / 4.5));
@@ -93,7 +93,7 @@ final class Headsman extends ByHand {
         Vec3 there = middle.add(to.scale(far));
         double hop = 0.35 * Math.max(0.0, Math.sin(Math.PI * ramp(after, 0.0f, 5.0f)));
         there = new Vec3(there.x, ground.at(there.x, there.z) + half + hop, there.z);
-        part(f, lie.rolled(new Vec3(0.0, HEAD * tall, 0.0), there, UP.cross(to).normalize(), (float) (far / half)), Likeness.Side.above((float) (NECK * tall)));
+        head(f, lie.rolled(new Vec3(0.0, HEAD * tall, 0.0), there, UP.cross(to).normalize(), (float) (far / half)));
     }
 
     @Override
@@ -125,12 +125,12 @@ final class Headsman extends ByHand {
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
         Vec3 right = across.scale(side);
-        // From the side for the leg; then low before its head, so that the axe goes up against the sky.
+        // From the side, for the leg; then lower and a little before them, so that the axe goes up against the sky.
         Vec3 aside = feet.add(right.scale(2.7)).add(way.scale(0.1)).add(0.0, 1.15, 0.0);
         Vec3 asideTo = feet.add(way.scale(0.75)).add(0.0, 0.75, 0.0);
         double creep = smooth(ramp(now, 14, CHOP));
-        Vec3 low = feet.add(way.scale(3.15 - 0.35 * creep)).add(right.scale(1.35)).add(0.0, 0.42, 0.0);
-        Vec3 lowTo = feet.add(way.scale(0.45)).add(0.0, 1.32, 0.0);
+        Vec3 low = feet.add(way.scale(1.45)).add(right.scale(2.45 - 0.25 * creep)).add(0.0, 0.55, 0.0);
+        Vec3 lowTo = feet.add(way.scale(0.42)).add(0.0, 1.50, 0.0);
         float t = smooth(ramp(now, 10.0f, 18.0f));
         return new UltimateCamera.Shot(aside.lerp(low, t), asideTo.lerp(lowTo, t));
     }

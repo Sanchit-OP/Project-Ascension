@@ -18,11 +18,11 @@ public enum FinishStyle {
     /** Maces: its legs are swept away, a foot on it, the mace held out over it in one hand; and the hand opens. */
     NAIL(3.0, 10, 32, 50),
     /** Bows: straight up into the sky, and they turn round and walk. Three steps later the arrow comes down through it behind them. */
-    WITHOUT_LOOKING(8.0, 12, 37, 46),
+    WITHOUT_LOOKING(8.0, 12, 37, 50),
     /** Spears: thrown; it hangs on the spear in the ground. They walk up without hurry, set a foot against it and pull the spear out. */
     PINNED(4.5, 12, 39, 48),
     /** Sickles: low past it with one cut, the blade held out flat while it drips; it walks three more steps before it comes apart. */
-    THREE_STEPS(3.0, 10, 34, 42),
+    THREE_STEPS(3.0, 10, 34, 48),
     /** Magic, from afar: lifted, and taken to pieces. */
     UNMAKE(8.0, 16, 16, 24);
 

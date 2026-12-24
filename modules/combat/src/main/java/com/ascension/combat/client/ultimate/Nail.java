@@ -1,7 +1,6 @@
 package com.ascension.combat.client.ultimate;
 
 import com.ascension.combat.client.body.Bodies;
-import com.ascension.combat.client.spectacle.Likeness;
 import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.client.weapon.WeaponShape;
 import com.ascension.combat.internal.finisher.FinishStyle;
@@ -81,11 +80,8 @@ final class Nail extends ByHand {
 
     @Override
     void body(Frame f, Lie lie) {
-        if (f.age() < LANDS || !upright) {
-            part(f, lie);
-        } else {
-            part(f, lie, Likeness.Side.below((float) (NECK * tall))); // the rest is under the mace
-        }
+        // Its head is under the mace, in the end.
+        limp(f, lie, smooth(ramp(f.age(), SWEPT, DOWN_AT + 2.0f)), f.age() < LANDS || !upright);
     }
 
     @Override
@@ -123,8 +119,8 @@ final class Nail extends ByHand {
         Vec3 asideTo = feet.add(way.scale(0.7)).add(0.0, 0.8, 0.0);
         // From beside its head: the arm, the mace under it and what lies there are one line.
         double creep = smooth(ramp(now, 14, OPENS));
-        Vec3 low = feet.add(way.scale(2.05 - 0.2 * creep)).add(right.scale(2.25 - 0.25 * creep)).add(0.0, 0.50, 0.0);
-        Vec3 lowTo = feet.add(way.scale(0.40)).add(0.0, 1.10, 0.0);
+        Vec3 low = feet.add(way.scale(1.45)).add(right.scale(2.20 - 0.25 * creep)).add(0.0, 0.55, 0.0);
+        Vec3 lowTo = feet.add(way.scale(0.42)).add(0.0, 1.12, 0.0);
         float t = smooth(ramp(now, 9.0f, 17.0f));
         return new UltimateCamera.Shot(aside.lerp(low, t), asideTo.lerp(lowTo, t));
     }
