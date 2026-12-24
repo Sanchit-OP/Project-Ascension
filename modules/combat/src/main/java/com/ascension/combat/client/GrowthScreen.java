@@ -1,5 +1,7 @@
 package com.ascension.combat.client;
 
+import com.ascension.combat.client.smooth.SmoothFrame;
+import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.internal.growth.GrowthMilestone;
 import com.ascension.combat.internal.growth.GrowthNode;
 import com.ascension.combat.internal.growth.GrowthRespecPayload;
@@ -49,18 +51,18 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class GrowthScreen extends Screen {
 
-    private static final int W = GrowthSprites.PANEL_W;
-    private static final int H = GrowthSprites.PANEL_H;
-    private static final int CENTRE_X = 135;
-    private static final int CENTRE_Y = 121;
-    private static final double UNIT = 21.5;
+    static final int W = GrowthSprites.PANEL_W;
+    static final int H = GrowthSprites.PANEL_H;
+    static final int CENTRE_X = 135;
+    static final int CENTRE_Y = 121;
+    static final double UNIT = 21.5;
     private static final long RESPEC_SURE_MS = 3000;
-    private static final long STATUS_MS = 2500;
-    private static final int MAX_SOURCE_LINES = 6;
-    private static final int MAX_STAT_LINES = 6;
+    static final long STATUS_MS = 2500;
+    static final int MAX_SOURCE_LINES = 6;
+    static final int MAX_STAT_LINES = 6;
 
     /** A node as the screen draws it. */
-    private record View(ResourceLocation id, GrowthNode node, int theme, boolean notable, int glyph, double x, double y) {
+    record View(ResourceLocation id, GrowthNode node, int theme, boolean notable, int glyph, double x, double y) {
 
         int size() {
             return notable ? GrowthSprites.NOTABLE : GrowthSprites.SMALL;
@@ -71,40 +73,45 @@ public final class GrowthScreen extends Screen {
         }
     }
 
-    private record Edge(View a, View b) {
+    record Edge(View a, View b) {
     }
 
-    private record Source(Component title, int points) {
+    record Source(Component title, int points) {
     }
 
-    private record StatLine(String number, Component name, int colour) {
+    record StatLine(String number, Component name, int colour, int glyph) {
     }
 
-    private final List<View> views = new ArrayList<>();
+    final List<View> views = new ArrayList<>();
     private final Map<ResourceLocation, View> byId = new HashMap<>();
-    private final List<Edge> edges = new ArrayList<>();
+    final List<Edge> edges = new ArrayList<>();
     private final Map<ResourceLocation, Integer> pointsOf = new HashMap<>();
     private final Map<ResourceLocation, List<GrowthStat>> milestoneStats = new HashMap<>();
-    private int allMilestonePoints;
-    private GrowthSelection selection;
+    int allMilestonePoints;
+    GrowthSelection selection;
 
-    private ClientGrowth.Snapshot shown;
-    private Set<ResourceLocation> taken = Set.of();
-    private List<Source> sources = List.of();
-    private List<StatLine> stats = List.of();
+    ClientGrowth.Snapshot shown;
+    Set<ResourceLocation> taken = Set.of();
+    List<Source> sources = List.of();
+    List<StatLine> stats = List.of();
 
-    private float scale = 1f;
-    private int originX;
-    private int originY;
-    private View hovered;
+    float scale = 1f;
+    int originX;
+    int originY;
+    View hovered;
     private long respecArmedAt = -1;
-    private Component status = Component.empty();
-    private long statusAt;
+    Component status = Component.empty();
+    long statusAt;
 
     // Buttons, in panel pixels; set each frame from the labels' widths.
-    private int confirmX, confirmW, respecX, respecW;
-    private static final int BUTTON_Y = 3;
-    private static final int BUTTON_H = 12;
+    int confirmX, confirmW, respecX, respecW;
+    static final int BUTTON_Y = 3;
+    static final int BUTTON_H = 12;
+
+    /** Draws all this in the smooth style, unless that is switched off or has failed ({@link SmoothPages}). */
+    private final SmoothSkillPage smooth = new SmoothSkillPage(this);
+    /** For {@code client.dev.PageChecks} only: the pointer, at this panel position. */
+    private double[] devPointer;
 
     public GrowthScreen() {
         super(Component.translatable("growth.ascension_combat.screen.title"));
@@ -168,6 +175,16 @@ public final class GrowthScreen extends Screen {
         byId.put(id, view);
     }
 
+    /** For {@code client.dev.PageChecks} only: draws the screen as if the pointer were at this panel position. */
+    public void devHover(double panelX, double panelY) {
+        devPointer = new double[] {panelX, panelY};
+    }
+
+    /** For {@code client.dev.PageChecks} only: a left click at a panel position. */
+    public void devClick(double panelX, double panelY) {
+        mouseClicked(originX + panelX * scale, originY + panelY * scale, 0);
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;
@@ -214,7 +231,7 @@ public final class GrowthScreen extends Screen {
         for (Map.Entry<GrowthStat.StatKey, Double> total : GrowthRules.sum(all).entrySet()) {
             ResourceLocation attribute = total.getKey().attribute();
             lines.add(new StatLine(GrowthDisplay.number(attribute, total.getKey().operation(), total.getValue()),
-                    GrowthDisplay.name(attribute), GrowthDisplay.colour(attribute)));
+                    GrowthDisplay.name(attribute), GrowthDisplay.colour(attribute), GrowthDisplay.glyph(attribute)));
         }
         stats = lines;
     }
@@ -228,7 +245,7 @@ public final class GrowthScreen extends Screen {
         return Component.literal(advancement.getPath());
     }
 
-    private boolean respecArmed() {
+    boolean respecArmed() {
         return respecArmedAt >= 0 && Util.getMillis() - respecArmedAt < RESPEC_SURE_MS;
     }
 
@@ -240,6 +257,10 @@ public final class GrowthScreen extends Screen {
     private int levels() {
         var player = Minecraft.getInstance().player;
         return player == null ? 0 : player.experienceLevel;
+    }
+
+    boolean canRespec() {
+        return !taken.isEmpty() && (creative() || levels() >= GrowthRules.RESPEC_LEVELS);
     }
 
     private void say(Component message) {
@@ -344,18 +365,33 @@ public final class GrowthScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+        boolean isSmooth = SmoothPages.smooth(SmoothPages.Page.SKILLS);
+        if (!isSmooth) {
+            renderBackground(g, mouseX, mouseY, partialTick);
+        }
         if (selection == null) {
             return;
         }
         syncState();
+        if (isSmooth) {
+            try {
+                double px = devPointer != null ? devPointer[0] : (mouseX - originX) / scale;
+                double py = devPointer != null ? devPointer[1] : (mouseY - originY) / scale;
+                hovered = nodeAt((int) px, (int) py);
+                SmoothFrame.behind(this, g);
+                smooth.render(g, px, py);
+                return;
+            } catch (RuntimeException e) {
+                SmoothPages.failed(SmoothPages.Page.SKILLS, e);
+            }
+        }
 
         PoseStack pose = g.pose();
         pose.pushPose();
         pose.translate(originX, originY, 0);
         pose.scale(scale, scale, 1f);
-        int mx = (int) ((mouseX - originX) / scale);
-        int my = (int) ((mouseY - originY) / scale);
+        int mx = (int) (devPointer != null ? devPointer[0] : (mouseX - originX) / scale);
+        int my = (int) (devPointer != null ? devPointer[1] : (mouseY - originY) / scale);
         hovered = nodeAt(mx, my);
 
         g.blit(GrowthSprites.PANEL, 0, 0, 0f, 0f, W, H, W, H);
@@ -382,7 +418,7 @@ public final class GrowthScreen extends Screen {
         pose.popPose();
     }
 
-    private GrowthSelection.State stateOf(View view) {
+    GrowthSelection.State stateOf(View view) {
         return selection.state(view.id(), taken);
     }
 
@@ -495,7 +531,7 @@ public final class GrowthScreen extends Screen {
         confirmX = W - 8 - confirmW;
         respecX = confirmX - 4 - respecW;
 
-        boolean canRespec = !taken.isEmpty() && (creative() || levels() >= GrowthRules.RESPEC_LEVELS);
+        boolean canRespec = canRespec();
         button(g, confirmX, confirmW, confirm, true, canConfirm, mx, my);
         button(g, respecX, respecW, respec, false, canRespec, mx, my);
 
@@ -609,23 +645,11 @@ public final class GrowthScreen extends Screen {
 
     /** The hover card beside a node: its name, theme and kind, what it gives, and what taking it needs. */
     private void drawCard(GuiGraphics g, View view) {
-        GrowthSelection.State state = stateOf(view);
         int[] ramp = view.ramp();
         Component name = view.node().displayName(view.id()).copy().withStyle(ChatFormatting.BOLD);
-        Component tag = Component.translatable("growth.ascension_combat.card.tag",
-                Component.translatable("growth.ascension_combat.theme." + view.node().arm().getSerializedName()),
-                Component.translatable(view.notable() ? "growth.ascension_combat.kind.notable" : "growth.ascension_combat.kind.small"));
-        List<Component> numbers = new ArrayList<>();
-        for (GrowthStat stat : view.node().stats()) {
-            numbers.add(Component.literal(GrowthDisplay.number(stat.attribute(), stat.operation(), stat.amount()) + " ")
-                    .append(GrowthDisplay.name(stat.attribute())));
-        }
-        String noteKey = switch (state) {
-            case TAKEN -> "growth.ascension_combat.card.taken";
-            case MARKED -> "growth.ascension_combat.card.marked";
-            case OPEN -> "growth.ascension_combat.card.cost";
-            case LOCKED -> "growth.ascension_combat.card.locked";
-        };
+        Component tag = tagOf(view);
+        List<Component> numbers = numbersOf(view);
+        String noteKey = noteOf(view);
 
         int inner = Math.max(96, Math.max(font.width(name), font.width(tag)));
         for (Component number : numbers) {
@@ -666,5 +690,31 @@ public final class GrowthScreen extends Screen {
             g.drawString(font, part, x + 7, yy, GrowthDisplay.TEXT_DIM, true);
             yy += 10;
         }
+    }
+
+    // The card's words, the same in both drawings.
+
+    Component tagOf(View view) {
+        return Component.translatable("growth.ascension_combat.card.tag",
+                Component.translatable("growth.ascension_combat.theme." + view.node().arm().getSerializedName()),
+                Component.translatable(view.notable() ? "growth.ascension_combat.kind.notable" : "growth.ascension_combat.kind.small"));
+    }
+
+    List<Component> numbersOf(View view) {
+        List<Component> numbers = new ArrayList<>();
+        for (GrowthStat stat : view.node().stats()) {
+            numbers.add(Component.literal(GrowthDisplay.number(stat.attribute(), stat.operation(), stat.amount()) + " ")
+                    .append(GrowthDisplay.name(stat.attribute())));
+        }
+        return numbers;
+    }
+
+    String noteOf(View view) {
+        return switch (stateOf(view)) {
+            case TAKEN -> "growth.ascension_combat.card.taken";
+            case MARKED -> "growth.ascension_combat.card.marked";
+            case OPEN -> "growth.ascension_combat.card.cost";
+            case LOCKED -> "growth.ascension_combat.card.locked";
+        };
     }
 }

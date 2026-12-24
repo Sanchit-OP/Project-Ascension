@@ -202,8 +202,8 @@ just isn't what was intended.
   render-layer registration is needed in Java), full-bright, no AO. Texture: 32 frames at
   frametime 2, interpolated, alpha 165–235. Every wave in it has a whole number of periods across
   16 px and across the loop, so a 5 × 7 opening has no seams and the loop never jumps.
-- **`warden_tendril`.** `item/generated`: a curved horn of dark teal skin, glowing cyan along its
-  inner edge, torn at the root.
+- **`warden_tendril`.** `item/generated`: a bent stem with rows of barbs, alight at the tips and cut at the
+  root (redrawn 2026-12-24, `tools/generate-worlds-item-art.py`; [`materials-art.md`](materials-art.md)).
 
 Both NeoForge model features were confirmed in the 21.1.249 sources (`ExtendedBlockModelDeserializer`
 reads `render_type`; `BlockElement`/`BlockElementFace` read `neoforge_data`).

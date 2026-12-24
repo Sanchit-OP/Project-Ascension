@@ -2,12 +2,15 @@ package com.ascension.combat.internal.enchanting.library;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
@@ -46,6 +49,21 @@ public final class EnchantmentLibraryBlock extends BaseEntityBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    /** The case's frame closes its shelves in, so where two libraries touch neither's inside can be seen or needs drawing. */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState neighbour, Direction side) {
+        return neighbour.is(this) || super.skipRendering(state, neighbour, side);
+    }
+
+    /** Now and then a glyph drifts down into the book lying open in the lid. The game asks a few blocks near the player only. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(5) == 0 && level.getBlockState(pos.above()).isAir()) {
+            level.addParticle(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 2.25, pos.getZ() + 0.5,
+                    random.nextDouble() * 1.6 - 0.8, -0.9 + random.nextDouble() * 0.7, random.nextDouble() * 1.6 - 0.8);
+        }
     }
 
     @Nullable

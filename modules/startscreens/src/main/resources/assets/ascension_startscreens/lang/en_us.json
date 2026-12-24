@@ -1,0 +1,20 @@
+{
+  "ascension_startscreens.configuration.ourScreens": "Project Ascension's start screens",
+  "ascension_startscreens.configuration.ourScreens.tooltip": "Our own loading, title, world list and pause screens. Off brings back Minecraft's. The very first loading window follows at the next start.",
+  "ascension_startscreens.switch.ours": "Start screens: Ascension",
+  "ascension_startscreens.switch.minecraft": "Start screens: Minecraft",
+  "ascension_startscreens.not_official": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+  "ascension_startscreens.from_other_mods": "From other mods",
+  "ascension_startscreens.your_worlds": "Your worlds",
+  "ascension_startscreens.search": "Search",
+  "ascension_startscreens.no_worlds_found": "No world by that name",
+  "ascension_startscreens.you_are_here": "you are here",
+  "ascension_startscreens.world.earth": "Earth",
+  "ascension_startscreens.world.moon": "The Moon",
+  "ascension_startscreens.world.nether": "The Nether",
+  "ascension_startscreens.world.end": "The End",
+  "ascension_startscreens.world.space": "Between worlds",
+  "ascension_startscreens.when.today": "today",
+  "ascension_startscreens.when.yesterday": "yesterday",
+  "ascension_startscreens.when.days": "%s days ago"
+}

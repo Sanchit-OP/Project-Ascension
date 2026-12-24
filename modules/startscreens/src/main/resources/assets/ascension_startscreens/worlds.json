@@ -1,0 +1,9 @@
+{
+  "worlds": [
+    { "dimension": "minecraft:overworld",    "name": "ascension_startscreens.world.earth",  "ball": "ascension_startscreens:textures/gui/ball_earth.png",  "view": "ascension_startscreens:textures/gui/view_earth.png" },
+    { "dimension": "ascension_worlds:moon",  "name": "ascension_startscreens.world.moon",   "ball": "ascension_startscreens:textures/gui/ball_moon.png",   "view": "ascension_startscreens:textures/gui/view_moon.png" },
+    { "dimension": "minecraft:the_nether",   "name": "ascension_startscreens.world.nether", "ball": "ascension_startscreens:textures/gui/ball_nether.png", "view": "ascension_startscreens:textures/gui/view_nether.png" },
+    { "dimension": "minecraft:the_end",      "name": "ascension_startscreens.world.end",    "ball": "ascension_startscreens:textures/gui/ball_end.png",    "view": "ascension_startscreens:textures/gui/view_end.png" },
+    { "dimension": "ascension_worlds:space", "name": "ascension_startscreens.world.space",  "ball": "ascension_startscreens:textures/gui/ball_space.png",  "between": true }
+  ]
+}

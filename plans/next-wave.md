@@ -46,11 +46,227 @@ stay on: Windows Update restarted the laptop three times that morning (10:34 to 
 Rules for all four: old and new behind a switch, pictures old beside new, our own art only. For Materials: two or three versions of helium for him to choose from first,
 because blocks stand beside vanilla's 16x16 blocks and must not look foreign there.
 
+**Picked by Sanchit, 2026-12-23, 22:06 (first jobs after the 12:41 am restart)**
+
+- **Shaders:** Film is the default theme, with Adventure's water in it. Old water beside new in pictures, on Earth at noon, dusk and night.
+- **Combat, stasis:** sound A, the bell.
+- **Combat, Heartwood of Pallas:** "I don't like the audio at all, so we need to redo it fully." What he said of it: it did not sound like a bow, and charging it up was the
+  most fake part. The corruption part was fine (read as the thorn and the burst: keep their character). So the draw must be wood and string under real strain, and the release a
+  heavy bow. Two or three clearly different directions for him to hear before any goes into the game.
+- **Combat, a real dash for Galeforce and Rocketbelt** (item names read from a dictated message; they are the only two items that say "dash"). Today both call `Blink.forward`, a
+  teleport. He wants the player to be seen travelling, as in League. The note in `GaleforceEffects.java` says why it is a teleport: the first version pushed the player from the
+  server with knockback, and nothing moved. Find out why first (likely: the player's own client was never told, compare `hurtMarked` in `Stasis.java`), and look at how
+  Cloudstep moves the player from their own client.
+  - Fast and smooth over about a quarter of a second, stops at walls and ledges as walking does, no fall damage trick, no way through blocks, other players see it.
+  - The server decides whether it may happen and how far, and holds the cooldown. The trail and the burst follow the real way travelled.
+  - Runes that count a dash (Ambush, Drop In) still fire. Test on a dedicated server with some delay added, and beside an elytra, a ship's deck and a paraglider.
+  - Wraithblade stays a blink (his line of 2026-09-08: blink is instant, dash is real movement). Correct the "Not a fault" note in `combat-spectacle.md`.
+- **Combat, dropped legendaries:** the halo. It is already the default; take the rays and the ground light out, so that no unused look stays in the code.
+- **Combat, frozen in gold** (Zonia's Hourglass and Guardian's Wing): the player can do nothing at all. Moving is locked today; attacking, drawing a bow, using or
+  eating, breaking and placing blocks, abilities and dropping items are to be stopped too, on the server.
+- **Combat, relics:** they stay without effect in the off hand beside a two-handed weapon; the relic slot is their place. Sterak's in the relic slot shows the gauntlet on the
+  off-hand arm as a look only, and he likes it. Today, in first person, a shield or torch in the real off hand hides it; from outside it always shows. Try the gauntlet holding that
+  item in first person, and photograph it with a shield, a torch and a bow.
+- **World-leak session, first the fix** (Sanchit, 2026-12-23: yes): the small teardown in `ascension-compat-sable`, no mixin and no mod update. The leak is Create Aeronautics', it keeps
+  every ship it has drawn: about 80 MB for each trip out of a world with a ship in sight, in both betas. Findings in `a8c7605` on `claude/relaxed-hopper-69cf69`. It must not harm
+  travel: prove that a ship left behind is still there and flies after leaving and coming back, on a dedicated server too, and that `ClientLevel` no longer climbs.
+- **World-leak session, then the frame rate.** Sanchit's goal: **more FPS than plain Minecraft gives the same player.** This has never been measured against plain Minecraft (the
+  M0.5 reading of 118 was capped), so measure before changing anything:
+  - Same PC, window size, render distance and scenes, cap and VSync off, shaders off: plain 1.21.1 (NeoForge with no other mod is a fair stand-in, say so), then the whole pack.
+    Average and the slowest 1% of frames; also start-up time and memory. Scenes: a forest on Earth, a village, a Create workshop, a ship in flight, the Moon, the Nether, the End, a fight.
+  - Then take the pack apart in halves to find what costs most, ours first. Fix ours. For another mod: its settings first; removing, updating or adding one is his choice.
+  - Report shaders apart: no shader pack beats plain Minecraft, so there the aim is to stay ahead of Complementary.
+  - Every session that draws something says what it costs per frame (twelve dropped legendaries with the halo: 2.6 ms, too much, bring it under the old beam's 1.8).
+- **Main session, players without an official account on our server** (wanted by Sanchit, 2026-12-23; nothing downloaded or changed). His friend's pack, Indestructibles, does it with one
+  mod, **TeamsOffliner** (CurseForge `teamsoffliner`, by DefaultDF, NeoForge 1.21.1, one file of 3.1 KB, last update 2026-02-05). FTB Teams switches some of itself off for offline players on purpose;
+  the mod switches it on again, and its page says every offline player needs it in their own client. To settle before our server changes:
+  - **Impostors.** With `online-mode=false` nobody checks names, so anybody can join under an admin's name. A login mod is needed: look for one that still checks official
+    accounts with Mojang and asks only the others for a password (Modrinth has "Offline Login" and "mixauth"; neither has been looked at closely).
+  - **Lost progress.** Offline mode gives official players a new id, and inventory, growth, runes, team and quests are kept under the old one. The login mod should keep official ids;
+    otherwise back the world up and move the ids over. Try it on a copy of the world first.
+  - **Version.** Not known whether it works with our FTB Teams 2101.1.11. Our own modules already run with `online-mode=false` on the dev server.
+  - **Approved by Sanchit, 2026-12-23, about 22:30, for after the 12:41 am restart:** download TeamsOffliner (that one 3.1 KB file, from its CurseForge page) and test it on the
+    local test server. Only that: no login mod is downloaded yet, his real server and the Ascension Dev instance are not touched, and it goes into no release.
+    Look inside the jar first (what it changes, whether it does anything else). Then two clients with different offline names, FTB Teams 2101.1.11, first without the mod and
+    then with it: create a party, invite, join, leave, a shared quest, team growth, no harm between teammates, and all of it again after a restart of the server.
+    Then compare the login mods from their pages, and bring him one to choose.
+  - Minecraft's own terms expect every player to own the game: his server, his decision. The public pack need not carry the mod, only the friends who need it.
+- **Sanchit, 2026-12-24, about 1:10 am:** Heartwood's sound is **A, the yew**. The Ringwright is picked for the Moon and parked; our first own boss is **the hunters**, Pip and four with him, for Planet 5
+  (`mobs.md`, "Our first own boss"). The mobs session rests until 5:41 am, then draws the pack. The free reset is his to use **this evening** (2026-12-24), in a session together, once that
+  window is used up; never at night.
+- **Mobs session:** see "How we make mobs" in `docs/progression/mobs.md`: rough designs of the Tender first, then a list of other people's mob mods.
+- **Helium (shaders session, `claude/materials`):** Frost, for the item, the ore and the tank. Raw helium gets no look of its own in the hand: it is held like every other raw ore,
+  so its glow layer in the hand goes (`raw_helium_glow.png`).
+- **The other 39 redrawn textures** (components, hearts, air machines): approved as they are.
+- **Redraw next, same session:** the Moon's rocks (`moon_regolith`, `moon_basalt`, `polished_moon_basalt`), titanium (`titanium_ore`, `raw_titanium`, `titanium_ingot`), the tablet
+  (`archive_tablet`, the item) and above all the Warden's tendril (`warden_tendril`). "Moon rocks" and "stone" are read from a dictated message. The ground covers a whole world, so
+  show it as a wide view on the Moon, old beside new, by day and in shadow, and look for repeating patterns.
+- **Leave as they are:** the gate, its keystone and gatestones, and all bricks and pillars.
+- **Start screens:** First Light approved from the pictures ("looks very good").
+
+**Split over the two windows of the night (Sanchit, 2026-12-23: use both, 12:41 am to about 5:40, then to about 10:40)**
+
+| Session | First window, from 12:41 am | Second window, from about 5:41 am |
+|---|---|---|
+| Combat | Heartwood's sounds in new directions; the full freeze in gold and the gold running off at the end; the halo alone and cheaper | The real dash for Galeforce and Rocketbelt; the gauntlet holding a shield or torch |
+| Shaders | Film as the default with Adventure's water; Frost helium without its glow in the hand | The Moon's rocks, titanium, tablet and tendril; Film in motion, in rain and with bosses |
+| Start screens | First Light with the whole pack; the rune page | The skill page, the library's page and block |
+| World leak | The teardown and its proof with ships | The frame rate against plain Minecraft, then the costs of our own parts |
+| Mobs | Done: three Tender designs, and the shortlist of mob mods | Three rough directions for Pip and his four hunters |
+| Main | The TeamsOffliner test | The login mods compared; everything gathered for him by the morning |
+
+A job that ends early takes the next one in its row at once. What is not reached stays in this order.
+
+**Night rules (Sanchit, 2026-12-24, about 1:30 am: "dont let any session stop for the decisions. you take the decision till i am back, and watch the usage regularly")**
+
+- No session waits for an answer: it takes what it would recommend, notes it with the reason, and goes on. What it cannot choose goes to the main session, which decides.
+- Every choice made this way can be changed in the morning; the main session lists them below.
+- Not decided for him: merging, pushing, downloads, installs, new mods, deleting what others made, the real server, the free reset. Those wait on the morning list, and the session works on something else.
+- **Turns at the game:** who has just had the lock lets the longest-waiting session go first, and waits at least 60 seconds before asking again (asked for by the world leak session: the fastest poller won every time).
+- 86% of the 5-hour limit: commit and end. 90%: stopped. 95% is the hard end. Restart at 5:41 am, one minute after the reset.
+
+**Decided for Sanchit in the night** (each can be changed; the reasons are in the session's own document)
+
+- *World leak:* the shipped Distant Horizons settings stay as they are for now. A half fix raises the average and keeps the freezes.
+- *Start screens:* behind a page the game is darkened, not blurred; the library page has a new layout; the stat sheet was redrawn with the other pages; the pages use First Light's letters
+  (`rune-system.md` section 10, `claude/hd-screens`).
+- *Hunters* (`docs/progression/hunters-fight.md`, on paper only): a team may also spare Pip at the end of the fight; if everybody dies the fight starts from the beginning; it happens where Pip finds
+  you, not in a fixed arena. The mobs session and the main session both recommend these three.
+- *Drops of the hunters* (end of `mobs.md`, on paper only): every drop is a second way to something that can be made today, nothing gets dearer; Pip's heart finishes one item, the Protean Mask, and does
+  not stand in for other bosses' hearts; sparing him gives his lead, which does the same.
+- *Shaders:* rain is clear and takes the light round it, snow is white (`shader-themes.md`).
+
+**Morning list: only he can say yes**
+
+- **Distant Horizons is why the pack is slower than plain Minecraft.** Measured by the world leak session: forest 211 fps plain, 84 to 129 as shipped, 349 to 374 without it. Allow one download of
+  version 3.0.3 to measure, or take the mod out now. The session would measure 3.0.3 and take the mod out if it still freezes.
+- **The login mod for friends without an official account:** may MixAuth 1.4.0 (3.1 MB, Modrinth) be downloaded and tested on the local server? The comparison is below.
+- **Which hunters:** `design/mobs/hunter-directions.png`, three directions, and the walk of one hound beside it. The mobs session and the main session both recommend the third, "the empty leads". It adds three things to
+  the story: Pip was left holding the leads, the four come from his line, and each wears a bell, ribbons, a red rag or a glass.
+- **A possible fault in today's bosses** (read in the code by the mobs session, not tried in a game): a boss may come back with too little health after its chunk unloads or the server restarts. The
+  session put up a card to check and fix it; he starts it, or says to do it here.
+- **New at 6:55 am, about the freezes:** the shaders session had them without Distant Horizons too, with shaders on, and never in its own lab. The mod may only set them off. The world leak session looks for the
+  cause now; until then the averages stand, and what to do with the mod waits.
+- **FTB Chunks is out, on `claude/no-ftb-chunks`** (`f9b8404a`, built, not seen in a game). To see first: a server on a copy of a beta.2 world with a party and a claim; the claims stop protecting anything, and
+  chunks kept loaded no longer are. At the release he takes the jar out of Ascension Dev.
+- The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
+- Colorwheel's download (shaders), and merging or pushing any of the branches.
+
+**Answered by Sanchit, 2026-12-24, about 7:30 am: "yes to all downloads let mojang come. I want to still see hunter part myself i will comment on that"**
+
+- **Downloaded for testing** into `run/approved-downloads/` (ignored by git), from Modrinth, checksums compared: Distant Horizons `3.0.3-b-1.21.1` (a beta by its own label), MixAuth `1.4.0`, Colorwheel `1.3.3+mc1.21.1`
+  (fits our Iris, Create and Sable by its own list). The yes is for downloading and testing. Whether one goes into the pack or onto the real server is asked again with the result.
+- **The Mojang Studios logo is shown** while the game loads: briefly, read from the player's own game files, never shipped by us. Start screens builds it.
+- **The hunters wait:** he looks at the drawings himself and will comment. Nobody goes ahead with a direction before that.
+- **One session at a time since the restart** (the laptop hung at 7:13; memory, heat and the graphics driver looked normal in the last measurement, so the cause is unknown). Order: combat; start screens (pack builders, then the logo);
+  shaders (full builds, then Colorwheel); MixAuth on the local server (main session); world leak last, when he has left the PC (Distant Horizons 3.0.3, then the cause of the freezes).
+
+**Combat, done 2026-12-24, about 7:40 am** (`claude/combat-spectacle-0370c0`, `f4fc0f2`, not merged or pushed): the yew bow in the game (20 of 20 sound checks), the real dash, the freeze in full gold, twelve brighter drops from
+0.60 down to 0.06 ms a frame. Films and sounds sent to Sanchit; he has not answered yet. Left: from the side the gauntlet's claws poke through a shield, and the body jumps out of its pose when the freeze ends.
+
+**Start screens, done 2026-12-24, 7:42 am** (`claude/start-screens-f9eaf6`, `f874101`, not merged or pushed): the Mojang Studios logo stands for about two seconds in First Light, seen in a client at 1280 x 720; both pack builders
+count our jars from the build, and the server pack leaves out the seven that are only for the client. Merge order: start screens, `claude/hd-screens`, `claude/no-ftb-chunks` (`start-screens.md` section 10). Not seen: other window
+sizes, and the start without the logo's file. Euphoria Patches put a link on the clipboard in a test run at 7:38.
+
+**Shaders, builds done 2026-12-24, about 7:45 am:** the full builds of `claude/own-shaders-dd12f9` (`5feaf35`, 624 unit tests) and `claude/materials` (`d4ce5ff`, 616 unit tests) pass in their final state; not merged or pushed.
+Everything rests from here until the limit resets at 10:40 am.
+
+**Sanchit's feedback, 2026-12-24, about 7:46 am, on everything sent in the morning**
+
+- **Liked, the look is settled:** titanium, the tablet, the library, the rune page and the other redrawn pages; Film ("completely love the shaders"); the dash from outside. Merging was not said, so it is still asked.
+- **Left as they are:** the gauntlet's claws through a shield, and the body that snaps out of its pose after the freeze. No more time on either.
+- **The hunters' look is rejected, all three drawings** ("those are not monsters... those are like dogs and random stick figures"). They must be real monsters: predators that look dangerous. He is open to a mod for them.
+  Nothing more is drawn from `hunter-directions.png` and the Wardhound is not built. The fight itself (Pip leads four hunters, a sense each, Pip last with all their attacks) was his own idea and stands until he says otherwise.
+- **The dash through your own eyes:** films in first person of a normal dash, a dash out of a jump, and a dash that is blocked (a wall, a mob, a ledge), with what the player sees and hears.
+- **Distant Horizons:** he asks whether it was still loading when we measured. It may well have been: it asks the save for every chunk in 256 chunks around, and no reading waited for that to end. If the rate is good once it has
+  loaded, slower minutes while loading are fine for him. Also to measure: what a render distance above 12 costs with it. He remembers a rendering fault as the reason for the old version; written down is only the damaged land
+  of 2026-09-06, which came from a setting (`distantGeneratorMode`), not from the version.
+- **The ship in the film jitters,** and the thrusters' smoke goes up and down. Two suspects: the lab's camera follows a rider's place once a tick (`ShaderLab.chase`) while the ship is drawn between ticks; and the smoke, which stands
+  above the tail of a ship that should be climbing away from it. If the ship itself does it, it is to be made smooth.
+
+- **Space is too bright, and the planets get lost in it** (7:50 am): "stars are not interactive. Our planets are going to be interactive, so they should be visible", and the planets' pictures should be better.
+  What is there now: `SpaceStarField` keeps about 3,100 of 6,000 tries (vanilla about 780 of 1,500), all pure white at full brightness (vanilla at most half), each about 4 pixels wide at 1080p. From Earth, Planet 3 is 2.0 degrees
+  wide (about 30 pixels) and Planet 4 is 1.1 (about 18). The planets' pictures are 64 x 64. To build:
+  1. a calm star field: far fewer, most of them faint and small, a handful bright, and none right around a planet;
+  2. planets that can always be found: a smallest size in the sky, a soft rim of light in the planet's own colour, and perhaps its name when looked at. Growing while you fly closer must stay, because it is how players find
+     their way (`worlds-api.md` section 3, ADR-0010);
+  3. planets in high quality: at least 512 pixels, original, by our own scripts, with Earth in the manner of First Light's, which he likes; a smaller copy far away, so that it costs nothing;
+  4. pictures of the same places old and new, with and without Film, and what it costs a frame. Two branches already change this code (`LitSphere` in the world leak branch; `LitTextures`, `SkyBodyRenderer` and `SpaceSkyRenderer` in
+     the shaders branch), so build on both together.
+
+**Merged and pushed, 2026-12-24, about 8:05 am, on Sanchit's word:** start screens, the redrawn pages, our own shaders and the materials are in `main`. Together: the full build passes with 640 unit tests, and one scripted start of
+the merged game drew Earth, space and the Moon under Film with no error from our mods. In that picture of space Earth is darker than the stars around it, which belongs to the space job. Not in yet: combat (his first-person films first),
+world leak (measuring), FTB Chunks (one server start on a beta.2 world and one look in a client).
+
+**Standing rule from Sanchit, 2026-12-24:** work that is finished and tested is merged into `main` **and pushed to GitHub**, without asking each time. Unfinished or untested work stays on its branch. The repository is public.
+
+**Deleted on his word, 2026-12-24, about 8:15 am:** the 45 raw trailer recordings (`run/client/camera-takes`), every trailer film in `build/trailer` (the released ones are on YouTube), and the five alpha server packs; about 7 GB.
+Kept: the trailer's music, cards and thumbnails, and the server pack of beta.2 (beta.1's is deleted too, on his word).
+
+**Standing rule, cleaning up:** a session deletes its own test pictures, films, copied worlds and unpacked mod files when a job is done, and keeps only what the documents show or what Sanchit has still to judge.
+
+**The order, changed by Sanchit at 8:20 am as he left for the office** (the numbers are those of the list below): "4 5 are quick wins so faster merge into main and 3 is a better qol fix before to be done", the mobs at the very end.
+
+1. MixAuth on the local server (4). What a script can test comes first; an official account's login needs him at the keyboard, in the evening, and only then does it go into the server pack on `main`.
+2. World leak (5): Distant Horizons 2.4.5 loading and loaded, then the freezes. Its finished fixes (the world leak, faster space) are merged and pushed once they are tested on the new `main`; they need not wait for the freezes.
+3. Combat (1): the first-person films of the dash. Short, and the branch can be merged after them.
+4. Shaders (2): the ship's jitter, then space, then Colorwheel. On top of the new `main`.
+5. Hunters (3), last, research only. He is open to **both**: a mod that exists, or a boss of our own that learns from what makes good monsters good (how they move, hunt and look; never copying a model or a texture).
+   Bring both ways with pictures. Building starts when he is back.
+
+**The jobs:**
+
+1. Combat: the first-person films of the dash.
+2. Shaders: the ship's jitter (is it the camera, the ship or the smoke), then space (stars and planets, above), then Colorwheel.
+3. Mobs, on the web only, so it may run beside a game: mods for 1.21.1 NeoForge with real predators, with pictures, licence and what each brings. No download before he has seen them.
+4. MixAuth on the local server (main session).
+5. World leak, when he has left the PC: **only Distant Horizons 2.4.5, the version we have** (Sanchit, 2026-12-24, about 8:15 am: "let's just keep the old version", because land looked broken far away with the newer one). No newer
+   version is downloaded or measured; the 3.0.3 file is deleted. Measure 2.4.5 while it loads and again after it has finished, how long that takes, and at render distances 8, 12 and 16. Then the freezes.
+   He also saw land broken in the far distance in our own pictures. Those were made with 2.4.5 installed, and the lab's settings have its drawing switched off, so look where the land ends with it on and off, and show him both.
+
+**Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
+freezes; window hidden, then ZGC), combat (its game run: yew, dash, grip), shaders (what it still owes) and start screens (the pack builders and First Light's two jars) **one after the other, not all at once**, and
+set the limit checks again. Mobs waits for the pick of the hunters. The pictures and the film for him are in the shared notes folder.
+
+**TeamsOffliner, tested 2026-12-24 (main session; a local test server without account checks, two real game windows, one "official" player whose id does not come from the name, one without an
+account; with architectury, ftb-library, ftb-teams 2101.1.11 and ftb-quests, not the whole pack)**
+
+- **Works with or without the mod:** both join, one makes a party, invites the other, the other joins by the command, and a quest one of them finishes counts for both. The party is still there after a restart.
+- **Broken without the mod, right with it:** the *official* player's own party screen. FTB Teams does not find them in its list ("Local player id ... was not found"), so the owner of a party has no button to invite or
+  to manage members, and sees a red cross instead. The player without an account has no fault either way. So it is the official players who need the mod.
+- The mod is one small client class: no network, no files. The error line in the log stays, because the mod acts after it.
+- Not tested: the Accept button by mouse, friendly fire between the two, the whole pack. The names are not safe without a login mod: on such a server anybody can take anybody's name. That comes next.
+
+**Login mods compared, 2026-12-24 (main session; from their public pages and problem reports only, nothing downloaded; all for NeoForge 1.21.1)**
+
+| Mod | Official player | Player without an account | Who installs it | Against it |
+|---|---|---|---|---|
+| **MixAuth** 1.4.0 (3.1 MB, LGPL, updated 2026-12-10) | checked with Mojang while joining, no password, **keeps the real id** | `/register`, `/login`; frozen, blind and with a hidden inventory until then; no password for 24 hours from the same address | server only | young (since 2026-07-06, 3,182 downloads); no problem reports, which can also mean few users |
+| DirectAuth 1.3.3 (13.8 MB, MIT, updated 2026-12-14) | password first, then `/online` once; plays under an offline id unless an admin changes it | the same commands; holds back what other mods do before the login, tested with many mods | server only | our players' progress would have to be moved; an open report of an official player who lost their inventory |
+| PAuth 1.0 (41 KB, CC-BY) | checked with Mojang, keeps the real id | `/register`, `/login` | server only | one version from July 2026, 334 downloads, nowhere to report a fault |
+| TrueUUID 1.3.0 (260 KB) | checked with Mojang, keeps the real id | **no password at all**, only names already verified are protected | server and every player | does not solve the impostors |
+
+- **Recommended: MixAuth.** It is the only one of the three with passwords that keeps the real ids by itself and is still looked after, so progress on the server should stay where it is.
+- **It may make TeamsOffliner unnecessary.** The fault comes from the server giving an official player another id than their own game has; MixAuth gives them the same one. This is reasoned, not tested.
+- If he says yes: download that one file, set the shortest password from 1 to 8 letters, test the password side on the local server, then the official side **with Sanchit at the keyboard**, since only his own
+  account can prove it; after that on a copy of the real world, and only then on the real server, with a backup. A friend must not pick a name that belongs to an official account.
+
+**Where each session stopped, 2026-12-24 03:38, at 89% of the limit (all committed, nothing merged or pushed)**
+
+- Combat, `407e7dc`: the glow made cheaper, the dash and the shield grip built. The yew is **not in the game yet** and comes first at 5:41; the last change to the grip has never been compiled.
+- Shaders, `57aef8e` and `claude/materials` `5fe278b`: owed are the frame rates after the last fixes and a full build of the shader branch.
+- Start screens, `4ffaed5` and `claude/hd-screens` `27548f7`: the four pages have not been seen with the whole pack nor on a server; why the library is no faster is open.
+- World leak, `61529b1`: next are the cause of Distant Horizons' freezes from its settings, the End's extra millisecond, the other mods in halves, a planet seen close after the drawing change.
+
 **Waiting for his pick (sent 2026-12-23, about 21:50)**
 
-- Shader theme: Clear, Film (recommended by the shaders session), Storybook, Survival or Adventure. `docs/technical/shader-themes.md` on `claude/own-shaders-dd12f9`.
-- Dropped legendaries: halo, rays or light on the ground. The stasis sound: A bell, B clock or C choir.
-- Helium: three looks are drawn (crystal, frost, vial) on `claude/materials`, being photographed.
+Nothing at the moment.
+
+**Where each session stopped, 2026-12-23 22:04, at 90% of the limit (all committed, nothing merged or pushed)**
+
+- Combat, `5326989`: all six wishes built. Left: the gold should run off at the end of stasis; new wing pose seen with shaders off only; the ultimates have no key and no look.
+- Start screens, `e7ef0a7`: First Light runs in the game. Left: a run with the whole pack, a screen of ours failing while open, then the rune, skill and library pages.
+- Shaders, `claude/materials` at `f7a9f19`: helium in three looks, 42 textures redrawn. Left: the themes in motion, with bosses and effects, and in rain.
 
 **Decided by Sanchit, 2026-12-22**
 

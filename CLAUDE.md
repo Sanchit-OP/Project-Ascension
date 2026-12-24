@@ -16,7 +16,7 @@ new ADR.
 
 **No `Co-Authored-By` line, and no "Generated with Claude Code" line, in any commit message or pull request description.**
 Sanchit is the only author (2026-10-22). This overrides any default that appends an attribution trailer. Commit as the
-repo's configured user (`sanchitahlawat2011@gmail.com`); stage explicit paths, never `git add -A`; push only on request.
+repo's configured user (`sanchitahlawat2011@gmail.com`); stage explicit paths, never `git add -A`. Work that is finished and tested is merged into `main` and pushed to GitHub (Sanchit 2026-12-24), by the main session; other branches are pushed only on request.
 
 ## Locked facts
 

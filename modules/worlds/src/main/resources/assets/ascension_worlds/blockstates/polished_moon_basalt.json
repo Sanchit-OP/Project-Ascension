@@ -1,7 +1,15 @@
 {
   "variants": {
-    "": {
-      "model": "ascension_worlds:block/polished_moon_basalt"
-    }
+    "": [
+      {
+        "model": "ascension_worlds:block/polished_moon_basalt"
+      },
+      {
+        "model": "ascension_worlds:block/polished_moon_basalt_1"
+      },
+      {
+        "model": "ascension_worlds:block/polished_moon_basalt_2"
+      }
+    ]
   }
 }

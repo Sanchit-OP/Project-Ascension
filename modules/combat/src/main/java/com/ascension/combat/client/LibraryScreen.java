@@ -1,5 +1,6 @@
 package com.ascension.combat.client;
 
+import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.internal.enchanting.library.LibraryMenu;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,17 +13,22 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
- * The Enchantment Library's screen: the stored enchantments as a list on the left (click one to pick it for the combination;
- * scroll for more), the book slots on the right, and a button that takes the picked combination onto the blank book. Drawn with
- * flat fills only, so it needs no texture. Clicks are vanilla menu-button presses (see {@link LibraryMenu}).
+ * The Enchantment Library's page: what it holds as a list on the left (click one to pick it for the new book, again to drop
+ * it; scroll for more), and on the right the way in for enchanted books, what is picked, and the blank book, the cost and the
+ * finished book in a row. Clicks are vanilla menu-button presses (see {@link LibraryMenu}). {@link SmoothLibraryPage} draws
+ * it; the flat drawing here is what is left if that fails.
  */
 public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
 
-    private static final int LIST_X = 8;
-    private static final int LIST_Y = 18;
-    private static final int LIST_W = 106;
-    private static final int ROW_H = 10;
-    private static final int ROWS = 11;
+    static final int LIST_X = 9;
+    static final int LIST_Y = 41;
+    static final int LIST_W = 124;
+    static final int ROW_H = 14;
+    static final int ROWS = 13;
+    static final int TAKE_X = 249;
+    static final int TAKE_Y = 108;
+    static final int TAKE_W = 54;
+    static final int TAKE_H = 14;
 
     private static final int PANEL = 0xFFC6C6C6;
     private static final int DARK = 0xFF373737;
@@ -30,26 +36,40 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     private static final int WELL = 0xFF8B8B8B;
     private static final int PICKED = 0xFF7B5BB8;
 
-    private int scroll;
-    private Button take;
+    private final SmoothLibraryPage smooth = new SmoothLibraryPage(this);
+    int scroll;
+    Button take;
 
     public LibraryScreen(LibraryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 222;
-        this.inventoryLabelY = 129;
+        this.imageWidth = 312;
+        this.imageHeight = 232;
+        this.titleLabelX = 9;
+        this.inventoryLabelX = 142;
+        this.inventoryLabelY = 133;
+    }
+
+    private static boolean isSmooth() {
+        return SmoothPages.smooth(SmoothPages.Page.LIBRARY);
     }
 
     @Override
     protected void init() {
         super.init();
-        take = addRenderableWidget(Button.builder(Component.translatable("container.ascension_combat.enchantment_library.take"),
+        take = addRenderableWidget(new Button(Button.builder(Component.translatable("container.ascension_combat.enchantment_library.take"),
                         button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, menu.catalog().size()))
-                .bounds(leftPos + 118, topPos + 92, 50, 14).build());
+                .bounds(leftPos + TAKE_X, topPos + TAKE_Y, TAKE_W, TAKE_H)) {
+            @Override
+            protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                if (!isSmooth()) {                       // the smooth page draws it with everything else
+                    super.renderWidget(graphics, mouseX, mouseY, partialTick);
+                }
+            }
+        });
     }
 
     /** Indexes (into the catalog) of the enchantments the library holds, in the menu's order. */
-    private List<Integer> held() {
+    List<Integer> held() {
         List<Integer> held = new ArrayList<>();
         for (int i = 0; i < menu.catalog().size(); i++) {
             if (menu.storedLevel(i) > 0) {
@@ -59,8 +79,37 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         return held;
     }
 
+    /** The place in {@code held} of the row under the pointer, or -1. */
+    int rowAt(double mouseX, double mouseY, int held) {
+        double x = mouseX - leftPos - LIST_X;
+        double y = mouseY - topPos - LIST_Y;
+        int row = scroll + (int) Math.floor(y / ROW_H);
+        return x >= 0 && x < LIST_W && y >= 0 && y < ROWS * ROW_H && row < held ? row : -1;
+    }
+
+    int left() {
+        return leftPos;
+    }
+
+    int top() {
+        return topPos;
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        List<Integer> held = held();
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, held.size() - ROWS)));
+        int cost = menu.selectedCost();
+        take.active = cost > 0;
+        if (isSmooth()) {
+            try {
+                smooth.render(graphics, menu, held, cost, mouseX, mouseY);
+                return;
+            } catch (RuntimeException e) {
+                SmoothPages.failed(SmoothPages.Page.LIBRARY, e);
+            }
+        }
+
         int x = leftPos;
         int y = topPos;
         graphics.fill(x, y, x + imageWidth, y + imageHeight, PANEL);
@@ -69,9 +118,6 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
         graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
         graphics.fill(x + LIST_X, y + LIST_Y, x + LIST_X + LIST_W, y + LIST_Y + ROWS * ROW_H, DARK);
-
-        List<Integer> held = held();
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, held.size() - ROWS)));
         for (int row = 0; row < ROWS && scroll + row < held.size(); row++) {
             int index = held.get(scroll + row);
             int rowY = y + LIST_Y + row * ROW_H;
@@ -79,35 +125,34 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
                 graphics.fill(x + LIST_X + 1, rowY, x + LIST_X + LIST_W - 1, rowY + ROW_H, PICKED);
             }
             Component name = Enchantment.getFullname(menu.catalog().get(index), menu.storedLevel(index));
-            graphics.drawString(font, font.plainSubstrByWidth(name.getString(), LIST_W - 6), x + LIST_X + 3, rowY + 1, 0xFFFFFF, false);
+            graphics.drawString(font, font.plainSubstrByWidth(name.getString(), LIST_W - 6), x + LIST_X + 3, rowY + 3, 0xFFFFFF, false);
         }
         if (held.isEmpty()) {
             graphics.drawWordWrap(font, Component.translatable("container.ascension_combat.enchantment_library.empty"),
                     x + LIST_X + 3, y + LIST_Y + 3, LIST_W - 6, 0xA0A0A0);
         }
-
         for (Slot slot : menu.slots) {
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, WELL);
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, DARK);
         }
-        int cost = menu.selectedCost();
         if (cost > 0) {
-            graphics.drawWordWrap(font, Component.translatable("container.ascension_combat.enchantment_library.cost", cost),
-                    x + 118, y + 112, 52, 0x404040);
+            graphics.drawString(font, Component.translatable("container.ascension_combat.enchantment_library.cost", cost), x + 170, y + 111, 0x404040, false);
         }
-        take.active = cost > 0;
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!isSmooth()) {
+            super.renderLabels(graphics, mouseX, mouseY);
+        }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        double relX = mouseX - leftPos - LIST_X;
-        double relY = mouseY - topPos - LIST_Y;
-        if (relX >= 0 && relX < LIST_W && relY >= 0 && relY < ROWS * ROW_H) {
-            List<Integer> held = held();
-            int row = scroll + (int) (relY / ROW_H);
-            if (row < held.size()) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, held.get(row));
-            }
+        List<Integer> held = held();
+        int row = rowAt(mouseX, mouseY, held.size());
+        if (row >= 0) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, held.get(row));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -123,7 +168,7 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
-        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= LibraryMenu.OUTPUT) {
+        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= LibraryMenu.OUTPUT && menu.getCarried().isEmpty()) {
             String key = switch (hoveredSlot.index) {
                 case LibraryMenu.INPUT -> "in";
                 case LibraryMenu.BLANK -> "blank";

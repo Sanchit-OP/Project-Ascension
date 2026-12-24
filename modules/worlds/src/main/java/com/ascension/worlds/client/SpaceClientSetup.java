@@ -4,6 +4,7 @@ import com.ascension.worlds.AscensionWorlds;
 import com.ascension.worlds.internal.SpaceDimension;
 import com.ascension.worlds.internal.WorldsContent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -53,6 +54,7 @@ final class SpaceClientSetup {
     static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(SkyBodies.INSTANCE);
         event.registerReloadListener(SpaceBodies.INSTANCE);
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> LitTextures.clear());
     }
 
     @SubscribeEvent

@@ -1,27 +1,134 @@
 # New mobs and monsters
 
-**Status: a shortlist for Sanchit to choose from (2026-12-22). Only "one breed, one sense" for Planet 5 is decided; nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
+**Status: a shortlist for Sanchit to choose from (2026-12-22, designs and other people's mods added 2026-12-24). Decided: "one breed, one sense" for Planet 5, and Pip with his four hunters as our first own boss, with their look still open. The Moon's Ringwright and Tender wait. Nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
 Facts about the pack were read from its jars and the game's source, not watched in a running game.
 Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own first marks for mobs but before its judge had sorted it.
 
 ## The short version
 
-- **Build the Tender first**, on the Moon: a waist-high stone keeper that polishes the Sealers' carvings, attacks your marked hand, and ignores you during a dust storm because the mark goes dark. The Moon is our emptiest world and the first one most players reach, and the Tender waits on no
-  other decision. Why it is the right test is in section 6.
+- **Our first own boss is Pip with his four hunters, on Planet 5** (Sanchit, 2026-12-24). Three rough directions are drawn, and the Wardhound is the first piece.
+- **The Tender**, on the Moon, waits with the Ringwright. It was my first pick for a small mob: a waist-high stone keeper that polishes the Sealers' carvings, attacks your marked hand, and ignores you during a dust storm because the mark goes dark.
 - **Planet 5's idea is "one breed, one sense".** One hunts by sound, one by movement, one by blood, one by sight from the sky. Hiding from one exposes you to another.
 - **Each other world gets a mob that attacks something the game leaves alone today:** your light and your animals on Earth, your air on the Moon, your gold in the Nether, your wings in the End.
-- **We need no new mod and no GeckoLib.** NeoForge itself reads entity animations from plain JSON files. I looked at about 40 mods with mobs (section 8). Good ones exist, but they bring their own bosses, gear and story, and none has a mob that does the jobs below.
+- **Our bosses need no new mod and no GeckoLib.** NeoForge itself reads entity animations from plain JSON files.
+- **Small mobs may come from other people's mods** (Sanchit, 2026-12-23). My pick of three is in section 9: Mowzie's Mobs, Variants&Ventures and End Watchers. Nothing is added until he says so.
 - **Three things are nearly free:** vanilla's unused Illusioner in raids, Cataclysm's Endermaptera on the End's islands, and tier tags for other mods' mobs, which today skip our difficulty settings altogether (section 7).
 
 **If you pick only six, in this order:** Tender (Moon), Wardhound with Tallow as its prey (Planet 5), Illusioner (Earth), Returned (Nether), Hollow (End), Snuffer (Earth).
 
+## How we make mobs (Sanchit, 2026-12-23)
+
+- **Our own models, animation and effort go into bosses.** He does not want to spend much on normal mobs.
+- **Small and normal mobs may come from other people's mods,** niche ones included. This changes "we need no new mod" above: section 9 is the new shortlist.
+  Wanted: a shortlist for Minecraft 1.21.1 on NeoForge that says, for each mod, which mobs fit which of our worlds, whether its licence and page allow it in a CurseForge pack,
+  whether it is still maintained, what else it brings (bosses, gear, structures) and whether that can be switched off. Adding a mod is his choice, one by one; nothing is downloaded before.
+- **The Tender is the first mob, designs first.** He wants to see rough drawings before anything is built, because of the work in the model and its animation. Three rough
+  directions on one sheet, each from the front and the side with a player beside it for size: the waist-high keeper as written here, a taller guardian, and a large one that could be a
+  boss of the Moon. With each, the movements it would need and what it would cost to make.
+
+## The Tender: three rough directions (2026-12-24)
+
+![The three directions, each from the front and the side beside a player](../../design/mobs/tender-directions.png)
+
+Drawn by `tools/render-mob-sketches.py` as box models at the game's own density, so the sizes and piece counts are true to the drawing. Shapes and sizes only: nothing is built, and no
+movement has been tried. Materials are the Moon's own (basalt, pale anorthosite, titanium) with helium's peach-to-violet light and Frost's pale metal. **Chosen on 2026-12-24: number 3, for later.**
+
+| | 1. The Tender | 2. The Doorward | 3. The Ringwright |
+|---|---|---|---|
+| **Idea** | A lantern on three legs that still cleans the old carvings | The guard in the Archive's Keeper mural, made as a door that stands up: posts for arms, a lintel for shoulders, a staff across the way | The machine that cut the Moon's gate, still carrying a ring it never finished. The Tenders are its helpers |
+| **Size** | 1 block, waist high | 3 blocks | 8 blocks to the top of the ring |
+| **Movements** | 5: walk, polish, notice you, slap, fold up | 8: stand guard, walk, sweep, thrust, block, lift the staff, stagger, fall | 11: wake, walk, stamp, cutting beam, roll the ring, call Tenders, kneel, three staggers, fall |
+| **In a fight** | Charges a marked hand. The lamp is the weak point. In a storm the mark goes dark and it goes back to work | Stops every hit from the front. Get behind it, or come in a storm, when it lifts the staff and lets you by | Break the three lamps on its ring. Tenders climb up and mend them. **A storm turns against you here:** it stops fighting, and they get a quiet minute to mend |
+| **Model** | 28 pieces | 21 pieces | 50 pieces, and a ring that comes off and rolls |
+| **New work** | One rule (mark and storm) | Blocking from one side; finding and holding a doorway | Damage by part, phases, a rolling ring that pushes players, helpers that repair, an arena, music, a boss bar, loot |
+| **Tests** | One client, a dedicated server | The same, and in every kind of ruin | Two clients on a server, and a line in the performance log |
+| **Cost** | The lowest (size M in section 6) | In between (M to L) | The highest by far (above L) |
+
+**What I would build: the Ringwright, as our first own boss, with the Tender built first.** You want our effort in bosses, and this one could only come from our game: its weapon is a gate ring
+and its weather is our storm. The Tender is not a detour on the way. The boss needs it as its helper, and it tries out the same three legs, lamp and storm rule on 28 pieces before we do it on 50. If the Tender
+looks wrong in the game, we learn that cheaply.
+
+**Leave the Doorward out for now.** It is the best tie to the old mural, but the Ender Golem already does the job of a big guard on the Moon. It could come back as the Citadel's own guard if we ever replace that boss.
+
+**What the Ringwright needs from you before anyone builds it:**
+
+- *A place.* I would give it a crater quarry of its own with a half-cut ring in the floor. It would be a third Moon boss that you may skip: it holds no key and locks nothing (ADR-0018). That is one more structure.
+- *The story.* The voice says the destroyer walled up the Moon's gate; the Sealers did it. This is the machine they did it with. That is new lore and it is not agreed.
+- *A drop.* The six boss hearts keep their place, so it needs a seventh or something of its own.
+
+### Our first own boss (Sanchit, 2026-12-24)
+
+- **The Moon:** of the three drawings he picked **the Ringwright** (`design/mobs/tender-directions.png`), and set it aside: the Moon has a boss for now. It waits until we know that we can
+  make something that grand. The small Tender waits with it.
+- **The first one we make is the hunters: Pip and his four, one boss fight for Planet 5,** our first planet of our own. League's Naafiri is where the idea comes from, not something to copy.
+  Bosses for the other planets come after it.
+- **The fight, decided by Sanchit, 2026-12-24:** "pip leader with 4 hunters with him. when all 4 (4 senses) die then pip comes with full force and all the abilities and attacks from all the
+  ones already defeated."
+  - **Five bodies.** Pip, "The Devourer" (`planet-5.md`, ADR-0036), and four hunters, one for each sense of the planet: hearing, movement, blood, sight. The four are the planet's own
+    breeds (Wardhound, Stilt, Gaunt, Kite) in a stronger form, or hunters drawn anew: the drawings are to show both.
+  - **First part:** the four hunt, Pip does not fight yet. **Second part:** when the last of them is down, Pip comes, with all four senses and an attack from each of them, on top of his own.
+  - **Also decided (Sanchit, 2026-12-24: "yes to all three suggestions"):** Pip is seen at the edge of the fight during the first part and howls when a hunter falls; at most two hunters attack one player at once;
+    in the second part each borrowed attack is announced by the sign of the hunter it came from, so that a player who learnt the four can read Pip.
+  - The choice not to kill Pip, and the name on his collar, stay as written in `planet-5.md`.
+  - The Wardhound is built first: a normal mob of the planet and the first part of the boss, so it shows early whether we can do this.
+- **Drawn on 2026-12-24:** three directions for Pip and his four hunters, below. **Not chosen yet, and nothing is built.**
+- **The fight itself, on paper:** [`hunters-fight.md`](hunters-fight.md). Every attack with its sign and its answer, two hunters to a player, numbers, how we would make it, and the order of building. It holds for all three directions.
+
+### Pip and his four hunters: three rough directions (2026-12-24)
+
+![Pip and his four hunters in three directions, with their signs](../../design/mobs/hunter-directions.png)
+
+Drawn by `tools/render-hunter-sketches.py` as box models at the game's own density, so the sizes and piece counts are true to the drawing. All of it is ours. The animals are **pale, like things that live in
+caves**, because nothing on that world has a colour meant to be seen (`planet-5.md` section 5). It also keeps them far from League's dark dagger hounds. The one colour is blood.
+
+| | 1. The old breeds | 2. One litter | 3. The empty leads |
+|---|---|---|---|
+| **Idea** | The planet's own animals, the oldest of each. The forest has begun to grow on Pip | Pip's own litter, each with one sense grown huge. A child named them: Flap, Bristle, Snout, Blink | Pip was told to stay and mind the others. He still holds their leads. The fight starts when he opens his mouth and lets go |
+| **Shapes** | Four bodies, four faces | One body, four faces | Four bodies, one face: all of them have Pip's head |
+| **Hearing** | The throat fills like a frog's | Ears go up | The **bell** on its collar rings |
+| **Movement** | A foot goes up, and a ring shows where it will land | The hair on its back stands up | The white **ribbons** on its neck stand out |
+| **Blood** | A red line runs from its nose to whoever bleeds | Its nose opens, red | The **red rag** on its collar drips |
+| **Sight** | Its shadow falls on you first | Its eyes light up | The **glass** on its chest flashes |
+| **Pip with all four** | Does what they did, with his own throat, foot, nose and shadow | Grows their ears, hair and nose, and the eyes that were put out | Picks up a lead each time one falls, and in the end wears all four tokens |
+| **Pieces** (all five; Pip alone at the end) | 158; 54 | 189; 58 | 203; 68 |
+| **To build** | 5 bodies, about 32 movements. The planet needs the four animals anyway | 2 bodies and 4 heads, about 24 movements. The cheapest fight, but the planet's animals still have to be made as well | 5 bodies, about 34 movements. The animals of 1, one head made once for all five, a collar, four tokens, four leads |
+| **To draw, per frame** | About 23 zombies, then 8 | About 27, then 8 | About 29, then 10 |
+
+*The zombie count is pieces divided by the seven of the game's own zombie. It is a guess to compare the three with, not a measurement, and a shader pack that draws shadows draws all of it twice.* The movement
+counts are guesses too: walk, sign, attack, stagger and fall for each hunter, and about twelve for Pip.
+
+**Sizes on the sheet:** Pip four blocks at the shoulder, Wardhound 1.6, Gaunt 2.5, Stilt 7.4 to the top of its crown, Kite 9 blocks from wing to wing (7.5 in direction 3), the litter 1.9.
+
+**My pick: number 3, the empty leads.**
+
+- **You can read it.** A bell, ribbons, a rag and a glass differ in shape, colour and sound, so nobody depends on seeing colours or on hearing. You learn four things on the hunters and meet the same four on Pip.
+- **It counts for you.** You see on Pip how many are down.
+- **Four different fights.** One on the ground, one over your head, one that follows whoever bleeds, one in the air. In number 2 it is five dogs on the ground, and that is also the closest to League's pack.
+- **Nothing is made twice.** The four are the planet's own animals with a collar on. The wild ones wear nothing.
+- **The story already has it.** The last carving on that world shows the handlers leaving, "carrying empty leads" (`planet-5.md` section 4). A lead, a bell and a name tag are things every player knows. And if you let Pip go
+  at the end, he can put the leads down.
+
+**What it would add to the story, and is not agreed:** that Pip was left holding the leads; that the four breeds come from his line, so they share his face; and the four tokens.
+
+**Build the Wardhound first,** as you decided. In number 3 that also makes the head all five share. About 30 pieces without its collar, throat and bell, and six movements: walk, run, listen, howl, bite, fall. It is a normal animal of the planet first,
+wild and without a bell. The hunter is the same model a little larger, with the collar on. If the walk and the howl look right in the game, the rest is more of the same. If they do not, we have lost one animal and not a boss.
+
+![The Wardhound of direction 3 walks, stops to listen, and howls](../../design/mobs/wardhound-walk-and-howl.gif)
+
+*A rough walk and howl, ten seconds, made by the same script (`--walk`). It shows what our own animation could look like. It is not the game's: there the movement is written in the game's own animation files, and it has to be seen in a client.*
+
+**Limits I would keep to:** 40 pieces for a hunter and 70 for Pip, one texture per animal, and a line in the performance log with all five in view before the second one is made.
+
 ## Questions for Sanchit
 
-1. **Is the Tender the first mob?** My pick is yes.
+1. **Is the Tender the first mob? Decided, yes** (Sanchit, 2026-12-23), designs first. **Then parked** (2026-12-24): he picked the Ringwright for the Moon, for later, and the small Tender waits with it.
 2. **Does "one breed, one sense" stand for Planet 5? Decided, yes** (Sanchit, 2026-12-22).
 3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
 4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
-5. **Which of the rest do you want?** Six are my order above. Cross out or add.
+5. **Pip and his four: which of the three directions?** My pick is 3, the empty leads. If it is 3: may the story have the three additions named there? Four more questions about the fight are in [`hunters-fight.md`](hunters-fight.md) section 6.
+6. **Which of the rest do you want?** Six are my order above. Cross out or add. With small mobs coming from mods, section 9 says which of mine they could replace.
+7. **Which mods, if any, may be added?** My three are in section 9. Each is a yes or no of its own.
+8. **Do the drops for the legendaries stand as proposed?** They are at the end of this page. The one real choice: Pip's heart finishes one item (my pick), or stands in for any boss's heart.
 
 ---
 
@@ -78,7 +185,7 @@ Health and damage are first guesses before our difficulty scaling; Armor and Mag
 **Gaunt.** A thin, long-headed animal, always alone, usually seen at the edge of the light.
 - *Behaves:* while you are healthy it only follows, far off. Below half health it comes. It tracks the places where you bled for a few minutes, so running wounded leads it to your door.
 - *You beat it:* heal, and it backs off. Cross water, and the trail ends. Turn on it at full health and it runs, which is the only time you see its back.
-- *Drops:* keeper hide, and a **scent gland**: crafted with meat into a thrown lure that pulls predators to a spot. It is the tool that lets a team set animals on each other.
+- *Drops:* keeper hide, and a **scent gland** (now called Blood Gland, see [the drops](#drops-for-the-legendaries-sanchit-2026-12-23)): crafted with meat into a thrown lure that pulls predators to a spot. It is the tool that lets a team set animals on each other.
 - *Story:* bred to find marked people who had been hurt and got away. It failed because it hunted the Sealers' own wounded first.
 
 **Kite.** A wide, silent glider with a pale underside.
@@ -342,7 +449,7 @@ This session writes only this document, so I changed nothing.
 
 ## 8. The survey: mob mods for NeoForge 1.21.1
 
-**My pick: add none.** Reasons after the tables. Versions, dates and licences were read from Modrinth on 2026-12-22, and each name links to its page. CurseForge, where our pack is published, was not
+**Written on 2026-12-22, before Sanchit opened the door to other people's mods for small mobs. Section 9 is the newer answer; this one stays for its facts.** My pick then was to add none. Reasons after the tables. Versions, dates and licences were read from Modrinth on 2026-12-22, and each name links to its page. CurseForge, where our pack is published, was not
 checked, so a mod below still needs a CurseForge page before it could go in. "One by one" says whether you can keep one mob and leave the rest; it was read from each mod's public code,
 whose main branch is not always the 1.21.1 one.
 
@@ -401,13 +508,188 @@ It can be done. NeoForge has a data rule, `neoforge:remove_spawns`, that takes a
 2. **They bring a second story.** The Graveyard has 36 pages of its own, and Aquamirae has a tragic captain. Our story explains even vanilla's mobs, and it could not explain these.
 3. **We already carry two big mob mods we have not used up.** Section 7 lists five bosses and nine creatures of Cataclysm's that are already in the pack and switched off.
 
-**If you want one anyway,** look at **Mowzie's Mobs**, for Earth: few mobs, each a real puzzle, and its library (GeckoLib) is already in the pack. Its licence and its CurseForge terms must be read first.
+**If you want one anyway,** look at **Mowzie's Mobs**, for Earth: few mobs, each a real puzzle, and its library (GeckoLib) is already in the pack. Its licence allows it in a public pack with credit and a link (read on 2026-12-24, section 9).
+
+---
+
+## 9. Other people's mods for small mobs: the shortlist (2026-12-24)
+
+Asked for by Sanchit on 2026-12-23, niche ones included. Modrinth lists 3,749 mods tagged as mobs for our version. I went through the 1,500 most downloaded by title and description, read the pages of 38, and looked
+into the public code of the ones that lead. **Pages and code only: nothing was downloaded, installed or run, so no frame rate here is measured.**
+
+### My pick of three
+
+1. **[Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs), for Planet 5.** Keep its **Foliaath** (a plant that lies hidden until something comes near, then bites: my Trapjaw, already made) and its **Naga** (a winged serpent that swoops and spits acid,
+   and drops out of the sky when an arrow hits it at the right moment: my Kite, near enough). The Lantern, a harmless drifting light, could come along. Every mob has its own spawn setting and biome list, and each boss can be set not to generate, so the rest stays off.
+   Planet 5 does not exist yet. Until it does they would live on Earth, in jungles and on sea cliffs, so I would add this one together with the planet and not now.
+   Its [licence](https://github.com/BobMowzie/MowziesMobs-Public/blob/main/License.txt) lets public modpacks use it with credit and a link, and even allows story changes for a pack.
+2. **[Variants&Ventures](https://www.curseforge.com/minecraft/mc-mods/variants-and-ventures), for Earth.** Four undead that belong to a place: one that freezes you in the cold, two in the jungle, one under water. The safest of all: small, updated nine days ago, every feature has a switch, and its page welcomes any modpack.
+3. **[End Watchers](https://www.curseforge.com/minecraft/mc-mods/end-watchers-horror), for the End.** One tall black figure that stands far off, watches you, and is gone when you walk up to it. In [our story](../lore/the-end.md) the endermen are the Observers showing through, and this could pass for one that has not finished arriving. One mob and nothing else, MIT licence.
+   It stops endermen from spawning near it, which has a switch I would turn off. It also has a rare jumpscare: walk up to it and one time in a hundred it jumps at you. The switch for that covers only the ones that arrive by themselves, not this one, going by its public code. If you hate jumpscares, skip this mod.
+
+**Nothing on the list is right for the Moon, which is why our own effort should go there.** The nearest is Dwarven Automatons, and it brings Skyrim's Dwemer with it. **The Nether has no clean answer either:** the mods for it add biomes or fortresses of their own.
+
+### The ten, best first
+
+| | Mod | Mobs, and which world | In a CurseForge pack? | Newest file for us | What else it brings, and can it go off? | Needs beside it | Cost, as reported |
+|---|---|---|---|---|---|---|---|
+| 1 | [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs) | Foliaath, Naga, Lantern: **Planet 5**. Umvuthana, Grottol, Bluff, Elokosa: off | **Yes, its licence says so,** with credit and a link | 1.8.2, 2026-03-15 | Four bosses with their structures, their gear and powers. A setting for each boss's placement and each mob's spawns; the items stay in JEI | nothing new | [Elokosa slow a server](https://github.com/BobMowzie/MowziesMobs-Public/issues/59) (reported on 1.20.1) and [one shared behaviour does too](https://github.com/BobMowzie/MowziesMobs-Public/issues/70), both open. [Two animations break](https://github.com/BobMowzie/MowziesMobs-Public/issues/64) on GeckoLib 4.9.3, which is ours: the Elokosa's and a boss's, so not the ones we keep. 35 MB |
+| 2 | [Variants&Ventures](https://www.curseforge.com/minecraft/mc-mods/variants-and-ventures) | Gelid, Thicket, Verdant, Murk: **Earth** | **Yes, its page says any pack** | 1.0.31, 2026-12-15 | Spawners in dungeons and trial chambers. Every feature has a switch | nothing new | nothing found. 1 MB |
+| 3 | [End Watchers](https://www.curseforge.com/minecraft/mc-mods/end-watchers-horror) | One watcher: **the End** | Yes by CurseForge's rule; MIT | 1.3, 2026-09-21 | Nothing. Switches for sounds, darkness, and part of the jumpscares | nothing new | nothing found. Its code is simple but untidy; at most one within about 50 blocks. 1 MB |
+| 4 | [Hominid](https://www.curseforge.com/minecraft/mc-mods/hominid) | Seven undead people: **Earth**, and one for **Planet 5**. The Vampire goes for whatever was just hurt near it, which is our blood sense; the Famished eats your animals | Yes by CurseForge's rule; page says nothing | 1.3.4, 2026-05-31; code changed this week | Food, blocks, tools. A switch per mob for its spawning | nothing new | [One open report of a slow server](https://github.com/Alganaut/Hominid/issues/9) in a 400-mod pack. The code fits it: the Vampire and the Famished keep searching 30 blocks around them. **Time it before it goes in** |
+| 5 | [Friends&Foes](https://www.curseforge.com/minecraft/mc-mods/friends-and-foes-forge) | Illusioner, Iceologer: **Earth**. Wildfire: **the Nether** | **Yes, its page says any pack** | 5.0.9, 2026-12-19 | Friendly mobs that do not fit us (Moobloom, Copper Golem), shacks, a citadel. A switch for every mob, its spawning and each structure, and one that puts the Illusioner in raids | nothing new | The Glare was slow; [both](https://github.com/Faboslav/friends-and-foes/issues/439) [reports](https://github.com/Faboslav/friends-and-foes/issues/18) are closed. 5 MB |
+| 6 | [Creeper Overhaul](https://www.curseforge.com/minecraft/mc-mods/creeper-overhaul) | A creeper for each landscape: **Earth** | Yes by CurseForge's rule; page says nothing | 4.0.6, 2025-01-04, the oldest here | Nothing. A switch per creeper | nothing new | nothing found. 1 MB |
+| 7 | [Spider Overhaul](https://www.curseforge.com/minecraft/mc-mods/spider-overhaul) | Seven spiders: **Earth**. The Sculk Spider hangs from the ceiling and hunts the second sound it hears: **Planet 5** | Yes by CurseForge's rule; page likes packs | 0.1.1, 2026-12-15, very young | Nests, two effects. It replaces vanilla's spiders; one setting for all, none per spider that I found | nothing new | nothing found. [Its Sculk Spiders set off Wardens](https://github.com/Chybx/Spider-Overhaul/issues/10). 1 MB |
+| 8 | [Hedge's Bestiary](https://www.curseforge.com/minecraft/mc-mods/hedges-bestiary) | About 18 made-up creatures, most of them tameable: **Planet 5** | Yes by CurseForge's rule; page says nothing | 1.1.4, 2026-11-07 | Taming, treats, a guide book. A switch per creature | Patchouli | nothing found. 10 MB |
+| 9 | [Alex's Mobs Continued](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs-continued) | About 116 animals: **Planet 5, Earth** | Not settled: it has a CurseForge page, but I could not confirm a file for 1.21.1 there. An unofficial port, GPL | 2.3.0, 2026-11-07, on Modrinth | Many items. A spawn weight per mob, so we would be switching off a hundred | CodxLib | nothing found on the port. 27 MB |
+| 10 | [Dwarven Automatons](https://www.curseforge.com/minecraft/mc-mods/mebahels-creatures-dwarven-automatons) | Spider, Guardian, Sphere: machines in ruins, **the Moon** by shape | **Yes, its page says so** | 2.0.1, 2026-12-17 | Ruins in several worlds, a metal, armour, weapons. No switch for the ruins that I found | two libraries of its own | nothing found. Its names and look are Skyrim's, which is somebody else's story and property |
+
+**Would like, cannot have:** [Creature Feature](https://modrinth.com/mod/creature-feature) has some of the oddest and best ideas (a thing that rushes you when it sees you, a jellyfish that turns your camera), but I found no CurseForge page for it, and one of its mobs
+[multiplies without end](https://github.com/TerriblyBadCoder/creaturefeature/issues/22).
+
+**Looked at and left out:** whole worlds or biomes (Jaden's Nether Expansion, Infernal Expansion Redux, Galosphere, Enderscape, The Beyond, End's Phantasm, Alex's Caves, Slayer's Beasts, Spawn); structures or bosses first (Eternal Nether, The Graveyard, Illager Invasion,
+It Takes a Pillage, Legendary Monsters, Mutant Monsters, Born in Chaos, ArPhEx, Threateningly Mobs); new ores (Caverns & Chasms); [open reports of low frame rates](https://github.com/Peculiar-Room/Species/issues/75) (Species).
+
+### What a yes would mean
+
+- **Permission.** CurseForge's own [help page](https://support.curseforge.com/en/support/solutions/articles/9000197908) says a mod hosted there can be used in a pack on the player's side, through the pack's manifest. That covers all ten, once number 9's file is confirmed. Our **server files** carry the jars themselves, so for a mod whose page is silent, ask its author or have the server fetch it.
+- **Balance.** Every one of these mobs starts without a tier tag and would skip our difficulty, Armor and Magic Resist (section 7). They are also weak by our numbers: the Foliaath has 10 health, the Naga 30, the Vampire 30. A few lines of tags in a compat jar, per mod.
+- **Drops.** What they drop has to find a place in a build path (the last section), or be taken out.
+- **Frame rate.** More kinds of monster do not mean more monsters: the game's limit per player is shared by all kinds. The cost is in how each one thinks and is drawn. You want more frames than plain Minecraft, so each mod gets one timed run in the world it
+  is for, before and after, and goes out again if it costs more than it gives.
+- **One at a time,** each with its own commit, so any of them can be taken out again.
+
+### What they would replace in my list
+
+| My idea | Could be | Still ours to make |
+|---|---|---|
+| Trapjaw (Planet 5) | Foliaath | |
+| Kite (Planet 5) | Naga, though it does not carry you off | |
+| Gaunt (Planet 5) | Hominid's Vampire, if its cost is all right | |
+| Illusioner in raids (Earth) | Friends&Foes has exactly this, as a switch | Nothing, but mine is a small job without a new mod |
+| A watcher for the End | End Watchers | Hollow, if you still want it |
+| Wardhound, Stilt (Planet 5) | Nothing I found hunts in a pack by hearing, or by movement alone | Yes. They are the planet's idea |
+| Tender (the Moon) | Nothing | Yes |
+
+**Not checked:** the live CurseForge pages (read through a mirror, api.cfwidget.com), players' comments there and on Reddit, and anything that needs the game running. "Nothing found" means no report turned up, not that a mod is fast.
+
+---
 
 ## Drops for the legendaries (Sanchit, 2026-12-23)
 
-Sanchit wants the drops of the new mobs to be used in the recipes of our legendary weapons and armour. To be settled with each mob when it is picked and built:
+**What Sanchit wants:** the drops of our new mobs are used in the recipes of our legendary weapons and armour. Each new mob gets one drop with a clear place in a build path; the recipes stay costly and are not locked;
+the six boss hearts stay the finishing piece; and a drop looks like it belongs to the item it makes, so that a player can guess it.
 
-- Each new mob gets one drop with a clear place in a build path (`build-paths.md`): inside a component, or as a second way to one, never a loose item without a use
-  (the ledger fails the build on those).
-- The recipes stay costly, not locked: no world becomes required (ADR-0018), and the six boss hearts keep their place as the finishing piece.
-- The drop should look like it belongs to the item it makes, so that a player can guess it.
+**What follows is my proposal (2026-12-24).** Nothing is built. No recipe file exists yet, because an item without a source or a use fails the build.
+
+**In short:** every drop is a **second way** to something you can already make. No old recipe changes, so nothing gets harder. 22 of the 26 items gain a second way. Pip gives a seventh heart, and sparing him gives a lead that does exactly the same.
+
+### The drops
+
+| From | Drop | Makes, in place of |
+|---|---|---|
+| **Wardhound** | Hound Fang | Serrated Dirk (quartz); Phage (blaze powder) |
+| **Stilt** | Stilt Sinew | Giant's Belt (helium) |
+| **Gaunt** | Blood Gland | Vampiric Scepter and Tasted Blood (ghast tears) |
+| **Kite** | Kite Skin | Noonquiver (helium) |
+| **Tallow** | Tallow | Kindlegem (magma cream) |
+| **Hearing hunter** | Listening Bone | Null-Magic Mantle (echo shard) |
+| **Movement hunter** | Great Shinbone | B. F. Sword (netherite ingot) |
+| **Blood hunter** | Old Skull | Executioner's Calling (wither skeleton skull) |
+| **Sight hunter** | Long Wing Bone | Guardian's Wing (Spectre's Cowl); Spear of Shojin (Hearthbound Axe) |
+| **Pip** | Pip's Heart, or **Pip's Lead** if you spare him | Protean Mask (Spectre's Cowl and Ruby Crystal) |
+
+The planet's hide comes on top, as agreed in `planet-5.md`: it is for armour and the glove, not for these recipes.
+
+### How each looks, and why you would guess it
+
+- **Hound Fang:** a curved white tooth, as long as a finger. A row of teeth along a blade is a serrated dirk. Phage is what Ragefang is made from, so the fang ends up in the fang.
+- **Stilt Sinew:** a pale cord as long as you are, that springs back when you let go. The giant gives the Giant's Belt.
+- **Blood Gland:** dark red and warm, the only one of these with a colour. The animal that hunts blood gives the two items that drink it. It is also the lure from section 1, which was called scent gland there.
+- **Kite Skin:** thin, grey, almost see-through. A quiver is a bag of skin. It also mends an Elytra, as section 1 says.
+- **Tallow:** a lump of white fat. It burns, so it goes into the gem that is named after kindling. It also makes candles.
+- **Listening Bone:** a small pale spiral from the inside of an ear, that hums when you hold it still. Echo shards come from the Warden's cities, and the hound is the Warden's cousin.
+- **Great Shinbone:** the longest bone you have ever seen, heavy as iron. The biggest animal gives the biggest sword its core.
+- **Old Skull:** long, narrow and yellow with age. A skull goes where a skull went.
+- **Long Wing Bone:** hollow, straight and light, taller than you. It is a wing for Guardian's Wing, and a shaft for a spear.
+- **Pip's Heart:** a dark heart with a dull metal shine, like the other six, with four notches.
+- **Pip's Lead:** a worn leather lead, bitten nearly through at one end.
+- **Why the Protean Mask:** it grows stronger with every second of a fight, as Pip does, and once it is full it can turn on its owner. That is Pip's story: the one guard that was given every sense, and it turned on the people who made him.
+
+### What it costs, beside today's way
+
+Averages without Looting. The chances of the new drops are my proposal, and today's are the game's own.
+
+| To make | Today | With the drop |
+|---|---|---|
+| Serrated Dirk | 2 quartz, a minute in the Nether | 4 fangs: **4 hounds**, one pack |
+| Phage | 4 blaze powder: 4 Blazes | 4 fangs: **4 hounds** |
+| Giant's Belt | 3 raw helium: one vein on the Moon | 3 sinews: **2 Stilts** |
+| Vampiric Scepter, Tasted Blood | 2 tears each: 4 Ghasts | 2 glands each: **4 Gaunts** |
+| Noonquiver | 3 raw helium: one vein | 2 skins: **2 Kites** |
+| Kindlegem | 2 magma cream: 8 medium or big Magma Cubes | 6 tallow: **4 Tallows**, one herd |
+| Null-Magic Mantle | 1 echo shard: 3 or 4 chests in an ancient city | 1 bone: **half a fight** |
+| Executioner's Calling | 1 skull: 40 Wither Skeletons (18 with Looting III) | **1 fight** |
+| B. F. Sword | 1 netherite ingot: 4 ancient debris and 4 gold | **1 fight** |
+| Guardian's Wing | a Spectre's Cowl. Its own heart is still needed | **1 fight** |
+| Spear of Shojin | a Hearthbound Axe: 4 Blazes and 5 titanium | **1 fight** |
+| Protean Mask | a Spectre's Cowl and a Ruby Crystal | **1 fight** |
+
+- **What the animals drop:** a hound 0 to 2 fangs, a Stilt 1 or 2 sinews, a Gaunt a gland half the time, a Kite one skin, a Tallow 1 or 2 lumps.
+- **"One fight" is the whole fight** against the four and Pip. It gives everything at once: 2 Listening Bones, a shinbone, a skull, a wing bone, and the heart or the lead. So a team has something to share.
+- **For somebody who is already on the Moon or in the Nether, today's way is often faster.** The drops help the player who went to Planet 5 instead.
+- **Three real shortcuts:** the skull, the netherite ingot and the echo shard. These are what players wait for longest today, and that is why only the hunters give them.
+
+### Which items get a second way
+
+Today every one of the 26 has a single recipe. Components also turn up in chests, by luck (`loot.md`).
+
+| Gains through | Items |
+|---|---|
+| Fangs | Veigo's Blade, Wraithblade, Ragefang, Darius's Axe |
+| Sinew | Endless Hunger, Sterak's Harness, Unending Despair, Rocketbelt |
+| Gland | Endless Hunger, Sterak's Harness, Darken Blade, Tasted Blood |
+| Skin | Galeforce, Heartwood of Pallas |
+| Tallow | Galeforce, Rocketbelt, Zonia's Hourglass |
+| Listening Bone | Edge of Night, Gargoyle Stoneplate, Mercury Treads, Heartwood of Pallas, Guardian's Wing, Unending Despair, Protean Mask |
+| Shinbone | Divine Sunderer, Darken Blade, Endless Hunger |
+| Skull | Mortal Reminder, Collector's Pants |
+| Wing bone | Guardian's Wing, Spear of Shojin |
+| Heart or lead | Protean Mask |
+
+- **The four that gain nothing** are Ninja Tabi, Swifty and Berserker's Greaves, which need only Earth, and Wizard's Agony, which needs the Moon's helium.
+- **What it does for "no world is required"** (ADR-0018): by their recipes, all 20 legendaries need both the Moon and the Nether today. With the drops, 14 of them no longer need the Nether, and two of those, Endless Hunger and Rocketbelt, do not need
+  the Moon either. Unending Despair no longer needs the Moon.
+- **The six boss hearts stay where they are.** No drop replaces one.
+
+### Pip: a seventh heart, and why kindness is not the poorer choice
+
+**Yes, a seventh heart.** You decided on 2026-10-12 that every boss has its own heart, later worlds' bosses included. It is different in one point: **the item it finishes can also be made without it.** So Planet 5 locks nothing.
+
+| | You kill him | You spare him after the fight | You spare him at the door, without a fight |
+|---|---|---|---|
+| For the Protean Mask | Pip's Heart | **Pip's Lead** | **Pip's Lead** |
+| The hunters' five pieces | yes | yes | **yes, they bring them** |
+| The key and 3 skill points | yes | yes | yes |
+| Later | | the pup | the pup |
+| What it asks of you | the last 15% of his health | the horn called *Dream* | the horn, and to understand him first |
+
+- **Heart and lead do exactly the same in the recipe.** So sparing him costs nothing on the day, even before the pup exists. When the pup is built, kindness is the richer choice.
+- **The lead is also the beginning of the pup.** It is what you will walk it home on.
+- **The hole I found:** if you spare him at the door without a fight, the four hunters never fall, and you would lose their five pieces. So when he lies down, the four come out of the trees and each lays down what it carries, as dogs do.
+  That is why all of them are old bones, which a dog can find and carry. Nothing has to be cut out of an animal.
+- **The pieces always lie on the step of the house at the end,** not where a hunter falls. Otherwise a team could down one hunter, leave, and do it again.
+- **You can spare Pip once.** What takes over the hunting after him has no name and waits for no order, so later fights end with a heart. Whoever spared Pip can still win one there.
+- **Still open:** on a server with several teams only the first one meets Pip himself, as `planet-5.md` has it. The others would get no lead and no pup.
+
+**What I am not sure about:** the heart saves you a Spectre's Cowl and a Ruby Crystal, which is not much for our longest fight. The reward is the whole pile. The other way is to let Pip's heart stand in for **any** of the six boss hearts,
+since he can do what all the others did. It would be the best drop in the game. I did not pick it, because you turned down one shared boss material on 2026-10-12: a weapon should mean hunting one particular boss.
+
+**Where the directions differ:** the drops hold for 1 and 3. In direction 2 all hunters are dogs, so the shinbone and the wing bone would need another shape and a new reason. The wild animals' drops hold for all three.
+
+### When it is built
+
+- **An animal, its drop and the drop's recipe arrive together,** so the ledger never sees an item without a use. The first is the Wardhound with its fang.
+- **The second recipes live beside the first ones** in `ascension-combat`, in a folder of their own, since the JEI page reads one recipe per item from the first. They ask for the drops by tag, as they do for helium, and switch themselves
+  off when `ascension-creatures` is not installed. So neither module needs the other (ADR-0011).
+- **The numbers follow the fight.** If the fight turns out shorter or easier than planned, the hunters give less.

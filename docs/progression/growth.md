@@ -478,6 +478,22 @@ never guesses. It is drawn at 400 by 224 and shrunk, never grown, to fit a small
 - **The same game as the rune screen:** the same frame, palette, card style and sounds. Mockups
   first, from a seeded script as the art guide says, sent to Sanchit before any screen is built.
 
+### Drawn smooth (2026-12-24)
+
+![The skill page](../../design/smooth-screens/in-game/skills.jpg)
+
+Redrawn with the rune page and in the same way (`docs/technical/rune-system.md` section 10, "Drawn smooth"): `SmoothSkillPage` draws what
+`GrowthScreen` works out. The web, its places, the words, the numbers and the two steps of taking a skill are unchanged. New to the eye:
+
+- the web lies on the face of a brass astrolabe, with each theme's light in its corner;
+- a notable has a second ring and a point to each side, so it stands out by its shape as well;
+- taken skills shine and are joined by light, which runs along the link when a skill is taken; what can be taken breathes softly; a marked
+  skill has a white ring of dashes that turns; what is out of reach is iron;
+- your stats have their pictures beside them, the same as on the nodes.
+
+The page now takes a twentieth of the time to draw (0.34 ms a frame instead of 6.55, and 0.61 instead of 12.6 with the whole pack; the table is in
+`rune-system.md`). What is out of reach is grey but readable, so a player can plan. Seen in a client, with the whole pack, and on a dedicated server.
+
 ### The mockup (2026-10-17, approved by Sanchit)
 
 ![The skill tree](../../design/growth/tree.png)

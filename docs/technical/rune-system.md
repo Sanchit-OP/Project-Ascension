@@ -384,6 +384,78 @@ a sky map of constellations; commit `3773f06`). He chose the orrery. The mockups
   pitched per path, a heavier one for a keystone, a dull note when refused, a seal on Save.
 - **Opened with R**, bound by default (growth's tree takes K).
 
+### Drawn smooth (2026-12-24)
+
+![The rune page](../../design/smooth-screens/in-game/runes.jpg)
+
+Sanchit found the page "very pixelated" (2026-12-23). The layout, the words, the sounds and everything a player can do are the same; only
+the drawing changed, and the skill page, the Enchantment Library and the stat sheet changed with it.
+
+- **Art:** `tools/smooth_screens/` gives every icon, socket, dial and frame as geometry, lights it as brass, iron or glass, and makes it
+  small last: 20 to 30 texels where the old icons had 14 to 30 in all. `build.py` writes two pictures with an index each,
+  `textures/gui/smooth/pages` and `library`. Icons keep their meaning and their colours. The lettering is Barlow, as on the start screens.
+- **Drawing:** `client/smooth/`. `SmoothSheet` reads a picture away from the render thread when a page is first opened, keeps smaller copies of it
+  so that nothing flickers at any GUI scale, and gives the memory back a minute after the last page is closed. `SmoothBatch` draws all
+  shapes of a page in one call; the words follow in a second pass. `SmoothRunePage` places them where `RuneScreen` says.
+- **Behind the page** the game is darkened, no longer blurred: the blur cost more than the page.
+- **If the smooth drawing fails** for any reason, the log says so and the old drawing takes over until the game is restarted. To compare them, start
+  the game with `-Dascension.oldPages=runes,skills,library,sheet` or `all`.
+- **Checking:** `python tools/smooth_screens/check.py runes skills sheet library block times` plays the pages in a dev client, photographs
+  them at every size and times old and new. `server` does it on a dedicated server, `--pack` with the whole pack's mods, and `portraits` makes the
+  pictures that `compare.py` puts beside each other.
+
+**Letters, and why each height has its own picture.** Barlow's thin strokes only stay whole when a letter is shown at exactly the height it was
+drawn at, on whole pixels; 5% off and a crossbar disappears. So `SmoothText` has one picture per height that the pages use at GUI scales 1 to 4, and
+shows a word at the nearest of them if that is within 8.5% of what was asked; else it makes the next larger one smaller. `tools/make-letters.py` reads
+the heights from `SmoothText` and First Light's `Letters` and writes the font files, with Barlow cut down to the 337 letters we need. After changing a height,
+run it. A word with a letter Barlow lacks is drawn whole in Minecraft's own font.
+
+**What a page costs** (milliseconds a frame spent on the page alone, 1920 x 1080 at GUI scale 4, 2026-12-24; old and new in one run of the game,
+runes and skills measured twice and averaged):
+
+| Page | Our thread, old | Our thread, new | Graphics card, old | Graphics card, new |
+|---|---|---|---|---|
+| Runes, all chosen | 4.56 | 0.31 | 3.05 | 0.12 |
+| Runes with a card open | 9.51 | 0.57 | 8.03 | 0.14 |
+| Skills | 6.55 | 0.34 | 5.32 | 0.12 |
+| Stats | 0.94 | 0.40 | 0.66 | 0.08 |
+| Enchantment Library, no items | 0.97 | 0.28 | 0.19 | 0.09 |
+| Enchantment Library, 18 items | 1.70 | 1.13 | 0.44 | 0.19 |
+| *With the whole pack:* runes | 7.04 | 0.58 | 3.49 | 0.10 |
+| runes with a card open | 14.03 | 0.94 | 10.56 | 0.12 |
+| skills | 12.62 | 0.61 | 8.76 | 0.09 |
+| stats | 1.50 | 0.78 | 0.65 | 0.07 |
+| Enchantment Library, no items | 2.57 | 1.53 | 0.32 | 0.13 |
+| Enchantment Library, 18 items | 3.83 | 2.54 | 0.61 | 0.24 |
+
+In frames a second with the whole pack: runes 72 to 167, with a card 44 to 147, skills 50 to 167, the library with 18 items 90 to 110. The library's
+times with the pack include the item list and buttons that other mods draw on every page with slots, in old and new alike.
+
+**Why the library page was no faster at first** (1.78 ms old, 1.86 new): not the picture. Its lines were broken and measured again every frame, each change
+between thin and bold letters was a draw call of its own (about 45 a page), and each item costs 0.05 ms, which is Minecraft's own price on either
+page. Now a line is worked out once and kept until the page closes or the language changes, and all words are sorted by their letters and drawn
+together, a few calls a page. The items are what is left.
+
+**Seen in a dev client (2026-12-24):** all of the above at GUI scales 1 to 4 and in windows down to 640 x 480, the cards, the four paths, taking skills,
+taking a book, and the old drawing taking over on all four pages when the new one was made to fail (`check.py broken`), with the stat sheet's Close
+button back in its old place. **With the whole pack's mods:** the same pages and sizes. The only error lines from our pages were the four made on
+purpose. **On a dedicated server** (without the other mods, too little memory for both): runes picked by clicks, saved, opened again and one swapped for a
+Rune Chalk; skills taken; the library fed, picked from and a book taken; the stat sheet. The server's own commands (`check.py server`) said the same as the pages.
+**Not seen:** another graphics card, a language other than English, and a person playing with them.
+
+**Chosen without Sanchit on the night of 2026-12-24, open to change:**
+
+- The game behind a page is darkened instead of blurred: it costs less, and the page's edge reads more clearly.
+- The library's page has a new layout, where runes and skills kept theirs: Sanchit had chosen those two, and the library's had only been a grey list.
+- The stat sheet came along, since it opens beside these pages and looked like another game.
+- The letters are Barlow, as in First Light, instead of Minecraft's own.
+- What cannot be chosen yet is grey but readable. It was nearly black, and a player could not see what they were working towards.
+- Cards are solid. They let 4% of the page through, and the words behind showed as ghosts.
+- The planet's edge at the foot of a page is a soft glow. As a bright line it ran through the words.
+- In a small window the library's title moves right, because FTB's buttons stand in that corner.
+
+**Where it stands:** all on `claude/hd-screens`, not merged. It waits for Sanchit's look at the pages and the block.
+
 ### The art kit, shared with growth
 
 The night sky in a brass frame, the dial rims, the star sockets, the cards, the buttons and the
