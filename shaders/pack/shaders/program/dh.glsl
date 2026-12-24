@@ -26,7 +26,6 @@ void main() {
 #endif
 #ifdef FRAGMENT
 uniform sampler2D depthtex0;
-uniform float far;
 uniform float viewWidth;
 uniform float viewHeight;
 #ifdef WATER
