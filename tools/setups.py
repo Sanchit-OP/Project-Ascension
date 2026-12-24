@@ -4,6 +4,8 @@
   python tools/setups.py                  # the tables (docs/progression/setups.md)
   python tools/setups.py --json out.json  # the same figures as data
   python tools/setups.py --swap           # every setup with every other keystone in it: is its own the best for it?
+  python tools/setups.py --markdown       # the document's tables
+  python tools/setups.py --worth          # what each setup loses without its keystone, and without its second path
   python tools/setups.py --server run/server/setup-checks.json   # four of them for the game to fight (SetupChecks), to hold this against
   python tools/setups.py --one cadence late "Wither"   # one fight, told second by second
 
@@ -90,6 +92,21 @@ SETUPS = [
          weapon='darius_axe', first='gargoyle_stoneplate', worn=('protean_mask', 'gargoyle_stoneplate', 'unending_despair', 'mercury_treads', 'steraks_harness'), shards=('ad', 'armor', 'health')),
 ]
 KEYSTONES = [s['key'] for s in SETUPS]
+# Name, what the hands do, what no other setup can.
+SAYS = {
+    'cadence': ("The Drummer", "Stay on one enemy: one, two, and the third blow cracks it open.", "Whoever strikes the cracked enemy deals 20% more, friends too."),
+    'conquerors_resolve': ("The Conqueror", "Walk in, keep swinging, do not leave; after ten seconds you are at your strongest.", "Grows with the length of the fight and heals the most at full strength."),
+    'not_yet': ("The Debtor", "Two blades, three hits a second: take the blow and strike the debt away before it is due.", "A third of every blow can be fought off after it landed."),
+    'starfall': ("The Star Caller", "One full blow calls the stone; step back, let it fall, strike again.", "One blow hurts everything within three blocks, from the first hour on."),
+    'arc': ("The Storm", "Never stop: every hit is faster than the last, and from the fourth on lightning jumps.", "Hurts four enemies at once without choosing one."),
+    'slow_burn': ("The Ember", "Touch each enemy once and keep it burning; every eight seconds a burst and a shield.", "A share of the enemy's health, so no boss is too big, and it goes on while you run."),
+    'ambush': ("The Shadow", "Blink in, one huge blow, and out again until the blink is back.", "The largest single blow in the game."),
+    'deadeye': ("The Long Shot", "Twenty blocks away, breathe, aim for the head.", "Deals its damage where nothing reaches it."),
+    'predator': ("The Hunter", "Kill the small ones first and carry the five marks to the big one.", "Sharper with every kill: the fastest through a crowd that has a boss at its end."),
+    'brace': ("The Wall", "Wait behind the shield, block, and strike in the three seconds after.", "Blocks and answers with a shockwave: takes the least of all."),
+    'overheal': ("The Bloodwell", "Strike while you are full: what you heal too much becomes a shield.", "A shield that comes back with every hit, before the next blow."),
+    'pack_leader': ("The Pack", "Send four wolves, stand before them, take the blows meant for them.", "The only one that does not fight alone when nobody else is there."),
+}
 KIND_RUNES = [('blooded', 'omnivamp_per_kind', 'omnivamp'), ('deep_roots', 'health_per_kind', 'health'), ('trophy_hunter', 'lethality_per_kind', 'lethality'),
               ('gathering_charge', 'power_per_kind', 'magic_power')]
 
@@ -178,7 +195,7 @@ class Player:
     def reset(self):
         self.hp, self.shield, self.owed, self.hits, self.ready = self.hp_max, 0.0, [], 0, {}
         self.until = {'drop': -1.0, 'primed': 0.0 + 1.0, 'brace': -1.0, 'plating': -1.0, 'lifeline': -1.0}
-        self.star, self.plates, self.stacks, self.healed, self.dealt, self.magic_dealt = None, 0, 0, 0.0, 0.0, 0.0
+        self.star, self.plates, self.stacks, self.healed, self.dealt, self.magic_dealt, self.lost, self.biggest = None, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0
 
     def off(self, what, t, seconds, haste=False):
         """Whether `what` is off cooldown; starts it."""
@@ -200,6 +217,7 @@ class Player:
             self.shield = max(self.shield, min(cap, self.shield + amount - used + used * self.rune('overheal', 'convert_share')))
 
     def lose(self, amount):
+        self.lost += amount
         soaked = min(self.shield, amount)
         self.shield -= soaked
         self.hp -= amount - soaked
@@ -248,6 +266,7 @@ def attack(p, foes, t):
         if 'collectors_pants' in p.worn and 0 < foe.hp < 0.05 * foe.max:
             done, foe.hp = done + foe.hp, 0.0
         p.dealt += done
+        p.biggest = max(p.biggest, done)
         p.magic_dealt += min(m, done)
         p.heal(done * vamp + min(m, done) * r('siphon', 'heal'))
         if magic and not beat:
@@ -265,6 +284,10 @@ def attack(p, foes, t):
             deal(foe, magic=foe.burn[1] * foe.max / 6, beat=True)
     if 'unending_despair' in p.worn and t > 10 and p.off('despair', t, 2.0):
         p.heal(sum(deal(foe, magic=12 + 0.1 * p.hp_max) for foe in alive))
+    if p.wave:                                                                  # Brace's shockwave
+        p.wave = False
+        for foe in alive:
+            deal(foe, physical=5 + 0.4 * (s['armor'] + 80))
     if 'gargoyle_stoneplate' in p.worn and p.off('stone', t, 20.0, True):
         p.shield += (4 + 0.05 * s['armor']) * len(alive)
     if 'rocketbelt' in p.worn and p.off('burst', t, 15.0, True):
@@ -303,6 +326,8 @@ def attack(p, foes, t):
             lead *= 1.0 if ratio < 1.1 else 1 + min(0.2, 0.05 + 0.15 * (ratio - 1.1) / 0.9)
         if 'relentless_strikes' in p.runes:
             lead *= 1 + 0.04 * min(4, p.hits - 1)
+        if p.crit:
+            lead, p.crit = lead * 1.5, False
         if foe.hp < r('finishing_blow', 'below_health') * foe.max:
             lead *= 1 + r('finishing_blow', 'bonus')
         if p.key == 'deadeye' and p.bow:                                        # twenty blocks off, one arrow in three to the head
@@ -372,7 +397,7 @@ def deal_wolf(p, foe):
     p.wolf = getattr(p, 'wolf', 0.0) + done
 
 
-def struck(p, blow, t):
+def struck(p, blow, t, foes):
     """One blow of the boss on the player."""
     damage, share, magic, _ = blow
     s, r = p.s, p.rune
@@ -388,8 +413,12 @@ def struck(p, blow, t):
         return
     guard = s['magic_resist' if magic else 'armor'] + (80 if t < p.until['brace'] else 0)
     hurt = raw * ttk.mult(guard)
-    if p.key == 'brace' and hurt >= 0.25 * p.hp_max and p.off('brace', t, r('brace', 'cooldown_seconds')):
+    if 'shield' in p.worn and p.off('block', t, 8.0):                           # who carries a shield lifts it for one blow in eight seconds
+        hurt = 0.0
+        p.crit = 'riposte' in p.runes
+    if p.key == 'brace' and (hurt == 0.0 or hurt >= 0.25 * p.hp_max) and p.off('brace', t, r('brace', 'cooldown_seconds')):
         p.until['brace'] = t + r('brace', 'seconds')
+        p.wave = True
     if p.key == 'not_yet':
         waits = hurt * r('not_yet', 'waits')
         p.owed.append((waits, t + r('not_yet', 'seconds')))
@@ -400,11 +429,11 @@ def struck(p, blow, t):
         p.until['lifeline'] = t + 10
 
 
-def fight(p, foes, blow=None, tell=False, idle=False):
+def fight(p, foes, blow=None, tell=False, idle=False, revive=True):
     """Seconds until all are dead, or until the player is; with `blow` the boss strikes back; `idle` never hits it, so nothing is stolen back."""
     p.reset()
-    p.hunt, p.wolf = 0, 0.0
-    t, blows, lives = 0.0, 0, 1 if 'guardian_wing' in p.worn and not idle else 0
+    p.hunt, p.wolf, p.crit, p.wave = 0, 0.0, False, False
+    t, blows, lives = 0.0, 0, 1 if 'guardian_wing' in p.worn and revive and not idle else 0
     while t < LIMIT and any(f.hp > 0 for f in foes):
         if not idle:
             attack(p, foes, t)
@@ -419,7 +448,7 @@ def fight(p, foes, blow=None, tell=False, idle=False):
                 p.heal(p.rune('second_wind', 'heal_fraction') * p.hp_max * DT)
             if p.off('blow', t + 1e-9, blow[3]):
                 blows += 1
-                struck(p, blow, t)
+                struck(p, blow, t, foes)
                 if tell:
                     print('%5.1f s  blow %2d  health %5.1f  shield %5.1f  owed %4.1f  boss %6.0f' % (t, blows, p.hp, p.shield, sum(o[0] for o in p.owed), foes[0].hp))
             if p.hp <= 0:
@@ -436,6 +465,20 @@ def r_low(p):
     return p.rune('second_wind', 'below_health') * p.hp_max
 
 
+def bears(p, boss):
+    """How many times harder the boss could hit before this player, standing still and striking back, dies to it (a revive not counted). A blow that takes more
+    than all health at once ends it too, so for who heals much this is the size of one blow."""
+    hp, armor, mr, (damage, share, magic, gap) = BOSSES[boss]
+    low, high = 0.0, 60.0
+    for _ in range(9):
+        mid = (low + high) / 2
+        if fight(p, [Foe(hp, armor, mr, True)], (damage * mid, share * mid, magic, gap), revive=False)['won']:
+            low = mid
+        else:
+            high = mid
+    return low
+
+
 def figures(setup, stage, keystone=None):
     p = Player(setup, stage, keystone)
     out = dict(health=p.hp_max, armor=p.s['armor'], magic_resist=p.s['magic_resist'], attack_damage=p.s['attack_damage'], swings=p.speed, magic_power=p.s['magic_power'],
@@ -444,12 +487,13 @@ def figures(setup, stage, keystone=None):
         if stage == 'early' and name != 'Warden':
             continue
         kill = fight(p, [Foe(hp, armor, mr, True)])
-        out[name] = dict(kill=kill['seconds'], dps=p.dealt / kill['seconds'], heals=p.healed / kill['seconds'], magic=p.magic_dealt / p.dealt, wolves=p.wolf / p.dealt)
+        out[name] = dict(kill=kill['seconds'], dps=p.dealt / kill['seconds'], heals=p.healed / kill['seconds'], biggest=p.biggest, magic=p.magic_dealt / p.dealt, wolves=p.wolf / p.dealt)
         taken = fight(p, [Foe(hp, armor, mr, True)], blow)
-        out[name].update(blows=taken['blows'], stands=taken['seconds'], won=taken['won'], in_a_row=fight(p, [Foe(hp, armor, mr, True)], blow, idle=True)['blows'] - 1)
+        out[name].update(takes=p.lost / taken['seconds'], blows=taken['blows'], stands=taken['seconds'], won=taken['won'], in_a_row=fight(p, [Foe(hp, armor, mr, True)], blow, idle=True)['blows'] - 1)
+    out['bears'] = {b: bears(p, b) for b in (['Warden'] if stage == 'early' else ['Ignis', 'Wither'])}
     _, hp, armor, mr = MOBS[stage]
     kill = fight(p, [Foe(hp, armor, mr, False) for _ in range(4)])
-    out['four'] = dict(kill=kill['seconds'], dps=p.dealt / kill['seconds'])
+    out['four'] = dict(kill=kill['seconds'], dps=p.dealt / (kill['seconds'] + p.wait))     # the last swing's time counts: four can fall to two swings
     return out
 
 
@@ -459,9 +503,9 @@ def table(stage):
     rows = {s['key']: figures(s, stage) for s in SETUPS}
     names = [b for b in BOSSES if stage != 'early' or b == 'Warden']
     print('\n%s; then four %s' % (stage.upper(), MOBS[stage][0]))
-    print('%-19s %4s %4s %4s | %5s %5s | %s | %s' % ('', 'hp', 'arm', 'mr', 'blows', 'magic', ' | '.join('%-24s' % (b[:7] + ' kill dps heal row') for b in names), 'four: kill dps'))
+    print('%-19s %4s %4s %4s | %5s %5s | %-11s | %s | %s' % ('', 'hp', 'arm', 'mr', 'blows', 'magic', 'bears x', ' | '.join('%-24s' % (b[:7] + ' kill dps heal row') for b in names), 'four: kill dps'))
     for k, o in rows.items():
-        print('%-19s %4.0f %4.0f %4.0f | %5.0f %5.0f | %s | %5.1f %5.0f' % (k, o['health'], o['armor'], o['magic_resist'], o['against_blows'], o['against_magic'], ' | '.join(
+        print('%-19s %4.0f %4.0f %4.0f | %5.0f %5.0f | %-11s | %s | %5.1f %5.0f' % (k, o['health'], o['armor'], o['magic_resist'], o['against_blows'], o['against_magic'], ' '.join('%5.1f' % x for x in o['bears'].values()), ' | '.join(
             '%6.1f %5.0f %5.1f %3d%s  ' % (o[b]['kill'], o[b]['dps'], o[b]['heals'], o[b]['in_a_row'], ' ' if o[b]['won'] else '!') for b in names), o['four']['kill'], o['four']['dps']))
     return rows
 
@@ -477,6 +521,29 @@ def swap(stage='late'):
             cells.append(sum(fight(p, [Foe(*BOSSES[b][:3], True)])['seconds'] for b in ('Ignis', 'Wither')))
         best = min(cells)
         print('%-19s' % s['key'] + ' '.join('%7.0f%s' % (c, '*' if c == best else ' ') for c in cells))
+
+
+def markdown():
+    """The tables of docs/progression/setups.md."""
+    for stage in STAGES:
+        names = ['Warden'] if stage == 'early' else ['Warden', 'Ignis', 'Wither', 'Ender Dragon']
+        main = 'Warden' if stage == 'early' else 'Ignis'
+        print('\n| | Damage a second: %s / four | Kills, s: %s | Four %s, s | Health | Behind armour: blows / magic | Heals / takes a second | %s may hit |' % (main, ' / '.join(names), MOBS[stage][0], main))
+        print('|---|---|---|---|---|---|---|---|')
+        for s in SETUPS:
+            o = figures(s, stage)
+            print('| **%s** | %.0f / %.0f | %s | %.1f | %.0f | %.0f / %.0f | %.0f / %.0f | x%.1f |' % (s['key'].replace('_', ' ').capitalize(), o[main]['dps'], o['four']['dps'],
+                  ' / '.join('%.0f' % o[b]['kill'] for b in names), o['four']['kill'], o['health'], o['against_blows'], o['against_magic'], o[main]['heals'], o[main]['takes'], o['bears'][main]))
+
+
+def worth():
+    """Each setup with and without its keystone, at the Dragon: seconds, damage and healing a second against Ignis and the Wither, blows of Ignis in a row, four elites."""
+    print('%-19s %-21s %-21s %-19s %-15s %-15s' % ('late, with > without', 'Ignis + Wither, s', 'damage a second', 'healing a second', 'bears Ignis x', 'takes a second'))
+    for s in SETUPS:
+        both = [figures(s, 'late', k) for k in (None, 'none')]
+        cells = [[o['Ignis']['kill'] + o['Wither']['kill'] for o in both], [o['Ignis']['dps'] for o in both], [o['Ignis']['heals'] for o in both],
+                 [o['bears']['Ignis'] for o in both], [o['Ignis']['takes'] for o in both]]
+        print('%-19s ' % s['key'] + ' '.join('%6.1f > %6.1f (%+3.0f%%)' % (a, b, 100 * (a / b - 1) if b else 0) for a, b in cells))
 
 
 def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader')):
@@ -511,14 +578,26 @@ def main():
         print({k: round(v, 1) for k, v in p.s.items()}, web(p.setup['web'], STAGES[stage]['points']))
         print(fight(p, [Foe(hp, armor, mr, True)], blow, True))
         return
+    if '--markdown' in sys.argv:
+        markdown()
+        return
+    if '--worth' in sys.argv:
+        worth()
+        return
     if '--swap' in sys.argv:
         swap('middle')
         swap('late')
         return
     out = {stage: table(stage) for stage in STAGES}
     if '--json' in sys.argv:
-        with open(sys.argv[sys.argv.index('--json') + 1], 'w', encoding='utf-8') as f:
-            json.dump(out, f, indent=1)
+        page = []
+        for s in SETUPS:
+            name, hands, only = SAYS[s['key']]
+            page.append(dict(keystone=s['key'], name=name, hands=hands, only=only, path=s['path'], minors=s['minors'], second_path=s['second'][0], second_minors=s['second'][1:], world=s['world'],
+                             shards=s['shards'], weapon=s['weapon'], pair=s.get('pair', False), worn=s['worn'], first_legendary=s['first'], wolves=s.get('wolves', 0),
+                             figures={stage: json.loads(json.dumps(out[stage][s['key']]), parse_float=lambda x: round(float(x), 2)) for stage in STAGES}))
+        with open(sys.argv[sys.argv.index('--json') + 1], 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(page, f, indent=1)
 
 
 if __name__ == '__main__':
