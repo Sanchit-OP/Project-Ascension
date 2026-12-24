@@ -46,12 +46,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * A development aid, dormant unless a file named {@code setup-checks.json} sits in the game directory: on a dedicated server a stand-in player in a whole
  * setup (weapon, armour, runes, the stats of its skill points) fights real bosses, one after the other, and the log says how long it took and what it took and
- * healed. {@code tools/setups.py --server <file>} writes the file, so the calculation there can be held against the game.
+ * healed. A fight's {@code mode} is {@code kill} (the boss stands still), {@code awake} (it strikes back as it likes) or {@code row} (the player does nothing
+ * and takes the boss's own clean blows, one after the other, until dead). {@code tools/setups.py --server <file>} writes the file, so the calculation there can be held against the game.
  */
 public final class SetupChecks {
 
     private static final String TRIGGER = "setup-checks.json";
-    private static final int SETTLE = 60;
+    private static final int SETTLE = 90;       // a player who just joined cannot be hurt for sixty ticks
     private static final int LIMIT = 20 * 240;
     private static final Map<String, CombatStat> STATS = Map.of("health", CombatStats.HEALTH, "attack_damage", CombatStats.ATTACK_DAMAGE, "attack_speed", CombatStats.ATTACK_SPEED,
             "armor", CombatStats.ARMOR, "magic_resist", CombatStats.MAGIC_RESIST, "omnivamp", CombatStats.OMNIVAMP, "lethality", CombatStats.LETHALITY, "magic_power", CombatStats.MAGIC_POWER,
@@ -70,6 +71,8 @@ public final class SetupChecks {
     private static float taken;
     private static float lowest;
     private static boolean died;
+    private static float biggest;
+    private static float first;
 
     private SetupChecks() {
     }
@@ -96,6 +99,9 @@ public final class SetupChecks {
         MinecraftServer server = event.getServer();
         ServerLevel level = server.overworld();
         if (standIn == null) {
+            clear(level);
+            server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            server.tickRateManager().requestGameToSprint(20 * 7200);
             join(server, level);
             clock = -100;
         }
@@ -112,6 +118,8 @@ public final class SetupChecks {
                 server.halt(false);
                 return;
             }
+            server.getPlayerList().remove(standIn);
+            join(server, level);        // a new one for each fight: no cooldown of the last fight is left
             dress(fights.get(next).getAsJsonObject());
         } else if (clock == SETTLE) {
             begin(level, fights.get(next).getAsJsonObject());
@@ -121,17 +129,18 @@ public final class SetupChecks {
     }
 
     private static void join(MinecraftServer server, ServerLevel level) {
-        GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes("OfflinePlayer:SetupChecks".getBytes(java.nio.charset.StandardCharsets.UTF_8)), "SetupChecks");
+        GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(("OfflinePlayer:Setup" + next).getBytes(java.nio.charset.StandardCharsets.UTF_8)), "Setup" + next);
         standIn = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
         server.getPlayerList().placeNewPlayer(new FakeConnection(), standIn, CommonListenerCookie.createInitial(profile, false));
         standIn.setGameMode(GameType.SURVIVAL);
         standIn.setInvulnerable(false);
-        server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        standIn.teleportTo(level, 0.5, 200.0, 0.5, 0.0f, 0.0f);
+    }
+
+    private static void clear(ServerLevel level) {
         for (BlockPos pos : BlockPos.betweenClosed(-12, 199, -12, 12, 199, 12)) {
             level.setBlockAndUpdate(pos, Blocks.BEDROCK.defaultBlockState());
         }
-        standIn.teleportTo(level, 0.5, 200.0, 0.5, 0.0f, 0.0f);
-        server.tickRateManager().requestGameToSprint(20 * 3600);
     }
 
     private static ItemStack item(String id) {
@@ -168,7 +177,7 @@ public final class SetupChecks {
         boss = (LivingEntity) type.create(level);
         boss.moveTo(0.5, 200.0, 3.5, 180.0f, 0.0f);
         ((Mob) boss).setPersistenceRequired();
-        ((Mob) boss).setNoAi(!fight.get("fights_back").getAsBoolean());
+        ((Mob) boss).setNoAi(!mode(fight).equals("awake"));
         level.addFreshEntity(boss);
         boss.setHealth(boss.getMaxHealth());
         for (int i = 0; i < fight.get("wolves").getAsInt(); i++) {
@@ -181,6 +190,7 @@ public final class SetupChecks {
         swings = blows = 0;
         dealt = bitten = healed = taken = 0.0f;
         lowest = 1.0f;
+        biggest = 0.0f;
         died = false;
         log(fight.get("name").getAsString() + ": health " + standIn.getMaxHealth() + ", Armor " + stat(CombatStats.ARMOR) + ", Magic Resist " + stat(CombatStats.MAGIC_RESIST) + ", Attack Damage "
                 + stat(CombatStats.ATTACK_DAMAGE) + ", swings a second " + 20.0f / standIn.getCurrentItemAttackStrengthDelay() + ", Omnivamp " + stat(CombatStats.OMNIVAMP) + ", Magic Power "
@@ -193,6 +203,13 @@ public final class SetupChecks {
 
     private static void fight(ServerLevel level, JsonObject fight) {
         int ticks = clock - SETTLE;
+        if (mode(fight).equals("row")) {
+            row(level, fight, ticks);
+            return;
+        }
+        if (mode(fight).equals("awake")) {
+            ((Mob) boss).setTarget(standIn);
+        }
         if (boss instanceof Warden warden && ticks % 20 == 1) {
             warden.increaseAngerAt(standIn, 150, false);
         }
@@ -200,19 +217,43 @@ public final class SetupChecks {
         boolean over = boss.isDeadOrDying() || boss.isRemoved();
         if (!over && !died && standIn.distanceTo(boss) < 5.0f + boss.getBbWidth() / 2.0f && standIn.getAttackStrengthScale(0.5f) >= 1.0f) {
             boss.invulnerableTime = 0;      // Better Combat lets a fast weapon's next blow through; between a player's blows the pause stands, for the wolves too
-            standIn.attack(boss);
+            standIn.attack(boss instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon ? dragon.head : boss);
             swings++;
         }
         lowest = Math.min(lowest, standIn.getHealth() / standIn.getMaxHealth());
         if (over || died || ticks >= LIMIT) {
             float seconds = ticks / 20.0f;
             log(fight.get("name").getAsString() + (over ? ": KILLED it in " : died ? ": DIED after " : ": NOT DONE after ") + seconds + " s; " + swings + " swings, " + dealt / seconds
-                    + " damage a second (wolves " + bitten / seconds + "), healed " + healed / seconds + " a second, " + blows + " blows of " + (blows == 0 ? 0 : taken / blows) + ", lowest health "
+                    + " damage a second (wolves " + bitten / seconds + "), healed " + healed / seconds + " a second, " + blows + " blows of " + (blows == 0 ? 0 : taken / blows) + ", the biggest " + biggest + ", lowest health "
                     + Math.round(lowest * 100) + "%, boss left with " + Math.round(boss.getHealth()));
             boss.discard();
             next++;
             clock = -20;
         }
+    }
+
+    private static String mode(JsonObject fight) {
+        return fight.get("mode").getAsString();
+    }
+
+    /** The boss's own clean blows, as strong as it deals them: a fist by its Attack Damage, a skull or a dragon's head by the game's fixed number. */
+    private static void row(ServerLevel level, JsonObject fight, int ticks) {
+        if (!died && blows < 60) {
+            if (ticks % Math.max(1, Math.round(20.0f * fight.get("gap").getAsFloat())) == 1) {
+                float fixed = fight.get("damage").getAsFloat();
+                float damage = (fixed > 0.0f ? fixed : (float) boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * fight.get("times").getAsFloat())
+                        + fight.get("share").getAsFloat() * standIn.getMaxHealth();
+                standIn.invulnerableTime = 0;
+                standIn.hurt(fight.get("skull").getAsBoolean() ? level.damageSources().witherSkull(new net.minecraft.world.entity.projectile.WitherSkull(level, boss,
+                        net.minecraft.world.phys.Vec3.ZERO), boss) : level.damageSources().mobAttack(boss), damage);
+            }
+            return;
+        }
+        log(fight.get("name").getAsString() + ": SURVIVED " + (died ? blows - 1 : blows) + " in a row; the first took " + Math.round(first) + ", the biggest "
+                + Math.round(biggest) + " of " + Math.round(standIn.getMaxHealth()) + " health");
+        boss.discard();
+        next++;
+        clock = -20;
     }
 
     private static void onDamage(LivingDamageEvent.Post event) {
@@ -222,8 +263,11 @@ public final class SetupChecks {
                 bitten += event.getNewDamage();
             }
         } else if (event.getEntity() == standIn && event.getSource().getEntity() == boss && boss != null) {
+            float whole = event.getNewDamage() + event.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION);
+            first = blows == 0 ? whole : first;
             blows++;
-            taken += event.getNewDamage();
+            taken += whole;
+            biggest = Math.max(biggest, whole);
         }
     }
 

@@ -547,22 +547,28 @@ def worth():
 
 
 def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader')):
+    """What SetupChecks plays: four setups against bosses that stand still and bosses that strike back, and every setup taking clean blows in a row."""
+    ids = {'Warden': 'minecraft:warden', 'Ignis': 'cataclysm:ignis', 'Wither': 'minecraft:wither', 'Ender Dragon': 'minecraft:ender_dragon'}
+    row = {'Warden': (0, 1, 0, 0.9), 'Ignis': (0, 1, 0.05, 2.5), 'Wither': (8, 0, 0, 1.0), 'Ender Dragon': (10, 0, 0, 1.5)}     # fixed damage, or times its Attack Damage; a share of your health; seconds
+    plays = [('kill', 'late', b, k) for b in ('Ignis', 'Wither', 'Ender Dragon') for k in keys] + [('awake', s, b, k) for s, b in (('middle', 'Warden'), ('late', 'Ignis'), ('late', 'Wither'))
+             for k in keys] + [('row', s, b, k) for s, b in (('middle', 'Ignis'), ('middle', 'Wither'), ('late', 'Ignis'), ('late', 'Wither'), ('late', 'Ender Dragon')) for k in KEYSTONES]
     fights = []
-    for boss, name, stage, back in (('minecraft:wither', 'Wither', 'late', False), ('cataclysm:ignis', 'Ignis', 'late', False), ('minecraft:warden', 'Warden', 'middle', True)):
-        for key in keys:
-            setup = next(s for s in SETUPS if s['key'] == key)
-            p = Player(setup, stage)
-            fight = dict(name='%s, %s, %s' % (key, stage, name), boss=boss, fights_back=back, path=setup['path'], keystone=key, wolves=setup.get('wolves', 0),
-                         minors=[r for r in sorted(p.runes) if r != key and r not in [k[0] for k in KIND_RUNES]], extra=p.extra, mainhand='ascension_combat:' + setup['weapon'])
-            if p.pair:
-                fight['offhand'] = fight['mainhand']
-            for slot, vanilla in (('helmet', 'head'), ('chest', 'chest'), ('legs', 'legs'), ('boots', 'feet')):
-                mine = [x for x in p.worn if SLOT.get(x) == slot]
-                fight[vanilla] = 'ascension_combat:' + mine[0] if mine else 'minecraft:netherite_' + {'chest': 'chestplate', 'legs': 'leggings'}.get(slot, slot)
-            for x in p.worn:
-                if x not in SLOT:
-                    fight['offhand'] = 'minecraft:shield' if x == 'shield' else 'ascension_combat:' + x
-            fights.append(fight)
+    for mode, stage, boss, key in plays:
+        setup = next(s for s in SETUPS if s['key'] == key)
+        p = Player(setup, stage)
+        fixed, times, share, gap = row[boss]
+        fight = dict(name='%s, %s, %s, %s' % (mode, stage, boss, key), mode=mode, boss=ids[boss], damage=fixed, times=times, share=share, gap=gap, skull=boss == 'Wither', path=setup['path'],
+                     keystone=key, wolves=setup.get('wolves', 0) if mode != 'row' else 0, minors=[r for r in sorted(p.runes) if r != key and r not in [k[0] for k in KIND_RUNES]], extra=p.extra,
+                     mainhand='ascension_combat:' + setup['weapon'])
+        if p.pair:
+            fight['offhand'] = fight['mainhand']
+        for slot, vanilla in (('helmet', 'head'), ('chest', 'chest'), ('legs', 'legs'), ('boots', 'feet')):
+            mine = [x for x in p.worn if SLOT.get(x) == slot]
+            fight[vanilla] = 'ascension_combat:' + mine[0] if mine else 'minecraft:netherite_' + {'chest': 'chestplate', 'legs': 'leggings'}.get(slot, slot)
+        for x in p.worn:
+            if x not in SLOT:
+                fight['offhand'] = 'minecraft:shield' if x == 'shield' else 'ascension_combat:' + x
+        fights.append(fight)
     return fights
 
 
