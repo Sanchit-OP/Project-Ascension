@@ -3,19 +3,23 @@
   "types": {
     "cataclysm:ender_golem": {
       "health_total": 1625,
-      "attack_damage_percent": 20
+      "damage_dealt_percent": 220,
+      "most_health_percent_a_hit": 60
     },
     "cataclysm:ender_guardian": {
       "health_total": 2080,
-      "attack_damage_percent": 40
+      "damage_dealt_percent": 50,
+      "most_health_percent_a_hit": 60
     },
     "cataclysm:netherite_monstrosity": {
       "health_total": 2730,
-      "attack_damage_percent": 60
+      "damage_dealt_percent": 60,
+      "most_health_percent_a_hit": 60
     },
     "cataclysm:ignis": {
       "health_total": 3380,
-      "attack_damage_percent": 80
+      "damage_dealt_percent": 170,
+      "most_health_percent_a_hit": 60
     }
   }
 }

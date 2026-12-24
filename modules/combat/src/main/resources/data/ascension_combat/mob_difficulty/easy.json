@@ -1,5 +1,5 @@
 {
-  "_comment": "Easy: softer mobs. Percent of a mob's own base value, by tier (tags/entity_type/tier/). docs/progression/balance.md section 2. Placeholders Sanchit tunes by playing. The six bosses carry their own totals in `types` (docs/progression/balance.md section 5): easy is 15% less health and 15 points less damage than normal, hard 25% more health and 20 points more.",
+  "_comment": "Easy: softer mobs. Percent of a mob's own base value, by tier (tags/entity_type/tier/). docs/progression/balance.md section 2. Placeholders Sanchit tunes by playing. The six bosses carry their own totals in `types` (docs/progression/balance.md section 5): easy is 15% less health and 15 points less damage than normal, hard 25% more health and 20 points more. Damage (2026-12-25): `damage_dealt_percent` is on every hit of the mob, before Armor; `worlds` is the same for ordinary hostile mobs by the world they fight in. The game itself nearly halves a mob's hits on Easy and makes them half again as hard on Hard, so an Easy number may be the larger one. The brute already hits as hard as the Nether should.",
   "tiers": {
     "swarm": {
       "health_percent": -20
@@ -23,15 +23,33 @@
   "types": {
     "minecraft:warden": {
       "health_total": 829,
-      "attack_damage_percent": -15
+      "damage_dealt_percent": -15
     },
     "minecraft:ender_dragon": {
       "health_total": 3868,
-      "attack_damage_percent": 0
+      "damage_dealt_percent": 590,
+      "most_health_percent_a_hit": 40
     },
     "minecraft:wither": {
       "health_total": 3591,
-      "attack_damage_percent": 85
+      "damage_dealt_percent": 395,
+      "most_health_percent_a_hit": 40
+    },
+    "minecraft:piglin_brute": {
+      "health_percent": -25,
+      "attack_damage_percent": -10,
+      "same_in_every_world": true
+    }
+  },
+  "worlds": {
+    "ascension_worlds:moon": {
+      "damage_dealt_percent": 25
+    },
+    "minecraft:the_nether": {
+      "damage_dealt_percent": 50
+    },
+    "minecraft:the_end": {
+      "damage_dealt_percent": 170
     }
   }
 }

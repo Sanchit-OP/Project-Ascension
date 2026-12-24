@@ -582,8 +582,9 @@ def blows_table(data=None):
     for (stage, world), mobs in WORLD_MOBS.items():
         for name, (base, attribute, magic, tier) in mobs.items():
             for who in ('early', stage) if stage != 'early' else ('early',):
-                own = data['tiers'].get(tier, {})
-                raw = base * (1 + own.get('attack_damage_percent', 0) / 100 if attribute else 1) * (1 + data['worlds'].get(world, {}).get('damage_dealt_percent', 0) / 100)
+                own = data['types'].get('minecraft:' + name.replace(' ', '_'), data['tiers'].get(tier, {}))
+                raw = base * (1 + own.get('attack_damage_percent', 0) / 100 if attribute else 1)
+                raw *= 1 if own.get('same_in_every_world') else 1 + data['worlds'].get(world, {}).get('damage_dealt_percent', 0) / 100
                 n = sorted(p.hp_max / (raw * ttk.mult(p.s['magic_resist' if magic else 'armor'])) for p in (Player(s, who) for s in SETUPS))
                 print('%-7s %-24s %-22s hits to kill: %4.1f to %4.1f, middle %4.1f' % (who, name, world.split(':')[1], n[0], n[-1], (n[5] + n[6]) / 2))
 
@@ -611,14 +612,14 @@ def worth():
         print('%-19s ' % s['key'] + ' '.join('%6.1f > %6.1f (%+3.0f%%)' % (a, b, 100 * (a / b - 1) if b else 0) for a, b in cells))
 
 
-def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader')):
+def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader'), only=''):
     """What SetupChecks plays: four setups against bosses that stand still and bosses that strike back, and every setup taking clean blows in a row."""
     ids = {'Warden': 'minecraft:warden', 'Ignis': 'cataclysm:ignis', 'Wither': 'minecraft:wither', 'Ender Dragon': 'minecraft:ender_dragon'}
     row = {'Warden': (0, 1, 0, 0.9), 'Ignis': (0, 1, 0.05, 2.5), 'Wither': (8, 0, 0, 1.0), 'Ender Dragon': (10, 0, 0, 1.5)}     # fixed damage, or times its Attack Damage; a share of your health; seconds
     plays = [('kill', 'late', b, k) for b in ('Ignis', 'Wither', 'Ender Dragon') for k in keys] + [('awake', s, b, k) for s, b in (('middle', 'Warden'), ('late', 'Ignis'), ('late', 'Wither'))
              for k in keys] + [('row', s, b, k) for s, b in (('middle', 'Ignis'), ('middle', 'Wither'), ('late', 'Ignis'), ('late', 'Wither'), ('late', 'Ender Dragon')) for k in KEYSTONES]
     fights = []
-    for mode, stage, boss, key in plays:
+    for mode, stage, boss, key in [play for play in plays if play[0] in (only or play[0])]:
         setup = next(s for s in SETUPS if s['key'] == key)
         p = Player(setup, stage)
         fixed, times, share, gap = row[boss]
@@ -640,7 +641,7 @@ def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader')):
 def main():
     if '--server' in sys.argv:
         with open(sys.argv[sys.argv.index('--server') + 1], 'w', encoding='utf-8') as f:
-            json.dump(for_the_server(), f, indent=1)
+            json.dump(for_the_server(only=sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else ''), f, indent=1)
         return
     if '--one' in sys.argv:
         key, stage, boss = sys.argv[sys.argv.index('--one') + 1:][:3]
