@@ -1,6 +1,32 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "ascension_combat:item/steraks_harness"
-  }
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_combat:item/steraks_harness_icon"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/steraks_harness_flat"
+    },
+    "thirdperson_righthand": {
+      "parent": "ascension_combat:item/nothing"
+    },
+    "thirdperson_lefthand": {
+      "parent": "ascension_combat:item/nothing"
+    },
+    "firstperson_righthand": {
+      "parent": "ascension_combat:item/nothing"
+    },
+    "firstperson_lefthand": {
+      "parent": "ascension_combat:item/nothing"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/steraks_harness_classic"
+    }
+  ]
 }

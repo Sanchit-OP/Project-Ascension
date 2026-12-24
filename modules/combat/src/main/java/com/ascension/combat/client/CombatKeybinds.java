@@ -84,6 +84,11 @@ public final class CombatKeybinds {
         return "[" + key.getTranslatedKeyMessage().getString() + "]";
     }
 
+    /** The keys that set off an ability, to be let go while the player can do nothing. */
+    public static KeyMapping[] abilityKeys() {
+        return ABILITY_KEYS.values().toArray(KeyMapping[]::new);
+    }
+
     /** Whether a key press is the Open Rune Page key, so the rune screen can close on the key that opened it. */
     public static boolean isOpenRunePageKey(int keyCode, int scanCode) {
         return OPEN_RUNE_PAGE.matches(keyCode, scanCode);
@@ -100,12 +105,16 @@ public final class CombatKeybinds {
         com.ascension.combat.client.dev.PageChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.smooth.SmoothPages.register(modBus, NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.GalleryShots.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.client.dev.SpectacleShots.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.client.dev.RadianceShots.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.client.dev.DashChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.CameraPath.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.RuneEffectChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.IntegrationChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.KeybindAudit.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.DevChatFilter.register(NeoForge.EVENT_BUS);
         CloudstepInput.register(NeoForge.EVENT_BUS);
+        Dashes.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(CombatKeybinds::onClientTick);
     }
 

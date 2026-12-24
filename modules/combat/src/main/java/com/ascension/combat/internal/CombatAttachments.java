@@ -128,6 +128,16 @@ public final class CombatAttachments {
             () -> AttachmentType.builder(ArmedState::new).build());
 
     /**
+     * The creatures one Hunt has already struck through one of their parts, by network id, attached to the arrow. Vanilla keeps a piercing
+     * arrow from hitting the same entity twice, but the Ender Dragon is eight entities to it.
+     *
+     * <p>Same non-serialization reasoning as {@link #ARMOR_SHRED}.
+     */
+    public static final Supplier<AttachmentType<it.unimi.dsi.fastutil.ints.IntOpenHashSet>> HEARTWOOD_HUNT_STRUCK = TYPES.register(
+            "heartwood_hunt_struck",
+            () -> AttachmentType.builder(() -> new it.unimi.dsi.fastutil.ints.IntOpenHashSet()).build());
+
+    /**
      * Heartwood of Pallas's charged-shot cooldown, attached to the wielder &mdash; deliberately
      * <em>not</em> vanilla {@code ItemCooldowns}, despite every other actived weapon in this
      * catalog using exactly that: {@code ItemCooldowns} gates the whole item, not just this one

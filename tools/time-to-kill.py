@@ -8,6 +8,8 @@ It mirrors what the effects classes do, and it reads each weapon's numbers from 
   python tools/time-to-kill.py                          # the 1000 HP, 150 Armor, 90 Magic Resist boss
   python tools/time-to-kill.py 4000 150 90              # another boss
   python tools/time-to-kill.py --tune endless_hunger 100 # the damage that makes it take 100 s alone
+  python tools/time-to-kill.py --ultimates              # what each proposed ultimate system does to every weapon's time
+  python tools/time-to-kill.py --finishers              # how often a normal mob is ever "weakened", and what a finisher costs
 
 "Kit" is a typical full set of legendary armour worn with the weapon: together its pieces add about +8
 Attack Damage and +8 Lethality to the wielder. The kit column is what a player nearer the end of the
@@ -91,8 +93,36 @@ def entry(name, overrides=None):
     return e
 
 
-def fight(name, boss, kit, overrides=None, pair=False):
-    """Seconds to kill, or infinity."""
+class Ultimate:
+    """A proposed ultimate (docs/progression/combat-spectacle.md section 4), not in the game. It fills over `charge` seconds of
+    fighting. `kind` is what it deals:
+      ad      `amount` times the weapon's Attack Damage, as magic
+      health  `amount` of the target's max health, as magic
+      stored  `amount` of everything the weapon dealt since the last one, already mitigated once
+    `full` starts the fight with it charged, and `hold` keeps it for the killing blow instead of spending it at once: together
+    they are the strongest way to use it, so they are what balance has to survive. `cast` is how long the player lands nothing
+    else while it plays."""
+
+    def __init__(self, kind, amount, charge=80.0, cast=1.5, full=False, hold=False):
+        self.kind, self.amount, self.charge, self.cast, self.hold = kind, amount, charge, cast, hold
+        self.ready, self.stored, self.uses = 0.0 if full else charge, 0.0, 0
+
+    def after(self, t, dealt, boss, ad):
+        """Called every step with what the weapon just dealt. Returns the seconds the player is busy casting."""
+        self.stored += dealt
+        if t < self.ready or boss.hp <= 0:
+            return 0.0
+        damage = {'ad': boss.magic(self.amount * ad), 'health': boss.magic(self.amount * boss.max_hp),
+                  'stored': self.amount * self.stored}[self.kind]
+        if self.hold and damage < boss.hp:
+            return 0.0
+        boss.hp -= damage
+        self.ready, self.stored, self.uses = t + self.charge, 0.0, self.uses + 1
+        return self.cast
+
+
+def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
+    """Seconds to kill, or infinity. `ultimate` is a proposal under test; the game's own times are without one."""
     e = entry(name, overrides)
     stats = e.get('stats', {})
     kit_ad, kit_leth = (KIT_AD, KIT_LETHALITY) if kit else (0.0, 0.0)
@@ -105,6 +135,7 @@ def fight(name, boss, kit, overrides=None, pair=False):
         ad = (2 * damage - 1 if pair else damage) + kit_ad
         next_swing, hits, last_burst, sunder_ready, spd = 0.0, 0, -99.0, 0.0, speed
         while boss.hp > 0 and t < MAX_SECONDS:
+            before = boss.hp
             if t >= next_swing:
                 hits += 1
                 raw, true_bonus, magic_bonus = ad, 0.0, 0.0
@@ -130,11 +161,14 @@ def fight(name, boss, kit, overrides=None, pair=False):
                 if name == 'endless_hunger':
                     spd = min(speed * (1 + ENDLESS_AS_PER_AD * ad), ENDLESS_LIMIT)
                 next_swing = t + 1.0 / min(spd, MAX_SWINGS_PER_SECOND)
+            if ultimate is not None:
+                next_swing += ultimate.after(t, before - boss.hp, boss, ad)
             t += STEP
     else:
         ad = 1.0 + stats.get('attack_damage', 0.0) + kit_ad
         shot_ready, busy_until, hunt_ready, dash_ready, hunt_stacks = 0.0, 0.0, 0.0, 0.0, 0
         while boss.hp > 0 and t < MAX_SECONDS:
+            before = boss.hp
             if name == 'galeforce' and t >= dash_ready:
                 dash_ready = t + 8.0
                 missing = boss.max_hp - boss.hp
@@ -154,6 +188,8 @@ def fight(name, boss, kit, overrides=None, pair=False):
                         hunt_stacks += 1
                 boss.hp -= boss.physical(raw, leth, ignore) + boss.magic(magic)
                 busy_until = t + took
+            if ultimate is not None:
+                busy_until += ultimate.after(t, before - boss.hp, boss, ad)
             t += STEP
     return t if boss.hp <= 0 else float('inf')
 
@@ -183,7 +219,77 @@ def tune(name, target, hp, armor, mr, kit, pair=False):
     return hi
 
 
+# What each compared system deals. The amounts are set so that each is worth about the same to an average weapon.
+ULTIMATE_SYSTEMS = [('8 x Attack Damage', 'ad', 8.0), ('8% of max health', 'health', 0.08), ('8% of what you dealt', 'stored', 0.08)]
+
+
+def ultimates():
+    """How much sooner each weapon kills with an ultimate of each kind, in the full kit: spent as it fills, and at its strongest
+    (charged before the fight and kept for the killing blow)."""
+    for label, hp, armor, mr in (('The Warden', 975.0, 80.0, 40.0), ('Standard boss', 1000.0, 150.0, 90.0),
+                                 ('The Wither', 4225.0, 180.0, 110.0)):
+        print('%s (%.0f HP), full kit: seconds without one, then the change (spent as it fills / at its strongest)' % (label, hp))
+        print('%-22s %6s' % ('', 'none') + ''.join('  %22s' % name for name, _, _ in ULTIMATE_SYSTEMS))
+        base_times, best_times = [], [[] for _ in ULTIMATE_SYSTEMS]
+        for name in MELEE + BOWS:
+            base = fight(name, Boss(hp, armor, mr), True)
+            base_times.append(base)
+            row = '%-22s %6.0f' % (NAMES[name], base)
+            for i, (_, kind, amount) in enumerate(ULTIMATE_SYSTEMS):
+                spent = fight(name, Boss(hp, armor, mr), True, None, False, Ultimate(kind, amount))
+                best = fight(name, Boss(hp, armor, mr), True, None, False, Ultimate(kind, amount, full=True, hold=True))
+                best_times[i].append(best)
+                row += '  %22s' % ('%+.0f%% / %+.0f%%' % ((spent / base - 1) * 100, (best / base - 1) * 100))
+            print(row)
+        print('%-22s %6.2f' % ('slowest / fastest', max(base_times) / min(base_times))
+              + ''.join('  %22.2f' % (max(t) / min(t)) for t in best_times))
+        print()
+
+
+# Vanilla's own health, by tier (tags/entity_type/tier), for the mobs a finisher could be used on.
+FINISHER_MOBS = [('zombie', 20, 'light'), ('spider', 16, 'light'), ('witch', 26, 'light'), ('enderman', 40, 'medium'),
+                 ('blaze', 20, 'medium'), ('wither skeleton', 20, 'medium'), ('hoglin', 40, 'medium'),
+                 ('piglin brute', 50, 'medium'), ('ravager', 100, 'heavy')]
+
+
+def tier_numbers():
+    data = os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'data', 'ascension_combat')
+    with open(os.path.join(data, 'mob_difficulty', 'normal.json'), encoding='utf-8') as f:
+        health = {k: v.get('health_percent', 0) for k, v in json.load(f)['tiers'].items()}
+    with open(os.path.join(data, 'data_maps', 'entity_type', 'mob_stats.json'), encoding='utf-8') as f:
+        armor = {k.rsplit('/', 1)[1]: v['armor'] for k, v in json.load(f)['values'].items() if k.startswith('#')}
+    return health, armor
+
+
+def finishers():
+    """Plain first hits (no ability) on normal mobs at Normal: how many it takes, and whether a hit ever leaves the mob weakened."""
+    health, armor = tier_numbers()
+    hits = [('Stone sword', 5.0), ('Iron sword', 6.0), ('Netherite sword', 8.0)] + [
+        (NAMES[n], entry(n)['weapon']['damage']) for n in ('ragefang', 'veigos_blade', 'divine_sunderer', 'wraithblade', 'darius_axe')]
+    print('Swings to kill at Normal. * = one swing on the way leaves it alive at or under 20% of its health.')
+    print('%-18s' % 'mob (health)' + ''.join('%17s' % n for n, _ in hits))
+    starred = 0
+    for mob, base, tier in FINISHER_MOBS:
+        hp = base * (1 + health[tier] / 100.0)
+        row = '%-18s' % ('%s (%.0f)' % (mob, hp))
+        for _, damage in hits:
+            dealt = damage * mult(armor[tier])
+            swings = int(-(-hp // dealt))
+            left = hp - dealt * (swings - 1)
+            weak = swings > 1 and left <= 0.2 * hp
+            starred += weak
+            row += '%17s' % ('%d%s' % (swings, '*' if weak else ''))
+        print(row)
+    print('Weakened at some point: %d of %d pairs.' % (starred, len(FINISHER_MOBS) * len(hits)))
+
+
 def main():
+    if '--ultimates' in sys.argv:
+        ultimates()
+        return
+    if '--finishers' in sys.argv:
+        finishers()
+        return
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if '--tune' in sys.argv:
         name, target = args[0], float(args[1])

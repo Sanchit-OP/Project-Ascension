@@ -2,7 +2,7 @@
   "parent": "minecraft:builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "ascension_combat:item/spear_of_shojin"
+    "particle": "ascension_combat:item/spear_of_shojin_icon"
   },
   "display": {
     "thirdperson_righthand": {
@@ -41,36 +41,36 @@
     },
     "firstperson_righthand": {
       "rotation": [
-        0,
-        -50,
-        24.92
+        0.0,
+        -50.0,
+        18.62
       ],
       "translation": [
-        0.43,
-        -3.83,
-        3.79
+        1.09,
+        -4.01,
+        2.56
       ],
       "scale": [
-        0.6,
-        0.6,
-        0.6
+        0.52,
+        0.52,
+        0.52
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
-        0,
-        -50,
-        24.92
+        0.0,
+        -50.0,
+        18.62
       ],
       "translation": [
-        0.43,
-        -3.83,
-        3.79
+        1.09,
+        -4.01,
+        2.56
       ],
       "scale": [
-        0.6,
-        0.6,
-        0.6
+        0.52,
+        0.52,
+        0.52
       ]
     }
   }

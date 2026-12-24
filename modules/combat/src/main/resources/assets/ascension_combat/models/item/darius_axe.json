@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/darius_axe_icon"
+      "parent": "ascension_combat:item/darius_axe_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/darius_axe_icon"
@@ -14,5 +14,13 @@
     "fixed": {
       "parent": "ascension_combat:item/darius_axe_icon"
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/darius_axe_classic"
+    }
+  ]
 }

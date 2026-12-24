@@ -7,11 +7,12 @@ import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
-import com.ascension.combat.internal.mechanics.Blink;
+import com.ascension.combat.internal.mechanics.Dash;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.LastDamageTarget;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
+import com.ascension.combat.internal.net.DashPayload;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -20,12 +21,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -57,17 +61,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * HeartwoodOfPallasEffects}'s own fourth pass, paired with the same {@link
  * com.ascension.combat.client.AbilityCooldownDecorator} for the hotbar swipe.
  *
- * <p><b>Dash mechanic, replaced 2026-09-20.</b> Originally {@link
- * com.ascension.combat.internal.mechanics.Dash#forward} (real, collidable knockback-based
- * movement) rather than a teleport, since the two were deliberately built as different mechanics
- * (docs/technical/combat-api.md section 5). Even at a strength of 4.0 Sanchit still saw no movement
- * at all -- knockback on a player is a velocity change the client has to actually integrate, and
- * whatever's suppressing that here (most likely the same class of server/client movement
- * reconciliation that makes large server-set player velocities unreliable in general) was never
- * pinned down. Rather than keep guessing at a strength value, this now calls {@link Blink#forward}
- * instead &mdash; the same raycast-clamped, wall-safe teleport Wraithblade uses and that Sanchit
- * confirmed actually works. Trades away real collidable travel (you can dash a couple blocks short
- * of a wall instead of thudding into it) for something that reliably moves the wielder at all.
+ * <p><b>The dash is real movement</b> ({@link Dash}) since 2026-12-24: six blocks in a quarter of a second, carried by the player's own client and
+ * stopped by whatever stops a walk. Before that it was a teleport, because the first dash never moved anybody; {@link Dash} says why.
  *
  * <p><b>The shot is spawned directly</b>, not read off the wielder's next normal release: it's
  * aimed at the resolved target (or the wielder's look direction if none is found) the instant the
@@ -83,7 +78,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class GaleforceEffects {
 
-    /** A real block distance now (Blink is raycast-clamped), matching Sanchit's own "at least 6 blocks" spec exactly. */
+    /** Blocks, if nothing is in the way: Sanchit's own "at least 6 blocks". */
     private static final double DASH_DISTANCE = 6.0;
 
     private static final float MISSING_HEALTH_BONUS_PERCENT = 0.25f;
@@ -114,7 +109,7 @@ public final class GaleforceEffects {
 
         long now = player.level().getGameTime();
         DurationState cooldown = player.getData(CombatAttachments.GALEFORCE_COOLDOWN);
-        if (cooldown.isActive(now)) {
+        if (cooldown.isActive(now) || !Dash.possible(player)) {
             return;
         }
 
@@ -128,8 +123,8 @@ public final class GaleforceEffects {
         }
 
         LivingEntity target = findTarget(player, level);
-        Presence.burst(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8f, 1.2f, ParticleTypes.CLOUD, 20, 0.4);
-        Blink.forward(player, DASH_DISTANCE);
+        Presence.burstBehind(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8f, 1.2f, ParticleTypes.CLOUD, 20, 0.4);
+        Dash.forward(player, DASH_DISTANCE, DashPayload.Trail.WIND);
         fireHomingShot(player, level, stack, ammo, target);
 
         int cooldownTicks = ItemAbilities.cooldown(player, COOLDOWN_TICKS);
@@ -168,10 +163,10 @@ public final class GaleforceEffects {
         }
 
         Arrow arrow = new Arrow(level, player, pickupStack, weapon);
-        Vec3 origin = player.getEyePosition();
-        Vec3 direction = target != null
-                ? target.getBoundingBox().getCenter().subtract(origin).normalize()
-                : player.getLookAngle();
+        Vec3 origin = atTheBow(player, level);
+        Vec3 aim = target != null ? target.getBoundingBox().getCenter() : player.getEyePosition().add(player.getLookAngle().scale(32.0));
+        Vec3 direction = aim.subtract(origin).normalize();
+        arrow.setPos(origin);
         arrow.shoot(direction.x, direction.y, direction.z, ARROW_VELOCITY, ARROW_INACCURACY);
         level.addFreshEntity(arrow);
 
@@ -179,6 +174,18 @@ public final class GaleforceEffects {
         if (target != null) {
             HOMING_ARROWS.put(arrow.getUUID(), new HomingLink(level.dimension(), target.getUUID()));
         }
+    }
+
+    /**
+     * Where the bow is held. From the eyes, as the game's bows shoot, the dasher follows their own arrow so closely that its feathers fill the middle of
+     * the view for two ticks. Close to a wall it does leave from the eyes, or it would start inside the wall.
+     */
+    private static Vec3 atTheBow(ServerPlayer player, ServerLevel level) {
+        Vec3 eyes = player.getEyePosition();
+        Vec3 aside = Vec3.directionFromRotation(0.0f, player.getYRot() + (player.getMainArm() == HumanoidArm.RIGHT ? 90.0f : -90.0f));
+        Vec3 bow = eyes.add(aside.scale(0.45)).add(0.0, -0.3, 0.0);
+        Vec3 reach = eyes.add(aside.scale(0.75)).add(0.0, -0.3, 0.0);
+        return level.clip(new ClipContext(eyes, reach, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS ? bow : eyes;
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {

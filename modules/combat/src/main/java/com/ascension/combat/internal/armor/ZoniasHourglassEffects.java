@@ -6,6 +6,7 @@ import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.Stasis;
+import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -47,7 +48,7 @@ public final class ZoniasHourglassEffects {
 
         long now = player.level().getGameTime();
         player.getData(CombatAttachments.ZONIAS_HOURGLASS_STASIS).activateUntil(now + STASIS_DURATION_TICKS);
-        Stasis.enter(player);
+        Stasis.enter(player, SpectacleCue.STASIS_BEGIN, STASIS_DURATION_TICKS);
         Stasis.syncToClient(player, true);
         player.getCooldowns().addCooldown(CombatContent.ZONIAS_HOURGLASS.get(), ItemAbilities.cooldown(player, COOLDOWN_TICKS));
     }

@@ -22,17 +22,28 @@ import java.util.Map;
  * keeps nothing alive from a world (ADR-0007).
  */
 final class WeaponModels extends SimpleJsonResourceReloadListener {
-    static final WeaponModels INSTANCE = new WeaponModels();
+    static final WeaponModels INSTANCE = new WeaponModels("weapon_models");
+    /** What is worn on the body, from {@code assets/<ns>/worn_models}, in the pixels of the part it hangs on. */
+    static final WeaponModels WORN = new WeaponModels("worn_models");
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private volatile Map<ResourceLocation, WeaponModel> models = Map.of();
 
-    private WeaponModels() {
-        super(new Gson(), "weapon_models");
+    private WeaponModels(String folder) {
+        super(new Gson(), folder);
+    }
+
+    WeaponModel get(ResourceLocation id) {
+        return models.get(id);
     }
 
     WeaponModel get(Item item) {
         return models.get(BuiltInRegistries.ITEM.getKey(item));
+    }
+
+    /** What the weapon looked like before it was remade, or null if it was no 3D model. */
+    WeaponModel getClassic(Item item) {
+        return models.get(BuiltInRegistries.ITEM.getKey(item).withSuffix("_classic"));
     }
 
     @Override

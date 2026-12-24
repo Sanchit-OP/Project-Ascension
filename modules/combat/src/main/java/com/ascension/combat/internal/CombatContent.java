@@ -388,10 +388,10 @@ public final class CombatContent {
                     .attributes(SwordItem.createAttributes(Tiers.WOOD, 0.0f, -2.4f))));
 
     /**
-     * What every catalog item shares, so the 26 read as legendary: a gold name (rarity's purple stays underneath),
-     * an enchantment glint that needs no enchantment, and fire resistance, so a lava mistake does
-     * not eat a build that cost three worlds and a boss. The tooltip says "Legendary" and what the
-     * item does ({@code client.stat.MechanicTooltips}).
+     * What every catalog item shares, so the 26 read as legendary: a gold name (rarity's purple stays underneath)
+     * and fire resistance, so a lava mistake does not eat a build that cost three worlds and a boss. The tooltip
+     * says "Legendary" and what the item does ({@code client.stat.MechanicTooltips}). The enchantment shimmer is
+     * switched off, enchanted or not: it laid purple over each item's own colours (Sanchit, 2026-12-23).
      */
     /** One gold for every catalog item's name, apart from the rarity colours. */
     private static final int LEGENDARY_GOLD = 0xFFB627;
@@ -400,7 +400,7 @@ public final class CombatContent {
         return new Item.Properties()
                 .component(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item." + AscensionCombat.MOD_ID + "." + id)
                         .withStyle(style -> style.withColor(LEGENDARY_GOLD))).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()
-                .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
     }
 
     private CombatContent() {

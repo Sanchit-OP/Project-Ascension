@@ -1,13 +1,14 @@
 package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
+import com.ascension.combat.internal.net.DashPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
-import com.ascension.combat.internal.mechanics.Blink;
+import com.ascension.combat.internal.mechanics.Dash;
 import com.ascension.combat.internal.mechanics.DurationState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,13 +24,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * <p>Triggered by {@link com.ascension.combat.internal.net.ActivateAbilityPayload} (the legs key). The chest key fires
  * {@link GargoyleStoneplateEffects} and never this.
  *
- * <p><b>Dash mechanic, replaced 2026-09-20.</b> Originally {@code Dash.forward} (real, collidable
- * knockback-based movement), the same mechanic {@link
- * com.ascension.combat.internal.weapons.GaleforceEffects} used to use. Never actually tested by
- * Sanchit before Galeforce's own identical dash was confirmed not to produce any visible movement
- * at all &mdash; fixed there by switching to {@link Blink#forward} instead, and Sanchit asked for
- * the same swap here proactively rather than waiting to hit the same dead dash twice. Trades away
- * real collidable travel for a reliable, wall-safe teleport.
+ * <p><b>The dash is real movement</b> ({@link Dash}) since 2026-12-24; before that it was a teleport, because the first dash never moved anybody.
  *
  * <p>"On landing" doesn't need actual ground-contact detection: the burst fires a short, fixed
  * delay after activation ({@link #BURST_DELAY_TICKS}), wherever the wearer has ended up by then.
@@ -39,9 +34,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  */
 public final class RocketbeltEffects {
 
-    /** A real block distance now (Blink is raycast-clamped), same as Galeforce's own fix. */
+    /** Blocks, if nothing is in the way: the same as Galeforce's. */
     private static final double DASH_DISTANCE = 6.0;
 
+    /** The dash takes half of it; the rest is for the news of where they got to, which comes from their own client. */
     private static final long BURST_DELAY_TICKS = 10L;
     private static final double BURST_RADIUS = 4.0;
     private static final float BURST_DAMAGE = 6.0f;
@@ -59,12 +55,12 @@ public final class RocketbeltEffects {
             return;
         }
 
-        if (player.getCooldowns().isOnCooldown(CombatContent.ROCKETBELT.get())) {
+        if (player.getCooldowns().isOnCooldown(CombatContent.ROCKETBELT.get()) || !Dash.possible(player)) {
             return;
         }
 
-        Presence.burst(player, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 0.8f, ParticleTypes.FLAME, 25, 0.4);
-        Blink.forward(player, DASH_DISTANCE);
+        Presence.burstBehind(player, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 0.8f, ParticleTypes.FLAME, 25, 0.4);
+        Dash.forward(player, DASH_DISTANCE, DashPayload.Trail.FIRE);
 
         long now = player.level().getGameTime();
         player.getData(CombatAttachments.ROCKETBELT_BURST).activateUntil(now + BURST_DELAY_TICKS);
