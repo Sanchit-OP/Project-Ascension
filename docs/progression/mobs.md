@@ -1,13 +1,13 @@
 # New mobs and monsters
 
-**Status: a shortlist for Sanchit to choose from (2026-12-22, designs and other people's mods added 2026-12-24). Decided: "one breed, one sense" for Planet 5, and the Tender as the first mob, with its direction still open. Nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
+**Status: a shortlist for Sanchit to choose from (2026-12-22, designs and other people's mods added 2026-12-24). Decided: "one breed, one sense" for Planet 5, and Pip with his four hunters as our first own boss, with their look still open. The Moon's Ringwright and Tender wait. Nothing is built or downloaded.** Brief 3 of `plans/next-wave.md`.
 Facts about the pack were read from its jars and the game's source, not watched in a running game.
 Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own first marks for mobs but before its judge had sorted it.
 
 ## The short version
 
-- **Build the Tender first**, on the Moon: a waist-high stone keeper that polishes the Sealers' carvings, attacks your marked hand, and ignores you during a dust storm because the mark goes dark. The Moon is our emptiest world and the first one most players reach, and the Tender waits on no
-  other decision. Why it is the right test is in section 6.
+- **Our first own boss is Pip with his four hunters, on Planet 5** (Sanchit, 2026-12-24). Three rough directions are drawn, and the Wardhound is the first piece.
+- **The Tender**, on the Moon, waits with the Ringwright. It was my first pick for a small mob: a waist-high stone keeper that polishes the Sealers' carvings, attacks your marked hand, and ignores you during a dust storm because the mark goes dark.
 - **Planet 5's idea is "one breed, one sense".** One hunts by sound, one by movement, one by blood, one by sight from the sky. Hiding from one exposes you to another.
 - **Each other world gets a mob that attacks something the game leaves alone today:** your light and your animals on Earth, your air on the Moon, your gold in the Nether, your wings in the End.
 - **Our bosses need no new mod and no GeckoLib.** NeoForge itself reads entity animations from plain JSON files.
@@ -31,7 +31,7 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
 ![The three directions, each from the front and the side beside a player](../../design/mobs/tender-directions.png)
 
 Drawn by `tools/render-mob-sketches.py` as box models at the game's own density, so the sizes and piece counts are true to the drawing. Shapes and sizes only: nothing is built, and no
-movement has been tried. Materials are the Moon's own (basalt, pale anorthosite, titanium) with helium's peach-to-violet light and Frost's pale metal. **Not chosen yet.**
+movement has been tried. Materials are the Moon's own (basalt, pale anorthosite, titanium) with helium's peach-to-violet light and Frost's pale metal. **Chosen on 2026-12-24: number 3, for later.**
 
 | | 1. The Tender | 2. The Doorward | 3. The Ringwright |
 |---|---|---|---|
@@ -71,16 +71,58 @@ looks wrong in the game, we learn that cheaply.
     in the second part each borrowed attack is announced by the sign of the hunter it came from, so that a player who learnt the four can read Pip.
   - The choice not to kill Pip, and the name on his collar, stay as written in `planet-5.md`.
   - The Wardhound is built first: a normal mob of the planet and the first part of the boss, so it shows early whether we can do this.
-- **Next, from 5:41 am:** rough drawings again, three directions for Pip and his four hunters on one phone-sized sheet, with a player for size, before anything is built.
+- **Drawn on 2026-12-24:** three directions for Pip and his four hunters, below. **Not chosen yet, and nothing is built.**
+
+### Pip and his four hunters: three rough directions (2026-12-24)
+
+![Pip and his four hunters in three directions, with their signs](../../design/mobs/hunter-directions.png)
+
+Drawn by `tools/render-hunter-sketches.py` as box models at the game's own density, so the sizes and piece counts are true to the drawing. All of it is ours. The animals are **pale, like things that live in
+caves**, because nothing on that world has a colour meant to be seen (`planet-5.md` section 5). It also keeps them far from League's dark dagger hounds. The one colour is blood.
+
+| | 1. The old breeds | 2. One litter | 3. The empty leads |
+|---|---|---|---|
+| **Idea** | The planet's own animals, the oldest of each. The forest has begun to grow on Pip | Pip's own litter, each with one sense grown huge. A child named them: Flap, Bristle, Snout, Blink | Pip was told to stay and mind the others. He still holds their leads. The fight starts when he opens his mouth and lets go |
+| **Shapes** | Four bodies, four faces | One body, four faces | Four bodies, one face: all of them have Pip's head |
+| **Hearing** | The throat fills like a frog's | Ears go up | The **bell** on its collar rings |
+| **Movement** | A foot goes up, and a ring shows where it will land | The hair on its back stands up | The white **ribbons** on its neck stand out |
+| **Blood** | A red line runs from its nose to whoever bleeds | Its nose opens, red | The **red rag** on its collar drips |
+| **Sight** | Its shadow falls on you first | Its eyes light up | The **glass** on its chest flashes |
+| **Pip with all four** | Does what they did, with his own throat, foot, nose and shadow | Grows their ears, hair and nose, and the eyes that were put out | Picks up a lead each time one falls, and in the end wears all four tokens |
+| **Pieces** (all five; Pip alone at the end) | 158; 54 | 189; 58 | 203; 68 |
+| **To build** | 5 bodies, about 32 movements. The planet needs the four animals anyway | 2 bodies and 4 heads, about 24 movements. The cheapest fight, but the planet's animals still have to be made as well | 5 bodies, about 34 movements. The animals of 1, one head made once for all five, a collar, four tokens, four leads |
+| **To draw, per frame** | About 23 zombies, then 8 | About 27, then 8 | About 29, then 10 |
+
+*The zombie count is pieces divided by the seven of the game's own zombie. It is a guess to compare the three with, not a measurement, and a shader pack that draws shadows draws all of it twice.* The movement
+counts are guesses too: walk, sign, attack, stagger and fall for each hunter, and about twelve for Pip.
+
+**Sizes on the sheet:** Pip four blocks at the shoulder, Wardhound 1.6, Gaunt 2.5, Stilt 7.4 to the top of its crown, Kite 9 blocks from wing to wing (7.5 in direction 3), the litter 1.9.
+
+**My pick: number 3, the empty leads.**
+
+- **You can read it.** A bell, ribbons, a rag and a glass differ in shape, colour and sound, so nobody depends on seeing colours or on hearing. You learn four things on the hunters and meet the same four on Pip.
+- **It counts for you.** You see on Pip how many are down.
+- **Four different fights.** One on the ground, one over your head, one that follows whoever bleeds, one in the air. In number 2 it is five dogs on the ground, and that is also the closest to League's pack.
+- **Nothing is made twice.** The four are the planet's own animals with a collar on. The wild ones wear nothing.
+- **The story already has it.** The last carving on that world shows the handlers leaving, "carrying empty leads" (`planet-5.md` section 4). A lead, a bell and a name tag are things every player knows. And if you let Pip go
+  at the end, he can put the leads down.
+
+**What it would add to the story, and is not agreed:** that Pip was left holding the leads; that the four breeds come from his line, so they share his face; and the four tokens.
+
+**Build the Wardhound first,** as you decided. In number 3 that also makes the head all five share. About 30 pieces without its collar, throat and bell, and six movements: walk, run, listen, howl, bite, fall. It is a normal animal of the planet first,
+wild and without a bell. The hunter is the same model a little larger, with the collar on. If the walk and the howl look right in the game, the rest is more of the same. If they do not, we have lost one animal and not a boss.
+
+**Limits I would keep to:** 40 pieces for a hunter and 70 for Pip, one texture per animal, and a line in the performance log with all five in view before the second one is made.
 
 ## Questions for Sanchit
 
-1. **Is the Tender the first mob? Decided, yes** (Sanchit, 2026-12-23), designs first. **Now: which of the three directions above?** My pick is 3, with 1 built first.
+1. **Is the Tender the first mob? Decided, yes** (Sanchit, 2026-12-23), designs first. **Then parked** (2026-12-24): he picked the Ringwright for the Moon, for later, and the small Tender waits with it.
 2. **Does "one breed, one sense" stand for Planet 5? Decided, yes** (Sanchit, 2026-12-22).
 3. **Should Earth get worse as gates are lit?** My pick is yes: new Earth mobs arrive with the first, second and third gate, and a player who lights nothing keeps today's Earth.
 4. **Does coming back from death cost the player anything in the story?** The Remnant, your own body walking home to you, says it does. `the-nether.md` left this open on purpose.
-5. **Which of the rest do you want?** Six are my order above. Cross out or add. With small mobs coming from mods, section 9 says which of mine they could replace.
-6. **Which mods, if any, may be added?** My three are in section 9. Each is a yes or no of its own.
+5. **Pip and his four: which of the three directions?** My pick is 3, the empty leads. If it is 3: may the story have the three additions named there?
+6. **Which of the rest do you want?** Six are my order above. Cross out or add. With small mobs coming from mods, section 9 says which of mine they could replace.
+7. **Which mods, if any, may be added?** My three are in section 9. Each is a yes or no of its own.
 
 ---
 
