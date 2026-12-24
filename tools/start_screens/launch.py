@@ -1,7 +1,7 @@
 """Starts the dev client for the start-screen checks and records what a player would see (Windows only).
 
     python tools/start_screens/launch.py <name> [--steps "title; shot title; quit"] [--jvm -Dx=y ...] [--every 0.5]
-                                         [--host startscreens|chunky] [--limit 120] [--args --width 1280 ...]
+                                         [--host startscreens|chunky] [--limit 120] [--behind] [--args --width 1280 ...]
 
 Prepare it once with Gradle (see docs/technical/start-screens.md section 9). Takes the machine's heavy-job lock, writes
 run/checks/<name>/log.txt and pictures of the game's own window (nothing else on the screen), and prints when things
@@ -26,8 +26,8 @@ HOSTS = {'startscreens': 'modules/startscreens', 'chunky': 'modules/compat/chunk
 
 user32, gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
 user32.SetProcessDPIAware()
-for f in ('GetWindowDC', 'CreateCompatibleDC', 'CreateCompatibleBitmap', 'SelectObject'):
-    getattr(user32 if f == 'GetWindowDC' else gdi32, f).restype = ctypes.c_void_p
+for f in ('GetWindowDC', 'CreateCompatibleDC', 'CreateCompatibleBitmap', 'SelectObject', 'GetForegroundWindow'):
+    getattr(user32 if f in ('GetWindowDC', 'GetForegroundWindow') else gdi32, f).restype = ctypes.c_void_p
 
 
 def windows_of(pid):
@@ -64,6 +64,13 @@ def picture(hwnd, wide, high):
     return Image.frombuffer('RGB', (wide, high), data, 'raw', 'BGRX', 0, 1)
 
 
+def put_behind(hwnd, front):
+    """Under every other window, and the keyboard back to whoever had it: somebody may be working at this machine."""
+    user32.SetWindowPos(w.HWND(hwnd), w.HWND(1), 0, 0, 0, 0, 0x0013)      # HWND_BOTTOM; no move, no size, no activate
+    if front and user32.GetForegroundWindow() == hwnd:
+        user32.SetForegroundWindow(w.HWND(front))
+
+
 def take_lock(name, minutes):
     if HELD in os.environ:                                 # with_lock.py holds it for the whole batch
         return
@@ -95,9 +102,10 @@ def main():
     p.add_argument('--every', type=float, default=0.0)
     p.add_argument('--host', default='startscreens')
     p.add_argument('--limit', type=int, default=120)
+    p.add_argument('--behind', action='store_true', help='keep the game behind the other windows')
     p.add_argument('--wait', type=int, default=0, help='minutes to wait for the machine')
-    a = p.parse_args([x.replace('-D', '\0D', 1) if x.startswith('-D') else x for x in sys.argv[1:]])
-    a.jvm = [x.replace('\0D', '-D', 1) for x in a.jvm]
+    a = p.parse_args(['\0' + x[1:] if x.startswith(('-D', '-Xm')) else x for x in sys.argv[1:]])
+    a.jvm = [x.replace('\0', '-', 1) for x in a.jvm]
 
     built = os.path.join(ROOT, HOSTS[a.host], 'build', 'moddev')
     game = os.path.join(ROOT, 'run', 'client')
@@ -118,10 +126,14 @@ def main():
         begin = time.time()
         print('started at %.3f' % begin)
         run = subprocess.Popen(command, cwd=game, stdout=log, stderr=subprocess.STDOUT)
-        seen, last, n = [], 0.0, 0
+        seen, last, n, front = [], 0.0, 0, None
         while run.poll() is None and time.time() - begin < a.limit:
             now = time.time() - begin
             shown = windows_of(run.pid)
+            if a.behind and not shown:
+                front = user32.GetForegroundWindow()
+            elif a.behind:
+                put_behind(shown[0][0], front)
             titles = [t for _, t, _, _ in shown]
             if titles != seen:
                 print('%6.2f s  windows: %s' % (now, titles or 'none'))
@@ -129,9 +141,9 @@ def main():
             if a.every and now - last >= a.every and shown:
                 last = now
                 hwnd, _, wide, high = shown[0]
-                picture(hwnd, wide, high).save(os.path.join(out, 'seen-%06.2f.png' % now), compress_level=1)
+                picture(hwnd, wide, high).save(os.path.join(out, 'seen-%06.2f.jpg' % now), quality=95, subsampling=0)
                 n += 1
-            time.sleep(0.05)
+            time.sleep(0.01 if a.every else 0.05)
         if run.poll() is None:
             run.kill()
             run.wait()

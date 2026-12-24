@@ -1,6 +1,7 @@
 package com.ascension.startscreens.client.screen;
 
 import com.ascension.startscreens.client.StartScreens;
+import com.ascension.startscreens.client.loading.StudioLogo;
 import com.ascension.startscreens.client.sky.Place;
 import com.ascension.startscreens.client.sky.TheSky;
 import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
@@ -160,6 +161,7 @@ public final class FirstLightTitle extends TitleScreen implements TheSky.Continu
         float risen = (float) TheSky.risen(System.nanoTime());
         Place centre = Place.centred(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight());
         TheSky.show(graphics, 0, centre.towards(sheet.name(), risen));
+        StudioLogo.draw(graphics, false, 1);          // the end of its fade, if loading ended first
 
         float alpha = Ink.smooth(0.45f, 0.95f, risen);
         Menu.mark(entries);

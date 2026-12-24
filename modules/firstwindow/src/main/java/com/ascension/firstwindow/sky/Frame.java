@@ -23,12 +23,15 @@ public record Frame(double progress, double rise, double up, double seconds, dou
     }
 
     /**
-     * How much of the Mojang Studios logo shows, {@code since} seconds after Minecraft can draw: it comes, stands for two
-     * seconds and leaves. When the light is nearly round it leaves at once, so that nobody ever waits for it.
+     * How much of the Mojang Studios logo shows: it comes, stands for two seconds and leaves, or leaves as soon as loading is
+     * over, so that nobody ever waits for it.
+     *
+     * @param since seconds since Minecraft could draw
+     * @param over seconds since loading ended, 0 while it goes on
      */
-    public static double credit(double since, double progress) {
-        double stands = Math.min(eased((since - 0.6) / 0.6), eased((3.9 - since) / 0.7));
-        return Math.min(stands, eased((0.995 - progress) / 0.095));
+    public static double credit(double since, double over) {
+        double stands = Math.min(eased((since - 0.4) / 0.6), eased((3.7 - since) / 0.7));
+        return Math.min(stands, 1 - eased(over / 0.6));
     }
 
     /** Slow at both ends. */

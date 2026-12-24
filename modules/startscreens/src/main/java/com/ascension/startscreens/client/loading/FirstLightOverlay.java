@@ -28,7 +28,6 @@ public final class FirstLightOverlay extends LoadingOverlay {
     private final DoubleSupplier firstPart;
     private final Runnable started;
     private final Runnable finished;
-    private final StudioLogo logo = new StudioLogo();
     private double from = -1;
     private double shown;
     private long lastFrame;
@@ -60,11 +59,10 @@ public final class FirstLightOverlay extends LoadingOverlay {
             shown = from;
             lastFrame = now;
         }
-        double passed = (now - lastFrame) / 1e9;
-        advance(passed);
+        advance((now - lastFrame) / 1e9);
         lastFrame = now;
         try {
-            draw(graphics, partialTick, now, passed);
+            draw(graphics, partialTick, now);
         } catch (Throwable error) {
             LOG.error("Our loading screen failed while drawing. Minecraft's own takes over.", error);
             broken = true;
@@ -92,7 +90,7 @@ public final class FirstLightOverlay extends LoadingOverlay {
         }
     }
 
-    private void draw(GuiGraphics graphics, float partialTick, long now, double passed) {
+    private void draw(GuiGraphics graphics, float partialTick, long now) {
         double alpha = 1;
         if (reportedAt != 0) {
             if (minecraft.screen instanceof TheSky.Continues) {
@@ -113,7 +111,7 @@ public final class FirstLightOverlay extends LoadingOverlay {
         }
         if (alpha > 0) {
             TheSky.draw(graphics, Frame.loading(shown, TheSky.seconds(now)), alpha);
-            logo.draw(graphics, passed, shown, alpha);
+            StudioLogo.draw(graphics, !reload.isDone(), alpha);
         }
     }
 

@@ -159,8 +159,23 @@ Read on 2026-12-22 in the [usage guidelines](https://www.minecraft.net/en-us/usa
 - We found no rule that the Minecraft logo must stay on the title screen.
 - Their section on servers says not to hide or change Minecraft's own dialogs, warnings and error messages. We hold ourselves to it everywhere.
 
-What we keep by choice: the copyright line and its credits link, the version line, and every warning. **Recommended:** also show the
-Mojang Studios logo briefly while loading, taken from the player's own game files and never shipped in our jar.
+What we keep by choice: the copyright line and its credits link, the version line, every warning, and the Mojang Studios logo.
+
+**The logo** (Sanchit's yes, 2026-12-24; `StudioLogo`). It comes up low on the night side of Earth shortly after Minecraft can draw, stands for
+two seconds and goes, white and unchanged, as Minecraft draws it. It is small and away from our name, so that it does not read as "by Mojang".
+
+- **We ship no copy.** Minecraft loads it from the player's own game files before its first loading frame, for its own overlay. We draw that one,
+  so there is nothing more to read and nothing to wait for. If loading ends first, the title comes as always and can be pressed while the logo fades on
+  it for 0.6 seconds (`Frame.credit`, tested; not seen, because with the pack loading outlasts the logo).
+- **Without it.** If Minecraft could not read the file, or another mod has put a picture of its own in that place, or drawing fails, one line in the
+  log says so and First Light goes on as before. Not tried in a game: that path is the one every frame takes before and after the logo's moment.
+- A resource pack cannot change it: Minecraft reads the logo past them.
+- **No picture of it goes into this repository.** `launch.py --every` films the window into `run/checks`, which Git ignores.
+
+**Seen** on 2026-12-24 with the pack's mods, 1280 x 720 and 3 GB of memory: it stood from 33.8 to 38.3 seconds after starting java, the title
+followed at about 41, and its layout check passed. Two of those seconds were one frozen frame, Minecraft's own work on the pack: such a frame counts as a tenth of a second, so that it cannot
+swallow the logo. The first try tied the logo to the light's place and it never showed, because the light is nearly round by then. Other window
+sizes: only calculated.
 
 ## 8. How it is built
 
@@ -192,6 +207,8 @@ python tools/start_screens/prove_first_window.py
 python tools/start_screens/prove_screens.py
 sh tools/start_screens/prove_pack.sh
 ```
+
+`launch.py --behind` keeps the game under the other windows, for when somebody is at the machine.
 
 The last one plays the title and the pause menu with the whole pack and times the start; `with_lock.py` holds the machine for a batch.
 

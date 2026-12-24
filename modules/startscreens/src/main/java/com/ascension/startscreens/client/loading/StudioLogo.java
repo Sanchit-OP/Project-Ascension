@@ -15,10 +15,11 @@ import org.slf4j.LoggerFactory;
  * The Mojang Studios logo, for a moment on the night side of Earth while the game loads.
  *
  * <p>We ship no copy of it: Minecraft puts it on the graphics card from the player's own game files before its first
- * loading frame, for its own overlay, and we draw that one. Nobody waits for it: it leaves with the loading. If Minecraft
- * could not read it, or another mod put a picture of its own in that place, loading goes on without it.
+ * loading frame, for its own overlay, and we draw that one. Nobody waits for it: when loading ends first, the title is there
+ * and can be pressed while the logo fades. If Minecraft could not read it, or another mod put a picture of its own in that
+ * place, loading goes on without it.
  */
-final class StudioLogo {
+public final class StudioLogo {
     private static final Logger LOG = LoggerFactory.getLogger("AscensionStartScreens");
     private static final ResourceLocation PICTURE = ResourceLocation.withDefaultNamespace("textures/gui/title/mojangstudios.png");
     /** On the 1920 x 1080 sheet, and never smaller than this many pixels. */
@@ -26,17 +27,30 @@ final class StudioLogo {
     private static final double LEAST_WIDE = 220;
     private static final double MIDDLE_FROM_BOTTOM = 150;
     /** A frame that took longer counts as this much, so that a busy moment does not swallow the logo. */
-    private static final double LONGEST_FRAME = 0.05;
+    private static final double LONGEST_FRAME = 0.1;
 
-    private double seconds;
-    private boolean looked;
-    private boolean gone;
+    private static double since;
+    private static double over;
+    private static long lastFrame;
+    private static boolean looked;
+    private static boolean gone;
 
-    /** @param progress how far the light has come round, 0 to 1 */
-    void draw(GuiGraphics graphics, double passed, double progress, double alpha) {
-        seconds += Math.min(passed, LONGEST_FRAME);
-        double strength = alpha * Frame.credit(seconds, progress);
-        if (gone || strength <= 0) {
+    private StudioLogo() {
+    }
+
+    /** Called for every frame of the loading overlay, then of the title. */
+    public static void draw(GuiGraphics graphics, boolean loading, double alpha) {
+        if (gone) {
+            return;
+        }
+        long now = System.nanoTime();
+        double passed = lastFrame == 0 ? 0 : Math.min((now - lastFrame) / 1e9, LONGEST_FRAME);
+        lastFrame = now;
+        since += passed;
+        over += loading ? 0 : passed;
+        double strength = alpha * Frame.credit(since, over);
+        if (strength <= 0) {
+            gone = looked || !loading;                // it has been, or loading was over before it could come
             return;
         }
         try {
