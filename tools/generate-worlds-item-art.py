@@ -27,7 +27,7 @@ TITAN, ROCK, STONE = (np.array(p, float) for p in (moon.TITAN, moon.DEEP, moon.A
 TEAL = np.array(moon.TEAL[1:], float)
 METAL = art.tones('#23253a', '#4a4f6c', '#7a82a4', '#aab2ce', '#dfe5f4', '#ffffff')
 SHEEN = art.tones('#5b6fc0', '#7fa6e6', '#a88ce0', '#d3a6dc')       # anodised titanium, thin film to thick
-FLESH = art.tones('#04090d', '#0a1c24', '#12333d', '#1d5159', '#33757b')
+HIDE = art.tones('#050910', '#0a1622', '#112636', '#18404c', '#2a686c', '#62a8a0')
 LIT = art.tones('#0f6f78', '#22aeb0', '#63e6da', '#e6fffa')
 CUT = art.tones('#2a0f16', '#5a2430', '#93505a', '#d8b8a8')
 
@@ -121,30 +121,26 @@ def inscribe(picture, left=8, top=8):
 
 
 def warden_tendril():
-    """What the blind guard hears with, cut from its head: a bent stem and a row of barbs, each still alight at its tip."""
+    """What the blind guard hears with, cut from its head: one bent beam like an antler's, points on its outer side only, soul lights in its hide."""
     p = art.Painting(24)
-    stem = [(9, 57), (15, 46), (20, 36), (29, 25), (42, 17), (60, 13)]
-    outer = [((14, 48), (8, 42), (3, 33)), ((17, 42), (11, 32), (8, 21)), ((21, 35), (17, 23), (17, 11)), ((27, 27), (25, 16), (28, 4)), ((35, 21), (36, 12), (41, 4)), ((44, 16.5), (48, 10), (54, 5))]
-    inner = [((19, 41), (27, 42), (33, 49)), ((25, 32), (34, 34), (41, 41)), ((34, 23.5), (43, 26), (50, 32)), ((44, 18), (51, 20), (57, 25))]
-    for points in outer:
-        p.limb(points, 6.4, 1.5, FLESH, .56)
-    for points in inner:
-        p.limb(points, 5.0, 1.3, FLESH, .34)
-    p.limb(stem, 11.5, 1.6, FLESH, .56)
+    beam = [(9, 56), (13, 45), (23, 37), (37, 34), (49, 27), (58, 13)]
+    points = (([(12, 47), (6, 37), (4, 26), (7, 14)], 9), ([(21, 38), (17, 26), (18, 14), (24, 3)], 10), ([(35, 35), (35, 24), (38, 14), (45, 5)], 9.5))
+    for bend, wide in points:
+        p.limb(bend, wide, 2.0, HIDE, .56)
+    p.limb(beam, 14, 2.0, HIDE, .64, bulge=5)
     whole = p.solid.copy()
-    for points in outer + inner:                                       # light gathers toward each tip
-        bend = art.curve(points, False)
-        x, y = points[-1]
-        p.limb([bend[7], bend[11], points[-1]], 1.0, 2.6, LIT, .52, lit=True, inside=whole)
-        near = whole & (p.blob(x, y, 5.5) > .55)
-        p.lay(near, LIT, .30 + .75 * p.blob(x, y, 5.5), lit=True)
-        p.tint(whole, LIT[1], .30 * p.blob(x, y, 11))
-    p.limb([(15, 47), (20.5, 36), (29.5, 25), (42, 17.2), (59, 13.2)], 1.5, 2.0, LIT, .48, lit=True, inside=whole)
-    for x, y in ((16, 51), (22, 41), (27, 33), (37, 23), (13, 45)):    # sculk's own specks
-        p.disc(x, y, 1.2, LIT, .30, lit=True, inside=whole)
-    root = p.mask([(3, 53), (12, 61), (16, 56), (8, 48)])
-    p.round(root & (p.solid | root), CUT, .42, 1.6)
-    p.disc(8.2, 56.0, 2.4, CUT, .92)
+    p.tint(whole, HIDE[0], .62 * p.blob(35, 43, 20, 8, -28))           # the side turned from the light
+    for bend in (beam, *(b for b, _ in points)):                       # light gathers toward each tip
+        line, tip = art.curve(bend, False), bend[-1]
+        p.limb([line[int(len(line) * .62)], line[int(len(line) * .82)], tip], .8, 2.0, LIT, .36, lit=True, inside=whole)
+        p.lay(whole & (p.blob(*tip, 4.4) > .5), LIT, .25 + .8 * p.blob(*tip, 4.4), lit=True)
+        p.tint(whole, LIT[1], .26 * p.blob(*tip, 9))
+    for x, y, r in ((13.5, 45.5, 2.7), (22.5, 37.5, 2.7), (35, 33.5, 2.4), (46.5, 28, 1.9), (18, 27, 1.7), (6, 34, 1.5), (36, 23.5, 1.6)):
+        p.tint(whole, LIT[1], .34 * p.blob(x, y, r * 2.4))
+        p.disc(x, y, r, LIT, .62, r * .8, lit=True, inside=whole)
+    p.disc(9, 56.2, 5.6, CUT, .16, 1.0, ry=4.6)                        # the cut: a dark rim, raw flesh, bone in the middle
+    p.disc(9, 55.8, 4.3, CUT, .52, 1.2, ry=3.3)
+    p.disc(8.6, 55.6, 1.7, CUT, 1.0, 1.0, ry=1.3)
     return p
 
 
