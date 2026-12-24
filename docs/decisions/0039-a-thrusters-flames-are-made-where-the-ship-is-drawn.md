@@ -37,14 +37,14 @@ the mod changes these methods, the file is not required: the log says so and the
 
 ## Why not without a mixin
 
-- **The mod's other flame** (`renderMode = SHADER` in `createpropulsion-client.toml`) is drawn on the ship, but it is a plain cone with no smoke
-  that a shader pack does not light.
+- **The mod's other flame** (`renderMode = SHADER` in `createpropulsion-client.toml`) is drawn on the ship, but under our
+  shader pack nothing of it is to be seen at all (tried 2026-12-24).
 - **Drawing the ship without its delay.** The delay is what makes every ship even for everyone aboard and beside it.
 - **Moving the puffs when their packet arrives.** The packet names a place, not a thruster.
 
 ## Consequences
 
-- Puffs pass through ships instead of stopping at them. The heat and damage of a flame are the mod's own and do not depend on puffs.
+- Puffs pass through ships instead of stopping at them.
 - One packet for every puff and every player near it is gone from the server: with the mod's limit of four puffs a tick for each thruster, up to 1,360 a second for each
   player near the starter ship and its seventeen.
 - A client without this jar sees no flames from a server that has it. Our pack always ships both sides together.
