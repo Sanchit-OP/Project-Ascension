@@ -436,7 +436,7 @@ a capability); its names, characters and pictures are not.
 | 6 | **Brass** | 7 | A precision mechanism |
 | 7 | **Current** | 5 | An accumulator (pays no point) |
 | 8 | **Crude** | 8 | A bucket of kerosene |
-| 9 | **Wings** | 27 | A gyroscope, a control stand and a thruster (and, optional, **The starter ship**: claim a Create schematic of a ship drawn for the book, `starter-spaceship.md`) |
+| 9 | **Wings** | 28 | A gyroscope, a control stand and a thruster (and, optional, **The starter ship**: claim a Create schematic of a ship drawn for the book, `starter-spaceship.md`) |
 | 10 | **Breath** | 5 | A compressor and a dispenser: a room that holds air |
 | 11 | **Skyline** | 8 | Being in space |
 | 12 | **The Moon** | 18 | The Moon's gate lit |
@@ -445,7 +445,7 @@ a capability); its names, characters and pictures are not.
 | 15 | Gear and Growth | 10 | |
 | 16 | Together | 6 | |
 
-**185 quests.** Pages 1 and 5 to 12 are the nine projects, in the order a player climbs; the rest are guides and the two worlds that are not on the road to the Moon. Nothing is locked: the book runs
+**187 quests** (185 at the recut; since then, both optional and on Wings, *The starter ship* and *One lever for every sky*, 2026-12-24: the gravity sensor and the gyroscope). Pages 1 and 5 to 12 are the nine projects, in the order a player climbs; the rest are guides and the two worlds that are not on the road to the Moon. Nothing is locked: the book runs
 in FTB Quests' flexible mode, so a line shows what leads to what and a quest can be done in any order (ADR-0018).
 
 ### What a project page is

@@ -30,8 +30,9 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   **Gyroscope** block that levels a ship when Create turns it; to try in space before we build our own. He has not played beta.2, so whether seats hold with real players is still unknown.
   **Built and measured (4:10 pm, `gravity-checks.txt` on a dedicated server):** the Gravity Sensor (`ascension_compat_sable:gravity_sensor`: showing, or passing on; a floor of 0 to 3) aboard one ship gave 10 on Earth, 0 in space and 2 on the Moon for a
   lever at 10, by itself after each crossing. The Moon pulls ships with 2.2 now, a fifth of Earth's 11. A bare ship in space, kicked to 75 degrees a second, still turned with 34 ten seconds later and rolled over; pushed off its balance point it went
-  up to 113. The same ship with one Aeroworks Gyroscope at 256 rpm stood upright and still after four seconds and did not notice the push. So we build no brake of our own. Left: both blocks in the starter ship, a line in the quest book, a look in a client,
-  a heavy ship (bigger ones need more Gyroscopes).
+  up to 113. The same ship with one Aeroworks Gyroscope at 256 rpm stood upright and still after four seconds and did not notice the push. So we build no brake of our own.
+  **Both blocks are in the starter ship** and in the quest book (*One lever for every sky*, optional, on Wings), and the ship flew to the Moon and home by itself (`starter-spaceship.md`): a minute hands off in space tilts it 1.7 degrees at most.
+  Left: a look in a client, a heavy ship (bigger ones need more Gyroscopes).
 - [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter is still open.
 - Worlds from the beta do **not** have to work in 1.0 (Sanchit, 2:50 pm). No check of old worlds, no conversion; the release page says to start a new world.
 - [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
