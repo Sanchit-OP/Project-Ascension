@@ -103,7 +103,7 @@ final class HoldHere extends Show {
             float drawn = -0.09f * smooth(ramp(age, 58, 63));
             float over = (float) Math.pow(ramp(age, AGAIN, SLAM), 2.3) * (Mth.HALF_PI + 0.03f - drawn);
             float bounce = age < LOOSE ? 0.0f : 0.06f * (1.0f - ramp(age, LOOSE, LOOSE + 5)) * Math.abs(Mth.sin((age - LOOSE) * 1.3f));
-            float hot = 0.95f * (1.0f - ramp(age, rises(i) + 2, rises(i) + 14)) * t + 0.16f * t + 0.8f * (hit < 0.0f ? 0.0f : 1.0f - ramp(hit, 0, 6)) + 0.85f * smooth(ramp(age, 57, 66));
+            float hot = 0.95f * (1.0f - ramp(age, rises(i) + 2, rises(i) + 14)) * t + 0.34f * t + 0.8f * (hit < 0.0f ? 0.0f : 1.0f - ramp(hit, 0, 6)) + 0.85f * smooth(ramp(age, 57, 66));
             all[i] = new ShieldWall.Stand(foot(i), out(i), up, 0.06f + shaken + drawn + over - bounce, 0.5f * smooth(ramp(age, LENGTH - 18, LENGTH - 2)),
                     Math.min(1.0f, hot) * (1.0f - ramp(age, SLAM + 4, SLAM + 20)));
         }
@@ -180,10 +180,11 @@ final class HoldHere extends Show {
             return;
         }
         struck[shield] = age;
-        Vec3 at = foot(shield).add(carried).add(out(shield).scale(0.4)).add(random.nextGaussian() * 0.3, 1.2 + 0.7 * random.nextDouble(), random.nextGaussian() * 0.3);
+        // At its upper edge, where those behind it see the sparks as well.
+        Vec3 at = foot(shield).add(carried).add(out(shield).scale(0.35)).add(random.nextGaussian() * 0.3, ShieldWall.TALL - 0.35 * random.nextDouble(), random.nextGaussian() * 0.3);
         SpectacleClient.play(level, at, SpectacleContent.HOLD_HERE_KNOCK.get(), 0.9f, 0.92f + 0.16f * random.nextFloat());
-        for (int i = 0; i < count(12); i++) {
-            sparks.add(at, out(shield).scale(0.06 + 0.16 * random.nextDouble()).add(random.nextGaussian() * 0.09, 0.05 + random.nextGaussian() * 0.09, random.nextGaussian() * 0.09),
+        for (int i = 0; i < count(18); i++) {
+            sparks.add(at, out(shield).scale(0.12 - 0.24 * random.nextDouble()).add(random.nextGaussian() * 0.09, 0.05 + random.nextGaussian() * 0.09, random.nextGaussian() * 0.09),
                     6 + random.nextInt(8), 0.028f, i % 3 == 0 ? PALE : 0xFFC070, 0.04f);
         }
     }
@@ -246,8 +247,10 @@ final class HoldHere extends Show {
         }
         if (age >= SLAM) {
             float white = 1.0f - ramp(age, SLAM + 0.4f, LOOSE + 3);
-            ground.lay(f.buffers(), f.pose(), since.eye(), Lights.HALO, 9.4f, 0.0f, Lights.faint(PALE, 0.75f * white));
-            ground.lay(f.buffers(), f.pose(), since.eye(), Lights.CRACKS, 9.0f, 0.5f, Lights.faint(WeaponShape.hot(STEEL, 1.15f), 1.0f - ramp(after, 8, 26)));
+            ground.lay(f.buffers(), f.pose(), since.eye(), Lights.HALO, 9.4f, 0.0f, Lights.faint(PALE, 0.42f * white));
+            float cools = 1.0f - ramp(after, 8, 26);
+            ground.shade(f.buffers(), f.pose(), since.eye(), Lights.CRACKS, 9.1f, 0.85f * cools);
+            ground.lay(f.buffers(), f.pose(), since.eye(), Lights.CRACKS, 9.0f, 0.0f, Lights.faint(WeaponShape.hot(STEEL, 1.05f - 0.25f * ramp(after, -2, 6)), 0.85f * cools));
             if (after > 0.0f) {
                 float wide = 4.5f + 7.0f * smooth(ramp(after, -1, 10));
                 Vec3 lift = centre.add(0.0, 0.12, 0.0).subtract(since.eye());
@@ -308,13 +311,14 @@ final class HoldHere extends Show {
     @Override
     UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
         Vec3 right = across.scale(side);
-        // Low behind them until the weapon is in the ground; then up, so that the ring, who is in it and who is before it are in one picture.
-        Vec3 near = feet.add(way.scale(-2.5 - 0.02 * now)).add(right.scale(1.6)).add(0.0, 0.95, 0.0);
-        Vec3 nearTo = feet.add(way.scale(1.5)).add(0.0, 1.35, 0.0);
-        double creep = smooth(ramp(now, 26, AGAIN));
-        Vec3 over = feet.add(way.scale(-7.6 + 0.8 * creep)).add(right.scale(3.0 - 0.8 * creep)).add(0.0, 5.7 - 0.2 * creep, 0.0);
-        Vec3 overTo = feet.add(way.scale(1.2)).add(0.0, 0.9, 0.0);
-        float t = smooth(ramp(now, PLANT + 1, PLANT + 13));
-        return new UltimateCamera.Shot(near.lerp(over, t), nearTo.lerp(overTo, t));
+        // Low behind them, and inside: the wall stands up round the view as well, higher than either of them.
+        double creep = smooth(ramp(now, STANDS, AGAIN - 2));
+        Vec3 near = feet.add(way.scale(-3.0 + 0.45 * creep)).add(right.scale(1.75 - 0.25 * creep)).add(0.0, 0.85 - 0.20 * creep, 0.0);
+        Vec3 nearTo = feet.add(way.scale(1.8)).add(0.0, 1.45 + 0.10 * creep, 0.0);
+        // It has fallen, and one sees over it.
+        Vec3 after = feet.add(way.scale(-3.9)).add(right.scale(1.9)).add(0.0, 2.35, 0.0);
+        Vec3 afterTo = feet.add(way.scale(2.6)).add(0.0, 0.85, 0.0);
+        float t = smooth(ramp(now, SLAM - 1.0f, SLAM + 9.0f));
+        return new UltimateCamera.Shot(near.lerp(after, t), nearTo.lerp(afterTo, t));
     }
 }

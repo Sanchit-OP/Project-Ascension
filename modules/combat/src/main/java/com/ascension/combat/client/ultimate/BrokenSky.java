@@ -151,11 +151,11 @@ final class BrokenSky {
         // Between the spokes, inside and outside the rim.
         for (float far : new float[] {0.30f, 0.60f, 1.0f, 1.42f}) {
             for (int i = 0; i < SPOKES; i++) {
-                if (far != 1.0f && random.nextFloat() < (far > 1.0f ? 0.55f : 0.25f)) {
+                if (far != 1.0f && random.nextFloat() < 0.60f) {
                     continue;
                 }
-                float from = far == 1.0f ? outer[i] : wide * far * (0.9f + 0.2f * random.nextFloat());
-                float to = far == 1.0f ? outer[i + 1] : wide * far * (0.9f + 0.2f * random.nextFloat());
+                float from = far == 1.0f ? outer[i] : wide * far * (0.65f + 0.7f * random.nextFloat());
+                float to = far == 1.0f ? outer[i + 1] : wide * far * (0.65f + 0.7f * random.nextFloat());
                 float[] p = polar(turn[i], from);
                 float[] q = far == 1.0f ? rim.get(2 * i + 1) : polar((turn[i] + turn[i + 1]) / 2.0f, (from + to) / 2.0f * (0.94f + 0.12f * random.nextFloat()));
                 float[] r = polar(turn[i + 1], to);
@@ -170,6 +170,11 @@ final class BrokenSky {
         List<float[]> line = new ArrayList<>();
         float end = wide * (1.35f + 1.05f * random.nextFloat());
         line.add(new float[] {0.0f, 0.0f, 0.0f});
+        // Never quite straight: glass gives a little here and a little there.
+        for (float part = 0.12f + 0.12f * random.nextFloat(); part < 0.9f; part += 0.14f + 0.16f * random.nextFloat()) {
+            float[] bend = polar(turn + 0.16f * (random.nextFloat() - 0.5f) * (1.1f - part), rim * part);
+            line.add(new float[] {bend[0], bend[1], 0.62f * part});
+        }
         float[] knee = polar(turn, rim);
         line.add(new float[] {knee[0], knee[1], 0.62f});
         float bent = turn;
@@ -335,7 +340,7 @@ final class BrokenSky {
                         continue;
                     }
                     float far = Mth.clamp((out - 0.9f) / 1.3f, 0.0f, 1.0f);
-                    double thick = (0.050 - 0.030 * far) * Mth.clamp(p.length() / 12.0, 0.7, 2.2) * wide / 4.6;
+                    double thick = (0.030 + 0.022 * Math.max(0.0f, 1.0f - 1.6f * out) - 0.016 * far) * Mth.clamp(p.length() / 12.0, 0.7, 2.2) * wide / 4.6;
                     int alpha = Math.round(255.0f * left * (1.0f - 0.55f * far));
                     if (pass == 0) {
                         line(to, f, p, q, thick * 2.4, Math.round(alpha * 0.75f) << 24 | 0x140C26);

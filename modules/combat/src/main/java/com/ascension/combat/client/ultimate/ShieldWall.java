@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 final class ShieldWall {
 
     static final int SHIELDS = 12;
-    static final float TALL = 3.3f;
+    static final float TALL = 3.7f;
     private static final ResourceLocation PICTURE = picture("shield");
     private static final ResourceLocation GROOVES = picture("shield_grooves");
     private static final float HALF = 1.10f;

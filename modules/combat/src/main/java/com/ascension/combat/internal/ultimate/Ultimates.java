@@ -92,6 +92,8 @@ public final class Ultimates {
     private static final int WALL_STANDS = 13;
     private static final int WALL_FALLS = 72;
     private static final double WALL_REACH = 8.4;
+    /** Hold Here: how near the middle of anybody comes who is not with them, so that not even an arm reaches through. Half of their own width comes on top. */
+    private static final double WALL_KEEPS = 5.6;
     /**
      * Last Word: from when the ground holds whoever stands on the mark, when the great weapon lands, and when they are thrown. The last two are a tick later than
      * they are seen: whoever is hit turns red as soon as the news is there, and that was before the weapon was.
@@ -473,12 +475,15 @@ public final class Ultimates {
 
     /** Nobody gets through the wall: whoever stands in it or against it is set back outside. Bosses do as they like. */
     private static void keepOut(ServerPlayer player, UltimateState.Cast cast) {
-        for (LivingEntity foe : foes(player, cast.centre, RING)) {
+        for (LivingEntity foe : foes(player, cast.centre, WALL_KEEPS)) {
             if (foe instanceof Mob mob && !mob.getType().is(BOSSES)) {
                 Vec3 out = mob.position().subtract(cast.centre).multiply(1.0, 0.0, 1.0);
                 double far = out.length();
                 out = far < 0.1 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : out.scale(1.0 / far);
-                double hard = Math.clamp(0.16 * (RING + 0.5 * mob.getBbWidth() - far), 0.08, 0.7);
+                double hard = Math.clamp(0.16 * (WALL_KEEPS + 0.5 * mob.getBbWidth() - far), 0.0, 0.7);
+                if (hard == 0.0) {
+                    continue;
+                }
                 mob.setDeltaMovement(out.x * hard, Math.max(mob.getDeltaMovement().y, hard > 0.3 ? 0.18 : 0.0), out.z * hard);
                 mob.hurtMarked = true;
             }
