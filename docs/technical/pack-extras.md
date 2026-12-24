@@ -128,7 +128,7 @@ Sanchit: add the Euphoria Patches versions of both Complementary packs.
 | **Zoomify** | Its NeoForge builds start at Minecraft 26.1; there is **no 1.21.1 NeoForge build**. Ok Zoomer does the same job. |
 | **AppleSkin, Neat and other health-bar and HUD mods** | They draw what the HUD overhaul (`plans/session-prompts/6-hud-overhaul.md`) is about to replace. Revisit after it. |
 | **FTB Essentials, Waystones and other teleport mods** | They would short-cut the airship road to space (ADR-0015). |
-| **FTB Chunks** | Claims and a map. Later, if co-op griefing becomes real; Xaero's covers the map. |
+| **FTB Chunks** | Claims and a map. In the pack from 2026-10-18 to beta.2, then removed (below); Xaero's covers the map. |
 | **Mod Menu, Embeddium** and friends | Fabric plumbing, or a second copy of Sodium. |
 
 ## What to check once they are in
@@ -147,7 +147,9 @@ The client:
 The server: boots with the FTB set, clients without Iris and Ok Zoomer can still join (both are
 client-only), and the dev mirror (`syncDevMods`) skips the client-only jars on the server.
 
-## A map that shows the team (FTB Chunks, installed 2026-10-18)
+## A map that shows the team (FTB Chunks, installed 2026-10-18, removed 2026-12-24)
+
+**No longer in the pack:** see "Removed 2026-12-24: FTB Chunks" at the end. Kept for what was read then.
 
 Sanchit: a minimap that works with FTB Teams so team members see each other, in the world too, even far
 away; use a mod, do not build it. Everything below was read from the mods' own changelogs, Modrinth
@@ -358,3 +360,47 @@ a scan of every jar's `neoforge.mods.toml` in the instance found only those two 
   (`minecraftinstance.json`) still tracks them, as it does ImmediatelyFast. The launcher's record was not edited.
 - `dev_mods_server_exclude` no longer names them; the descriptions and the known issues no longer mention them.
 - A world or a profile that had them loses nothing: they kept their settings in the config folder only.
+
+## Removed 2026-12-24: FTB Chunks
+
+Sanchit (2026-12-22): two map mods, one had to go; Xaero's stays. Players of beta.1 and beta.2 see two minimaps, because FTB's
+was only switched off in the Ascension Dev instance. It leaves in the version after beta.2.
+
+**How it is left out.** `leave_out_mods` in `pack/pack.json`, by the launcher's name for it. The client pack, the server pack and the dev
+runs all read that list now. Before, only the client pack did: the server pack would have carried a mod its players no longer had, and
+the client builder stopped if the jar was still in the instance. So the jar can stay in Ascension Dev until Sanchit takes it out there.
+
+**Who needs it** (read from every jar in the instance, nested ones too): nobody. FTB Teams, FTB Quests and FTB Library do not name it. Three
+mods support it if it is there: Create (trains on its map; Create does the same on Xaero's World Map), Lootr (one tag file) and
+Sophisticated Core (asks it for permission). Nothing of ours calls it, and no quest names it.
+
+**What an existing world loses** (read from the mods' and NeoForge's code, not seen):
+
+| What | Without it |
+|---|---|
+| Claims | Stop protecting. They stay unread in `<world>/ftbchunks/`; deleting the folder is safe. |
+| Chunks kept loaded (up to 25 a player) | Unload when nobody is near. NeoForge drops them from the world with one warning. `/forceload` is the game's own way, for operators. |
+| Team settings about claims | FTB Teams skips settings it does not know, and the next save drops them. Parties, names, ranks and messages stay. |
+| Quest progress, skill points, bosses | Untouched: kept by FTB Quests and by us. |
+| Its map, waypoints and settings | Stay on each player's disk, unread: `local/ftbchunks/`, `config/ftbchunks-client.snbt`, `config/ftbchunks-world.snbt`. Xaero's has its own waypoints. |
+| Teammates at any distance on the map | Gone. Xaero's shows players the game has loaded near you. |
+| Two buttons beside the inventory | The map and the claim button go. The team, quest and settings buttons belong to the other three mods. |
+
+If it ever comes back, the claims and the kept chunks come back with it, as long as `<world>/ftbchunks/` was not deleted.
+
+**Checked without a game (2026-12-24):** the full build with its tests passes. Both packs were built and opened: the client names 69 files and not this
+one, the server carries 59 mods of others and every one of them is in the client's list, Teams, Quests, Library and Architectury are in both, and
+no config, key or quest file names FTB Chunks (only the server notes do, to tell the owner). The dev runs take 67 and 59 mods. `generate-quests.py`,
+`check-data.py` and `resource-ledger.py` are clean, and the quest files did not change.
+
+**Left to see, one server start and one client start:**
+
+1. A dedicated server without it, on a **copy** of a beta.2 world that has a party, a claim and a kept chunk: it reaches "Done", no error names
+   FTB, the one warning about chunk loading is there, `/ftbteams list` still shows the party, and quest progress is still there.
+2. A client joining that server: one minimap (Xaero's), **M** opens Xaero's map, the team and quest buttons beside the inventory work, **J** opens the
+   book, the claimed chest opens for a player of another party, and no FTB Chunks category is left in Controls.
+3. A real update from beta.2 in the CurseForge app takes the old jar out of `mods/`. On a server, the "delete every jar" step of the server pack's
+   notes does it.
+
+**For the release itself:** the version number, the headings that say "next version" in the changelog and the known issues, and taking the jar
+out of Ascension Dev, which is Sanchit's to do.

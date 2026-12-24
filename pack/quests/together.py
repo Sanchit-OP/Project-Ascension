@@ -1,6 +1,6 @@
 """Together: parties, the shared book, the map, and a breath for a friend.
 
-All of it is FTB Teams, FTB Chunks and our own tank: no new rules here, just where the player finds them
+All of it is FTB Teams, Xaero's map and our own tank: no new rules here, just where the player finds them
 (docs/progression/teams.md). Every quest is a lesson, because none of it can be detected from outside a
 party of two.
 """
