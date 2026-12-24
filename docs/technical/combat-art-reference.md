@@ -150,6 +150,35 @@ Directions for the next session to weigh with Sanchit:
 - **Source of truth:** a generator in the style of the art guide (`tools/generate-combat-models.py` draws the
   3D models), not a hand-edited Blockbench project.
 
+## Darken Blade (Aatrox's sword): the redo of 2026-12-24
+
+**Sanchit:** "Darkened blade needs to reflect some of the personality of Aatrox." Read on the League wiki: his biography, the pages on him and on his making,
+his portrait, his render and the ability icons; to look at only.
+
+**Who he is.** The best soldier of an empire, raised to a winged god-warrior for it. The war against the Void broke something in him, the empire fell, his kind turned
+on each other, and mortals tricked him: he was the first to be shut into his own weapon. He cannot see, move or die in there. He gets out only through whoever picks
+the sword up: he takes the body within a breath and shapes it, from what he kills, into a bad copy of what he was. He knows there is no way out, so he wants everything to
+end, himself with it. Proud, grieving, furious, never in a hurry.
+
+**What his sword says about it.** It is not something he owns, it is *him*: a red body under black plates that only look like steel and are grown, like horn. His heart sits in
+it, just over the grip, and beats. The guard is his helmet's horns. Long, heavy, broad at the point, made for one slow blow that nobody gets up from.
+
+**What follows for ours:**
+
+- **Two materials:** black plate, cool and hard, and red flesh, warm and wet, that lies lower than the plates and creeps over their rims. The present blade is one
+  iron slab with a red stripe.
+- **The heart is the brightest spot,** by the hand, where the wielder sees it all the time. From there the light runs down the blade and grows weaker. It is a body's
+  light, dark red to amber, not a lamp's.
+- **It is shut in.** Something holds the heart and the flesh down: claws, plates, ribs. That is the prison.
+- **Grown, not forged:** no screws, no straight bands, no two hooks alike; plates overlap like a beetle's.
+- **It wants to be swung:** the weight sits at the far end, the edge is ground pale, every hook leans the way the blow goes.
+- **It wakes.** Quiet at rest, bright right after a blow has landed, and back to quiet over two seconds. `tools/generate-darken-blade.py` paints both lights;
+  `WeaponWake` works out how awake a weapon is and `WeaponRenderer` lets one light give way to the other. Any weapon gets it with an `awake_glow_texture` in its model.
+
+**What it is: the Prisoner** (Sanchit, 2026-12-24, 11 pm, from pictures of the running game: "the prisonor buddy ... omg i love it too much"). Aatrox's own shape: a red body between two black rails,
+narrow in the middle, a broad split spearhead at the end with light in the split, four horns round the caged heart. A second design, a sword that is a chest with ribs
+over the wound, was dropped; it is in the history (commit `51121925`).
+
 ## Turning a League icon into a Minecraft item
 
 - League icons are **64 × 64 painted close-ups with a backdrop**. Minecraft items are **16 × 16

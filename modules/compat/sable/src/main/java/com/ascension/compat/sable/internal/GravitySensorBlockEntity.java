@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** What a {@link GravitySensorBlock} gives out now, and the least it may give. */
-final class GravitySensorBlockEntity extends BlockEntity {
+public final class GravitySensorBlockEntity extends BlockEntity {
 
     private int output;
     private int floor;
