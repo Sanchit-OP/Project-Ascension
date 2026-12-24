@@ -135,6 +135,7 @@ A job that ends early takes the next one in its row at once. What is not reached
 
 - **Distant Horizons is why the pack is slower than plain Minecraft.** Measured by the world leak session: forest 211 fps plain, 84 to 129 as shipped, 349 to 374 without it. Allow one download of
   version 3.0.3 to measure, or take the mod out now. The session would measure 3.0.3 and take the mod out if it still freezes.
+- **The login mod for friends without an official account:** may MixAuth 1.4.0 (3.1 MB, Modrinth) be downloaded and tested on the local server? The comparison is below.
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
@@ -146,6 +147,20 @@ account; with architectury, ftb-library, ftb-teams 2101.1.11 and ftb-quests, not
   to manage members, and sees a red cross instead. The player without an account has no fault either way. So it is the official players who need the mod.
 - The mod is one small client class: no network, no files. The error line in the log stays, because the mod acts after it.
 - Not tested: the Accept button by mouse, friendly fire between the two, the whole pack. The names are not safe without a login mod: on such a server anybody can take anybody's name. That comes next.
+
+**Login mods compared, 2026-12-24 (main session; from their public pages and problem reports only, nothing downloaded; all for NeoForge 1.21.1)**
+
+| Mod | Official player | Player without an account | Who installs it | Against it |
+|---|---|---|---|---|
+| **MixAuth** 1.4.0 (3.1 MB, LGPL, updated 2026-12-10) | checked with Mojang while joining, no password, **keeps the real id** | `/register`, `/login`; frozen, blind and with a hidden inventory until then; no password for 24 hours from the same address | server only | young (since 2026-07-06, 3,182 downloads); no problem reports, which can also mean few users |
+| DirectAuth 1.3.3 (13.8 MB, MIT, updated 2026-12-14) | password first, then `/online` once; plays under an offline id unless an admin changes it | the same commands; holds back what other mods do before the login, tested with many mods | server only | our players' progress would have to be moved; an open report of an official player who lost their inventory |
+| PAuth 1.0 (41 KB, CC-BY) | checked with Mojang, keeps the real id | `/register`, `/login` | server only | one version from July 2026, 334 downloads, nowhere to report a fault |
+| TrueUUID 1.3.0 (260 KB) | checked with Mojang, keeps the real id | **no password at all**, only names already verified are protected | server and every player | does not solve the impostors |
+
+- **Recommended: MixAuth.** It is the only one of the three with passwords that keeps the real ids by itself and is still looked after, so progress on the server should stay where it is.
+- **It may make TeamsOffliner unnecessary.** The fault comes from the server giving an official player another id than their own game has; MixAuth gives them the same one. This is reasoned, not tested.
+- If he says yes: download that one file, set the shortest password from 1 to 8 letters, test the password side on the local server, then the official side **with Sanchit at the keyboard**, since only his own
+  account can prove it; after that on a copy of the real world, and only then on the real server, with a backup. A friend must not pick a name that belongs to an official account.
 
 **Where each session stopped, 2026-12-24 03:38, at 89% of the limit (all committed, nothing merged or pushed)**
 
