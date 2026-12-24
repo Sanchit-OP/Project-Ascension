@@ -152,6 +152,10 @@ A job that ends early takes the next one in its row at once. What is not reached
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
+**Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
+freezes; window hidden, then ZGC), combat (its game run: yew, dash, grip), shaders (what it still owes) and start screens (the pack builders and First Light's two jars) **one after the other, not all at once**, and
+set the limit checks again. Mobs waits for the pick of the hunters. The pictures and the film for him are in the shared notes folder.
+
 **TeamsOffliner, tested 2026-12-24 (main session; a local test server without account checks, two real game windows, one "official" player whose id does not come from the name, one without an
 account; with architectury, ftb-library, ftb-teams 2101.1.11 and ftb-quests, not the whole pack)**
 
