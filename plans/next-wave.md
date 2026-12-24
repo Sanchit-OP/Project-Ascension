@@ -171,7 +171,27 @@ sizes, and the start without the logo's file. Euphoria Patches put a link on the
 **Shaders, builds done 2026-12-24, about 7:45 am:** the full builds of `claude/own-shaders-dd12f9` (`5feaf35`, 624 unit tests) and `claude/materials` (`d4ce5ff`, 616 unit tests) pass in their final state; not merged or pushed.
 Everything rests from here until the limit resets at 10:40 am.
 
-**After 10:40 am, one at a time:** shaders (Colorwheel); MixAuth on the local server (main session); world leak when Sanchit has left the PC (Distant Horizons 3.0.3, the freezes).
+**Sanchit's feedback, 2026-12-24, about 7:46 am, on everything sent in the morning**
+
+- **Liked, the look is settled:** titanium, the tablet, the library, the rune page and the other redrawn pages; Film ("completely love the shaders"); the dash from outside. Merging was not said, so it is still asked.
+- **Left as they are:** the gauntlet's claws through a shield, and the body that snaps out of its pose after the freeze. No more time on either.
+- **The hunters' look is rejected, all three drawings** ("those are not monsters... those are like dogs and random stick figures"). They must be real monsters: predators that look dangerous. He is open to a mod for them.
+  Nothing more is drawn from `hunter-directions.png` and the Wardhound is not built. The fight itself (Pip leads four hunters, a sense each, Pip last with all their attacks) was his own idea and stands until he says otherwise.
+- **The dash through your own eyes:** films in first person of a normal dash, a dash out of a jump, and a dash that is blocked (a wall, a mob, a ledge), with what the player sees and hears.
+- **Distant Horizons:** he asks whether it was still loading when we measured. It may well have been: it asks the save for every chunk in 256 chunks around, and no reading waited for that to end. If the rate is good once it has
+  loaded, slower minutes while loading are fine for him. Also to measure: what a render distance above 12 costs with it. He remembers a rendering fault as the reason for the old version; written down is only the damaged land
+  of 2026-09-06, which came from a setting (`distantGeneratorMode`), not from the version.
+- **The ship in the film jitters,** and the thrusters' smoke goes up and down. Two suspects: the lab's camera follows a rider's place once a tick (`ShaderLab.chase`) while the ship is drawn between ticks; and the smoke, which stands
+  above the tail of a ship that should be climbing away from it. If the ship itself does it, it is to be made smooth.
+
+**From 10:41 am, one game at a time:**
+
+1. Combat: the first-person films of the dash.
+2. Shaders: the ship's jitter (is it the camera, the ship or the smoke), then Colorwheel.
+3. Mobs, on the web only, so it may run beside a game: mods for 1.21.1 NeoForge with real predators, with pictures, licence and what each brings. No download before he has seen them.
+4. MixAuth on the local server (main session).
+5. World leak, when he has left the PC: Distant Horizons 2.4.5 against the newest release (3.4.1 of 2026-12-09; the 3.0.3 downloaded in the morning is an old beta), each measured while it loads and again after it has finished, how
+   long that takes, and at render distances 8, 12 and 16. Then the freezes.
 
 **Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
 freezes; window hidden, then ZGC), combat (its game run: yew, dash, grip), shaders (what it still owes) and start screens (the pack builders and First Light's two jars) **one after the other, not all at once**, and
