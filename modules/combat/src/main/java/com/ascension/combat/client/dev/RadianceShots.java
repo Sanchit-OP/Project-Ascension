@@ -98,6 +98,11 @@ public final class RadianceShots {
                 RuneFilm.steps(SCRIPT);
                 asked = true;
             }
+            if (worn.contains("lingerfilm")) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                LingeringFilm.steps(SCRIPT);
+                asked = true;
+            }
             if (worn.stream().anyMatch(word -> word.startsWith("ultimate"))) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 UltimateFilm.steps(SCRIPT, worn);

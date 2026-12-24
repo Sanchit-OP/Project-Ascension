@@ -136,9 +136,17 @@ public final class DamageChecks {
             log("--- ultimates");
             guarded(() -> com.ascension.combat.internal.ultimate.UltimateChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
             guarded(() -> com.ascension.combat.internal.finisher.FinisherChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
-            finished = true;
-            log("RESULT: " + checks + " checks, " + failures + " failures");
-            server.halt(false);
+            log("--- damage over time");
+            connection.forget();
+        } else if (settle > 390) {
+            boolean[] done = {true};
+            guarded(() -> done[0] = com.ascension.combat.internal.lingering.LingeringChecks.tick(server.overworld(), standIn, (what, holds) -> expect(what, holds, true),
+                    () -> connection.sent(com.ascension.combat.internal.net.LingeringBeatPayload.class)));
+            if (done[0]) {
+                finished = true;
+                log("RESULT: " + checks + " checks, " + failures + " failures");
+                server.halt(false);
+            }
         }
     }
 

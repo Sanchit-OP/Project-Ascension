@@ -74,7 +74,7 @@ public final class PackLeaderEffects {
     }
 
     private static void onPetAttack(LivingIncomingDamageEvent event) {
-        if (event.getAmount() <= 0.0f) {
+        if (event.getAmount() <= 0.0f || com.ascension.combat.internal.mechanics.NoHit.now()) {
             return;
         }
 
