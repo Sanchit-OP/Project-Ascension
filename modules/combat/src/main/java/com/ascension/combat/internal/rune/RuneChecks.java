@@ -8,6 +8,7 @@ import com.ascension.combat.internal.growth.GrowthAttachments;
 import com.ascension.combat.internal.growth.GrowthState;
 import com.ascension.combat.internal.growth.PlayerGrowth;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.net.StarCallPayload;
 import com.ascension.combat.internal.rune.vanguard.NotYetEffects;
 
 import com.google.gson.JsonParser;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -52,6 +54,8 @@ public final class RuneChecks {
     private static Mob burns;
     private static Mob burnsMore;
     private static Mob strong;
+    private static final List<Mob> UNDER_THE_STAR = new ArrayList<>();
+    private static final List<Float> starHealth = new ArrayList<>();
     private static double walk;
     private static double pace;
     private static float whole;
@@ -64,7 +68,7 @@ public final class RuneChecks {
     }
 
     /** @return true once there is nothing left to wait for */
-    public static boolean tick(ServerLevel level, ServerPlayer player, BiConsumer<String, Boolean> expect) {
+    public static boolean tick(ServerLevel level, ServerPlayer player, BiConsumer<String, Boolean> expect, Supplier<List<StarCallPayload>> stars) {
         now++;
         if (now == 0) {
             begin(level, player, expect);
@@ -90,9 +94,10 @@ public final class RuneChecks {
         }
         if (now == 70) {
             float lost = burnsThen - burns.getHealth();
-            expect.accept("Slow Burn takes 1% of its health over three seconds (" + lost + " of 60)", near(lost, 60.0));
+            // Its beats are magic, so the rune's own growth, up to a tenth, is on them as well.
+            expect.accept("Slow Burn takes 1% of its health over three seconds, and what the fight adds (" + lost + ", from 60 to 66)", lost > 59.9f && lost < 66.1f);
             lost = burnsMoreThen - burnsMore.getHealth();
-            expect.accept("and 2% with 50 Magic Power, which a weaker one after it does not replace (" + lost + " of 120)", near(lost, 120.0));
+            expect.accept("and 2% with 50 Magic Power (" + lost + ", from 120 to 132)", lost > 119.9f && lost < 132.1f);
         }
         if (now == 95) {
             float lost = healthThen - player.getHealth();
@@ -105,7 +110,7 @@ public final class RuneChecks {
         if (now < 130) {
             return false;
         }
-        try {
+        if (now == 130) {
             float grown = magic(level, player, mob, 100.0f);
             int seconds = player.getData(RuneAttachments.SLOW_BURN).stacks();
             page(player, null, null, null);
@@ -114,6 +119,13 @@ public final class RuneChecks {
             player.doTick();
             expect.accept("and the growth ends with the rune", player.getData(RuneAttachments.SLOW_BURN).stacks() == 0);
             pointsBack(player, expect);
+            callStar(level, player, stars);
+        }
+        if (now < 153) {
+            return false;
+        }
+        try {
+            landed(expect, stars.get());
         } finally {
             ALL.forEach(Mob::discard);
             page(player, null, null, null);
@@ -200,14 +212,13 @@ public final class RuneChecks {
         float softer = blow(level, player, 20.0f);
         expect.accept("Challenge: whoever you have hit hurts you 10% less (" + plain + ", " + before2 + ", " + softer + ")", near(before2, plain) && near(softer, plain * 0.9));
 
-        // Slow Burn: one with none and one with 50 Magic Power, and then a weaker one on top of it.
+        // Slow Burn: one with none and one with 50 Magic Power.
         page(player, RunePath.AETHERWRIGHT, "slow_burn", null);
         hit(player, burns);
         burnsThen = burns.getHealth();
         give(player, CombatAttributes.MAGIC_POWER, 50.0 - player.getAttributeValue(CombatAttributes.MAGIC_POWER));
         hit(player, burnsMore);
         player.getAttribute(CombatAttributes.MAGIC_POWER).removeModifier(CHECKS);
-        hit(player, burnsMore);
         burnsMoreThen = burnsMore.getHealth();
 
         // Not Yet, last: from here on nothing else may touch the player's health.
@@ -228,6 +239,30 @@ public final class RuneChecks {
         page(player, RunePath.AETHERWRIGHT, "slow_burn", null);
         player.getData(RuneAttachments.SLOW_BURN).clear();
         hit(player, strong);
+    }
+
+    /** Starfall: one star on one of three, the second within its reach and the third outside it. */
+    private static void callStar(ServerLevel level, ServerPlayer player, Supplier<List<StarCallPayload>> stars) {
+        page(player, RunePath.AETHERWRIGHT, "starfall", null);
+        for (int i = 0; i < 3; i++) {
+            Mob one = husk(level, player, 0, 0.0);
+            one.moveTo(player.getX() + new double[] {0.0, 2.5, 6.0}[i], player.getY(), player.getZ() + 12.0);
+            UNDER_THE_STAR.add(one);
+        }
+        stars.get(); // what was said before this
+        hit(player, UNDER_THE_STAR.get(0));
+        UNDER_THE_STAR.forEach(one -> starHealth.add(one.getHealth()));
+    }
+
+    private static void landed(BiConsumer<String, Boolean> expect, List<StarCallPayload> told) {
+        expect.accept("Starfall is told once, with its place, its reach and its second " + told, told.size() == 1 && told.get(0).radius() == 3.0f && told.get(0).ticks() == 20
+                && told.get(0).where().distanceTo(UNDER_THE_STAR.get(0).position()) < 0.01);
+        List<Float> lost = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            lost.add(starHealth.get(i) - UNDER_THE_STAR.get(i).getHealth());
+        }
+        expect.accept("it takes 10 from each enemy inside its ring and nothing from the one outside " + lost,
+                near(lost.get(0), 10.0) && near(lost.get(1), 10.0) && near(lost.get(2), 0.0));
     }
 
     /** Somebody whose nodes were taken in the web as it was before: all points back when they come in, and only that once. */

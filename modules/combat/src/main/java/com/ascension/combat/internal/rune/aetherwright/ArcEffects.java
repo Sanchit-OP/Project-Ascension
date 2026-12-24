@@ -4,6 +4,7 @@ import com.ascension.combat.api.stat.CombatStats;
 import com.ascension.combat.api.stat.StatReader;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.net.ArcPayload;
 import com.ascension.combat.internal.rune.Reentry;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.rune.RuneDefinition;
@@ -20,12 +21,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Aetherwright's Arc keystone (docs/technical/rune-system.md section 4.3), redesigned 2026-10-22 (Sanchit's design): a few hits
@@ -59,8 +59,10 @@ public final class ArcEffects {
     }
 
     private static void onAbilityUsed(ServerPlayer player) {
-        if (Runes.active(player, ID).isPresent()) {
-            player.getData(RuneAttachments.ARC.get()).charge();
+        ArcState state = player.getData(RuneAttachments.ARC.get());
+        if (!state.charged() && Runes.active(player, ID).isPresent()) {
+            state.charge();
+            tell(player, 1, List.of());
         }
     }
 
@@ -70,6 +72,7 @@ public final class ArcEffects {
             ArcState state = player.getData(RuneAttachments.ARC.get());
             if (state.charged() && !CombatStateRegistry.isInCombat(player)) {
                 state.discharge();
+                tell(player, 0, List.of());
             }
         }
     }
@@ -87,6 +90,9 @@ public final class ArcEffects {
         ArcState state = attacker.getData(RuneAttachments.ARC.get());
         if (!state.charged()) {
             state.count(values.count("hits", 3));
+            if (state.charged()) {
+                tell(attacker, 1, List.of());
+            }
             return;
         }
         long now = level.getGameTime();
@@ -118,17 +124,7 @@ public final class ArcEffects {
                 MagicDamage.applyStrike(targets.get(i), level.damageSources().indirectMagic(player, player), strike * shares[i]);
             }
         });
-        spark(level, player.getEyePosition(), first.getEyePosition());
-        for (int i = 1; i < targets.size(); i++) {
-            spark(level, targets.get(i - 1).getEyePosition(), targets.get(i).getEyePosition());
-        }
-        if (targets.size() < strikes) {
-            // The extra strikes on the same enemies: a burst of sparks round each, one for every strike beyond the first.
-            for (LivingEntity target : targets) {
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY(0.6), target.getZ(),
-                        6 * (strikes - targets.size()) / targets.size(), 0.3, 0.4, 0.3, 0.2);
-            }
-        }
+        tell(player, strikes, targets.stream().map(LivingEntity::getId).toList());
         level.playSound(null, first.getX(), first.getY(), first.getZ(), SoundEvents.TRIDENT_THUNDER.value(),
                 SoundSource.PLAYERS, 0.4f, 2.0f);
     }
@@ -148,12 +144,8 @@ public final class ArcEffects {
         return shares;
     }
 
-    /** A line of electric sparks between two points. */
-    private static void spark(ServerLevel level, Vec3 from, Vec3 to) {
-        int steps = Math.max(2, (int) (from.distanceTo(to) * 3));
-        for (int i = 0; i <= steps; i++) {
-            Vec3 p = from.lerp(to, i / (double) steps);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
-        }
+    /** One message for a bolt, and one when the weapon is charged or no longer is; what they look like is the client's. */
+    private static void tell(ServerPlayer player, int strikes, List<Integer> targets) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ArcPayload(player.getId(), strikes, targets));
     }
 }

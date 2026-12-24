@@ -110,6 +110,7 @@ public final class AscensionCombat {
             com.ascension.combat.client.LibraryClient.register(modBus);
             com.ascension.combat.client.spectacle.SpectacleClient.register(modBus, NeoForge.EVENT_BUS);
             com.ascension.combat.client.lingering.LingeringLook.register(modBus, NeoForge.EVENT_BUS);
+            com.ascension.combat.client.magic.MagicLooks.register(NeoForge.EVENT_BUS);
         }
 
         // Shared mitigation formula (docs/technical/combat-api.md section 3) -- registered before

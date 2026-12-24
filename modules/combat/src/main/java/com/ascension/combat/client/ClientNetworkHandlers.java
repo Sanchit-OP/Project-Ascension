@@ -67,4 +67,12 @@ public final class ClientNetworkHandlers {
         context.enqueueWork(() -> ClientAbilityCooldowns.update(
                 payload.key(), payload.endsAtGameTime(), payload.durationTicks()));
     }
+
+    public static void onStarCall(com.ascension.combat.internal.net.StarCallPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.magic.MagicLooks.receive(payload));
+    }
+
+    public static void onArc(com.ascension.combat.internal.net.ArcPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.magic.MagicLooks.receive(payload));
+    }
 }

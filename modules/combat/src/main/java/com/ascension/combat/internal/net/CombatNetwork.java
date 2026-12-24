@@ -87,8 +87,14 @@ public final class CombatNetwork {
                     com.ascension.combat.client.ClientNetworkHandlers::onUltimateStatus);
             registrar.playToClient(LingeringBeatPayload.TYPE, LingeringBeatPayload.STREAM_CODEC,
                     com.ascension.combat.client.ClientNetworkHandlers::onLingeringBeat);
+            registrar.playToClient(StarCallPayload.TYPE, StarCallPayload.STREAM_CODEC, com.ascension.combat.client.ClientNetworkHandlers::onStarCall);
+            registrar.playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC, com.ascension.combat.client.ClientNetworkHandlers::onArc);
         } else {
             // Registered so the server can encode and send; never received here.
+            registrar.playToClient(StarCallPayload.TYPE, StarCallPayload.STREAM_CODEC, (payload, context) -> {
+            });
+            registrar.playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC, (payload, context) -> {
+            });
             registrar.playToClient(LingeringBeatPayload.TYPE, LingeringBeatPayload.STREAM_CODEC, (payload, context) -> {
             });
             registrar.playToClient(StasisSyncPayload.TYPE, StasisSyncPayload.STREAM_CODEC, (payload, context) -> {

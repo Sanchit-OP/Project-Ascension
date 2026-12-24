@@ -15,7 +15,8 @@ import net.minecraft.world.entity.monster.Zombie;
 
 /**
  * Films of what a rune looks like when it goes off: Starfall and Arc, each through the player's own eyes and from behind them, on four zombies that stand
- * still. A part of {@link RadianceShots}: the word {@code runefilm} in {@code worn-shots.txt}.
+ * still, and then four players' stars at once. What each costs to draw goes to the log ({@link Meter}). A part of {@link RadianceShots}: the word
+ * {@code runefilm} in {@code worn-shots.txt}.
  */
 final class RuneFilm {
 
@@ -38,6 +39,7 @@ final class RuneFilm {
             take(rune, "eyes", CameraType.FIRST_PERSON, 8.0f);
             take(rune, "behind", CameraType.THIRD_PERSON_BACK, 16.0f);
         }
+        take("starfall", "four", CameraType.THIRD_PERSON_BACK, 16.0f);
     }
 
     private static void take(String rune, String from, CameraType camera, float pitch) {
@@ -70,14 +72,30 @@ final class RuneFilm {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
             Minecraft.getInstance().getToasts().clear();
             Film.roll(rune + "-" + from, PER_TICK);
+            Meter.measure(true);
         });
-        script.add(rune.equals("arc") ? 14 : 34, RuneFilm::hit);
-        if (rune.equals("arc")) {
+        if (from.equals("four")) {
+            // Your own, and three teammates' stars a little after it, each on another enemy.
+            script.add(3, RuneFilm::hit);
+            for (int i = 0; i < 3; i++) {
+                net.minecraft.world.phys.Vec3 where = new net.minecraft.world.phys.Vec3[] {new net.minecraft.world.phys.Vec3(-1.9, 181, 1.6),
+                    new net.minecraft.world.phys.Vec3(2.9, 181, 1.8), new net.minecraft.world.phys.Vec3(0.7, 181, 3.9)}[i];
+                int who = -10 - i;
+                script.add(i < 2 ? 3 : 66, () -> com.ascension.combat.client.magic.MagicLooks.receive(
+                        new com.ascension.combat.internal.net.StarCallPayload(who, where, 3.0f, 20)));
+            }
+        } else if (rune.equals("arc")) {
             script.add(14, RuneFilm::hit);
+            script.add(14, RuneFilm::hit);
+        } else {
+            script.add(68, RuneFilm::hit);
         }
         script.add(3, () -> {
             Film.cut();
             GalleryShots.command("tick rate 20");
+            script.log("--- " + rune + " " + from);
+            Meter.report().forEach(line -> script.log("    " + line));
+            Meter.measure(false);
         });
     }
 

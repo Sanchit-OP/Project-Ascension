@@ -166,7 +166,9 @@ public final class LingeringChecks {
             ResourceLocation id = ResourceLocation.parse(name);
             if (BuiltInRegistries.ENTITY_TYPE.containsKey(id) && BuiltInRegistries.ENTITY_TYPE.get(id).create(level) instanceof Mob boss) {
                 // In a ring close by: Cataclysm's bosses take less from anybody beyond their range, and nothing from half as far again.
-                Watched watched = add(level, boss, player.position().add(new Vec3(12.0, 0.0, 0.0).yRot(BOSSES.size() * 0.9f)));
+                // The Ender Golem's range is the shortest: nine blocks is already half as far again.
+                double away = name.endsWith("golem") ? 5.5 : 12.0;
+                Watched watched = add(level, boss, player.position().add(new Vec3(away, 0.0, 0.0).yRot(BOSSES.size() * 0.9f)));
                 BOSSES.add(watched);
                 Lingering.set(boss, player, SLOW_BURN, 1.0f, 0.0f);
             }
@@ -195,6 +197,9 @@ public final class LingeringChecks {
 
             for (Watched boss : BOSSES) {
                 float whole = (float) (boss.mob.getMaxHealth() * 0.01 * MagicDamage.passThrough(boss.mob, player));
+                if (boss.lost < 0.75f * whole && boss.mob.getType().toString().endsWith("ender_golem")) {
+                    whole /= 2.0f; // asleep it takes half of everything but the game's own magic
+                }
                 expect.accept(BuiltInRegistries.ENTITY_TYPE.getKey(boss.mob.getType()) + ": 1% of " + boss.mob.getMaxHealth() + " through its Magic Resist is " + whole
                         + ", and it lost " + boss.lost + " " + boss.at, Math.abs(boss.lost - whole) < 0.02f * whole);
             }

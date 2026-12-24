@@ -147,7 +147,8 @@ public final class DamageChecks {
             if (done[0] && !runesDone) {
                 lingeringDone = true;
                 boolean[] over = {true};
-                guarded(() -> over[0] = com.ascension.combat.internal.rune.RuneChecks.tick(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
+                guarded(() -> over[0] = com.ascension.combat.internal.rune.RuneChecks.tick(server.overworld(), standIn, (what, holds) -> expect(what, holds, true),
+                        () -> connection.sent(com.ascension.combat.internal.net.StarCallPayload.class)));
                 runesDone = over[0];
             }
             if (runesDone) {
@@ -836,11 +837,17 @@ public final class DamageChecks {
                 zombie.getBoundingBox().inflate(16.0), e -> e != zombie && e != second && e != standIn)) {
             stray.discard();
         }
+        connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
         float armed = swing(sword, zombie);
         swing(sword, zombie);
         swing(sword, zombie);
         expect("three hits charge the weapon", standIn.getData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get()).charged(), true);
+        var arcs = connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
+        expect("which everyone near is told once " + arcs, arcs.size() == 1 && arcs.get(0).strikes() == 1 && arcs.get(0).targets().isEmpty(), true);
         float bolt = swing(sword, zombie);
+        arcs = connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
+        expect("a bolt is one message with whom it struck " + arcs,
+                arcs.size() == 1 && arcs.get(0).strikes() == 4 && arcs.get(0).targets().equals(List.of(zombie.getId())), true);
         float loneExtra = strike * (1.0f + 0.7f + 0.49f + 0.343f) * through;
         expectNear("with a lone enemy the bolt strikes it four times (100%, 70%, 49%, 34% of 0.8 + 5.5% of Magic Power)",
                 bolt - armed, loneExtra);
@@ -850,7 +857,11 @@ public final class DamageChecks {
         second.setHealth(second.getMaxHealth());
         second.invulnerableTime = 0;
         float secondBefore = second.getHealth();
+        connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
         float twoTargets = swing(sword, zombie);
+        arcs = connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
+        expect("and one through two names both, in turn " + arcs,
+                arcs.size() == 1 && arcs.get(0).targets().equals(List.of(zombie.getId(), second.getId())), true);
         float pairShare = strike * 1.7f * through;
         expectNear("with two enemies the first takes 1.7 strikes' worth", twoTargets - armed, pairShare);
         expectNear("and the second takes the same", secondBefore - second.getHealth(),
