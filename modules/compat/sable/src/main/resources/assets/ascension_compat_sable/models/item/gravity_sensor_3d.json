@@ -1,0 +1,117 @@
+{
+  "loader": "neoforge:composite",
+  "gui_light": "front",
+  "textures": {
+    "particle": "ascension_compat_sable:block/gravity_sensor_top"
+  },
+  "children": {
+    "body": {
+      "parent": "ascension_compat_sable:block/gravity_sensor_body"
+    },
+    "read": {
+      "parent": "ascension_compat_sable:block/gravity_sensor_read"
+    },
+    "moving_parts": {
+      "parent": "ascension_compat_sable:block/gravity_sensor_moving_parts"
+    },
+    "arrow": {
+      "parent": "ascension_compat_sable:block/gravity_sensor_arrow"
+    },
+    "moving_clear": {
+      "parent": "ascension_compat_sable:block/gravity_sensor_moving_clear"
+    },
+    "glass": {
+      "parent": "ascension_compat_sable:block/gravity_sensor_glass"
+    }
+  },
+  "item_render_order": [
+    "body",
+    "read",
+    "moving_parts",
+    "arrow",
+    "moving_clear",
+    "glass"
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -5
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        72,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.8,
+        1.5
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        32,
+        6,
+        0
+      ],
+      "translation": [
+        0.6,
+        3.4,
+        0
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        32,
+        -6,
+        0
+      ],
+      "translation": [
+        0.6,
+        3.4,
+        0
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    }
+  }
+}

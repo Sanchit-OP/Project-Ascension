@@ -65,6 +65,9 @@ public final class WeaponClient {
             if (weapon == CombatContent.HEARTWOOD_OF_PALLAS.get()) {
                 keepBuffer(event, AddedLight.of(texture(path + "_ready_glow.png")));
             }
+            if (weapon == CombatContent.DARKEN_BLADE.get()) {
+                keepBuffer(event, AddedLight.of(texture(path + "_awake_glow.png")));
+            }
         }
     }
 
@@ -72,7 +75,7 @@ public final class WeaponClient {
         event.registerRenderBuffer(type, new ByteBufferBuilder(type.bufferSize()));
     }
 
-    /** The weapons made by tools/generate-smooth-weapons.py. Each can still show what it was, in a dev client. */
+    /** The weapons made by tools/generate-smooth-weapons.py and tools/generate-darken-blade.py. Each can still show what it was, in a dev client. */
     public static List<Item> smooth() {
         return List.of(CombatContent.HEARTWOOD_OF_PALLAS.get(), CombatContent.GALEFORCE.get(), CombatContent.MORTAL_REMINDER.get(),
                 CombatContent.DIVINE_SUNDERER.get(), CombatContent.RAGEFANG.get(), CombatContent.ENDLESS_HUNGER.get(), CombatContent.WRAITHBLADE.get(), CombatContent.DARKEN_BLADE.get(),
