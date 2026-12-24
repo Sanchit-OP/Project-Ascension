@@ -142,7 +142,7 @@ Built as described, and **seen**.
 - **Switching it off.** One client setting gives Minecraft's own screens back, as the HUD has.
 
 Mods in the pack that touch these screens (**seen**, by scanning the installed jars): Create (title and pause buttons), Jade,
-lionfishapi, Xaero's minimap and world map, FTB Chunks (pause), Iris, Collective, Entity Culling and Distant Horizons (mixins),
+lionfishapi, Xaero's minimap and world map, FTB Chunks (pause; leaves the pack after beta.2), Iris, Collective, Entity Culling and Distant Horizons (mixins),
 Sodium (world loading, and an early service of its own) and Sparkweave (an early service).
 
 Not shown: Minecraft's yellow splash line, and the small icon NeoForge puts on its Mods button when a mod has an update (the Mods
@@ -209,3 +209,18 @@ sizes and GUI scales 1 to 4, checks that every widget is whole and none covers a
 | `quit` | close the game |
 
 `python tools/start_screens/preview.py <folder> name:1920:1080:0.5:0` draws single frames of the sky without the game, in a second.
+
+## 10. Merging the three branches
+
+Rehearsed on 2026-12-24 against `main` at `b27e24ca`, in Git's object store only: nothing is merged. This order, though the reverse gave the
+same files to the byte:
+
+1. **`claude/start-screens-f9eaf6`** (this work, with both pack builders). **One conflict,** in `docs/decisions/README.md`: `main` added the row
+   of ADR-0036 where this branch adds ADR-0037. Keep both rows, 0036 first, and take out Git's three marker lines.
+2. **`claude/hd-screens`** (the rune, skill, stat and library pages). No conflict. `tools/make-letters.py` is changed by both and joins by itself.
+3. **`claude/no-ftb-chunks`**, with the release it is for. No conflict. `tools/build-server-pack.py` and `tools/build-curseforge-pack.py` are
+   changed by both and join by themselves; run from the joined files they name 22 jars of ours for players, 15 for the server, and no FTB Chunks.
+
+If `main` moves on first, look again at the decision list and at `tools/build-server-pack.py`. Not rehearsed: the branches of the other sessions.
+Afterwards: one full `gradlew build`, and the changelog lines for the start screens and the pages, which no branch has yet (`claude/no-ftb-chunks`
+brings the heading for the next version).
