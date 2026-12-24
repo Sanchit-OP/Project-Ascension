@@ -10,7 +10,6 @@ import com.ascension.combat.internal.spectacle.SpectacleCue;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.ascension.combat.client.weapon.Facing;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
@@ -355,11 +354,9 @@ final class Statues {
 
     private static <T extends LivingEntity> void again(LivingEntityRenderer<T, ?> renderer, T entity, float partial, PoseStack pose, MultiBufferSource into) {
         ours = true;
-        Facing.everyFace(into instanceof Recorder); // a statue is looked at from all sides later
         try {
             renderer.render(entity, entity.getViewYRot(partial), partial, pose, into, LightTexture.FULL_BRIGHT);
         } finally {
-            Facing.everyFace(false);
             ours = false;
         }
     }

@@ -68,6 +68,7 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new WornRenderer(renderer));
+                WideFist.around(renderer);
             }
         }
         WornArmour.addToEverybody(event);
@@ -77,9 +78,13 @@ public final class WornRenderer extends RenderLayer<AbstractClientPlayer, Player
         return CombatContent.STERAKS_HARNESS.get();
     }
 
+    static boolean wears(AbstractClientPlayer player) {
+        return WornStacks.isWorn(player, harness());
+    }
+
     /** Which arm shows it: the off arm when it is worn, or the main one for somebody who just holds it there. */
     private static HumanoidArm arm(AbstractClientPlayer player) {
-        if (WornStacks.isWorn(player, harness())) {
+        if (wears(player)) {
             return player.getMainArm().getOpposite();
         }
         return player.getMainHandItem().is(harness()) ? player.getMainArm() : null;

@@ -1,12 +1,11 @@
 package com.ascension.combat.client.dev;
 
 import com.ascension.combat.client.spectacle.HeartwoodDraw;
-import com.ascension.combat.client.weapon.Facing;
-import com.ascension.combat.client.weapon.WeaponClient;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.net.AbilitySlot;
 import com.ascension.combat.internal.net.ActivateAbilityPayload;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -14,11 +13,14 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -33,7 +35,7 @@ import org.lwjgl.glfw.GLFW;
  * off, with Complementary and with our own pack if it is there; {@code worn-shots.txt} takes the player in every worn legendary, front and back. Each
  * word in a trigger file leaves the others out: {@code drops}, {@code stasis}, {@code wing}, {@code lifeline}, {@code shaders}, {@code cost}; and for
  * {@code worn-shots.txt} {@code holding} (Sterak's gauntlet with things in its hand), {@code sounds} ({@link BowSounds}) and {@code film} ({@link Film}: the
- * dash and a whole stasis); {@code faces} shows in magenta whatever {@link Facing} would leave out by mistake.
+ * dash and a whole stasis).
  *
  * <p>Stasis is real: the ability's own packet starts it, and Guardian's Wing is woken by a killing blow. Files: {@code screenshots/glow-<pack>-*.png}.
  */
@@ -49,6 +51,10 @@ public final class RadianceShots {
     private static final String[] SETS = {"protean_mask gargoyle_stoneplate collectors_pants mercury_treads", "edge_of_night guardian_wing unending_despair berserkers_greaves"};
     private static final List<String> WORN = List.of("protean_mask", "edge_of_night", "gargoyle_stoneplate", "guardian_wing", "rocketbelt", "collectors_pants",
             "unending_despair", "mercury_treads", "ninja_tabi", "swifty", "berserkers_greaves", "wizards_agony", "tasted_blood", "zonias_hourglass", "steraks_harness");
+
+    private static final String[] ICONS = ("heartwood_of_pallas galeforce mortal_reminder divine_sunderer ragefang endless_hunger wraithblade darken_blade veigos_blade "
+            + "darius_axe spear_of_shojin protean_mask edge_of_night gargoyle_stoneplate guardian_wing rocketbelt collectors_pants unending_despair "
+            + "mercury_treads ninja_tabi swifty berserkers_greaves wizards_agony tasted_blood zonias_hourglass steraks_harness").split(" ");
 
     private static String mode = "off";
     private static float yaw;
@@ -79,10 +85,6 @@ public final class RadianceShots {
             }
             if (worn.contains("holding")) {
                 holding();
-                asked = true;
-            }
-            if (worn.contains("faces")) {
-                faces();
                 asked = true;
             }
             if (worn.contains("film")) {
@@ -390,6 +392,12 @@ public final class RadianceShots {
             SpectacleShots.ownEyes();
         });
         measure("empty hands", 80);
+        add(10, () -> {
+            icons(ItemDisplayContext.FIXED); // once for the machine to get warm
+            icons(ItemDisplayContext.GUI);
+            SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME one icon with its rim, as in a frame on a wall: %.4f ms", icons(ItemDisplayContext.FIXED)));
+            SCRIPT.log(String.format(java.util.Locale.ROOT, "FRAME one icon in a menu or the hotbar: %.4f ms", icons(ItemDisplayContext.GUI)));
+        });
         add(40, () -> {
             String[] kinds = {"veigos_blade", "heartwood_of_pallas", "gargoyle_stoneplate", "steraks_harness"};
             for (int i = 0; i < 12; i++) {
@@ -406,13 +414,13 @@ public final class RadianceShots {
         measure("empty hands", 80);
         for (String weapon : new String[] {"veigos_blade", "heartwood_of_pallas", "darius_axe"}) {
             add(20, () -> GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + weapon));
-            three(weapon + " in the own hand", 60);
+            both(weapon + " in the own hand", 60);
         }
         add(20, () -> {
             strip();
             relic("steraks_harness");
         });
-        three("Sterak's gauntlet on the own hand", 60);
+        both("Sterak's gauntlet on the own hand", 60);
         stand(PLAYER);
         add(20, () -> {
             strip();
@@ -425,7 +433,7 @@ public final class RadianceShots {
                 strip();
                 dress(set);
             });
-            three("a full set, " + (i + 1), 60);
+            both("a full set, " + (i + 1), 60);
         }
         add(20, () -> {
             strip();
@@ -450,12 +458,23 @@ public final class RadianceShots {
         measure("empty hands", 80);
     }
 
-    /** The old look, the new one, and the new one with the faces that nobody sees sent as well. */
-    private static void three(String name, int ticks) {
-        both(name, ticks);
-        add(10, () -> Facing.everyFace(true));
-        measure(name + ", every face", ticks);
-        add(1, () -> Facing.everyFace(false));
+    /** Milliseconds for one legendary's picture: all that have a sharp one, five hundred times over, sent nine at a time as a hotbar would. */
+    private static double icons(ItemDisplayContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        List<ItemStack> stacks = WORN.stream().map(name -> new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ascension_combat", name)))).toList();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        int drawn = 0;
+        long since = System.nanoTime();
+        for (int round = 0; round < 500; round++) {
+            for (ItemStack stack : stacks) {
+                mc.getItemRenderer().renderStatic(stack, context, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, new PoseStack(), buffers, mc.level, 0);
+                if (++drawn % 9 == 0) {
+                    buffers.endBatch();
+                }
+            }
+        }
+        buffers.endBatch();
+        return (System.nanoTime() - since) / 1.0e6 / drawn;
     }
 
     private static void both(String name, int ticks) {
@@ -536,7 +555,7 @@ public final class RadianceShots {
         stand(PLAYER);
         for (String[] hands : new String[][] {{"shield", "minecraft:iron_sword", "minecraft:shield"}, {"torch", "minecraft:iron_sword", "minecraft:torch"},
             {"torch-and-bow", "ascension_combat:heartwood_of_pallas", "minecraft:torch"}, {"stone", "minecraft:air", "minecraft:stone"},
-            {"pickaxe", "minecraft:air", "minecraft:iron_pickaxe"}, {"shield-without", "minecraft:iron_sword", "minecraft:shield"}}) {
+            {"pickaxe", "minecraft:air", "minecraft:iron_pickaxe"}, {"apple", "minecraft:air", "minecraft:apple"}, {"shield-without", "minecraft:iron_sword", "minecraft:shield"}}) {
             add(16, () -> {
                 strip();
                 if (!hands[0].endsWith("without")) {
@@ -558,68 +577,23 @@ public final class RadianceShots {
             }
             add(3, () -> lookAt(at().add(-0.9, 1.5, 2.4), at().add(0.0, 0.98, 0.0)));
             add(0, () -> shoot("holding-" + hands[0] + "-front"));
+            add(3, () -> lookAt(at().add(2.4, 1.5, 1.0), at().add(0.0, 0.98, 0.0)));
+            add(0, () -> shoot("holding-" + hands[0] + "-side"));
         }
-        add(10, SpectacleShots::ownEyes);
-    }
-
-    /** Everything smooth, from many sides, with the faces that would be left out drawn in magenta: none of it may show. */
-    private static void faces() {
-        add(10, () -> {
-            Facing.mark(true);
-            GalleryShots.command("gamemode survival");
-            GalleryShots.command("time set 2500");
-        });
-        stand(PLAYER);
-        List<Vec3> sides = List.of(new Vec3(-0.9, 1.5, 2.4), new Vec3(0.9, 1.5, -2.4), new Vec3(2.0, 0.3, 0.6), new Vec3(-1.6, 3.0, -1.2));
-        for (int i = 0; i < SETS.length; i++) {
-            String set = SETS[i];
-            String relic = i == 0 ? "zonias_hourglass" : "steraks_harness";
-            add(12, () -> {
-                strip();
-                dress(set);
-                relic(relic);
-            });
-            from(sides, "faces-set" + (i + 1));
-        }
-        for (String item : List.of("rocketbelt", "ninja_tabi", "swifty", "wizards_agony", "tasted_blood")) {
-            add(12, () -> {
-                strip();
-                put(item);
-            });
-            from(sides, "faces-" + item);
-        }
-        for (Item weapon : WeaponClient.smooth()) {
-            String name = BuiltInRegistries.ITEM.getKey(weapon).getPath();
+        for (int page = 0; page < 3; page++) {
+            int first = page * 9;
             add(16, () -> {
                 strip();
-                relic("steraks_harness");
-                GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:" + name);
-                GalleryShots.command("item replace entity @s hotbar.8 with minecraft:arrow 9");
                 SpectacleShots.ownEyes();
+                for (int i = 0; i < 9 && first + i < ICONS.length; i++) {
+                    GalleryShots.command("item replace entity @s hotbar." + i + " with ascension_combat:" + ICONS[first + i]);
+                }
             });
-            add(2, () -> shoot("faces-" + name + "-own"));
-            if (weapon instanceof BowItem) {
-                add(26, () -> Minecraft.getInstance().options.keyUse.setDown(true));
-                add(0, () -> shoot("faces-" + name + "-own-drawn"));
-                add(4, () -> lookAt(at().add(-2.0, 1.4, 1.2), at().add(0.0, 1.1, 0.4)));
-                add(2, () -> shoot("faces-" + name + "-drawn"));
-                add(4, () -> Minecraft.getInstance().options.keyUse.setDown(false));
-            }
-            from(sides.subList(0, 2), "faces-" + name);
+            add(4, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+            String name = "hotbar-" + (page + 1);
+            add(2, () -> shoot(name));
         }
-        add(10, () -> {
-            Facing.mark(false);
-            SpectacleShots.ownEyes();
-        });
-    }
-
-    private static void from(List<Vec3> sides, String name) {
-        for (int i = 0; i < sides.size(); i++) {
-            Vec3 side = sides.get(i);
-            String numbered = name + "-" + (i + 1);
-            add(4, () -> lookAt(at().add(side.x, side.y, side.z), at().add(0.0, 0.98, 0.0)));
-            add(0, () -> shoot(numbered));
-        }
+        add(10, SpectacleShots::ownEyes);
     }
 
     /** The dash of Galeforce and of Rocketbelt, and one whole stasis: from outside, and through the player's own eyes. */
@@ -726,7 +700,7 @@ public final class RadianceShots {
     }
 
     private static void put(String item) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ascension_combat", item)));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ascension_combat", item)));
         EquipmentSlot slot = Minecraft.getInstance().player.getEquipmentSlotForItem(stack);
         String where = slot.isArmor() ? "armor." + slot.getName() : "weapon.offhand";
         GalleryShots.command("item replace entity @s " + where + " with ascension_combat:" + item);

@@ -37,8 +37,6 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** Working space for one weapon at a time, kept so that nothing is made each frame. Only the render thread draws. */
     private float[] placed = new float[0];
-    /** Which faces turn away from the eye. */
-    private boolean[] away = new boolean[0];
     private final Vector3f normal = new Vector3f();
 
     private static boolean classic;
@@ -108,9 +106,7 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         float[] drawn = model.drawnQuads();
         if (placed.length < rest.length) {
             placed = new float[rest.length];
-            away = new boolean[rest.length / WeaponModel.QUAD_FLOATS];
         }
-        Facing.look();
         Matrix4f at = pose.pose();
         for (int i = 0; i < rest.length; i += WeaponModel.QUAD_FLOATS) {
             for (int o = i; o < i + 20; o += 5) {
@@ -131,7 +127,6 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
             placed[i + 20] = normal.x;
             placed[i + 21] = normal.y;
             placed[i + 22] = normal.z;
-            away[i / WeaponModel.QUAD_FLOATS] = Facing.isAway(placed[i], placed[i + 1], placed[i + 2], normal.x, normal.y, normal.z);
         }
     }
 
@@ -139,11 +134,11 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         float[] uv = model.quads();
         boolean atRest = bowPull <= 0.0f;
         for (int quad = 0, i = 0; i < uv.length; quad++, i += WeaponModel.QUAD_FLOATS) {
-            if (onlyLit && model.isUnlit(quad) || atRest && model.isOnlyDrawn(quad) || away[quad] && (onlyLit || !Facing.marked())) {
+            if (onlyLit && model.isUnlit(quad) || atRest && model.isOnlyDrawn(quad)) {
                 continue;
             }
             for (int o = i; o < i + 20; o += 5) {
-                out.addVertex(placed[o], placed[o + 1], placed[o + 2], away[quad] ? 0xFFFF00FF : -1, uv[o + 3], uv[o + 4], overlay, light,
+                out.addVertex(placed[o], placed[o + 1], placed[o + 2], -1, uv[o + 3], uv[o + 4], overlay, light,
                         placed[i + 20], placed[i + 21], placed[i + 22]);
             }
         }
