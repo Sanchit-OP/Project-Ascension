@@ -73,7 +73,7 @@ public final class GravitySensorBlock extends DiodeBlock implements EntityBlock 
     }
 
     /** Gravity here as a share of Earth's: 1 on Earth, 0 in space. */
-    static double gravity(Level level) {
+    public static double gravity(Level level) {
         return DimensionPhysicsData.getGravity(level).length() / EARTH;
     }
 

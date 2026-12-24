@@ -313,7 +313,7 @@ class Quicksilver:
         return [(8 + sx * 5.85, 8 + sz * 5.85, 35 + 40 * sx + 25 * sz) for sx in (-1, 1) for sz in (-1, 1)]
 
     def parts(self):
-        return parts(bar_picture(self.LENGTH, self.WIDE, (1.75, .5625, .72, .17), metal(BRASS, 1.0, ('along', 0))))
+        return parts(bar_picture(self.LENGTH, self.WIDE, (1.52, .5625, .66, .22), metal(BRASS, 1.0, ('along', 0))))
 
     GLASS, GLOW, SHADOW, SLIT = cell(0, 0, 128, 128, CLEAR), cell(0, 128, 160, 112, CLEAR), cell(128, 0, 64, 64, CLEAR), cell(128, 64, 96, 32, CLEAR)
 
@@ -336,7 +336,7 @@ class Quicksilver:
         sheet[128:240, 0:160] = patch(lambda x, z: lit(self.arrow(x, z), 1.0, .5), *self.HORN, 160, 112)
         soft = lambda x, z: np.dstack([np.zeros((*x.shape, 3)), .62 * np.clip(1 - np.hypot(x, z), 0, 1) ** 1.4])
         sheet[0:64, 128:192] = patch(soft, -1, -1, 1, 1, 64, 64)
-        sheet[64:96, 128:224] = patch(lambda x, z: lit(box(x, z, 0, 0, .72, .17, .14), .45, .6), -1.35, -.45, 1.35, .45, 96, 32)
+        sheet[64:96, 128:224] = patch(lambda x, z: lit(box(x, z, 0, 0, .66, .22, .14), .45, .6), -1.35, -.45, 1.35, .45, 96, 32)
         return spill(sheet)
 
     def body(self):
@@ -368,7 +368,7 @@ class Quicksilver:
         spot = bar(m, 'switch', self.JOINT, self.LENGTH, self.WIDE, 2.3, 2.72, 0 if closed else -82)
         x, _, z = spot(self.LENGTH - self.WIDE / 2 - .02, 0, 0)
         look = look_of(BALLS['dark'])
-        m.lathe('switch', 'parts', [(.17, 2.7), (.17, 2.95), (.36, 3.1), (.42, 3.35), (.33, 3.6), (0.0, 3.7)], 12, look, (x, 0, z))
+        m.lathe('switch', 'parts', [(.15, 2.7), (.15, 2.82), (.29, 2.9), (.33, 3.05), (.26, 3.2), (0.0, 3.27)], 12, look, (x, 0, z))
         return m
 
     def lights(self):
@@ -376,7 +376,7 @@ class Quicksilver:
         x0, z0, x1, z1 = self.HORN
         out.sheet('light', 'clear', x0, z0, x1, z1, self.BEZEL + .03, self.GLOW)
         u0, v0, u1, v1 = self.SLIT
-        z = self.JOINT[1] - self.WIDE / 2 + 1.75
+        z = self.JOINT[1] - self.WIDE / 2 + 1.52
         line.face('light', 'clear', [(8 - .45, 2.75, z - 1.35), (8 - .45, 2.75, z + 1.35), (8 + .45, 2.75, z + 1.35), (8 + .45, 2.75, z - 1.35)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [(0, 1, 0)] * 4)
         return out, line
 
@@ -636,7 +636,7 @@ def files(look):
     out[f'blockstates/{NAME}.json'] = {'multipart': many}
     child = lambda name: {'parent': f'{SPACE}:block/{NAME}_{name}'}
     names = ['body', 'read', 'moving_parts', 'arrow', 'moving_clear'] + (['glass'] if 'glass' in pieces else [])
-    slot = {'rotation': [52, 0, 0], 'translation': [0, .8, 0], 'scale': [.98, .98, .98]}
+    slot = {'rotation': [52, 0, 0], 'translation': [0, 4, 0], 'scale': [.98, .98, .98]}
     out[f'models/item/{NAME}.json'] = {
         'loader': 'neoforge:composite', 'gui_light': 'front', 'textures': {'particle': f'{SPACE}:block/{NAME}_top'},
         'children': {n: child(n) for n in names}, 'item_render_order': names,

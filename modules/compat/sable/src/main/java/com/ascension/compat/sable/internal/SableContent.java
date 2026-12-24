@@ -29,7 +29,7 @@ public final class SableContent {
     static final Supplier<Item> GRAVITY_SENSOR_ITEM = ITEMS.register("gravity_sensor",
             () -> new BlockItem(GRAVITY_SENSOR.get(), new Item.Properties()));
 
-    static final Supplier<BlockEntityType<GravitySensorBlockEntity>> GRAVITY_SENSOR_ENTITY = BLOCK_ENTITIES.register("gravity_sensor",
+    public static final Supplier<BlockEntityType<GravitySensorBlockEntity>> GRAVITY_SENSOR_ENTITY = BLOCK_ENTITIES.register("gravity_sensor",
             () -> BlockEntityType.Builder.of(GravitySensorBlockEntity::new, GRAVITY_SENSOR.get()).build(null));
 
     private SableContent() {

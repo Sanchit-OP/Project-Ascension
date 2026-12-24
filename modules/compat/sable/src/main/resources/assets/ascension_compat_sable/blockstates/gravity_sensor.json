@@ -1,124 +1,234 @@
 {
-  "variants": {
-    "facing=south,mode=read,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_0"
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_body"
+      }
     },
-    "facing=west,mode=read,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_0",
-      "y": 90
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_glass"
+      }
     },
-    "facing=north,mode=read,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_0",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "mode": "read"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_read"
+      }
     },
-    "facing=east,mode=read,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_0",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_scale"
+      }
     },
-    "facing=south,mode=read,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_1"
+    {
+      "when": {
+        "facing": "south",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_arrow"
+      }
     },
-    "facing=west,mode=read,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_1",
-      "y": 90
+    {
+      "when": {
+        "facing": "south",
+        "powered": "true",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_line"
+      }
     },
-    "facing=north,mode=read,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_1",
-      "y": 180
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_body",
+        "y": 90
+      }
     },
-    "facing=east,mode=read,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_1",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_glass",
+        "y": 90
+      }
     },
-    "facing=south,mode=read,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_2"
+    {
+      "when": {
+        "facing": "west",
+        "mode": "read"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_read",
+        "y": 90
+      }
     },
-    "facing=west,mode=read,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_2",
-      "y": 90
+    {
+      "when": {
+        "facing": "west",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_scale",
+        "y": 90
+      }
     },
-    "facing=north,mode=read,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_2",
-      "y": 180
+    {
+      "when": {
+        "facing": "west",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_arrow",
+        "y": 90
+      }
     },
-    "facing=east,mode=read,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_2",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "powered": "true",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_line",
+        "y": 90
+      }
     },
-    "facing=south,mode=read,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_3"
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_body",
+        "y": 180
+      }
     },
-    "facing=west,mode=read,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_3",
-      "y": 90
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_glass",
+        "y": 180
+      }
     },
-    "facing=north,mode=read,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_3",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "mode": "read"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_read",
+        "y": 180
+      }
     },
-    "facing=east,mode=read,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_read_3",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_scale",
+        "y": 180
+      }
     },
-    "facing=south,mode=scale,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_0"
+    {
+      "when": {
+        "facing": "north",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_arrow",
+        "y": 180
+      }
     },
-    "facing=west,mode=scale,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_0",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "powered": "true",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_line",
+        "y": 180
+      }
     },
-    "facing=north,mode=scale,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_0",
-      "y": 180
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_body",
+        "y": 270
+      }
     },
-    "facing=east,mode=scale,weight=0": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_0",
-      "y": 270
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_glass",
+        "y": 270
+      }
     },
-    "facing=south,mode=scale,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_1"
+    {
+      "when": {
+        "facing": "east",
+        "mode": "read"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_read",
+        "y": 270
+      }
     },
-    "facing=west,mode=scale,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_1",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_scale",
+        "y": 270
+      }
     },
-    "facing=north,mode=scale,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_1",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_arrow",
+        "y": 270
+      }
     },
-    "facing=east,mode=scale,weight=1": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_1",
-      "y": 270
-    },
-    "facing=south,mode=scale,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_2"
-    },
-    "facing=west,mode=scale,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_2",
-      "y": 90
-    },
-    "facing=north,mode=scale,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_2",
-      "y": 180
-    },
-    "facing=east,mode=scale,weight=2": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_2",
-      "y": 270
-    },
-    "facing=south,mode=scale,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_3"
-    },
-    "facing=west,mode=scale,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_3",
-      "y": 90
-    },
-    "facing=north,mode=scale,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_3",
-      "y": 180
-    },
-    "facing=east,mode=scale,weight=3": {
-      "model": "ascension_compat_sable:block/gravity_sensor_scale_3",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "powered": "true",
+        "mode": "scale"
+      },
+      "apply": {
+        "model": "ascension_compat_sable:block/gravity_sensor_line",
+        "y": 270
+      }
     }
-  }
+  ]
 }
