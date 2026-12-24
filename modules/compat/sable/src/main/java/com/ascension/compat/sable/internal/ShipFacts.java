@@ -38,7 +38,8 @@ public final class ShipFacts {
         List<List<Integer>> sizes = new ArrayList<>();
         for (ServerSubLevel each : ships.getAllSubLevels()) {
             BoundingBox3ic box = each.getPlot().getBoundingBox();
-            sizes.add(List.of(box.maxX() - box.minX() + 1, box.maxY() - box.minY() + 1, box.maxZ() - box.minZ() + 1));
+            // A ship that is just being taken apart has none.
+            sizes.add(box == null ? List.of(0, 0, 0) : List.of(box.maxX() - box.minX() + 1, box.maxY() - box.minY() + 1, box.maxZ() - box.minZ() + 1));
         }
         tell.accept("ships", sizes.size());
         sizes.sort(Comparator.comparingInt((List<Integer> size) -> size.get(0) * size.get(1) * size.get(2)).reversed());
