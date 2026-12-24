@@ -132,8 +132,23 @@ they should.
 
 **Rain and snow had a fault, in every theme, and it is mended.** The game paints rain dark blue and it was shown as painted; snowflakes took
 the blue of the shade. Now a drop is clear and a flake is white, and both take the light round them: the sky by day, the sun at dusk, the
-lanterns at night (`WEATHER` in `program/gbuffers.glsl`). Looked at in all five themes, by day, by night and in snow. The small splashes on the
-ground are still the game's blue.
+lanterns at night (`WEATHER` in `program/gbuffers.glsl`). Looked at in all five themes, by day, by night and in snow. The small splashes on
+the ground were the game's blue until the second half of the night; they are grey now, dimmer than the drops because the game draws them without see-through
+(`SPLASHES`). The shader knows them by their three blues, which no other picture of the game's uses; a resource pack that repaints them keeps its own colours.
+
+![Splashes, before and now](shaders/film-splash.jpg)
+
+**What the rain and sand mending costs: nothing that can be measured** (2026-12-24, 6:15 am, render distance 12, without Distant Horizons, six seconds a reading; the
+first round, taken while the world was still being built, is left out):
+
+| Scene | Before the mending | Now |
+|---|---|---|
+| Forest, noon | 183 fps, slowest 1% 8.0 ms | 170 and 175 fps, 8.4 and 8.3 ms |
+| Sand and river, high noon | 195 fps, 7.7 ms | 190 and 202 fps, 8.9 and 7.4 ms |
+| River in rain | 140 fps, 11.3 ms | 126 and 136 fps, 12.7 and 11.3 ms |
+| Lanterns at night | 152 fps, 9.8 ms | 130 and 148 fps, 12.3 and 9.9 ms |
+
+Every scene got faster from round to round, whichever pack was on, so the last two rounds are the pair to compare: they differ by 3 to 4%.
 
 ![Rain and snow, before and now](shaders/film-rain.jpg)
 

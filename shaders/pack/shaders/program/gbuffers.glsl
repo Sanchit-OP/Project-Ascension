@@ -2,7 +2,7 @@
 //   TEXTURED  it has a texture            LIT      light falls on it (else it is its own light: a planet, a beam, eyes)
 //   BLOCKS    it is made of blocks        ENTITY   it can flash red when hurt
 //   GLINT     an enchantment's shimmer    NO_AIR   distance does not fade it (a planet is behind all the air there is)
-//   WEATHER   rain and snow
+//   WEATHER   rain and snow             SPLASHES a drop of rain may burst here
 #include "/lib/world.glsl"
 #include "/lib/sky.glsl"
 #include "/lib/shadow.glsl"
@@ -164,15 +164,24 @@ void main() {
     return;
 #endif
 
-#ifdef WEATHER
+#if defined WEATHER || defined SPLASHES && defined WORLD_EARTH
     // The game paints rain blue, and flakes that have no side to turn to the sun would take the blue of the shade. A drop is clear and a flake
     // is white, and both show the light round them: the sky low down, and lamps near by.
     vec3 dir = normalize(playerPos);
+    #ifdef WEATHER
     vec3 round = skyColour(normalize(vec3(dir.x, 0.12, dir.z)), sun);
-    bool rain = colour.b > colour.r * 1.3;
-    result = rain ? vec4(round * 1.1 + skyLight(sun) * 0.06 + lampLight(lamp.x) * 0.3, colour.a * 0.3)
-                  : vec4(round * 1.5 + skyLight(sun) * 0.12 + lampLight(lamp.x) * 0.5, colour.a * 0.8);
+    result = colour.b > colour.r * 1.3 ? vec4(round * 1.1 + skyLight(sun) * 0.06 + lampLight(lamp.x) * 0.3, colour.a * 0.3)
+                                       : vec4(round * 1.5 + skyLight(sun) * 0.12 + lampLight(lamp.x) * 0.5, colour.a * 0.8);
     return;
+    #else
+    // Where a drop bursts the game draws a spark in one of three blues, 204 of 255 each time. Nothing else is painted in them. It is drawn
+    // without see-through, so it is dimmer than the drop instead of clearer.
+    if (abs(colour.b - 0.8) < 0.006 && colour.r < 0.29 && abs(colour.g - 0.212 - 0.733 * colour.r) < 0.008) {
+        vec3 round = skyColour(normalize(vec3(dir.x, 0.12, dir.z)), sun);
+        result = vec4(round * 0.75 + skyLight(sun) * 0.05 + lampLight(lamp.x) * 0.3, colour.a);
+        return;
+    }
+    #endif
 #endif
 
 #ifdef LIT

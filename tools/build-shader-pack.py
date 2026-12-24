@@ -30,7 +30,7 @@ PROGRAMS = {
     "gbuffers_skybasic": ("skybasic", ()),
     "gbuffers_skytextured": ("skytextured", ()),
     "gbuffers_textured": ("gbuffers", ("TEXTURED", "NO_AIR")),
-    "gbuffers_textured_lit": ("gbuffers", ("TEXTURED", "LIT")),
+    "gbuffers_textured_lit": ("gbuffers", ("TEXTURED", "LIT", "SPLASHES")),
     "gbuffers_weather": ("gbuffers", ("TEXTURED", "LIT", "WEATHER")),
     "gbuffers_beaconbeam": ("gbuffers", ("TEXTURED",)),
     "gbuffers_armor_glint": ("gbuffers", ("TEXTURED", "GLINT")),
