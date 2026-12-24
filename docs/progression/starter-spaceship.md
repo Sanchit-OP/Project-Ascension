@@ -21,7 +21,7 @@ and `design/starter-spaceship/build-commands.txt`, a `/setblock` and `/fill` lis
 thrust-to-weight (1.26 on its legs) before writing. Its block list is printed when it runs.
 
 **The Gravity Sensors (2026-12-24)** lie in the floor on either side of the throttle, in place of two comparators, one for each row of lift thrusters. They pass the throttle on in the measure of the world's gravity: all of it
-on Earth, a fifth on the Moon, and in space no more than their floor, which is 1. So one position of the lever means about the same on every world, and in space the lift no longer drives the ship away. They cost two compasses, two
+on Earth, a fifth on the Moon, and in space no more than their floor, which is 0: nothing. So one position of the lever means about the same on every world, and in space the lift neither drives the ship away nor burns fuel. (It was 1 for the first flights below.) They cost two compasses, two
 chains, some redstone, iron nuggets and stone, and 1.5 of weight. Their setting is printed by a Schematicannon because `data/create/tags/block/safe_nbt.json` in `ascension-compat-sable` allows it; without that Create drops it.
 
 **One gyroscope is enough**, though it says Underpowered. At the 128 rpm of one Portable Engine it has 12 % of what the ship would need to be held firmly (three at 256 rpm). It is slow, not weak: see the flights below.

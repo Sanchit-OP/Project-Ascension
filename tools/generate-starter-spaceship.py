@@ -122,7 +122,7 @@ def gravity_sensor(facing):
     return B('ascension_compat_sable:gravity_sensor', facing=opposite, mode='scale', powered='false', weight='3')
 
 
-SPACE_LIFT = 1               # the least a sensor passes on while the throttle is on: a slow way up where nothing pulls
+SPACE_LIFT = 0               # the least a sensor passes on while the throttle is on: 0, so a ship comes to rest where nothing pulls
 
 
 # --- the hull ------------------------------------------------------------------------------------
