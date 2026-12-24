@@ -112,6 +112,10 @@ counts are guesses too: walk, sign, attack, stagger and fall for each hunter, an
 **Build the Wardhound first,** as you decided. In number 3 that also makes the head all five share. About 30 pieces without its collar, throat and bell, and six movements: walk, run, listen, howl, bite, fall. It is a normal animal of the planet first,
 wild and without a bell. The hunter is the same model a little larger, with the collar on. If the walk and the howl look right in the game, the rest is more of the same. If they do not, we have lost one animal and not a boss.
 
+![The Wardhound of direction 3 walks, stops to listen, and howls](../../design/mobs/wardhound-walk-and-howl.gif)
+
+*A rough walk and howl, ten seconds, made by the same script (`--walk`). It shows what our own animation could look like. It is not the game's: there the movement is written in the game's own animation files, and it has to be seen in a client.*
+
 **Limits I would keep to:** 40 pieces for a hunter and 70 for Pip, one texture per animal, and a line in the performance log with all five in view before the second one is made.
 
 ## Questions for Sanchit

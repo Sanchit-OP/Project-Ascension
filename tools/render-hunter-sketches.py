@@ -950,7 +950,7 @@ ZOMBIE = 7                                                                      
 
 # ---- the moving picture ---------------------------------------------------------------------------------------------------------------
 
-FPS, CYCLE, CYCLES, HOWL = 15, .95, 5, 4.2                                       # frames a second, seconds a stride, strides, seconds of the howl
+FPS, CYCLE, CYCLES, HOWL = 15, .95, 6, 4.2                                       # frames a second, seconds a stride, strides, seconds of the howl
 DUTY, REACH = .64, 5.6                                                           # how much of a stride a paw is on the ground, and how far it goes
 
 
@@ -980,7 +980,7 @@ def hound_at(t, walk, size):
     feet = [paw(walk + o, size) for o in (.25, .75, 0, .5)]
     feet = [(x + up * (1.6 if i < 2 else -.8), y) for i, (x, y) in enumerate(feet)]
     pose = dict(sink=.7 * size * (.5 - .5 * math.cos(2 * turn + .6)) + 1.1 * up, pitch=2.5 * up, feet=feet,
-                neck=10 + 3 * size * s(2 * turn) + 12 * listen + 40 * up + shake, head=9 - 4 * size * s(2 * turn + .8) - 8 * listen - 50 * up + shake,
+                neck=10 + 3 * size * s(2 * turn) + 12 * listen + 40 * up + shake, head=9 - 4 * size * s(2 * turn + .8) - 8 * listen - 57 * up + shake,
                 turn=2.5 * size * s(turn) - 24 * listen, tilt=16 * listen, jaw=3 + 25 * sound, ears=(6 + 5 * size * s(2 * turn - .9) + 52 * listen + 30 * up,) * 2,
                 tail=(62 - 26 * up + 4 * size * s(2 * turn), 20 + 8 * size * s(turn)))
     j = wardhound(k, m, {**STAND, **pose}, True, .72 * fill)
@@ -1015,10 +1015,13 @@ def moving():
         back = np.take(ground, np.arange(off, off + size[0] * soft) % span, axis=1)
         img, _ = picture(hound_at((i - n) / FPS if i >= n else -1, walk, amount), size, wide, (.25, -.75), back=back, supersample=soft)
         frames.append(img)
-    pal = Image.new('RGB', (size[0], size[1] * 3))
+    pal = Image.new('RGB', (size[0], size[1] * 3 + 120))                         # one set of colours for all frames; the small bright things get their share
+    for i, ramp in enumerate((BRASS, RUST, SKIN)):
+        for x, colour in enumerate(ramp):
+            pal.paste(colour, (x * size[0] // 6, size[1] * 3 + i * 40, (x + 1) * size[0] // 6, size[1] * 3 + i * 40 + 40))
     for i, f in enumerate((0, n + int(2.0 * FPS), n + int(1.0 * FPS))):
         pal.paste(frames[f], (0, i * size[1]))
-    pal = pal.quantize(192, Image.Quantize.MEDIANCUT)
+    pal = pal.quantize(232, Image.Quantize.MEDIANCUT)
     frames = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
     frames[0].save(OUT_WALK, save_all=True, append_images=frames[1:], duration=round(1000 / FPS / 10) * 10, loop=0, optimize=True)
     print(os.path.normpath(OUT_WALK), size, total, 'frames', os.path.getsize(OUT_WALK) // 1024, 'KB; the ground is', round(way, 2), 'blocks round')
