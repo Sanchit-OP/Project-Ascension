@@ -31,4 +31,4 @@ NeoForge's event for a loaded player comes after the position was read and the e
 - Somebody who logged out in a seat sits in it again at the next login (added the same day, `Seating`): the list keeps the seat too. If somebody else has taken it or it is gone, they stand beside it.
 - It is in the Tier 2 jar, so it is only there with Sable. If Sable mends this itself, the mixin goes; nothing else depends on it.
 - `login-checks.txt` on a dedicated server repeats the fault: logged out and in at once, after the ship was put away, after a restart, after the ship
-  went to the Moon without them, and after the ship was destroyed.
+  went to the Moon without them, and after the ship was destroyed. With "is seated" added to it (2026-12-24): 16 checks before the restart and 13 after, 0 failures.
