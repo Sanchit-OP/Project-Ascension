@@ -205,7 +205,16 @@ Kept: the trailer's music, cards and thumbnails, and the server pack of beta.2 (
 
 **Standing rule, cleaning up:** a session deletes its own test pictures, films, copied worlds and unpacked mod files when a job is done, and keeps only what the documents show or what Sanchit has still to judge.
 
-**From 10:41 am, one game at a time:**
+**The order, changed by Sanchit at 8:20 am as he left for the office** (the numbers are those of the list below): "4 5 are quick wins so faster merge into main and 3 is a better qol fix before to be done", the mobs at the very end.
+
+1. MixAuth on the local server (4). What a script can test comes first; an official account's login needs him at the keyboard, in the evening, and only then does it go into the server pack on `main`.
+2. World leak (5): Distant Horizons 2.4.5 loading and loaded, then the freezes. Its finished fixes (the world leak, faster space) are merged and pushed once they are tested on the new `main`; they need not wait for the freezes.
+3. Combat (1): the first-person films of the dash. Short, and the branch can be merged after them.
+4. Shaders (2): the ship's jitter, then space, then Colorwheel. On top of the new `main`.
+5. Hunters (3), last, research only. He is open to **both**: a mod that exists, or a boss of our own that learns from what makes good monsters good (how they move, hunt and look; never copying a model or a texture).
+   Bring both ways with pictures. Building starts when he is back.
+
+**The jobs:**
 
 1. Combat: the first-person films of the dash.
 2. Shaders: the ship's jitter (is it the camera, the ship or the smoke), then space (stars and planets, above), then Colorwheel.
