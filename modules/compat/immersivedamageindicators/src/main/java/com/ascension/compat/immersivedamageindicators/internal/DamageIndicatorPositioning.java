@@ -8,8 +8,6 @@ import net.minecraft.world.phys.Vec3;
 import toni.immersivedamageindicators.api.CreateDamageIndicator;
 import toni.immersivedamageindicators.particle.DamageParticle;
 import toni.immersivemessages.api.OnPoseMessage;
-import toni.lib.animation.Binding;
-import toni.lib.animation.easing.EasingType;
 
 /**
  * Fixes Immersive Damage Indicators' own floating numbers rendering inside a hit target's model
@@ -69,8 +67,8 @@ public final class DamageIndicatorPositioning {
     /** Taller than this, and a number over its feet is inside it. */
     private static final float BIG = 2.8f;
 
-    /** A number that is not a hit's: smaller, and in a colour of its own. Set by {@link BeatNumbers}, if there is anybody to tell of such numbers. */
-    record Quiet(int color, float size) {
+    /** A number that is not a hit's, and its colour. Set by {@link BeatNumbers}, if there is anybody to tell of such numbers. */
+    record Quiet(int color) {
     }
 
     static Function<DamageParticle, Quiet> quiet = particle -> null;
@@ -105,14 +103,14 @@ public final class DamageIndicatorPositioning {
 
     public static void register() {
         CreateDamageIndicator.EVENT.register((particle, message) -> {
-            OnPoseMessage original = message.onPoseMessage;
             Quiet quietly = quiet.apply(particle);
             outOfTheBody(particle);
-            float size = quietly == null ? SIZE_MULTIPLIER : quietly.size();
             if (quietly != null) {
-                // The colour is read from the timeline again after the pose, so it has to be in there. Of two that run at once the later one counts.
-                message.animation.transition(Binding.Color, 0f, 99f, quietly.color(), quietly.color(), EasingType.EaseOutSine);
+                QuietNumber.show(particle, message, quietly.color());
+                return;
             }
+            OnPoseMessage original = message.onPoseMessage;
+            float size = SIZE_MULTIPLIER;
             message.onPoseMessage = (msg, animation, context, bgOffset, anchor, align, objectWidth, objectHeight) -> {
                 var key = original != null
                         ? original.applyPose(msg, animation, context, bgOffset, anchor, align, objectWidth, objectHeight)

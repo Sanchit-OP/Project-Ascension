@@ -3,7 +3,7 @@
 Sanchit, 2026-12-24, on the first drawing of a burn: it "look to much too extra", and "we need a class or fuction which we can use as we need this
 effort everyehere right". So there is one piece for every damage over time, and one quiet look for all of it.
 
-**Where this stands (2026-12-24, late evening):** built (ADR-0043). Its rules are proved on a dedicated server and both looks are filmed in the running game. Open: which of the two looks Sanchit takes; `RISING` is what the game shows until then.
+**Where this stands (2026-12-24, late evening):** built (ADR-0043). Its rules are proved on a dedicated server and its look, picked by Sanchit from two films, is filmed in the running game.
 
 ## What deals damage over time today
 
@@ -51,11 +51,12 @@ each hit up to `stacks`. `add`: a debt, each hit adds to what is still owed. **I
   the Cataclysm compat jar), or a burn would use up the room of real hits. The other rule of theirs stands: a boss takes less from whoever is beyond its range and
   nothing from half as far again (the Ender Golem from beyond nine blocks), beats included, measured to whoever set them.
 - A client hears only that a beat has landed (`LingeringBeatPayload`), never that it was set, so setting it again cannot be seen.
-- The look (`LingeringLook`): a few motes at a beat, a faint tint for a fifth of a second, one pool of 48 motes, nothing beyond 32 blocks.
-  Two versions stand in the code: `RISING` (motes and tint) and `FALLING` (drops, no tint). On a big body the motes start in front of it and the tint is
-  stronger, because a boss's skin is nearly black and as wide as it is tall.
-- The number (`ascension-compat-immersivedamageindicators`, from `LingeringBeatEvent`): smaller than a hit's and in the kind's colour. A mob taller than 2.8
-  blocks shows its numbers in front of its chest; they used to be drawn inside it, for ordinary hits as well.
+- **The look** (`LingeringLook`, `LingeringTint`; Sanchit picked the rising motes on 2026-12-24): two or three small motes rise from the body at a beat, one pool of 48 for everything, nothing beyond 32
+  blocks; and a faint breath of the colour comes over the body and goes again within 0.3 seconds, without an edge at either end. Light added to a skin is as strong as the skin is light, so how much is added
+  follows from the middle one of the skin's greys, looked at once: 0.17 on a zombie, 0.35 on the Netherite Monstrosity, 0.6 on a Warden. On a big body the motes start in front of it.
+- **The number** (`QuietNumber` in `ascension-compat-immersivedamageindicators`, from `LingeringBeatEvent`): in the kind's colour, half as big as a hit's, close over the head under the hits' numbers. It does
+  not pop and does not climb; it comes and goes softly and is gone when the next beat brings the next one. Where it would lie on another enemy's it stands a row higher, three rows at most.
+- A mob taller than 2.8 blocks shows its numbers in front of its chest; they used to be drawn inside it, for ordinary hits as well.
 
 ## What was measured
 

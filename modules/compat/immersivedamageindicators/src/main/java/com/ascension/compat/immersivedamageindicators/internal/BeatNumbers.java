@@ -22,8 +22,6 @@ import toni.immersivedamageindicators.particle.DamageParticle;
  */
 public final class BeatNumbers {
 
-    private static final float SIZE = 1.0f;
-
     /** A beat of the last two ticks that has no number yet. An id and a place, nothing of the level (ADR-0007). */
     private static final class Beat {
         private final int target;
@@ -61,14 +59,14 @@ public final class BeatNumbers {
     /** Whose number is this? A beat's own from {@link #tick}, or one that Immersive Damage Indicators has just made for a target with a beat. */
     private static Quiet claim(DamageParticle particle) {
         if (showing != null) {
-            return new Quiet(showing.color, SIZE);
+            return new Quiet(showing.color);
         }
         Minecraft mc = Minecraft.getInstance();
         for (int i = 0; i < WAITING.size(); i++) {
             Beat beat = WAITING.get(i);
             if (mc.level != null && mc.level.getEntity(beat.target) instanceof LivingEntity target && target.position().distanceToSqr(particle.getPos()) < 0.01) {
                 WAITING.remove(i);
-                return justHit(target) ? null : new Quiet(beat.color, SIZE);
+                return justHit(target) ? null : new Quiet(beat.color);
             }
         }
         return null;
