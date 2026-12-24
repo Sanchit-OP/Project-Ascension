@@ -8,7 +8,7 @@ and the previews are rendered from those generated chunks. Nobody has walked it.
 
 | | |
 |---|---|
-| The Nether from space, its sun | `tools/generate-sky-art.py`: `nether.png`, `nether_glow.png`, `nether_sun.png` |
+| The Nether from space, its sun | `tools/generate-planet-faces.py`: `nether.png`, `nether_glow.png` (redrawn 2026-12-24 at 1,024 pixels, `design/sky/planets.png`; the sheets below show the first, 64-pixel face); `tools/generate-sky-art.py`: `nether_sun.png` |
 | Sky and space files | `ascension_sky/the_nether.json` (haze, the sun), `ascension_space/nether.json` |
 | Gate ruin | `gateway_site/gateway_nether_site.json`, from `tools/generate-nether-colony.py` |
 | Colony ruins | `structure/nether_colony/hall_a.nbt`, `hall_b.nbt`, `hall_c.nbt` (same script) |

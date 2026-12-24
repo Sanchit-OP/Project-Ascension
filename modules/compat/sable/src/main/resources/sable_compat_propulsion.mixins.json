@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.ascension.compat.sable.mixin.propulsion",
+  "plugin": "com.ascension.compat.sable.mixin.propulsion.PropulsionPresent",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ThrusterPlumeMixin"
+  ],
+  "client": [
+    "PlumePuffMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -7,6 +7,8 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -23,44 +25,79 @@ import org.slf4j.LoggerFactory;
  * halo into teeth), and they throw away any texel whose alpha is under a tenth (so a faint glow ends in a hard edge). The
  * same draw is right in both once the light is in the texel's colour and its alpha is one: docs/technical/shaders.md.
  *
- * <p>Holds pictures only, never a level or an entity (ADR-0007). A handful of small textures, all released by
+ * <p>Holds pictures only, never a world or an entity (ADR-0007): one for each body seen, no larger than it looks. All are released by
  * {@link #clear} on a resource reload, after which they are made again from the new resources as they are asked for.
  */
 final class LitTextures {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AscensionWorlds.MOD_ID + "/sky");
 
-    /** Twice the art's 64 texels: the terminator's slope is finer than the art it falls on. */
-    private static final int FACE_SIZE = 128;
+    /** A face is worked out at one of these sizes, the smallest that is as large as the body looks: a far world costs next to nothing. */
+    private static final int SMALLEST_FACE = 128;
+    private static final int LARGEST_FACE = 1024;
+    /** A larger picture is kept until the body looks this much smaller than it, so that hovering at a limit does not swap to and fro. */
+    private static final float KEEP_LARGER = 0.4F;
     private static final int HALO_WIDTH = 64;
     private static final int HALO_HEIGHT = 32;
 
-    private static final Map<FaceKey, Face> FACES = new HashMap<>();
+    private static final Map<Look, Face> FACES = new HashMap<>();
     private static final Map<ResourceLocation, ResourceLocation> GLOWS = new HashMap<>();
     @Nullable
     private static ResourceLocation halo;
     private static int made;
 
-    private record FaceKey(ResourceLocation texture, Optional<ResourceLocation> glow) {
+    /**
+     * What a body looks like before the sun shines on it.
+     *
+     * @param glow      its own light, if any: a picture whose alpha is its strength
+     * @param glowByDay how much of that light still shows at noon, 0 to 1
+     * @param air       its air's colour, if it has air: the rim it glows in
+     */
+    record Look(ResourceLocation texture, Optional<ResourceLocation> glow, float glowByDay, Optional<Integer> air) {
     }
 
+    /** One body's face: the picture shown now, and the one being worked out beside the game, if any. */
     private static final class Face {
+        @Nullable
+        private Picture shown;
+        @Nullable
+        private CompletableFuture<Picture> coming;
+    }
+
+    /** A face at one size. The game's own thread only ever uploads it; its texels are worked out in the background. */
+    private static final class Picture {
+        private final int size;
         private final int[] base;
         private final int baseSize;
+        @Nullable
         private final int[] glow;
         private final int glowSize;
-        private final DynamicTexture texture;
-        private final ResourceLocation id;
-        private final int[] lit = new int[FACE_SIZE * FACE_SIZE];
+        private final NativeImage picture;
         private FaceLight.DiscLight light;
+        @Nullable
+        private DynamicTexture texture;
+        @Nullable
+        private ResourceLocation id;
 
-        private Face(int[] base, int baseSize, int[] glow, int glowSize, DynamicTexture texture, ResourceLocation id) {
+        private Picture(int size, int[] base, int baseSize, @Nullable int[] glow, int glowSize) {
+            this.size = size;
             this.base = base;
             this.baseSize = baseSize;
             this.glow = glow;
             this.glowSize = glowSize;
-            this.texture = texture;
-            this.id = id;
+            this.picture = new NativeImage(size, size, false);
+        }
+
+        private Picture light(Look look, FaceLight.DiscLight light) {
+            this.light = light;
+            int[] row = new int[size];
+            for (int y = 0; y < size; y++) {
+                FaceLight.lightRow(base, baseSize, glow, glowSize, look.glowByDay(), look.air().orElse(FaceLight.NO_AIR), light, y, row);
+                for (int x = 0; x < size; x++) {
+                    picture.setPixelRGBA(x, y, row[x]);
+                }
+            }
+            return this;
         }
     }
 
@@ -68,17 +105,75 @@ final class LitTextures {
     }
 
     /**
-     * {@code texture} with this light on it and its own {@code glow} on its night side. Worked out again only when the light
-     * has moved enough to see, every couple of seconds for a planet across space: 16,384 texels, a tenth of a millisecond.
+     * A body's face with this light on it, for a disc {@code pixels} wide on the screen, or null for the moment it takes to read it.
+     * It is worked out again when the light has moved enough to see (every couple of seconds for a planet across space) or the body has
+     * come nearer, always in the background: a large face is a million texels, some forty milliseconds.
      */
-    static ResourceLocation face(ResourceLocation texture, Optional<ResourceLocation> glow, FaceLight.DiscLight light) {
-        Face face = FACES.computeIfAbsent(new FaceKey(texture, glow), LitTextures::newFace);
-        if (face.light == null || !face.light.near(light)) {
-            face.light = light;
-            FaceLight.light(face.base, face.baseSize, face.glow, face.glowSize, light, face.lit, FACE_SIZE);
-            upload(face.texture, face.lit, FACE_SIZE);
+    @Nullable
+    static ResourceLocation face(Look look, FaceLight.DiscLight light, float pixels) {
+        Face face = FACES.computeIfAbsent(look, key -> new Face());
+        if (face.coming != null && face.coming.isDone()) {
+            show(face, face.coming.join());
+            face.coming = null;
         }
-        return face.id;
+        if (face.coming == null) {
+            int size = size(pixels, face.shown == null ? 0 : face.shown.size);
+            if (face.shown == null || face.shown.size != size) {
+                face.coming = CompletableFuture.supplyAsync(() -> open(look, size).light(look, light), Util.backgroundExecutor());
+            } else if (!face.shown.light.near(light)) {
+                Picture shown = face.shown;
+                face.coming = CompletableFuture.supplyAsync(() -> shown.light(look, light), Util.backgroundExecutor());
+            }
+        }
+        return face.shown == null ? null : face.shown.id;
+    }
+
+    /** Whether this body has a face to show already. */
+    static boolean known(Look look) {
+        Face face = FACES.get(look);
+        return face != null && face.shown != null;
+    }
+
+    /** The size to work a face out at: the smallest as large as it looks. */
+    static int size(float pixels, int now) {
+        if (now >= pixels && pixels > now * KEEP_LARGER) {
+            return now;
+        }
+        int size = SMALLEST_FACE;
+        while (size < pixels && size < LARGEST_FACE) {
+            size *= 2;
+        }
+        return size;
+    }
+
+    private static void show(Face face, Picture level) {
+        if (level == face.shown) {
+            level.texture.upload();
+            return;
+        }
+        level.texture = new DynamicTexture(level.picture);
+        level.texture.setFilter(true, false);
+        level.id = register(level.texture);
+        if (face.shown != null) {
+            release(face.shown.id);
+        }
+        face.shown = level;
+    }
+
+    private static Picture open(Look look, int size) {
+        try (NativeImage base = read(look.texture()); NativeImage glow = look.glow().map(LitTextures::read).orElse(null)) {
+            int baseSize = Math.min(size, base.getWidth());
+            int glowSize = glow == null ? 0 : Math.min(size, glow.getWidth());
+            int[] own = null;
+            if (glow != null) {
+                own = glow.getPixelsRGBA();
+                for (int i = 0; i < own.length; i++) {
+                    own[i] = FaceLight.glowTexel(own[i]);
+                }
+                own = FaceLight.smaller(own, glow.getWidth(), glowSize);
+            }
+            return new Picture(size, FaceLight.smaller(base.getPixelsRGBA(), base.getWidth(), baseSize), baseSize, own, glowSize);
+        }
     }
 
     /**
@@ -100,8 +195,8 @@ final class LitTextures {
     }
 
     /**
-     * An atmosphere's edge: brighter to the right (more daylight), fading out upward (away from the planet). White, for the
-     * planet's own colour to tint.
+     * An atmosphere's edge: brighter to the right (more daylight), fading out upward (away from the planet), quickly at first like thinning
+     * air. White, for the planet's own colour to tint.
      */
     static ResourceLocation halo() {
         if (halo == null) {
@@ -109,8 +204,8 @@ final class LitTextures {
             for (int y = 0; y < HALO_HEIGHT; y++) {
                 for (int x = 0; x < HALO_WIDTH; x++) {
                     float daylight = (float) x / (HALO_WIDTH - 1);
-                    float out = 1.0F - (float) y / (HALO_HEIGHT - 1);
-                    int strength = Math.round(255.0F * daylight * out);
+                    float out = (float) y / (HALO_HEIGHT - 1);
+                    int strength = Math.round(255.0F * daylight * (float) Math.exp(-3.5 * out) * (1.0F - out));
                     image.setPixelRGBA(x, y, FaceLight.glowTexel(strength << 24 | 0xFFFFFF));
                 }
             }
@@ -132,21 +227,23 @@ final class LitTextures {
 
     /** A resource reload: every picture is out of date. */
     static void clear() {
-        FACES.values().forEach(face -> release(face.id));
+        FACES.values().forEach(face -> {
+            if (face.coming != null) {
+                Picture late = face.coming.join();
+                if (late != face.shown) {
+                    late.picture.close();
+                }
+            }
+            if (face.shown != null) {
+                release(face.shown.id);
+            }
+        });
         FACES.clear();
         GLOWS.values().forEach(LitTextures::release);
         GLOWS.clear();
         if (halo != null) {
             release(halo);
             halo = null;
-        }
-    }
-
-    private static Face newFace(FaceKey key) {
-        try (NativeImage base = read(key.texture()); NativeImage glow = key.glow().map(LitTextures::read).orElse(null)) {
-            DynamicTexture texture = new DynamicTexture(FACE_SIZE, FACE_SIZE, false);
-            return new Face(base.getPixelsRGBA(), base.getWidth(), glow == null ? null : glow.getPixelsRGBA(),
-                    glow == null ? 0 : glow.getWidth(), texture, register(texture));
         }
     }
 
@@ -160,19 +257,6 @@ final class LitTextures {
             missing.setPixelRGBA(0, 0, 0xFFFF00FF);
             return missing;
         }
-    }
-
-    private static void upload(DynamicTexture texture, int[] pixels, int size) {
-        NativeImage image = texture.getPixels();
-        if (image == null) {
-            return;
-        }
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
-                image.setPixelRGBA(x, y, pixels[y * size + x]);
-            }
-        }
-        texture.upload();
     }
 
     private static ResourceLocation register(DynamicTexture texture) {

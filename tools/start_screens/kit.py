@@ -105,7 +105,7 @@ def ramp(t, stops):
     return s[i] * (1 - f) + s[i + 1] * f
 
 
-# The families are the sky textures' own (tools/generate-sky-art.py), so a menu planet is the planet you fly to.
+# The planets in the game's skies are drawn from these too (tools/generate-planet-faces.py), so a menu planet is the planet you fly to.
 def earth(c, seed=5):
     land = fbm(c * 1.55 + 3.1, 5, seed)
     wet = fbm(c * 2.4 - 8.0, 3, seed + 20)

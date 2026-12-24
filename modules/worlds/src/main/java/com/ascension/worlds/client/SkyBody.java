@@ -26,6 +26,8 @@ import net.minecraft.util.StringRepresentable;
  *                    by the world's moon phase for one riding vanilla's moon. A star or a glowing
  *                    thing would be {@code false}
  * @param glow        an atmosphere halo's colour ({@code 0xRRGGBB}) around the lit limb, if any
+ * @param emissive    the body's own light, if any, as a {@link SpaceBody}'s: Earth's villages by night
+ * @param emissiveByDay how much of that light still shows at noon, 0 to 1
  * @param motion      how it moves across the sky
  * @param additive    drawn by adding light, the way vanilla draws its sun and moon: right when the
  *                    viewer stands under an atmosphere, whose sky shows through a body's dark side.
@@ -35,7 +37,11 @@ import net.minecraft.util.StringRepresentable;
  */
 record SkyBody(
         ResourceLocation texture, float yaw, float elevation, float angularSize, boolean lit, Optional<Integer> glow,
-        Motion motion, boolean additive, Optional<GateLight> gateLight) {
+        Optional<ResourceLocation> emissive, float emissiveByDay, Motion motion, boolean additive, Optional<GateLight> gateLight) {
+
+    LitTextures.Look look() {
+        return new LitTextures.Look(texture, emissive, emissiveByDay, glow);
+    }
 
     static final Codec<SkyBody> CODEC = RecordCodecBuilder.create(instance -> instance
             .group(
@@ -46,6 +52,8 @@ record SkyBody(
                     Codec.floatRange(0.1F, 90.0F).fieldOf("angular_size").forGetter(SkyBody::angularSize),
                     Codec.BOOL.optionalFieldOf("lit", true).forGetter(SkyBody::lit),
                     Codec.INT.optionalFieldOf("glow").forGetter(SkyBody::glow),
+                    ResourceLocation.CODEC.optionalFieldOf("emissive").forGetter(SkyBody::emissive),
+                    Codec.floatRange(0.0F, 1.0F).optionalFieldOf("emissive_by_day", SpaceBody.EMISSIVE_BY_DAY).forGetter(SkyBody::emissiveByDay),
                     Motion.CODEC.optionalFieldOf("motion", Motion.FIXED).forGetter(SkyBody::motion),
                     Codec.BOOL.optionalFieldOf("additive", false).forGetter(SkyBody::additive),
                     GateLight.CODEC.optionalFieldOf("gate_light").forGetter(SkyBody::gateLight))

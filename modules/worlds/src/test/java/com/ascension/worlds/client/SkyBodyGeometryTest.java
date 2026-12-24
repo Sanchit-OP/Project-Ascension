@@ -58,7 +58,7 @@ class SkyBodyGeometryTest {
         double[] behindViewer = {0, 0, -1};
         double[] behindBody = {0, 0, 1};
         assertEquals(1.0, centre(direction, basis, behindViewer), EPSILON);
-        assertEquals(SkyBodyGeometry.NIGHT_SIDE, centre(direction, basis, behindBody), EPSILON);
+        assertEquals(0.0, centre(direction, basis, behindBody), EPSILON);
     }
 
     @Test
@@ -66,22 +66,10 @@ class SkyBodyGeometryTest {
         double[] direction = SkyBodyGeometry.direction(0, 0);
         double[][] basis = SkyBodyGeometry.basis(direction);
         double[] sunToTheRight = basis[0];
-        double litEdge = SkyBodyGeometry.brightness(0.9, 0, direction, basis[0], basis[1], sunToTheRight);
-        double darkEdge = SkyBodyGeometry.brightness(-0.9, 0, direction, basis[0], basis[1], sunToTheRight);
-        assertTrue(litEdge > 0.9);
-        assertEquals(SkyBodyGeometry.NIGHT_SIDE, darkEdge, EPSILON);
-    }
-
-    @Test
-    void daylightIsTheUnflooredBrightness() {
-        double[] direction = SkyBodyGeometry.direction(0, 0);
-        double[][] basis = SkyBodyGeometry.basis(direction);
-        double[] behindBody = {0, 0, 1};
-        assertEquals(0.0, SkyBodyGeometry.daylight(0, 0, direction, basis[0], basis[1], behindBody), EPSILON);
-        double[] sun = SkyBodyGeometry.sunDirection(0.1);
-        double day = SkyBodyGeometry.daylight(0.3, -0.2, direction, basis[0], basis[1], sun);
-        assertEquals(SkyBodyGeometry.NIGHT_SIDE + (1 - SkyBodyGeometry.NIGHT_SIDE) * day,
-                SkyBodyGeometry.brightness(0.3, -0.2, direction, basis[0], basis[1], sun), EPSILON);
+        double litEdge = SkyBodyGeometry.daylight(0.9, 0, direction, basis[0], basis[1], sunToTheRight);
+        double darkEdge = SkyBodyGeometry.daylight(-0.9, 0, direction, basis[0], basis[1], sunToTheRight);
+        assertEquals(0.9, litEdge, EPSILON);
+        assertEquals(0.0, darkEdge, EPSILON);
     }
 
     @Test
@@ -118,8 +106,8 @@ class SkyBodyGeometryTest {
         double fresh = phaseCentre(4, direction, basis);
         assertEquals(1.0, full, EPSILON);
         assertTrue(gibbous > quarter && gibbous < full);
-        assertEquals(SkyBodyGeometry.NIGHT_SIDE, quarter, EPSILON, "a quarter's terminator crosses the centre");
-        assertEquals(SkyBodyGeometry.NIGHT_SIDE, fresh, EPSILON);
+        assertEquals(0.0, quarter, EPSILON, "a quarter's terminator crosses the centre");
+        assertEquals(0.0, fresh, EPSILON);
         assertEquals(phaseCentre(1, direction, basis), phaseCentre(7, direction, basis), EPSILON,
                 "waning and waxing gibbous are equally bright");
         assertEquals(phaseCentre(0, direction, basis), phaseCentre(8, direction, basis), EPSILON, "phase wraps");
@@ -217,7 +205,7 @@ class SkyBodyGeometryTest {
     }
 
     private static double centre(double[] direction, double[][] basis, double[] sun) {
-        return SkyBodyGeometry.brightness(0, 0, direction, basis[0], basis[1], sun);
+        return SkyBodyGeometry.daylight(0, 0, direction, basis[0], basis[1], sun);
     }
 
     private static double phaseCentre(int phase, double[] direction, double[][] basis) {
@@ -225,7 +213,7 @@ class SkyBodyGeometryTest {
     }
 
     private static double edge(double u, double[] direction, double[][] basis, double[] light) {
-        return SkyBodyGeometry.brightness(u, 0, direction, basis[0], basis[1], light);
+        return SkyBodyGeometry.daylight(u, 0, direction, basis[0], basis[1], light);
     }
 
     private static void assertVector(double x, double y, double z, double[] actual) {

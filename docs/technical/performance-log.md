@@ -448,3 +448,22 @@ scene after a warm-up round. **One round each, so a few percent either way mean 
 - **The world leak fix still holds:** 3 worlds alive before ten trips past the starter ship and 3 after; with the fix off, six more trips left 3 more. The ship was there and drawn at the end.
 - **Looked at:** forest, village, Moon, space, and Earth, the Moon and the Nether from close by, with and without Film. All draw as they should.
 - **Thrown out:** a first run's fight, space and planet scenes, because another program was using 6 to 18% of the processor.
+
+## 2026-12-24, afternoon: calmer stars, new planets, and what space costs now
+
+Two starts one after the other in one turn, 1920 x 1080, same places, Distant Horizons not drawing, the same mods; only `ascension-worlds`' own drawing differs (before: `833fc3df`). "Ours" is the
+middle of 400 frames of our own space drawing on the processor and on the graphics card (`DrawProbe`), then the whole frame's average over five seconds. One round each.
+
+| Where | Shaders | Ours before | Ours now | Frames a second before | Now |
+|---|---|---|---|---|---|
+| Leaving Earth | Film | 952 + 147 µs | **242 + 59 µs** | 146 | **186** |
+| Earth from close by | Film | 1,585 + 169 µs | **215 + 73 µs** | 105 | **168** |
+| The Nether from close by | Film | 1,816 + 168 µs | **273 + 48 µs** | 110 | **135** |
+| The End's belt | Film | 1,928 + 167 µs | **1,501 + 109 µs** | 111 | **120** |
+| Leaving Earth | off | 1,579 + 74 µs | **270 + 13 µs** | 127 | **193** |
+| Earth from close by | off | 1,430 + 79 µs | **230 + 18 µs** | 148 | **211** |
+| The Nether from close by | off | 1,497 + 83 µs | **194 + 14 µs** | 156 | **236** |
+| The End's belt | off | 1,387 + 77 µs | **1,294 + 70 µs** | 153 | **160** |
+
+- **Why it is faster with pictures sixteen times as wide:** a world that is not on the screen is no longer drawn, and the End's 1,400 rocks were, whichever way one looked. There are also a third as many stars.
+- **Not measured:** a first look at a world (its face is worked out in the background for a moment), other graphics cards, and Distant Horizons drawing.

@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f;
@@ -14,92 +14,105 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * A starfield covering the full sphere around the player, always visible, in every direction.
+ * The stars in space: a calm field over the whole sphere, there to say how fast one turns and to leave the worlds alone (Sanchit,
+ * 2026-12-24: "stars are not interactive, our planets are"). Few, most of them faint and small, a handful bright, and none beside a world.
  *
- * <p>Vanilla's own star buffer ({@code LevelRenderer.drawStars}) is already built the same way
- * (small random quads scattered across a full unit sphere, not just an upper hemisphere) &mdash;
- * what makes vanilla's read as "sky only" is everything <em>around</em> that buffer: a rotating
- * pose tied to time of day, a brightness fade gated on {@code getStarBrightness}, and a ground
- * plane/fog that hides the lower half in a normal world with a floor. The space dimension has
- * none of that context &mdash; no day/night cycle worth respecting, no ground to hide stars
- * behind, and players fly in every orientation with no fixed "down" &mdash; so this reimplements
- * only the geometry (same technique, more than vanilla's 1500 quads since this is the *only*
- * visual filling most of a flight) and draws it unconditionally: full brightness, no rotation, no
- * fog, every frame.
+ * <p>Each star is a small square facing the eye, placed as {@code LevelRenderer.drawStars} places its own. Its light is in its colour with an
+ * alpha of one, the same at all four corners, because a shader pack may drop a faint texel and may take one corner's colour for all
+ * ({@link LitSphere}).
  *
- * <p>Built once and cached: the star positions never change, so there is nothing to regenerate
- * per frame or per world &mdash; a single static {@link VertexBuffer}, uploaded to the GPU once
- * and bound again on every draw, exactly like vanilla's own {@code starBuffer} field.
+ * <p>One buffer on the graphics card, filled again only when a world has moved enough across the sky to need other stars out of its way:
+ * about once a second in flight, a tenth of a millisecond each time.
  */
 final class SpaceStarField {
 
-    private static final int STAR_COUNT = 6000;
+    private static final int STARS = 1100;
     private static final float FIELD_RADIUS = 100.0F;
+    /** Half a star's width at that radius: a little over one pixel at 1080p for a faint one, so that none flickers between pixels. */
+    private static final float SMALLEST = 0.085F;
+    private static final float LARGEST = 0.16F;
+    private static final float FAINTEST = 0.32F;
+    /** The higher, the fewer bright ones: at 7 one star in six is brighter than half, one in twenty nearly full. */
+    private static final int RARITY = 7;
+    private static final int[] TINTS = {0xFFFFFF, 0xC4DAFF, 0xFFE4C2};
 
-    private static VertexBuffer starBuffer;
+    /** Four numbers a world: its direction and its half-width in radians. */
+    static final int SPOT = 4;
+    /** The stars are laid out again when a world has moved by this much (its cosine), or grown or shrunk by a twentieth. */
+    private static final float MOVED = (float) Math.cos(Math.toRadians(0.3));
 
-    static void render(Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
-        if (starBuffer == null) {
-            starBuffer = buildStarBuffer();
-        }
-
-        RenderSystem.setShader(GameRenderer::getPositionShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.depthMask(false);
-        starBuffer.bind();
-        starBuffer.drawWithShader(modelViewMatrix, projectionMatrix, GameRenderer.getPositionShader());
-        VertexBuffer.unbind();
-        RenderSystem.depthMask(true);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    private static VertexBuffer buildStarBuffer() {
-        VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        buffer.bind();
-        buffer.upload(buildStarMesh());
-        VertexBuffer.unbind();
-        return buffer;
-    }
-
-    /**
-     * Same technique as {@code LevelRenderer.drawStars}, copied rather than reinvented: a random
-     * point rejection-sampled onto the unit sphere, normalised out to {@link #FIELD_RADIUS}, then
-     * a small quad built in a frame rotated to face outward from the origin with a random roll.
-     *
-     * <p>Note {@code base.add(...)} below mutates {@code base} in place, so each of the four
-     * corners is offset from the <em>previous corner's result</em> rather than all four from the
-     * same shared centre -- this is exactly what vanilla's own version does too. It is a
-     * pre-existing quirk, not a bug introduced here: at these quad sizes (a few tenths of a block
-     * against a radius of 100) the resulting skew is imperceptible, which is presumably why it
-     * has never been fixed upstream either. Kept identical rather than "corrected" so this stays
-     * a faithful copy of known-working vanilla behaviour rather than a subtly different rewrite.
-     */
-    private static MeshData buildStarMesh() {
-        RandomSource random = RandomSource.create(10842L);
-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-
-        for (int i = 0; i < STAR_COUNT; i++) {
-            float x = random.nextFloat() * 2.0F - 1.0F;
-            float y = random.nextFloat() * 2.0F - 1.0F;
-            float z = random.nextFloat() * 2.0F - 1.0F;
-            float size = 0.15F + random.nextFloat() * 0.1F;
-            float lengthSquared = x * x + y * y + z * z;
-            if (lengthSquared <= 0.010000001F || lengthSquared >= 1.0F) {
-                continue;
-            }
-
-            Vector3f base = new Vector3f(x, y, z).normalize(FIELD_RADIUS);
-            float roll = (float) (random.nextDouble() * Math.PI * 2.0);
-            Quaternionf rotation = new Quaternionf().rotateTo(new Vector3f(0.0F, 0.0F, -1.0F), base).rotateZ(roll);
-            builder.addVertex(base.add(new Vector3f(size, -size, 0.0F).rotate(rotation)));
-            builder.addVertex(base.add(new Vector3f(size, size, 0.0F).rotate(rotation)));
-            builder.addVertex(base.add(new Vector3f(-size, size, 0.0F).rotate(rotation)));
-            builder.addVertex(base.add(new Vector3f(-size, -size, 0.0F).rotate(rotation)));
-        }
-
-        return builder.buildOrThrow();
-    }
+    private static VertexBuffer buffer;
+    private static float[] builtFor = new float[0];
+    private static int builtCount = -1;
 
     private SpaceStarField() {
+    }
+
+    /** @param worlds {@link #SPOT} numbers for each of {@code count} worlds */
+    static void render(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, float[] worlds, int count) {
+        if (buffer == null) {
+            buffer = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+        }
+        buffer.bind();
+        if (outOfDate(worlds, count)) {
+            buffer.upload(mesh(worlds, count));
+            builtFor = worlds.clone();
+            builtCount = count;
+        }
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.depthMask(false);
+        buffer.drawWithShader(modelViewMatrix, projectionMatrix, GameRenderer.getPositionColorShader());
+        VertexBuffer.unbind();
+        RenderSystem.depthMask(true);
+    }
+
+    private static boolean outOfDate(float[] worlds, int count) {
+        if (count != builtCount) {
+            return true;
+        }
+        for (int i = 0; i < count * SPOT; i += SPOT) {
+            float cosine = worlds[i] * builtFor[i] + worlds[i + 1] * builtFor[i + 1] + worlds[i + 2] * builtFor[i + 2];
+            if (cosine < MOVED || Math.abs(worlds[i + 3] - builtFor[i + 3]) > 0.05F * builtFor[i + 3]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The same stars every time (one seed), less those the worlds need gone. */
+    private static MeshData mesh(float[] worlds, int count) {
+        RandomSource random = RandomSource.create(10842L);
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Vector3f direction = new Vector3f();
+        Vector3f corner = new Vector3f();
+        Quaternionf rotation = new Quaternionf();
+        for (int i = 0; i < STARS; i++) {
+            do {
+                direction.set(random.nextFloat() * 2.0F - 1.0F, random.nextFloat() * 2.0F - 1.0F, random.nextFloat() * 2.0F - 1.0F);
+            } while (direction.lengthSquared() < 0.01F || direction.lengthSquared() > 1.0F);
+            direction.normalize();
+            float bright = (float) Math.pow(random.nextFloat(), RARITY);
+            int tint = TINTS[random.nextInt(TINTS.length)];
+            float roll = random.nextFloat() * (float) (Math.PI * 2.0);
+
+            float light = FAINTEST + (1.0F - FAINTEST) * bright;
+            for (int w = 0; w < count * SPOT; w += SPOT) {
+                double angle = Math.acos(Math.clamp(direction.x * worlds[w] + direction.y * worlds[w + 1] + direction.z * worlds[w + 2], -1.0F, 1.0F));
+                light *= SpaceView.starlight(angle, worlds[w + 3]);
+            }
+            if (light < 0.03F) {
+                continue;
+            }
+            float half = SMALLEST + (LARGEST - SMALLEST) * bright;
+            rotation.identity().rotateTo(0.0F, 0.0F, -1.0F, direction.x, direction.y, direction.z).rotateZ(roll);
+            for (int c = 0; c < 4; c++) {
+                corner.set(c == 0 || c == 1 ? half : -half, c == 1 || c == 2 ? half : -half, 0.0F).rotate(rotation).add(
+                        direction.x * FIELD_RADIUS, direction.y * FIELD_RADIUS, direction.z * FIELD_RADIUS);
+                builder.addVertex(corner.x, corner.y, corner.z).setColor((tint >> 16 & 0xFF) / 255.0F * light, (tint >> 8 & 0xFF) / 255.0F * light,
+                        (tint & 0xFF) / 255.0F * light, 1.0F);
+            }
+        }
+        return builder.buildOrThrow();
     }
 }

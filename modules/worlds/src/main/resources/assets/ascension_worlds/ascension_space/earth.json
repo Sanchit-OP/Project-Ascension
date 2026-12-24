@@ -2,5 +2,7 @@
   "planet": "ascension_worlds:earth",
   "texture": "ascension_worlds:textures/environment/earth.png",
   "lit": true,
-  "glow": 7320831
+  "glow": 7320831,
+  "emissive": "ascension_worlds:textures/environment/earth_lights.png",
+  "emissive_by_day": 0.0
 }

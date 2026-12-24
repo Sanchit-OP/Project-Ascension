@@ -4,7 +4,6 @@ import com.ascension.worlds.AscensionWorlds;
 import com.ascension.worlds.api.Planet;
 import com.ascension.worlds.api.WorldsRegistries;
 import com.ascension.worlds.internal.SpaceDimension;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -29,6 +28,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * Draws every registered planet as a camera-facing sphere, sized and positioned by its real
@@ -62,6 +63,10 @@ import org.joml.Matrix4f;
  * {@link Planet#color()}, a triangle fan: a real round shape, no corners to show through, which is
  * what an earlier textured square got wrong.
  *
+ * <p><strong>Never lost among the stars</strong> (Sanchit, 2026-12-24): a far world is shown a little larger than it is
+ * ({@link SpaceView}), every world has a rim of light in its own colour, the stars keep away from it, and its name appears under it when
+ * one looks at it ({@link SpaceNames}). It still grows all the way in.
+ *
  * <p>Farthest first: nothing here writes depth, so a nearer planet must be drawn over a farther one.
  */
 @EventBusSubscriber(modid = AscensionWorlds.MOD_ID, value = Dist.CLIENT)
@@ -76,6 +81,14 @@ public final class SpaceSkyRenderer {
      * actually be at, and this is the largest that distance can ever be.
      */
     private static final float FAR_PLANE = 200_000.0F;
+
+    /** The rim round every world: how far it reaches on the screen at least, and how much of it is left at night and without air. */
+    private static final float RIM_PIXELS = 9.0F;
+    private static final float RIM_AT_NIGHT = 0.4F;
+    private static final float RIM_WITHOUT_AIR = 0.45F;
+
+    /** Where every world is this frame, for the stars to keep clear of: numbers only, {@link SpaceStarField#SPOT} for each. */
+    private static float[] spots = new float[0];
 
     /** Model-view for {@link LitSphere.Disc}: none, as RenderSystem's already holds the camera's. */
     private static final Matrix4f IDENTITY = new Matrix4f();
@@ -106,23 +119,21 @@ public final class SpaceSkyRenderer {
         // planets need. Vanilla's own star geometry (LevelRenderer.drawStars) is built the same
         // way: positioned at a fixed small radius around the camera using only its rotation, no
         // translation, which is exactly what event.getModelViewMatrix() is at this stage.
-        SpaceStarField.render(event.getModelViewMatrix(), event.getProjectionMatrix());
-
         Registry<Planet> planets = level.registryAccess().registryOrThrow(WorldsRegistries.PLANET);
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
+        int worlds = findWorlds(planets, cameraPos);
+        SpaceStarField.render(event.getModelViewMatrix(), event.getProjectionMatrix(), spots, worlds);
+        nameWhatIsLookedAt(planets, cameraPos, camera.getLookVector(), event.getModelViewMatrix(), event.getProjectionMatrix());
 
-        // Minecraft's own projection far plane is renderDistance(chunks) * 64 blocks -- a
+        // The game's own projection, so that a zoom, a sprint and the bob of a step move the worlds as they move everything else, but for its
+        // far plane. That is renderDistance(chunks) * 64 blocks -- a
         // generous 64-chunk render distance only reaches ~4096 blocks, and the Moon alone sits at
         // 4000 (Planet 7 at 100,000). Left alone, that clips a planet out of existence well before
         // a player could ever see it. Space has nothing else in it worth clipping against, so
         // swap in a projection whose far plane covers the whole dimension's world border for the
         // duration of this draw, and put the real one back immediately after.
-        Window window = Minecraft.getInstance().getWindow();
-        float aspectRatio = (float) window.getWidth() / (float) window.getHeight();
-        float fovDegrees = Minecraft.getInstance().options.fov().get().floatValue();
-        Matrix4f farProjection = new Matrix4f()
-                .perspective((float) Math.toRadians(fovDegrees), aspectRatio, 0.05F, FAR_PLANE);
+        Matrix4f farProjection = SpaceView.withFarPlane(event.getProjectionMatrix(), 0.05F, FAR_PLANE);
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(farProjection, VertexSorting.DISTANCE_TO_ORIGIN);
 
@@ -147,10 +158,14 @@ public final class SpaceSkyRenderer {
                 (Map.Entry<ResourceKey<Planet>, Planet> entry) -> distanceSquared(cameraPos, entry.getValue())).reversed());
         for (Map.Entry<ResourceKey<Planet>, Planet> entry : farthestFirst) {
             SpaceBody look = SpaceBodies.forPlanet(entry.getKey().location());
+            Vec3 eye = shownFrom(cameraPos, entry.getValue());
+            if (behind(eye, entry.getValue(), camera.getLookVector(), farProjection) && !needsItsFace(look)) {
+                continue;
+            }
             if (look == null) {
-                renderFlatDisc(cameraPos, entry.getValue());
+                renderFlatDisc(eye, entry.getValue());
             } else {
-                renderSphere(cameraPos, entry.getValue(), look, sun);
+                renderSphere(eye, entry.getValue(), look, sun);
             }
         }
 
@@ -160,6 +175,84 @@ public final class SpaceSkyRenderer {
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.restoreProjectionMatrix();
+    }
+
+    /**
+     * Where the eye would have to be to see this world as large as it is shown ({@link SpaceView#shownDistance}): on the same line, nearer
+     * to it. Everything that draws a world, belt or sphere, is given this place and needs to know nothing else.
+     */
+    private static Vec3 shownFrom(Vec3 cameraPos, Planet planet) {
+        double distance = Math.sqrt(distanceSquared(cameraPos, planet));
+        if (distance < 1.0) {
+            return cameraPos;
+        }
+        double nearer = SpaceView.shownDistance(planet.space().bodyRadius(), distance) / distance;
+        return new Vec3(planet.space().x() + (cameraPos.x - planet.space().x()) * nearer, cameraPos.y * nearer,
+                planet.space().z() + (cameraPos.z - planet.space().z()) * nearer);
+    }
+
+    /** Most worlds are not on the screen, whichever way one looks, and the End's belt alone is fourteen hundred rocks. */
+    private static boolean behind(Vec3 eye, Planet planet, Vector3f look, Matrix4f projection) {
+        double x = planet.space().x() - eye.x;
+        double z = planet.space().z() - eye.z;
+        double distance = Math.sqrt(x * x + eye.y * eye.y + z * z);
+        double radius = planet.space().bodyRadius();
+        if (distance <= radius) {
+            return false;
+        }
+        double angle = Math.acos(Math.clamp((x * look.x - eye.y * look.y + z * look.z) / distance, -1.0, 1.0));
+        return !SpaceView.inView(angle, Math.asin(radius / distance), projection);
+    }
+
+    /** A face takes a moment to work out, so the first one is asked for before anybody looks that way. */
+    private static boolean needsItsFace(SpaceBody look) {
+        return look != null && look.belt().isEmpty() && look.lit() && !LitTextures.known(look.look());
+    }
+
+    /** Fills {@link #spots} with the direction and the shown half-width of every world. */
+    private static int findWorlds(Registry<Planet> planets, Vec3 cameraPos) {
+        if (spots.length < planets.size() * SpaceStarField.SPOT) {
+            spots = new float[planets.size() * SpaceStarField.SPOT];
+        }
+        int at = 0;
+        for (Map.Entry<ResourceKey<Planet>, Planet> entry : planets.entrySet()) {
+            Planet planet = entry.getValue();
+            double distance = Math.max(1.0, Math.sqrt(distanceSquared(cameraPos, planet)));
+            spots[at++] = (float) ((planet.space().x() - cameraPos.x) / distance);
+            spots[at++] = (float) (-cameraPos.y / distance);
+            spots[at++] = (float) ((planet.space().z() - cameraPos.z) / distance);
+            double radius = planet.space().bodyRadius();
+            spots[at++] = (float) Math.asin(Math.min(1.0, radius / SpaceView.shownDistance(radius, distance)));
+        }
+        return at / SpaceStarField.SPOT;
+    }
+
+    /** Tells {@link SpaceNames} which of {@link #findWorlds}' worlds is in the middle of the view, if one is, and where its lower edge is on the screen. */
+    private static void nameWhatIsLookedAt(Registry<Planet> planets, Vec3 cameraPos, Vector3f look, Matrix4f view, Matrix4f projection) {
+        int at = 0;
+        float best = 0.0F;
+        for (Map.Entry<ResourceKey<Planet>, Planet> entry : planets.entrySet()) {
+            Vector3f direction = new Vector3f(spots[at], spots[at + 1], spots[at + 2]);
+            float halfAngle = spots[at + 3];
+            at += SpaceStarField.SPOT;
+            float strength = SpaceView.nameStrength(Math.acos(Math.clamp(direction.dot(look), -1.0F, 1.0F)), halfAngle);
+            if (strength <= best) {
+                continue;
+            }
+            best = strength;
+            Planet.SpacePosition space = entry.getValue().space();
+            double shell = Math.hypot(space.x() - cameraPos.x, space.z() - cameraPos.z) - space.approachRadius();
+            SpaceBody body = SpaceBodies.forPlanet(entry.getKey().location());
+            float height = body == null ? 1.0F : body.belt().map(SpaceBody.Belt::thickness).orElse(1.0F);
+            Vector3f seen = view.transformDirection(direction);
+            // Straight down from the middle by the angle to the lower edge; what is behind the eye can only be a world one stands in.
+            Vector4f edge = projection.transform(new Vector4f(seen.x, seen.y - (float) Math.tan(Math.min(1.2F, halfAngle * height)), seen.z, 0.0F));
+            float ahead = Math.max(0.05F, edge.w);
+            SpaceNames.look(entry.getKey().location(), shell, edge.x / ahead, edge.y / ahead, strength);
+        }
+        if (best <= 0.0F) {
+            SpaceNames.lookAway();
+        }
     }
 
     private static double distanceSquared(Vec3 cameraPos, Planet planet) {
@@ -190,8 +283,11 @@ public final class SpaceSkyRenderer {
         float halfSize = (float) SkyBodyGeometry.silhouetteHalfSize(space.bodyRadius(), distance);
         LitSphere.Disc disc = new LitSphere.Disc(IDENTITY, new float[] {(float) relX, (float) relY, (float) relZ},
                 direction, basis[0], basis[1], sun, halfSize);
-        LitSphere.drawFace(disc, look.texture(), look.emissive(), look.lit(), false, 1.0F);
-        look.glow().ifPresent(colour -> LitSphere.drawGlow(disc, look.lit(), colour, 1.0F));
+        LitSphere.drawFace(disc, look.look(), look.lit(), false, 1.0F);
+        // A soft rim in the world's own colour, on its night side and round a world without air too, wide enough to see on a small one.
+        float width = LitSphere.GLOW_WIDTH + 2.0F * RIM_PIXELS / Math.max(1.0F, LitSphere.pixelsAcross(disc));
+        LitSphere.drawGlow(disc, look.lit(), SpaceView.bright(look.glow().orElse(planet.color())), look.glow().isPresent() ? 1.0F : RIM_WITHOUT_AIR,
+                width, RIM_AT_NIGHT);
     }
 
     /** A planet with no look from space: a disc in its own colour. */

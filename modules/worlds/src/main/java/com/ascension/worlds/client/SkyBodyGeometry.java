@@ -11,12 +11,6 @@ package com.ascension.worlds.client;
 final class SkyBodyGeometry {
 
     /**
-     * How bright the unlit side of a body is, as a fraction of full. Not zero: a black disc reads
-     * as a hole in the sky, and real Earth's night side is never quite black from the Moon.
-     */
-    static final double NIGHT_SIDE = 0.07;
-
-    /**
      * The unit vector from the viewer toward a body.
      *
      * @param yawDegrees       compass heading, Minecraft's convention: 0 south, 90 west,
@@ -120,16 +114,6 @@ final class SkyBodyGeometry {
             u * right[2] + v * up[2] - toward * direction[2],
         };
         return Math.max(0.0, dot(normal, sun));
-    }
-
-    /**
-     * How bright to draw that point: {@link #daylight}, floored at {@link #NIGHT_SIDE}. This is
-     * what draws the phase.
-     *
-     * @return {@link #NIGHT_SIDE} to 1
-     */
-    static double brightness(double u, double v, double[] direction, double[] right, double[] up, double[] sun) {
-        return NIGHT_SIDE + (1.0 - NIGHT_SIDE) * daylight(u, v, direction, right, up, sun);
     }
 
     /** Half the disc's width at {@code distance}, for a body {@code angularSizeDegrees} across. */
