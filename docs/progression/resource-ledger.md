@@ -510,3 +510,10 @@ No survival source, on purpose. The rules say why.
 
 **Air Compressor** · `ascension_compat_create:air_compressor`
 - From: Crafting: Iron Sheet + Shaft + Fluid Pipe + Andesite Casing + Propeller
+
+## ascension-compat-sable
+
+### Blocks
+
+**Gravity Sensor** · `ascension_compat_sable:gravity_sensor`
+- From: Crafting: anything in `#c:nuggets/iron` + Chain + Redstone + Compass + Stone

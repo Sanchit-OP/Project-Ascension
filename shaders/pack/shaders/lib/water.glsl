@@ -5,6 +5,15 @@ vec3 waterBody(vec3 linearTint, vec3 light) {
     return mix(linearTint, WATER_OWN.rgb, WATER_OWN.a) * vec3(0.165, 0.231, 0.253) * WATER_GAIN * light;
 }
 
+// How much still comes through from behind so much water, red going first, and how much of its own light so much of it gives back.
+vec3 seenThrough(float thick) {
+    return exp(-thick * WATER_CLEAR * vec3(0.40, 0.125, 0.105));
+}
+
+float ownLight(float thick) {
+    return 1.0 - exp(-thick * WATER_CLEAR * 0.26);
+}
+
 float mirrorAmount(float facingUs) {
     return 0.03 + 0.97 * pow(1.0 - facingUs, 5.0);
 }

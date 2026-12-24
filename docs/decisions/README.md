@@ -67,3 +67,4 @@ forgets it.
 | [0038](0038-version-1-is-four-worlds.md) | The next release is 1.0.0 with Earth, the Moon, the Nether and the End; Planet 5, its boss and new mobs are parked until nothing else is left; a play test comes first (replaces ADR-0005's scope) | Accepted |
 | [0039](0039-a-thrusters-flames-are-made-where-the-ship-is-drawn.md) | A thruster's flames and smoke are made on each client, where the ship is drawn: two mixins into Create Propulsion in `ascension-compat-sable` | Accepted |
 | [0040](0040-a-player-is-loaded-on-their-own-world.md) | A second mixin in `ascension-compat-sable`: a player who logs in aboard a ship is put on the world they are saved in before their place aboard is looked up | Accepted |
+| [0041](0041-ships-are-drawn-by-a-clock-that-waits-for-late-news.md) | One client-only mixin into Sable: the clock ships are drawn by rests in the middle of its bounds, so a packet that comes late no longer makes a ship stand still for a tick | Accepted |
