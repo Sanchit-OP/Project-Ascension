@@ -4,6 +4,7 @@
   python tools/setups.py                  # the tables (docs/progression/setups.md)
   python tools/setups.py --json out.json  # the same figures as data
   python tools/setups.py --swap           # every setup with every other keystone in it: is its own the best for it?
+  python tools/setups.py --blows          # how many clean blows of each boss, and of each world's mobs, every kind of player survives
   python tools/setups.py --markdown       # the document's tables
   python tools/setups.py --worth          # what each setup loses without its keystone, and without its second path
   python tools/setups.py --server run/server/setup-checks.json   # four of them for the game to fight (SetupChecks), to hold this against
@@ -45,10 +46,40 @@ for name, node in WEB.items():
     for other in node['links']:
         WEB[other]['links'].add(name)
 
-# Bosses on Normal: health, Armor, Magic Resist (balance.md section 5), and a blow: damage, share of your health, magic?, seconds between two.
-# The Warden's fist is 30 every 18 ticks. Ignis: 14 x 1.8, and about 5% of your health. The Wither: one skull of 8 a second, and its decay. The Dragon: her head.
-BOSSES = {'Warden': (975, 80, 40, (30.0, 0.0, False, 0.9)), 'Ignis': (3380, 160, 90, (25.2, 0.05, False, 2.5)),
-          'Wither': (4225, 180, 110, (9.0, 0.0, True, 1.0)), 'Ender Dragon': (4550, 190, 90, (10.0, 0.0, False, 1.5))}
+# Bosses on Normal: health, Armor, Magic Resist (balance.md section 5), and a blow: damage, share of your health, magic?, seconds between two, the most of your
+# health that one blow may take. The damage is worked out from BLOWS and the game's own mob_difficulty files.
+def difficulty(name='normal'):
+    """The mob_difficulty files of one difficulty, laid over each other as the game does."""
+    out = {'tiers': {}, 'types': {}, 'worlds': {}}
+    for module, space in ((('combat',), 'ascension_combat'), (('compat', 'cataclysm'), 'ascension_compat_cataclysm')):
+        with open(os.path.join(ttk.ROOT, 'modules', *module, 'src', 'main', 'resources', 'data', space, 'mob_difficulty', name + '.json'), encoding='utf-8') as f:
+            for part, entries in json.load(f).items():
+                if part in out:
+                    out[part].update(entries)
+    return out
+
+
+# A boss's plain blow and its hardest: base damage, by its Attack Damage attribute?, share of your health, magic?, seconds. Read from the mobs' own code.
+BLOWS = {'Warden': ('minecraft:warden', (30.0, True, 0.0, False, 0.9), (30.0, True, 0.0, False, 0.9)),
+         'Ender Golem': ('cataclysm:ender_golem', (10.0, True, 0.0, False, 2.0), (15.0, True, 0.0, False, 4.0)),
+         'Ender Guardian': ('cataclysm:ender_guardian', (16.0, True, 0.05, False, 2.0), (16.0, True, 0.10, False, 4.0)),
+         'Monstrosity': ('cataclysm:netherite_monstrosity', (25.0, True, 0.0, False, 2.5), (25.0, True, 0.08, False, 5.0)),
+         'Ignis': ('cataclysm:ignis', (14.0, True, 0.05, False, 2.5), (21.0, True, 0.15, False, 6.0)),
+         'Wither': ('minecraft:wither', (8.0, False, 0.0, True, 1.0), (15.0, False, 0.0, True, 2.0)),
+         'Ender Dragon': ('minecraft:ender_dragon', (10.0, False, 0.0, False, 1.5), (10.0, False, 0.0, False, 1.5))}
+
+
+def blow_of(boss, heavy=False, data=None):
+    mob, *blows = BLOWS[boss]
+    damage, attribute, share, magic, gap = blows[1 if heavy else 0]
+    own = (data or NORMAL)['types'].get(mob, {})
+    dealt = 1 + own.get('damage_dealt_percent', 0) / 100
+    return (damage * (1 + own.get('attack_damage_percent', 0) / 100 if attribute else 1) * dealt, share * dealt, magic, gap, own.get('most_health_percent_a_hit', 1e9) / 100)
+
+
+NORMAL = difficulty()
+BOSSES = {'Warden': (975, 80, 40), 'Ignis': (3380, 160, 90), 'Wither': (4225, 180, 110), 'Ender Dragon': (4550, 190, 90)}
+BOSSES = {name: numbers + (blow_of(name),) for name, numbers in BOSSES.items()}
 MOBS = {'early': ('zombies', 25, 10, 0), 'middle': ('piglin brutes', 65, 25, 10), 'late': ('elites of 150 health', 150, 50, 30)}
 STAGES = {'early': dict(points=4, kinds=8, second=False), 'middle': dict(points=18, kinds=14, second=True), 'late': dict(points=35, kinds=20, second=True)}
 VANILLA = {'early': dict(armor=69, magic_resist=49), 'middle': dict(armor=69, magic_resist=49, health=40), 'late': {}}   # diamond, then netherite (10 Health a piece)
@@ -195,7 +226,7 @@ class Player:
     def reset(self):
         self.hp, self.shield, self.owed, self.hits, self.ready = self.hp_max, 0.0, [], 0, {}
         self.until = {'drop': -1.0, 'primed': 0.0 + 1.0, 'brace': -1.0, 'plating': -1.0, 'lifeline': -1.0}
-        self.star, self.plates, self.stacks, self.healed, self.dealt, self.magic_dealt, self.lost, self.biggest = None, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0
+        self.star, self.plates, self.stacks, self.healed, self.dealt, self.magic_dealt, self.lost, self.biggest, self.hardest = None, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 
     def off(self, what, t, seconds, haste=False):
         """Whether `what` is off cooldown; starts it."""
@@ -399,7 +430,7 @@ def deal_wolf(p, foe):
 
 def struck(p, blow, t, foes):
     """One blow of the boss on the player."""
-    damage, share, magic, _ = blow
+    damage, share, magic, _, most = blow
     s, r = p.s, p.rune
     raw = damage + share * p.hp_max
     if 'challenge' in p.runes:
@@ -412,7 +443,8 @@ def struck(p, blow, t, foes):
     if 'edge_of_night' in p.worn and p.off('edge', t, 1e9):
         return
     guard = s['magic_resist' if magic else 'armor'] + (80 if t < p.until['brace'] else 0)
-    hurt = raw * ttk.mult(guard)
+    hurt = min(raw * ttk.mult(guard), most * p.hp_max)
+    p.hardest = max(p.hardest, hurt / p.hp_max)
     if 'shield' in p.worn and p.off('block', t, 8.0):                           # who carries a shield lifts it for one blow in eight seconds
         hurt = 0.0
         p.crit = 'riposte' in p.runes
@@ -468,11 +500,11 @@ def r_low(p):
 def bears(p, boss):
     """How many times harder the boss could hit before this player, standing still and striking back, dies to it (a revive not counted). A blow that takes more
     than all health at once ends it too, so for who heals much this is the size of one blow."""
-    hp, armor, mr, (damage, share, magic, gap) = BOSSES[boss]
+    hp, armor, mr, (damage, share, magic, gap, _) = BOSSES[boss]
     low, high = 0.0, 60.0
     for _ in range(9):
         mid = (low + high) / 2
-        if fight(p, [Foe(hp, armor, mr, True)], (damage * mid, share * mid, magic, gap), revive=False)['won']:
+        if fight(p, [Foe(hp, armor, mr, True)], (damage * mid, share * mid, magic, gap, 1e9), revive=False)['won']:
             low = mid
         else:
             high = mid
@@ -521,6 +553,39 @@ def swap(stage='late'):
             cells.append(sum(fight(p, [Foe(*BOSSES[b][:3], True)])['seconds'] for b in ('Ignis', 'Wither')))
         best = min(cells)
         print('%-19s' % s['key'] + ' '.join('%7.0f%s' % (c, '*' if c == best else ' ') for c in cells))
+
+
+def in_a_row(p, blow):
+    """Clean blows from full health that the player survives without striking back, and the largest share of its health one of them takes."""
+    survived = fight(p, [Foe(1e6, 0, 0, True)], blow, idle=True)['blows'] - 1
+    return survived, p.hardest
+
+
+# Ordinary mobs of each world on Normal: the raw hit before the difficulty's shares, by its attribute?, magic?, tier (Minecraft's own numbers).
+WORLD_MOBS = {('early', 'minecraft:overworld'): {'zombie': (3, True, False, 'light'), 'skeleton arrow': (4, False, False, 'light'), 'creeper, two blocks off': (22, False, True, 'light')},
+              ('middle', 'ascension_worlds:moon'): {'moon enderman': (7, True, False, 'medium')},
+              ('middle', 'minecraft:the_nether'): {'piglin brute': (13, True, False, 'medium'), 'wither skeleton': (8, True, False, 'medium'), 'blaze fireball': (5, False, True, 'medium'), 'hoglin': (6, True, False, 'medium')},
+              ('late', 'minecraft:the_end'): {'enderman': (7, True, False, 'medium'), 'shulker bullet': (4, False, False, 'medium')}}
+
+
+def blows_table(data=None):
+    """How many clean blows in a row each kind of player survives, today's data, or `data`."""
+    data = data or NORMAL
+    print('\n%-46s %s' % ('clean blows in a row: lowest three, middle, highest three', 'largest share of health one blow takes (plain, hardest)'))
+    for stage, names in (('middle', ['Warden', 'Ender Golem', 'Ender Guardian', 'Monstrosity', 'Ignis', 'Wither']), ('late', ['Ignis', 'Wither', 'Ender Dragon'])):
+        players = [Player(s, stage) for s in SETUPS]
+        for boss in names:
+            rows = [in_a_row(p, blow_of(boss, False, data)) for p in players]
+            hard = [in_a_row(p, blow_of(boss, True, data))[1] for p in players]
+            n = sorted(r[0] for r in rows)
+            print('%-7s %-15s %-10s %5.1f  %-12s  %3.0f%% %3.0f%%' % (stage, boss, n[:3], (n[5] + n[6]) / 2, n[-3:], 100 * max(r[1] for r in rows), 100 * max(hard)))
+    for (stage, world), mobs in WORLD_MOBS.items():
+        for name, (base, attribute, magic, tier) in mobs.items():
+            for who in ('early', stage) if stage != 'early' else ('early',):
+                own = data['tiers'].get(tier, {})
+                raw = base * (1 + own.get('attack_damage_percent', 0) / 100 if attribute else 1) * (1 + data['worlds'].get(world, {}).get('damage_dealt_percent', 0) / 100)
+                n = sorted(p.hp_max / (raw * ttk.mult(p.s['magic_resist' if magic else 'armor'])) for p in (Player(s, who) for s in SETUPS))
+                print('%-7s %-24s %-22s hits to kill: %4.1f to %4.1f, middle %4.1f' % (who, name, world.split(':')[1], n[0], n[-1], (n[5] + n[6]) / 2))
 
 
 def markdown():
@@ -583,6 +648,9 @@ def main():
         p = Player(next(s for s in SETUPS if s['key'] == key), stage)
         print({k: round(v, 1) for k, v in p.s.items()}, web(p.setup['web'], STAGES[stage]['points']))
         print(fight(p, [Foe(hp, armor, mr, True)], blow, True))
+        return
+    if '--blows' in sys.argv:
+        blows_table()
         return
     if '--markdown' in sys.argv:
         markdown()
