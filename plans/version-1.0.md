@@ -49,7 +49,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   proved on a dedicated server (628 checks, 0 failures; 24 failed before). **So nobody has yet fought most bosses at their real strength:** the play test decides whether that is too much.
 - [x] **A player who logged out in space was found on Earth** at the next login. Understood and mended (ADR-0040): whoever logs out aboard a ship logs in aboard it, also after a restart, after the ship was put away and after the others took it to
   another world; if the ship is gone they wake at their bed. 24 checks on a dedicated server with stand-ins, seat and deck, none failed (3:01 pm). Not yet seen with a person.
-- [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
+- [x] **MixAuth**, for friends without an official account: tested with stand-ins in the morning, and with Sanchit's official account on 2026-12-24 at 10:21 pm, on the whole beta.2 server (`run/evening-server`): in at once without a password
+  (`mode=ONLINE`, the id is the official one), made a party, left, came back, still in it. Address for a test on the same machine: `127.0.0.1`, not `localhost`, which Windows turns into the other kind of address. Left, with the server part: a try on a copy of the real world, then into the server pack.
 - [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). Made for twelve more items 2026-12-24 (`docs/progression/legendary-sounds.md`); heard and mostly rejected the same evening (`combat-review-2026-12-24.md`); three items are still silent (Veigo's Blade, Ragefang, Mortal Reminder).
 - [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
 
