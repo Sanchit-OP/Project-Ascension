@@ -118,10 +118,13 @@ from Euphoria Patches when its shader pack is missing, as it is in a dev client.
 - A real CurseForge instance, and another graphics card (AMD, Intel).
 - That a pack update replaces the `fml.toml` line of an existing player. If it does not, they keep NeoForge's window, which is safe but not ours.
 - macOS, where windows have stricter rules, and Linux.
-- The small letters' last improvement (2026-12-24), each line beginning on a whole pixel: compiled, not seen. Before it, softly sampled letters with a
-  picture near their shown size were **seen** on the title, world list, pause menu and with the keyboard, 4 runs without a failure; a few thin
-  crossbars were still faint in small windows.
+- The newest letters in windows smaller than 1920 x 1080. In that size they were **seen** at GUI scales 1 to 4 (below).
 - A multiplayer pause menu (server links, player reporting) and a Realms notice: we have only been in single-player.
+
+**The letters (2026-12-24).** Every word is shown from a picture made at exactly its height, so the thinnest strokes stay whole; a height that has no
+picture takes the nearest one if it is close enough (`Letters`, `tools/make-letters.py`). **Seen with the whole pack's mods**, from the start of the game: our window, the
+title, the world list, into a world, the pause menu and back to the game, 4 checks of 10 buttons each on the title and 2 on the pause menu, no
+failure, and nothing of ours in an error line. The bar while a world itself loads is still Minecraft's own.
 
 ## 6. The title screen and the others
 
