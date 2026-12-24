@@ -59,7 +59,7 @@ import org.lwjgl.glfw.GLFW;
  * <p>One command a line, {@code #} starts a comment: {@code window W H}; {@code create SAVE SEED}; {@code open SAVE};
  * {@code place NAME DIMENSION biome|structure ID} (the nearest to 0 0, a structure by its tag; kept in the save, so every game that opens
  * it uses the same spot); {@code cmd TEXT} (full permission, {@code {NAME}} stands for that place as {@code x 0 z}); {@code ask TEXT} (the same,
- * with the command's answer and the player's place in the log); {@code wait TICKS}; {@code settle} (until the chunks in view are built, 30 seconds at most);
+ * with the command's answer and the player's place in the log); {@code wait TICKS}; {@code settle} (until the land in view has come and is built, 60 seconds at most);
  * {@code scene NAME SECONDS PITCH [every TICKS COMMAND]}; {@code still NAME SECONDS} (camera left alone, for riding or flying);
  * {@code shot NAME}; {@code hide} (no HUD, no hand, for pictures); {@code shown on|off} (the game's own window);
  * {@code vsync on|off}; {@code shaders PACK|off} (a pack in {@code shaderpacks/}); {@code dh on|off} (Distant Horizons' drawing);
@@ -190,11 +190,34 @@ public final class FramerateCheck {
         }
         Runtime memory = Runtime.getRuntime();
         log(String.format(Locale.ROOT, "SCENE %s: average %.0f fps, slowest 1%% %.0f fps, median %.2f ms, 99th %.2f ms, slowest %.1f ms, %d frames; "
-                        + "heap %d MB, %d collector pauses taking %d ms; server tick %.1f ms; %d entities, %d chunks%s",
+                        + "heap %d MB, %d collector pauses taking %d ms; server tick %.1f ms; %d entities, %d chunks, %s%s, ended %tT",
                 name, frames * 1e9 / total, slow * 1e9 / slowTotal, sorted[frames / 2] / 1e6, sorted[(int) (frames * 0.99)] / 1e6, sorted[frames - 1] / 1e6, frames,
                 (memory.totalMemory() - memory.freeMemory()) >> 20, gcRuns() - gcRuns, gcMillis() - gcMillis,
                 sceneTicks == 0 ? 0 : tickNanos / 1e6 / sceneTicks, mc.level == null ? 0 : mc.level.getEntityCount(),
-                mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount(), hudCost("stop")));
+                mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount(), land(), hudCost("stop"), System.currentTimeMillis()));
+    }
+
+    /** How much of the land the server means this player to see has arrived: a render distance that is only set, not sent, shows here. */
+    private static String land() {
+        int[] seen = landSeen();
+        return seen == null ? "land unknown" : "land " + seen[0] + " of " + seen[1];
+    }
+
+    private static int[] landSeen() {
+        Minecraft mc = Minecraft.getInstance();
+        MinecraftServer server = mc.getSingleplayerServer();
+        ServerPlayer player = server == null || mc.player == null ? null : server.getPlayerList().getPlayer(mc.player.getUUID());
+        if (player == null || mc.level == null || player.level().dimension() != mc.level.dimension()) {
+            return null;
+        }
+        int[] seen = new int[2];
+        player.getChunkTrackingView().forEach(pos -> {
+            seen[1]++;
+            if (mc.level.getChunkSource().hasChunk(pos.x, pos.z)) {
+                seen[0]++;
+            }
+        });
+        return seen;
     }
 
     private static long gcMillis() {
@@ -257,10 +280,11 @@ public final class FramerateCheck {
         if (settling > 0) {
             settling--;
             int sections = mc.levelRenderer.countRenderedSections();
-            quietTicks = mc.levelRenderer.hasRenderedAllSections() && Math.abs(sections - lastSections) < 3 ? quietTicks + 1 : 0;
+            int[] land = landSeen();
+            quietTicks = mc.levelRenderer.hasRenderedAllSections() && (land == null || land[0] == land[1]) && Math.abs(sections - lastSections) < 3 ? quietTicks + 1 : 0;
             lastSections = sections;
             if (quietTicks >= 40 || settling == 0) {
-                log("settled with " + sections + " sections in view, " + (settling == 0 ? "OUT OF TIME" : settling / 20 + " s to spare"));
+                log("settled with " + sections + " sections in view, " + land() + ", " + (settling == 0 ? "OUT OF TIME" : settling / 20 + " s to spare"));
                 settling = 0;
             }
             return;
@@ -337,10 +361,14 @@ public final class FramerateCheck {
             });
             case "wait" -> anywhere(() -> wait = Integer.parseInt(t[1]));
             case "settle" -> add(() -> {
-                settling = 600;
+                settling = 1200;
                 quietTicks = 0;
             });
-            case "render" -> add(() -> Minecraft.getInstance().options.renderDistance().set(Integer.parseInt(t[1])));
+            case "render" -> add(() -> {
+                Options o = Minecraft.getInstance().options;
+                o.renderDistance().set(Integer.parseInt(t[1]));
+                o.broadcastOptions();    // the options screen does this when it closes; without it the server goes on sending the old distance
+            });
             case "scene" -> add(() -> startScene(t[1], Double.parseDouble(t[2]), true, Float.parseFloat(t[3]),
                     t.length > 6 ? Integer.parseInt(t[5]) : 0, t.length > 6 ? String.join(" ", List.of(t).subList(6, t.length)) : null));
             case "still" -> add(() -> startScene(t[1], Double.parseDouble(t[2]), false, 0, 0, null));
