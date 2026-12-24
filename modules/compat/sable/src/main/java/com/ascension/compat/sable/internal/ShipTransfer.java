@@ -14,25 +14,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -107,23 +101,9 @@ public final class ShipTransfer {
      * A player who comes after a ship that has already crossed: who, which part of the ship they
      * stood on, where they stood in that part's own frame (so they land on the deck of a ship that
      * has moved on in the meantime), the plain shifted spot to use if the part is not found, and the
-     * seat they were sitting in, if any (the block's place in the ship's own storage, which a crossing
-     * keeps), so they can be sat down again when they arrive.
+     * seat they were sitting in, if any, so they can be sat down again ({@link Seating}).
      */
-    record Follower(UUID player, UUID part, Vec3 local, Vec3 fallback, @Nullable BlockPos seat) {
-    }
-
-    /** Create's seat entity, the thing a player rides when they sit in one of its seats; named, not linked, as Create is not a dependency here. */
-    private static final ResourceLocation SEAT_ENTITY = ResourceLocation.fromNamespaceAndPath("create", "seat");
-
-    /** The block of the seat {@code member} is sitting in, or null if they are not in one of Create's seats. */
-    @Nullable
-    static BlockPos seatOf(ServerPlayer member) {
-        Entity vehicle = member.getVehicle();
-        if (vehicle != null && SEAT_ENTITY.equals(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()))) {
-            return vehicle.blockPosition();
-        }
-        return null;
+    record Follower(UUID player, UUID part, Vec3 local, Vec3 fallback, @Nullable Seat seat) {
     }
 
     /** Gathers {@code ship}, its attached parts and its crew. */
@@ -244,7 +224,7 @@ public final class ShipTransfer {
             ServerSubLevel under = boarding.parts().stream()
                     .filter(part -> aboard(part.boundingBox(), member.position())).findFirst().orElse(boarding.ship());
             followers.add(new Follower(member.getUUID(), under.getUniqueId(),
-                    under.logicalPose().transformPositionInverse(member.position()), member.position().add(offset), seatOf(member)));
+                    under.logicalPose().transformPositionInverse(member.position()), member.position().add(offset), Seating.of(member)));
         }
         boarding.crew().forEach(Entity::stopRiding);
         List<CompoundTag> cargo = takeEntities(source, boarding.parts());
@@ -294,30 +274,9 @@ public final class ShipTransfer {
             member.fallDistance = 0.0F;
             member.removeEffect(MobEffects.SLOW_FALLING);
             if (follower.seat() != null) {
-                sitAgain(target, member, follower.seat());
+                Seating.seat(member, follower.seat());
             }
         }
-    }
-
-    /**
-     * Sits {@code member} down in the seat they were in, as a right-click with an empty hand does. The crossing
-     * stands a rider up (a seat's entity cannot cross with its passenger, and is gone once it is empty), and a pilot
-     * who found themselves on their feet on the deck of a ship that is still flying would have to sit again by hand.
-     * Nothing happens if the block is no longer a Create seat there. An empty seat entity that crossed with the ship
-     * and has not yet cleared itself (a raw carry brings the crew in the same tick) is cleared first, or the seat
-     * would count as taken.
-     */
-    private static void sitAgain(ServerLevel level, ServerPlayer member, BlockPos seat) {
-        ResourceLocation block = BuiltInRegistries.BLOCK.getKey(level.getBlockState(seat).getBlock());
-        if (!block.getNamespace().equals("create") || !block.getPath().endsWith("_seat")) {
-            return;
-        }
-        for (Entity left : level.getEntities((Entity) null, new AABB(seat), e -> SEAT_ENTITY.equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType())) && !e.isVehicle())) {
-            left.discard();
-        }
-        member.setShiftKeyDown(false);
-        member.gameMode.useItemOn(member, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(seat), Direction.UP, seat, false));
     }
 
     /**

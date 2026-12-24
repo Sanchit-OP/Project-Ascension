@@ -526,6 +526,13 @@ A fifth stand-in, the pilot, sits in a Create seat first (by the same right-clic
 within 3 blocks of the seat, and be sitting in a seat again there (19 checks, 0 failures on 2026-12-15; without Create the pilot is skipped). Then it stops the server. `./gradlew runDevServer` runs it (the stand-in has no client: it is a
 real `ServerPlayer` on a connection with nobody on the end, so what a real client does with the arrival is not covered).
 
+### The seat check with a real client
+
+`SeatChecks` (server) and `SeatEyes` (client), both in `ascension-compat-sable`, are dormant unless a file named `seat-checks.txt` sits in the game directory of each. The server's says `clients=1` (people to wait for) and `standins=2`; the
+client's may be empty, or say `stall=5000` (stand still that many milliseconds in every new world, as a slow machine does) and `server=127.0.0.1:25565`. Use a **throwaway world**. The client joins by itself from the title screen. The server builds
+a small ship with seats, a lever before each, and one more seat on a turning bearing, sits everyone down, takes the ship from Earth to space, to the Moon, back to space and to Earth, then logs everyone out and in again. After each it asks both sides:
+does the server have each rider in their own seat, does the client see itself and the others sitting, is it at the seat, can it pull the lever. Lines are tagged `[seat-checks]` in both logs; it says who unseated a rider and closes both games at the end.
+
 ### The flight check (the starter ship, with a stand-in pilot)
 
 `FlightChecks` (in `ascension-compat-sable`) is dormant unless a file named `flight-checks.txt` sits in the server's game directory (`run/server/`; it deletes the file when it starts). On a **throwaway world**

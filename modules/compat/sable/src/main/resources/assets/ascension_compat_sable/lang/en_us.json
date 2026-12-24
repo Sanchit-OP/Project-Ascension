@@ -1,0 +1,9 @@
+{
+  "block.ascension_compat_sable.gravity_sensor": "Gravity Sensor",
+  "block.ascension_compat_sable.gravity_sensor.tooltip1": "Knows how strongly a ship is pulled down: 15 on Earth, 3 on the Moon, 0 in space.",
+  "block.ascension_compat_sable.gravity_sensor.tooltip2": "Click it, and it passes on the signal behind it instead, weaker where gravity is weaker. Lay it between your throttle and the thrusters that carry you.",
+  "block.ascension_compat_sable.gravity_sensor.tooltip3": "Sneak and click to set the least it passes on, to rise in space too.",
+  "block.ascension_compat_sable.gravity_sensor.read": "Shows the gravity here: %s of 15",
+  "block.ascension_compat_sable.gravity_sensor.scale": "Passes on the signal behind it, times the gravity here: %s of 15",
+  "block.ascension_compat_sable.gravity_sensor.floor": "Never passes on less than %s"
+}
