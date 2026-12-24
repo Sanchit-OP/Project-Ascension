@@ -201,7 +201,7 @@ world leak (measuring), FTB Chunks (one server start on a beta.2 world and one l
 **Standing rule from Sanchit, 2026-12-24:** work that is finished and tested is merged into `main` **and pushed to GitHub**, without asking each time. Unfinished or untested work stays on its branch. The repository is public.
 
 **Deleted on his word, 2026-12-24, about 8:15 am:** the 45 raw trailer recordings (`run/client/camera-takes`), every trailer film in `build/trailer` (the released ones are on YouTube), and the five alpha server packs; about 7 GB.
-Kept: the trailer's music, cards and thumbnails, and the server packs of beta.1 and beta.2.
+Kept: the trailer's music, cards and thumbnails, and the server pack of beta.2 (beta.1's is deleted too, on his word).
 
 **Standing rule, cleaning up:** a session deletes its own test pictures, films, copied worlds and unpacked mod files when a job is done, and keeps only what the documents show or what Sanchit has still to judge.
 
