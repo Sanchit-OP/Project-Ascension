@@ -837,13 +837,14 @@ public final class DamageChecks {
                 zombie.getBoundingBox().inflate(16.0), e -> e != zombie && e != second && e != standIn)) {
             stray.discard();
         }
-        connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
+        connection.forget();
         float armed = swing(sword, zombie);
         swing(sword, zombie);
         swing(sword, zombie);
         expect("three hits charge the weapon", standIn.getData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get()).charged(), true);
         var arcs = connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
         expect("which everyone near is told once " + arcs, arcs.size() == 1 && arcs.get(0).strikes() == 1 && arcs.get(0).targets().isEmpty(), true);
+        connection.forget();
         float bolt = swing(sword, zombie);
         arcs = connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
         expect("a bolt is one message with whom it struck " + arcs,
@@ -857,7 +858,7 @@ public final class DamageChecks {
         second.setHealth(second.getMaxHealth());
         second.invulnerableTime = 0;
         float secondBefore = second.getHealth();
-        connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
+        connection.forget();
         float twoTargets = swing(sword, zombie);
         arcs = connection.sent(com.ascension.combat.internal.net.ArcPayload.class);
         expect("and one through two names both, in turn " + arcs,

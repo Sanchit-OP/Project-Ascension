@@ -44,6 +44,8 @@ final class StarfallLook {
     private static final float SEEN_TICKS = 9.0f;
     private static final float SPEED = 1.9f;
     private static final int ROUND = 56;
+    /** The splinters' edges glow for this long. */
+    private static final float LIT_TICKS = 8.0f;
     private static final ResourceLocation STONE = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "textures/effect/magic/stone.png");
 
     /** The star chart: places in a ring of one, and which are joined. No sign and no letter, whichever way it is turned. */
@@ -174,17 +176,17 @@ final class StarfallLook {
             float strong = 0.35f + 0.65f * star.amount;
             if (landed < 0.0f) {
                 float in = Math.min(1.0f, age / 3.0f) * strong;
-                ring(lines, star, star.radius, 0.05f, in * 0.85f);
-                ring(lines, star, star.radius * Mth.lerp(age / star.falls, 0.96f, 0.10f), 0.035f, in);
-                chart(lines, star, Math.min(1.0f, age / 6.0f), 0.42f * strong);
+                ring(lines, star, star.radius, 0.06f, in * 0.85f);
+                ring(lines, star, star.radius * Mth.lerp(age / star.falls, 0.96f, 0.10f), 0.055f, in);
+                chart(lines, star, Math.min(1.0f, age / 6.0f), 0.55f * strong);
                 if (landed > -SEEN_TICKS) {
                     trail(lines, star, landed, strong);
                 }
                 continue;
             }
             float left = 1.0f - landed / MARK_TICKS;
-            ring(lines, star, star.radius, 0.05f, strong * Math.max(0.42f * left, 0.9f * (1.0f - landed / 6.0f)));
-            chart(lines, star, 1.0f, strong * Math.max(0.42f * left, 0.7f * (1.0f - landed / 6.0f)));
+            ring(lines, star, star.radius, 0.06f, strong * Math.max(0.42f * left, 0.9f * (1.0f - landed / 6.0f)));
+            chart(lines, star, 1.0f, strong * Math.max(0.5f * left, 0.8f * (1.0f - landed / 6.0f)));
             if (landed < 6.0f) {
                 float gone = landed / 6.0f;
                 float out = 1.0f - (1.0f - gone) * (1.0f - gone);
@@ -192,6 +194,8 @@ final class StarfallLook {
                 float middle = star.ground(0.0f, 0.0f);
                 lines.flatDot(0.0f, middle + 0.01f, 0.0f, star.radius * 0.62f, LightLines.EDGE, strong * 0.75f * (1.0f - gone));
                 lines.flatDot(0.0f, middle + 0.02f, 0.0f, star.radius * 0.34f, LightLines.CORE, strong * 0.85f * (1.0f - gone) * (1.0f - gone));
+            }
+            if (landed < LIT_TICKS) {
                 edges(lines, star, landed, strong);
             }
         }
@@ -243,7 +247,7 @@ final class StarfallLook {
                     float z0 = ax * sin + az * cos;
                     float x1 = bx * cos - bz * sin;
                     float z1 = bx * sin + bz * cos;
-                    lines.flat(x0, star.ground(x0, z0), z0, x1, star.ground(x1, z1), z1, pass == 0 ? 0.07f : 0.018f, color, pass == 0 ? alpha * 0.6f : alpha);
+                    lines.flat(x0, star.ground(x0, z0), z0, x1, star.ground(x1, z1), z1, pass == 0 ? 0.10f : 0.030f, color, pass == 0 ? alpha * 0.6f : alpha);
                 }
             }
             for (int i = 0; i < CHART.length; i++) {
@@ -367,9 +371,9 @@ final class StarfallLook {
         pose.popPose();
     }
 
-    /** Light along one edge of each splinter, and gone before it is. */
+    /** Light along the edges of each splinter, strongest as it breaks out of the ground. */
     private static void edges(LightLines lines, Star star, float landed, float strong) {
-        float alpha = strong * (1.0f - landed / 6.0f);
+        float alpha = strong * Math.min(1.0f, 1.5f * (1.0f - landed / LIT_TICKS));
         for (int pass = 0; pass < 2; pass++) {
             for (Splinter one : star.splinters) {
                 float high = risen(one, landed) * one.tall;
@@ -377,11 +381,13 @@ final class StarfallLook {
                     continue;
                 }
                 float ground = star.ground(one.x, one.z) - LINE_LIFT;
-                float x = one.x + Mth.cos(one.turn) * one.wide * 1.04f;
-                float z = one.z + Mth.sin(one.turn) * one.wide * 1.04f;
-                float half = pass == 0 ? 0.045f : 0.014f;
-                lines.line(x, ground, z, one.x + one.leanX * high, ground - 0.05f + high, one.z + one.leanZ * high, half, half * 0.4f,
-                        pass == 0 ? LightLines.EDGE : LightLines.CORE, alpha * (pass == 0 ? 0.6f : 1.0f), alpha * (pass == 0 ? 0.6f : 1.0f));
+                float half = pass == 0 ? 0.075f : 0.022f;
+                float seen = alpha * (pass == 0 ? 0.6f : 1.0f);
+                for (int i = 0; i < 3; i++) {
+                    float angle = one.turn + i * Mth.TWO_PI / 3.0f;
+                    lines.line(one.x + Mth.cos(angle) * one.wide * 1.04f, ground, one.z + Mth.sin(angle) * one.wide * 1.04f, one.x + one.leanX * high,
+                            ground - 0.05f + high, one.z + one.leanZ * high, half, half * 0.4f, pass == 0 ? LightLines.EDGE : LightLines.CORE, seen, seen);
+                }
             }
         }
     }

@@ -33,17 +33,21 @@ final class LingeringFilm {
                 GalleryShots.command(line);
             }
             Minecraft.getInstance().player.getInventory().selected = 0;
+            onServer(player -> {
+                player.getData(com.ascension.combat.internal.CombatAttachments.RUNE_PAGE).set(com.ascension.combat.internal.rune.RunePage.EMPTY);
+                player.removeData(com.ascension.combat.internal.rune.RuneAttachments.ARC.get());
+            });
         });
-        boss();
         if (!onlyBoss) {
             zombie();
             fast();
             ten();
         }
+        boss();
     }
 
     private static void zombie() {
-        stage(-2.6, 8.0f, "minecraft:zombie", "0.5 181 0.6");
+        stage(-4.2, 4.0f, "minecraft:zombie", "0.5 181 0.6");
         roll("zombie");
         script.add(74, () -> set("minecraft:zombie"));
         cut("zombie");

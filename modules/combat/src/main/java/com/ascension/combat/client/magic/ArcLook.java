@@ -88,7 +88,7 @@ final class ArcLook {
                 continue;
             }
             // Whole at once, a flicker, and away.
-            float bright = (gone < 0.35f ? 1.0f : gone < 0.5f ? 0.55f : 1.6f * (1.0f - gone)) * (0.35f + 0.65f * bolt.amount);
+            float bright = (gone < 0.3f ? 1.0f : gone < 0.42f ? 0.6f : Math.min(1.0f, 1.9f * (1.0f - gone))) * (0.35f + 0.65f * bolt.amount);
             Vec3 from = weapon(player, partial, true).subtract(eye);
             RandomSource random = RandomSource.create(bolt.seed);
             int struck = bolt.targets.size();
@@ -146,14 +146,14 @@ final class ArcLook {
     private static void leg(LightLines lines, RandomSource random, Vec3 from, Vec3 to, float bright) {
         float[] at = new float[KNEES * 3];
         jag(at, random, from, to, 0.15f);
-        draw(lines, at, KNEES, 0.075f, 0.020f, bright);
+        draw(lines, at, KNEES, 0.130f, 0.036f, bright);
         for (int fork = 0; fork < 2; fork++) {
             int knee = 2 + random.nextInt(KNEES - 4);
             Vec3 root = new Vec3(at[knee * 3], at[knee * 3 + 1], at[knee * 3 + 2]);
             Vec3 way = to.subtract(from).scale(0.16).add((random.nextFloat() - 0.5) * 0.7, (random.nextFloat() - 0.35) * 0.6, (random.nextFloat() - 0.5) * 0.7);
             float[] side = new float[4 * 3];
             jag(side, random, root, root.add(way), 0.2f);
-            draw(lines, side, 4, 0.045f, 0.010f, bright * 0.7f);
+            draw(lines, side, 4, 0.070f, 0.017f, bright * 0.8f);
         }
     }
 
@@ -206,7 +206,7 @@ final class ArcLook {
                 angle += turn * (0.05f + 0.22f * random.nextFloat());
                 high = Mth.clamp(high + (random.nextFloat() - 0.5f) * 0.32f * Math.min(tall, 2.4f) / 2.0f, 0.05f, tall);
             }
-            draw(lines, at, 5, 0.045f, 0.013f, bright);
+            draw(lines, at, 5, 0.070f, 0.021f, bright);
         }
     }
 }
