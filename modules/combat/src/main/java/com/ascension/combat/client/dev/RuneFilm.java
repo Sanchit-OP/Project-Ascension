@@ -34,12 +34,20 @@ final class RuneFilm {
                 GalleryShots.command(line);
             }
             Minecraft.getInstance().player.getInventory().selected = 0;
+            // Bosses that earlier films left in the world: their bars would hang in the picture.
+            onServer(player -> com.google.common.collect.Lists.newArrayList(player.serverLevel().getAllEntities()).forEach(entity -> {
+                if (entity instanceof net.minecraft.world.entity.Mob mob && mob.getMaxHealth() > 1000.0f) {
+                    mob.discard();
+                }
+            }));
         });
+        script.add(80, () -> { });      // the server may lag behind after a big scene, and the first swing has to be a full one
         for (String rune : new String[] {"starfall", "arc"}) {
             take(rune, "eyes", CameraType.FIRST_PERSON, 8.0f);
             take(rune, "behind", CameraType.THIRD_PERSON_BACK, 16.0f);
         }
         take("starfall", "four", CameraType.THIRD_PERSON_BACK, 16.0f);
+        script.add(5, () -> GalleryShots.command("effect clear @s"));   // the world is saved, and the next check may want to hurt the player
     }
 
     private static void take(String rune, String from, CameraType camera, float pitch) {
@@ -71,6 +79,7 @@ final class RuneFilm {
         script.add(5, () -> {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
             Minecraft.getInstance().getToasts().clear();
+            Minecraft.getInstance().gui.getBossOverlay().reset();
             Film.roll(rune + "-" + from, PER_TICK);
             Meter.measure(true);
         });
@@ -99,11 +108,16 @@ final class RuneFilm {
         });
     }
 
-    /** A full swing at the nearest zombie, dealt on the server as the player's own. */
+    /** A full swing at the nearest zombie, dealt on the server as the player's own. The arm moves after the blow: a swing that reaches the server first empties its charge. */
     private static void hit() {
-        Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-        onServer(player -> player.level().getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(4.0)).stream()
-                .min(java.util.Comparator.comparingDouble((LivingEntity zombie) -> zombie.distanceToSqr(player))).ifPresent(player::attack));
+        onServer(player -> {
+            if (player.getAttackStrengthScale(0.5f) < 1.0f) {
+                script.log("FAIL not a full swing: " + player.getAttackStrengthScale(0.5f));
+            }
+            player.level().getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(4.0)).stream()
+                    .min(java.util.Comparator.comparingDouble((LivingEntity zombie) -> zombie.distanceToSqr(player))).ifPresent(player::attack);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND));
+        });
     }
 
     private static void onServer(java.util.function.Consumer<ServerPlayer> act) {

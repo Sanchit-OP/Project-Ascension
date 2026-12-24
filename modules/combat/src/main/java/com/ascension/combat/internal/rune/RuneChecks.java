@@ -101,7 +101,8 @@ public final class RuneChecks {
         }
         if (now == 95) {
             float lost = healthThen - player.getHealth();
-            expect.accept("Not Yet: what was owed is paid over four seconds, and no more (" + lost + " of " + owed + ")", near(lost, owed));
+            expect.accept("Not Yet: what was owed is paid over four seconds, and no more, even where mobs hit twice as hard (" + lost + " of " + owed + ")", near(lost, owed));
+            com.ascension.combat.internal.mobs.MobConfig.INSTANCE.mobDamage.set(1.0);
             expect.accept("and nothing is left", LingeringDamage.left(player, NotYetEffects.OWED) == 0.0f);
         }
         if (now == 110) {
@@ -127,6 +128,7 @@ public final class RuneChecks {
         try {
             landed(expect, stars.get());
         } finally {
+            com.ascension.combat.internal.mobs.MobConfig.INSTANCE.mobDamage.set(1.0);
             ALL.forEach(Mob::discard);
             page(player, null, null, null);
             player.getAttribute(Attributes.MAX_HEALTH).removeModifier(CHECKS);
@@ -236,6 +238,7 @@ public final class RuneChecks {
         expect.accept("and one swing through two enemies is one hit", near(LingeringDamage.left(player, NotYetEffects.OWED), eased));
         owed = eased;
         healthThen = player.getHealth();
+        com.ascension.combat.internal.mobs.MobConfig.INSTANCE.mobDamage.set(2.0);    // paid in the mob's name: its share must not come on top a second time
         page(player, RunePath.AETHERWRIGHT, "slow_burn", null);
         player.getData(RuneAttachments.SLOW_BURN).clear();
         hit(player, strong);
