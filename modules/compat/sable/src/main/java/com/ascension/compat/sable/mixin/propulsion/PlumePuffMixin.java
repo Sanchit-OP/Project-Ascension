@@ -55,7 +55,12 @@ public abstract class PlumePuffMixin extends Particle implements ParticleSubLeve
         ascension$nozzle = NozzleStep.burning();
         ascension$withTheShip = 1.0;
         if (ascension$nozzle != null) {
+            // It came out some moment before this tick's end, and the air has held it back a little since.
+            double age = ascension$nozzle.nextMoment();
+            double kept = ThrusterPlumes.speedKept(level);
             inheritedVelocity = ascension$nozzle.now(level);
+            setPos(x - inheritedVelocity.x * (1.0 - kept) * age, y - inheritedVelocity.y * (1.0 - kept) * age, z - inheritedVelocity.z * (1.0 - kept) * age);
+            ascension$withTheShip = Math.pow(kept, age);
             xo = x - inheritedVelocity.x - dx * ThrusterPlumes.FIRST_STEP;
             yo = y - inheritedVelocity.y - dy * ThrusterPlumes.FIRST_STEP;
             zo = z - inheritedVelocity.z - dz * ThrusterPlumes.FIRST_STEP;
