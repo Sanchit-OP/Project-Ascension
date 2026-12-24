@@ -31,6 +31,8 @@ import re
 import sys
 import zipfile
 
+import pack_jars
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PACK = os.path.join(ROOT, 'pack')
 OUT = os.path.join(ROOT, 'build', 'pack')
@@ -44,10 +46,6 @@ def gradle_property(name):
             if match:
                 return match.group(1)
     sys.exit('%s not found in gradle.properties' % name)
-
-
-# Our own mods: 17 until 2026-10-22, when ascension-compat-curios became the 18th.
-EXPECTED_OUR_JARS = 20
 
 
 def instance_dir():
@@ -103,15 +101,8 @@ def extra_mods():
 
 
 def our_jars():
-    version = gradle_property('mod_version')
-    found = {}
-    for folder, _, names in os.walk(os.path.join(ROOT, 'modules')):
-        if os.sep + 'build' + os.sep + 'libs' not in folder + os.sep:
-            continue
-        for name in names:
-            if re.fullmatch(r'ascension_[a-z_]+-%s\.jar' % re.escape(version), name):
-                found[name] = os.path.join(folder, name)
-    return found
+    """({jar name: path}, the ones that are not built)."""
+    return pack_jars.built(gradle_property('mod_version'))
 
 
 def config_files():
@@ -162,7 +153,7 @@ def main():
             notes.append('%s is left out of the manifest: %s' % (name, why))
     apply_pins(tracked, problems, notes)
     extras = extra_mods()
-    ours = our_jars()
+    ours, unbuilt = our_jars()
     configs = config_files()
     configs.update(shaderpack_option_files())
     configs.update(schematic_files())
@@ -200,8 +191,8 @@ def main():
         if mod['allowDistribution'] is False:
             notes.append('%s has third-party distribution off: listed by id, never bundled (our server needs it by hand)' % mod['name'])
 
-    if len(ours) != EXPECTED_OUR_JARS:
-        problems.append('expected %d built ascension jars, found %d (run ./gradlew build)' % (EXPECTED_OUR_JARS, len(ours)))
+    for name in unbuilt:
+        problems.append('%s is not built (run ./gradlew build)' % name)
 
     files = sorted(tracked + extras, key=lambda m: (m['projectID'], m['fileID']))
     manifest = {

@@ -59,6 +59,7 @@ evaluationDependsOn(":modules:compat:ftbteams")
 // client and `runDevServer` need it here to show or check the book at all.
 evaluationDependsOn(":modules:compat:ftbquests")
 evaluationDependsOn(":modules:soundtrack")
+evaluationDependsOn(":modules:startscreens")
 
 neoForge {
     mods {
@@ -94,6 +95,9 @@ neoForge {
         }
         register("ascension_soundtrack") {
             sourceSet(project(":modules:soundtrack").sourceSets["main"])
+        }
+        register("ascension_startscreens") {
+            sourceSet(project(":modules:startscreens").sourceSets["main"])
         }
     }
 }

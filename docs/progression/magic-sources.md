@@ -43,7 +43,7 @@ Tip has none yet (an arrow needs a stand-in shooter).
   proved:** the table's extra rolls (needs the enchanting menu in a client).
 - **Library (not built):** see the question to Sanchit.
 
-## The Enchantment Library (built 2026-10-22; server-checked, **not seen in a client**)
+## The Enchantment Library (built 2026-10-22, redrawn 2026-12-24)
 
 A block (`ascension_combat:enchantment_library`; recipe: 4 obsidian... see `recipe/enchantment_library.json`: obsidian, book, lapis block,
 bookshelf). Right-click: put enchanted books in the first slot and they join the library at once (two equal levels make the next one up,
@@ -52,4 +52,22 @@ like an anvil; the higher level replaces a lower). The list on the left shows wh
 slot and costs experience levels equal to the sum of the picked levels. Taking never uses the library up. Breaking the block returns
 its contents as one enchanted book per stored enchantment. No packets of our own: contents and picks travel as menu data slots, clicks
 as vanilla menu-button presses. `damage-checks` proves put-in, joining, compatibility, cost and the result (311 checks, 0 failures);
-the screen (flat-drawn, no texture) and the block's look are untested until a client run.
+the rules are untouched by the redrawing.
+
+**The page (2026-12-24).** A hall of books in a brass frame, in the style of the rune page (`docs/technical/rune-system.md` section 10,
+"Drawn smooth"). On the left everything stored, with a tick on what is picked; what does not go with the picks is dim. On the right, from
+top to bottom: the place for enchanted books, the picks for the new book, then blank book, cost and finished book in a row, with Take beside
+them. A line under it says what is still missing: a blank book, or levels. `LibraryScreen` holds the page, `SmoothLibraryPage` draws it.
+Drawing it takes 1.13 ms a frame with 18 items in it, where the old page took 1.70; without items 0.28 and 0.97. Seen on a dedicated server too.
+
+![The library's page](../../design/smooth-screens/in-game/library-picked.jpg)
+
+**The block (2026-12-24).** A walnut bookcase with four open sides on a dark stone foot: standing books that stick out by different amounts, one
+leaning, one glowing spine to a side, and a book lying open in the lid. `tools/generate-library-art.py` writes its model and pictures. Its glow
+is one small animated picture, not light: the block still gives off none. Where two libraries touch, the sides between them are not drawn. Now and
+then a glyph drifts down into the open book.
+
+![The library's block](../../design/smooth-screens/in-game/block-near.jpg)
+
+**What it costs** (dev client, 2026-12-24): a floor of 1,596 libraries drew in 7.79 ms a frame, the same floor of Minecraft's bookshelves in
+8.04 ms. The old plain cube was level with bookshelves too (8.79 and 8.71 ms, in an earlier run).

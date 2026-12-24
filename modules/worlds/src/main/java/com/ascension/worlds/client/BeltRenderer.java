@@ -76,10 +76,9 @@ final class BeltRenderer {
     /** The dust: a few thin sheets of soft additive ring at the belt's plane, so it has body from a little above or below. */
     private static void drawDust(ResourceLocation texture, SpaceBody.Belt belt, float bodyRadius, double cx, double cy, double cz) {
         float[] rgb = SkyBodyGeometry.rgb(belt.dustColour());
-        LitSphere.additiveBlend();
+        LitSphere.additiveBlend(1.0F);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, LitTextures.glow(texture));
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         float rIn = bodyRadius * belt.inner();
         float rOut = bodyRadius;
@@ -107,7 +106,7 @@ final class BeltRenderer {
     private static void dustPoint(BufferBuilder buffer, double cx, float y, double cz, float radius, int segment, float u, float v,
                                   float[] rgb, float strength) {
         buffer.addVertex((float) (cx + COS[segment] * radius), y, (float) (cz + SIN[segment] * radius))
-                .setUv(u, v).setColor(rgb[0], rgb[1], rgb[2], strength);
+                .setUv(u, v).setColor(rgb[0] * strength, rgb[1] * strength, rgb[2] * strength, 1.0F);
     }
 
     /** The core: a soft glow where the great rock hangs, facing the camera, added to the sky. */
@@ -120,10 +119,9 @@ final class BeltRenderer {
         double[][] basis = SkyBodyGeometry.basis(direction);
         float half = (float) SkyBodyGeometry.silhouetteHalfSize(bodyRadius * 0.4F, distance);
         float[] rgb = SkyBodyGeometry.rgb(belt.coreColour());
-        LitSphere.additiveBlend();
+        LitSphere.additiveBlend(1.0F);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, LitTextures.glow(texture));
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         float[][] corners = {{-1, -1, 0, 1}, {1, -1, 1, 1}, {1, 1, 1, 0}, {-1, 1, 0, 0}};
         for (float[] corner : corners) {

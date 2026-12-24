@@ -79,19 +79,19 @@ public final class LibraryMenu extends AbstractContainerMenu {
             selected[i] = addDataSlot(DataSlot.standalone());
         }
 
-        addSlot(new Slot(container, INPUT, 126, 20) {
+        addSlot(new Slot(container, INPUT, 145, 30) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.ENCHANTED_BOOK);
             }
         });
-        addSlot(new Slot(container, BLANK, 126, 44) {
+        addSlot(new Slot(container, BLANK, 145, 107) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.BOOK);
             }
         });
-        addSlot(new Slot(container, OUTPUT, 126, 68) {
+        addSlot(new Slot(container, OUTPUT, 220, 107) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -99,11 +99,11 @@ public final class LibraryMenu extends AbstractContainerMenu {
         });
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 140 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 142 + col * 18, 144 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 198));
+            addSlot(new Slot(inventory, col, 142 + col * 18, 204));
         }
     }
 
@@ -117,6 +117,20 @@ public final class LibraryMenu extends AbstractContainerMenu {
 
     public boolean isSelected(int index) {
         return selected[index].get() != 0;
+    }
+
+    /** Whether picking this one would be accepted: it goes with everything picked already, and there is room for it. */
+    public boolean canPick(int index) {
+        int count = 0;
+        for (int i = 0; i < catalog.size(); i++) {
+            if (isSelected(i)) {
+                count++;
+                if (i != index && !Enchantment.areCompatible(catalog.get(i), catalog.get(index))) {
+                    return false;
+                }
+            }
+        }
+        return isSelected(index) || count < SELECT_MAX;
     }
 
     /** Levels the current selection would cost. */

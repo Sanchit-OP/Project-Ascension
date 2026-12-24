@@ -102,6 +102,8 @@ public final class CombatKeybinds {
     public static void register(IEventBus modBus) {
         modBus.addListener(CombatKeybinds::onRegisterKeyMappings);
         com.ascension.combat.client.dev.RuneScreenshots.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.client.dev.PageChecks.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.client.smooth.SmoothPages.register(modBus, NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.GalleryShots.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.SpectacleShots.register(NeoForge.EVENT_BUS);
         com.ascension.combat.client.dev.RadianceShots.register(NeoForge.EVENT_BUS);

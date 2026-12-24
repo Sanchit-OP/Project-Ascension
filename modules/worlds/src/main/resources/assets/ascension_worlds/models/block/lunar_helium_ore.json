@@ -1,5 +1,5 @@
 {
-  "_comment": "Two layers: the ore, then its crystals again lit at block light 12, so they glow in a dark cave without the block emitting any light.",
+  "_comment": "Two layers: the ore, then its crystals again lit at block light 15, so they glow in a dark cave without the block emitting any light.",
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
@@ -95,8 +95,8 @@
       ],
       "shade": false,
       "neoforge_data": {
-        "block_light": 12,
-        "sky_light": 12,
+        "block_light": 15,
+        "sky_light": 15,
         "ambient_occlusion": false
       },
       "faces": {

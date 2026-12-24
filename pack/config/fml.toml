@@ -1,0 +1,3 @@
+# The first loading window: ours (ascension_firstwindow, ADR-0037). If it cannot open, that jar opens NeoForge's instead;
+# if the jar is missing, Minecraft opens its own plain window. FML fills in every other setting of this file.
+earlyWindowProvider = "ascension"

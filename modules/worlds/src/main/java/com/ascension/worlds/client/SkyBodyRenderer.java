@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -98,7 +99,7 @@ final class SkyBodyRenderer {
     }
 
     private static void drawBody(SkyBody body, LitSphere.Disc disc, float visibility) {
-        LitSphere.drawFace(disc, body.texture(), body.lit(), body.additive(), visibility);
+        LitSphere.drawFace(disc, body.texture(), Optional.empty(), body.lit(), body.additive(), visibility);
         body.glow().ifPresent(colour -> LitSphere.drawGlow(disc, body.lit(), colour, visibility));
         body.gateLight().ifPresent(light -> drawGateLight(disc, light, visibility));
     }
@@ -112,10 +113,9 @@ final class SkyBodyRenderer {
         if (alpha <= 0.0F) {
             return;
         }
-        LitSphere.additiveBlend();
+        LitSphere.additiveBlend(alpha);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, light.texture());
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+        RenderSystem.setShaderTexture(0, LitTextures.glow(light.texture()));
         float left = light.x() - light.size();
         float right = light.x() + light.size();
         float bottom = light.y() - light.size();

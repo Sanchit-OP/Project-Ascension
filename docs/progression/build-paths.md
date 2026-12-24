@@ -54,6 +54,7 @@ it comes from. Built, compiled, not yet seen in a client.
   marks are three loose pixels in a corner. A design session should redraw them.
 - **Balance:** costs against the stat numbers in `item-stats.md`, and how enchantments interact.
 - Titanium and helium now have jobs; the helium lamp is still to do.
+- **A second way to 22 of the items through the drops of our own mobs** is proposed in [`mobs.md`](mobs.md#drops-for-the-legendaries-sanchit-2026-12-23) (2026-12-24). No recipe here changes, and nothing is built.
 
 ## Where the recipes live (fixed 2026-10-18)
 
