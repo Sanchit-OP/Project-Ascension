@@ -118,8 +118,8 @@ pack; the last column compares the median frame, because a freeze ruins an avera
   the near land and no seam showed. With it off and on:
   ours 286 and 240 frames, Complementary 148 and 113, shaders off 721 and 341.
 - **Ships.** The starter ship (4,275 blocks) was built, assembled by Sable and sent to the Moon and to space by our own crossing. It is lit
-  with the world and casts a shadow on Earth and the Moon, under both packs. No fault of its own was found. It was standing still:
-  burner flames, ropes and a moving ship were not photographed.
+  with the world and casts a shadow on Earth and the Moon, under both packs. No fault of its own was found. It was standing still
+  then; since 2026-12-24 a ship in full climb and its flames have been photographed too (`shader-themes.md`, section 7). Ropes have not.
 
 ## 5. The pack
 

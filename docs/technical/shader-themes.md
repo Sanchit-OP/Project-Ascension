@@ -153,24 +153,34 @@ slower now and one faster.
 
 ![Rain and snow, before and now](shaders/film-rain.jpg)
 
+**A ship under way and the last three bosses** (2026-12-24, 7 am). The starter ship was flown by the ship lab (lift 13, main engines 12: 36 blocks a second upward after
+nine seconds, 3.6 degrees of tilt) with the camera beside it: hull, flames and smoke draw as they should, and no picture jumps in brightness against the next (at most 1.5 of
+255). The Ancient Remnant (summon it with `has_necklace:1b`, or it digs itself in and sleeps), Maledictus and Scylla were called up close, and all three are right.
+
+![In motion](shaders/film-motion.jpg)
+
+![Film in its worlds](shaders/film-worlds.jpg)
+
 Still open:
 
 - No person has played with any theme. The moves were judged picture by picture, not by eye at full speed.
-- A ship under way, burner flames, our own abilities' effects, the mark on the hand. Harbinger and the Leviathan draw as they should; the Ancient
-  Remnant, Maledictus and Scylla were called up but hardly showed in the picture, so they are not judged.
+- Our own abilities' effects, and the mark on the hand.
 - Motion and fights in the other four themes. Distant Horizons' far land was looked at on Earth only.
 - Any other graphics card.
 - **A long session.** After some 150 changes of world in 35 minutes the test client ran out of memory. The shaders were not what piled up
   (one pack and one pipeline in memory after 59 reloads): the client had kept 76 of the worlds it had left. Whether shaders play any part
   in that has not been tested, and it needs its own look.
 
-## 8. Where it stands, and what comes next (2026-12-24, 3:15 am)
+## 8. Where it stands, and what comes next (2026-12-24, 7:15 am)
 
-Done and committed on `claude/own-shaders-dd12f9`, not merged: the five themes, Film as the default with Adventure's water, rain, snow and noon
-sand mended. The textures are on `claude/materials`, also done and not merged; its full build passes.
+Done and committed on `claude/own-shaders-dd12f9`, not merged: the five themes, Film as the default with Adventure's water, rain, snow, splashes and noon sand mended, a ship and
+every one of Cataclysm's big bosses seen in it, the frame rates after the mending (above) and against Complementary (`shaders.md`, section 3). The textures are on `claude/materials`,
+also done and not merged.
+
+**Decided in the night for Sanchit, to be changed if wished:** splashes are grey sparks, a little dimmer than the falling rain.
 
 Next, in this order:
 
-1. Frame rates again: they were measured before the rain and sand fixes. The full build of this branch has not been run either.
-2. The Ancient Remnant, Maledictus and Scylla in Film, called up closer and given time to wake; a ship under way.
+1. Our abilities' effects and the mark on the hand under Film, once the combat branch is merged; a fight in each of the other four themes.
+2. The freezes of the graphics driver under any shader pack (`shaders.md`, section 3), with the world leak session.
 3. Waits for Sanchit: merging both branches, the full look of each world in Film (section 6), and Colorwheel (a download).

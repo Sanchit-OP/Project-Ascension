@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.StreamSupport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
@@ -53,7 +54,8 @@ import org.lwjgl.glfw.GLFW;
  *   <li>{@code window hide|show}: the game draws just the same with its window hidden, which is how it starts, so that it
  *       is in nobody's way;</li>
  *   <li>{@code film NAME TICKS X Y Z YAW PITCH}: move the camera there in so many ticks, a picture each tick, for a clip;</li>
- *   <li>{@code chase NAME TICKS WHO DX DY DZ}: the same, but beside a player on the move and looking at them;</li>
+ *   <li>{@code chase NAME TICKS WHO DX DY DZ}: the same, but beside someone on the move (a player's or a mob's name)
+ *       and looking at them;</li>
  *   <li>{@code fps NAME SECONDS}: frame times with nothing else going on; {@code dh on|off}: Distant Horizons;</li>
  *   <li>{@code flywheel}: log which backend Create's renderer is using; {@code quit}.</li>
  * </ul>
@@ -333,7 +335,7 @@ public final class ShaderLab {
         }
     }
 
-    /** chase NAME TICKS WHO DX DY DZ: a picture a tick from beside a player who is moving, such as the one who flies the lab ship. */
+    /** chase NAME TICKS WHO DX DY DZ: a picture a tick from beside someone who is moving, such as a stand on the lab ship's roof. */
     private static void chase(String[] t) {
         double dx = Double.parseDouble(t[4]);
         double dy = Double.parseDouble(t[5]);
@@ -344,7 +346,7 @@ public final class ShaderLab {
             String name = String.format(Locale.ROOT, "film-%s-%03d", t[1], i);
             add(0, () -> {
                 Minecraft mc = Minecraft.getInstance();
-                mc.level.players().stream().filter(p -> p.getGameProfile().getName().equals(t[3])).findFirst().ifPresentOrElse(
+                StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).filter(p -> p.getName().getString().equals(t[3])).findFirst().ifPresentOrElse(
                         p -> stand = new Stand(mc.level.dimension().location().toString(), p.getX() + dx, p.getY() + dy, p.getZ() + dz, yaw, pitch),
                         () -> log("chase: " + t[3] + " is not in sight"));
                 shoot(name);
