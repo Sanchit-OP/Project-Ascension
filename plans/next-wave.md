@@ -200,6 +200,9 @@ world leak (measuring), FTB Chunks (one server start on a beta.2 world and one l
 
 **Standing rule from Sanchit, 2026-12-24:** work that is finished and tested is merged into `main` **and pushed to GitHub**, without asking each time. Unfinished or untested work stays on its branch. The repository is public.
 
+**Deleted on his word, 2026-12-24, about 8:15 am:** the 45 raw trailer recordings (`run/client/camera-takes`), every trailer film in `build/trailer` (the released ones are on YouTube), and the five alpha server packs; about 7 GB.
+Kept: the trailer's music, cards and thumbnails, and the server packs of beta.1 and beta.2.
+
 **Standing rule, cleaning up:** a session deletes its own test pictures, films, copied worlds and unpacked mod files when a job is done, and keeps only what the documents show or what Sanchit has still to judge.
 
 **From 10:41 am, one game at a time:**
@@ -208,8 +211,9 @@ world leak (measuring), FTB Chunks (one server start on a beta.2 world and one l
 2. Shaders: the ship's jitter (is it the camera, the ship or the smoke), then space (stars and planets, above), then Colorwheel.
 3. Mobs, on the web only, so it may run beside a game: mods for 1.21.1 NeoForge with real predators, with pictures, licence and what each brings. No download before he has seen them.
 4. MixAuth on the local server (main session).
-5. World leak, when he has left the PC: Distant Horizons 2.4.5 against the newest release (3.4.1 of 2026-12-09; the 3.0.3 downloaded in the morning is an old beta), each measured while it loads and again after it has finished, how
-   long that takes, and at render distances 8, 12 and 16. Then the freezes.
+5. World leak, when he has left the PC: **only Distant Horizons 2.4.5, the version we have** (Sanchit, 2026-12-24, about 8:15 am: "let's just keep the old version", because land looked broken far away with the newer one). No newer
+   version is downloaded or measured; the 3.0.3 file is deleted. Measure 2.4.5 while it loads and again after it has finished, how long that takes, and at render distances 8, 12 and 16. Then the freezes.
+   He also saw land broken in the far distance in our own pictures. Those were made with 2.4.5 installed, and the lab's settings have its drawing switched off, so look where the land ends with it on and off, and show him both.
 
 **Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
 freezes; window hidden, then ZGC), combat (its game run: yew, dash, grip), shaders (what it still owes) and start screens (the pack builders and First Light's two jars) **one after the other, not all at once**, and
