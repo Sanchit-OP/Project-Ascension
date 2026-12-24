@@ -271,8 +271,8 @@ The material is thorn: black-violet wood with magenta light in the cracks, taken
 | Beat | Now | Then |
 |---|---|---|
 | **Each arrow** | 6 souls and the text "Corruption: 7" | A **thorn grows in a ring round the target**, one per stack, so you can count them. Dark veins spread over its body at 1, 4, 8 and 13 stacks. In the last 1.5 of the 5 seconds the ring wilts, so you see you are about to lose it |
-| **Drawing** | nothing | The view narrows slowly, splinters of light are pulled into the grip, the wood creaks tighter |
-| **Ready (1.75 s)** | an XP-orb ding | One heartbeat. The core of the bow lights up and stays lit while you hold |
+| **Drawing** | nothing | The view narrows slowly, splinters of light are pulled into the grip, the wood creaks for as long as the pull lasts |
+| **Ready (1.75 s)** | an XP-orb ding | The draw dies away into the small creaks of a bow held bent. The core of the bow lights up and stays lit while you hold |
 | **Loosing** | the normal bow sound | A deep snap, a small kick of the camera, a thin ring where the arrow left |
 | **In flight** | a plain arrow | A dark bolt with a crimson edge and a tail that fades behind it |
 | **The hit** | 6 souls | The ring closes, and **thorn branches burst out of the far side of the target**, hold for half a second and crumble to embers. The number and length of the branches follow the share of health it took |
@@ -421,15 +421,24 @@ The player's own screen gets gold edges and the camera glides out to show the st
 `tools/generate-combat-sounds.py` makes all of it from nothing: no recording, League's or anybody's. Stasis is the **bell** (Sanchit's pick, 2026-12-24): a beginning,
 a shimmer that loops while it lasts, and an end. `--listen DIR` writes short .mp3 files to listen to.
 
-**Heartwood is being done again.** Sanchit did not like its sounds: nothing in them was a bow, least of all the draw. Its thorn and its burst were fine and stay.
-`tools/generate-bow-sounds.py` works a new draw, hold, release, flight and hit out of the physics: wood fibres and string that take up strain and slip. Three
-directions were made, and **Sanchit picked A, the yew, on 2026-12-24**. It is not in the game yet; until it is, the old sounds still play:
+**Heartwood is a bow of old dry yew** (Sanchit's pick out of three, 2026-12-24). He did not like the first sounds: nothing in them was a bow, least of all the draw.
+`tools/generate-bow-sounds.py` works them out of the physics: wood fibres and string that take up strain and slip. The thorn, the burst and the miss are the old ones.
+The other two directions, a living limb and a cord of sinew, are out of the tool; commit `407e7dc` still has them.
 
-| | Bow | What leads |
-|---|---|---|
-| A | Yew | An old, dry war bow: the creak of the wood |
-| B | Bough | The limb of a living tree: deeper, slower, with sap in it |
-| C | Sinew | A thick cord: the string's groan and its crack |
+| What the player does | What is heard |
+|---|---|
+| Pulls the string | One sound as long as the pull, 35 ticks. Let go early, or with another item taken in hand, it is gone within a tenth of a second |
+| Keeps it drawn | The bent wood creaks on, round and round, until it is let go |
+| Looses a Hunt | The string and limbs, then the shot going by: that sound travels with the arrow and stops when it does |
+| Strikes somebody, or the ground | The bolt going home, with the burst if there were thorns, or with the dead thorns of a miss |
+| Looses an ordinary arrow | The same string, softer |
+
+Chosen without Sanchit, each easy to turn round (`client/spectacle/HeartwoodSounds`):
+
+- **The heartbeat at "ready" is gone.** The shot he heard and picked had none. What tells the ear now is that the draw ends and the wood goes quiet; the core still lights.
+- **Every draw is heard,** also in the fifteen seconds while the Hunt rests, at 60%. A bow that creaks only sometimes sounds broken.
+- **Ordinary arrows leave with this bow's string** in place of the game's own bow sound, at 60%, so that it is one bow. No other bow is touched.
+- **Other players are heard drawing** too, within 16 blocks, as loud as the setting for other players' effects says.
 
 ### Sterak's Harness
 
@@ -441,6 +450,7 @@ to whoever asks what is in it. So Sterak's Harness and Zonia's Hourglass do noth
 
 **It holds things.** Worn out of the relic slot with a shield, a torch or a tool in that hand, the player's arm reaches up into view with the gauntlet closed
 round it. The game shows no arm there by itself, so until 2026-12-24 the thing in the hand hid the gauntlet. Food, maps and bows keep the game's own hands or ours.
+Seen from outside, a torch was inside the fist from end to end, because this fist is twice as wide as a hand. Small flat things are held four pixels further out now (`WideFist`).
 
 ### Zonia's Hourglass, the item
 
@@ -484,39 +494,41 @@ Two things the design left open were chosen here: with nobody to hit, nothing st
 | Frozen: each thing refused in Zonia's and in Guardian's Wing's stasis, and working again after it | Only that the keys are let go | Yes, 2026-12-24 |
 | The gold running off | Yes, 2026-12-24, day and night | Nothing to check: only drawn |
 | The dash | Yes, 2026-12-24, by a scripted client on a dedicated server with 100 ms each way: 14 checks, no failures (open ground, wall, step, slab, a ledge while sneaking and not, a fall, elytra, boat, paraglider). Not on a ship's deck, and no second player has watched one | The rules around it, in part: see "Open" |
-| The gauntlet with a torch, a stone and a pickaxe in that hand | Yes, 2026-12-24. With a shield it was out of view; moved up the rim since, not seen again | Nothing to check: only drawn |
+| The gauntlet with a shield, a torch, a stone, a pickaxe and an apple in that hand | Yes, 2026-12-24, through the player's own eyes and from outside | Nothing to check: only drawn |
+| Heartwood's sounds follow what the player does | Yes, 2026-12-24: 20 checks of what the game played and for how long, no failures. **No person has heard them in the game yet**, only the .mp3 files | |
 | Ultimates' rules | Nothing to see yet | Yes, 22 checks |
 
-`damage-checks.txt` as a whole: 572 checks on 2026-12-24, 2 failures, both in the new checks of the dash (see "Open").
+`damage-checks.txt` as a whole: 572 checks on 2026-12-24, no failures.
 
 **Cost** (dev client, 1600x900, shaders off, RTX 4060 laptop; other sessions used the machine at the same time, so read these as about right):
 
 | What is in view | Adds to a frame |
 |---|---|
-| Twelve dropped legendaries, the halo | 1.1 ms. It was 2.6 on 2026-12-23, and the old beam's scene 1.8 |
-| The same, by part | the items made brighter 0.84, light on the ground 0.12, halos and stars 0.07 |
+| Twelve dropped legendaries, the halo | 0.5 to 0.6 ms more than the same twelve with the old beam |
+| The same, by part | the items made brighter 0.06 (it was 0.60), light on the ground 0.09, halos and stars 0.06 |
+| One legendary's picture in the hotbar or a menu | 0.002 ms. It was 0.018, so a full hotbar took 0.16 |
 | One of the smooth weapons in the player's own hand | 0.2 to 0.4 ms |
-| Sterak's gauntlet on the own hand | 0.5 to 1.0 ms: 1,578 faces, the most of any piece |
+| Sterak's gauntlet on the own hand | about 0.5 ms, with 961 faces; it had 1,578 and looks the same |
 | A player close by in a full set | about 1 ms; past seven blocks a simpler shape is drawn |
 | A golden statue in a full set | 1.8 to 2.7 ms, for the three seconds it stands |
 | None of these in view | nothing |
 
-Nearly all of it is the processor's work and not the graphics card's (0.02 ms for the drops). `client/dev/Meter` times one piece at a time and takes the middle one of all frames.
+**Where the drops' time went:** a picture with a layer that glows calls itself three-dimensional, so those were still drawn whole, rim and all: a sliver for every step along
+the edge of a 64x64 picture, some hundreds of faces an item. The same slivers were drawn in the hotbar and in every menu, where nobody can see a rim; there a legendary is its flat
+front now (`models/item/<name>_flat.json`, written by the two icon tools).
+**Tried and taken out again:** leaving out the faces of weapons and worn pieces that turn away from the eye. It left holes one could see and saved nothing that could be measured.
+
+Nearly all of it is the processor's work and not the graphics card's (0.03 ms for the drops). `client/dev/Meter` times one piece at a time and takes the middle one of all frames.
 
 **Open:**
 
-- Heartwood's new sounds are picked (A, the yew) and not yet in the game. Nobody has heard any of ours in the game.
-- Two of the new dash checks failed on the server because the stand-in was still held in stasis by the check before. The check is mended and has not run again.
-- The items made brighter still cost 0.84 ms for twelve, although only two faces of each are drawn. Where that time goes is not found.
-- The gauntlet has twice the faces of a sword. Fewer would halve its cost.
+- Sanchit has not heard any of our sounds in the game, nor said yes to the four choices under "Sound".
+- Seen from the side, the gauntlet's claws and its stone poke through a shield in that hand. Holding the shield three pixels further out, in `WideFist`, should do; not tried.
 - A dash on a moving ship's deck, and one seen by a second real player.
 - A pale column stands behind the player in their own third-person view. It was there with the old look too, so it is not from this work; its cause is unknown.
 
-**Next, in this order** (written 2026-12-24, 3:35 am):
+**Next, in this order** (written 2026-12-24, 7:30 am):
 
-1. **The yew into the game.** The draw becomes one sound that lasts as long as the pull (35 ticks) in place of the three creaks in `HeartwoodDraw`; the hold loops while
-   the bow is kept drawn, in place of the heartbeat; the loose, the flight and the hit follow the shot. A draw let go early stops its sound at once. Thorn and burst stay as
-   they are. B and C leave `generate-bow-sounds.py`.
-2. **One game run:** each of those sounds follows what the player does, a draw let go early included; the two mended dash checks; the gauntlet's grip on a shield. The last
-   change to that grip (three numbers in `WornRenderer`) has not been compiled either.
-3. **Cheaper:** find where the 0.84 ms for the brighter drops goes, and give the gauntlet fewer faces.
+1. **Sanchit looks and listens:** the films of the dash and of the stasis, and Heartwood's sounds as the game played them, are in the shared notes folder (`combat-window-2`).
+2. **A dash on a moving ship's deck,** which needs a ship in the test world.
+3. **How the ultimates look,** once he has seen Heartwood's effects in the game.
