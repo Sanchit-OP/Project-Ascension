@@ -87,9 +87,9 @@ parties are invite-only unless set to free to join), and it is exactly the catch
   timer, heals no one and triggers no rune, and it covers a teammate's arrows, pets and fuses. Only a
   real team is protected: with no team mod the stand-in team is never covered, so pvp is the server's
   `pvp` setting, as is fighting another team.
-- **The HUD: not for the team yet** (Sanchit, 2026-10-18). Teammates are seen on a map mod instead
-  (`pack-extras.md`, "A map that shows the team": FTB Chunks, built on FTB Teams, shows teammates at any
-  range). A team list for the HUD (T4) is deferred until it is asked for.
+- **The HUD: not for the team yet** (Sanchit, 2026-10-18). Teammates are seen on Xaero's map, **only while they are
+  near you**: FTB Chunks, which showed them at any range, was removed on 2026-12-24 (Sanchit, 2026-12-22;
+  `pack-extras.md`, "FTB Chunks removed"). A team list for the HUD (T4) was built and dropped on 2026-10-25.
 - **Not team-bound:** share-air, the mark, return locations, who can use a gate.
 
 ## 6. Quests
@@ -158,8 +158,9 @@ on first login pointing a new player at the team screen.
 
 ## 9. Not in this design
 
-- **Claims and base protection** (FTB Chunks): what a co-op server wants next. The map mod that shows the
-  team (`pack-extras.md`) brings them, so they are a consequence of installing it, not a separate build.
+- **Claims and base protection.** FTB Chunks brought them until 2026-12-24; without it **nothing protects a base**
+  from another party (`pack-extras.md`, "FTB Chunks removed"). A co-op server among friends does not need them. A public
+  one would, and that is a decision for Sanchit then, not a gap to fill quietly.
 - **The quest lines themselves.** This page says who owns what; the chapters are proposed in [`quests.md`](quests.md).
 - **Allied parties** (FTB Teams can ally two teams): their members are not allies in v1.
 - **A per-world supply station** unless §6's check says it is needed.

@@ -122,12 +122,10 @@ See the register or the linked doc for reasoning:
   mod's (Sable, Veil, Distant Horizons, Xaero, Ponder and Iris all keep something per level). Not known: whether it also happens with shaders off, and whether
   the released betas have it. Reproduce with `ShaderLab` on `claude/own-shaders-dd12f9` (ten changes are enough to count), then follow what holds an old `LocalPlayer`.
 
-- **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
-  minimaps, because the setting that hides FTB's was only ever made in the Ascension Dev instance. Not started. To do, together with the release:
-  - Take it out of the pack (`leave_out_mods` in `pack/pack.json`, or out of the instance), the server pack and the dev runs, and boot a dedicated server and a client without it.
-  - Check that FTB Quests and FTB Teams run without it, and that no quest or key default still names it (`keybindings.txt`, `tools/sync-pack-config.py`, `pack/quests/together.py`).
-  - Tell players before they update: base claims stop working, and the map shows only teammates near you.
-  - Correct `KNOWN_ISSUES.md`, the CurseForge description, `controls.md`, `teams.md` (it counted on claims for base protection) and `pack-extras.md`.
+- **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). **Prepared 2026-12-24 on `claude/no-ftb-chunks`,
+  not merged and not seen in a game.** What it takes with it, and what was checked: `docs/technical/pack-extras.md`, "Removed 2026-12-24: FTB Chunks". Left:
+  - One dedicated server start on a copy of a beta.2 world with a party, a claim and a kept chunk, and one client joining it (the list is in that section).
+  - With the release: tell players before they update (the text is in the changelog), set the version, and take the jar out of the Ascension Dev instance (Sanchit).
 - **First-launch defaults for players.** The dev build seeds `options.txt` via
   `seedDevGameOptions`, but that only covers our run directories. The shipped pack should
   ship the same defaults so players never see the accessibility onboarding prompt before the
