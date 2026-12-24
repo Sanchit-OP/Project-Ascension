@@ -1,5 +1,6 @@
 package com.ascension.compat.sable.internal;
 
+import com.ascension.core.api.journal.Journal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -60,6 +61,9 @@ public final class Seating {
         if (!player.isPassenger()) {
             player.setShiftKeyDown(false);
             CreateSeats.sit(player.serverLevel(), player, seat);
+            if (player.isPassenger()) {
+                Journal.entry(Journal.Mark.GUARD, "seated_again").who(player).write();
+            }
         }
         return player.isPassenger() && !player.isChangingDimension();
     }

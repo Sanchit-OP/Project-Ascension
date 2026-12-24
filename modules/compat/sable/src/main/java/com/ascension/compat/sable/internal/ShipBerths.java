@@ -1,5 +1,6 @@
 package com.ascension.compat.sable.internal;
 
+import com.ascension.core.api.journal.Journal;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.mixinterface.player_freezing.PlayerFreezeExtension;
@@ -165,6 +166,8 @@ public final class ShipBerths extends SavedData {
             ServerSubLevelContainer ships = SubLevelContainer.getContainer(player.serverLevel());
             if (ships != null && ships.getSubLevel(waiting.berth().ship()) instanceof ServerSubLevel part) {
                 put(player, player.serverLevel(), part.logicalPose().transformPosition(waiting.berth().spot()));
+                Journal.entry(Journal.Mark.GUARD, "back_on_the_ship_at_login").who(player)
+                        .put("waited_s", (now - waiting.until() + PATIENCE_TICKS) / 20.0).write();
                 if (waiting.berth().seat() != null) {
                     Seating.seat(player, waiting.berth().seat());
                 }
@@ -175,6 +178,7 @@ public final class ShipBerths extends SavedData {
                     DimensionTransition home = player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING);
                     put(player, home.newLevel(), home.pos());
                     player.sendSystemMessage(Component.literal("The ship you were on is gone. You are back at your bed."));
+                    Journal.entry(Journal.Mark.GUARD, "ship_gone_at_login").who(player).write();
                 }
                 return true;
             }

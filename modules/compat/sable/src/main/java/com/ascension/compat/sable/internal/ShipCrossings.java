@@ -1,5 +1,6 @@
 package com.ascension.compat.sable.internal;
 
+import com.ascension.core.api.journal.Journal;
 import com.ascension.worlds.api.Planet;
 import com.ascension.worlds.api.SpaceTravel;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
@@ -189,6 +190,8 @@ public final class ShipCrossings {
         if (givingUp && !allReady) {
             LOGGER.warn("Ship {}: only {} of {} chunks were ticking in {} after {} seconds; crossing anyway",
                     pending.ship(), ready, pending.area().chunkCount(), pending.target().location(), waited / 20);
+            Journal.entry(Journal.Mark.GUARD, "crossing_not_ready").at(pending.target(), pending.destination())
+                    .put("ready", ready).put("of", pending.area().chunkCount()).put("waited_s", waited / 20).write();
         }
         cross(server, ship, target, pending, waited);
     }
@@ -208,6 +211,9 @@ public final class ShipCrossings {
             LOGGED_REFUSALS.remove(id);
             LOGGER.info("Ship {} crossed into {} after waiting {} ticks ({} chunks ready); {} crew follow", id,
                     pending.target().location(), waited, pending.area().chunkCount(), crew.size());
+            Journal.entry(Journal.Mark.GOOD, "ship_crossed").at(pending.target(), pending.destination())
+                    .put("from", pending.source().location()).put("waited_s", waited / 20.0).put("crew", crew.size())
+                    .put("parts", boarding.parts().size()).put("chunks", pending.area().chunkCount()).write();
             if (!crew.isEmpty()) {
                 Component notice = Component.literal("The ship is across. You follow in a moment.");
                 for (ServerPlayer member : boarding.crew()) {
@@ -222,6 +228,8 @@ public final class ShipCrossings {
         boarding.crew().forEach(member -> member.displayClientMessage(refusal, true));
         if (LOGGED_REFUSALS.add(id)) {
             LOGGER.warn("Ship {} cannot cross out of {}: {}", id, pending.source().location(), refusal.getString());
+            Journal.entry(Journal.Mark.GUARD, "crossing_parked").put("world", pending.source().location()).put("to", pending.target().location())
+                    .put("why", refusal.getString()).write();
         }
     }
 
@@ -244,9 +252,13 @@ public final class ShipCrossings {
             if (verdict == CrewFollow.Verdict.BRING) {
                 LOGGER.info("The crew of ship {} followed it into {} after {} ticks", following.ship,
                         following.target.location(), waited);
+                Journal.entry(Journal.Mark.GOOD, "crew_followed").put("world", following.target.location()).put("crew", following.crew.size())
+                        .put("after_s", waited / 20.0).write();
             } else {
                 LOGGER.warn("Ship {} was not seen holding in {} after {} ticks; its crew followed anyway", following.ship,
                         following.target.location(), waited);
+                Journal.entry(Journal.Mark.GUARD, "ship_not_seen_holding").put("world", following.target.location()).put("crew", following.crew.size())
+                        .put("after_s", waited / 20.0).write();
             }
         }
     }

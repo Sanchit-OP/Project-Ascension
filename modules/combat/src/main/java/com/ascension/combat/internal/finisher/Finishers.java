@@ -10,6 +10,7 @@ import com.ascension.combat.internal.rune.RuneTargets;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import com.ascension.combat.internal.ultimate.UltimateConfig;
 import com.ascension.combat.internal.ultimate.Ultimates;
+import com.ascension.core.api.journal.Journal;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -168,6 +169,7 @@ public final class Finishers {
         lock(player, true);
         lock(mob, true);
         player.stopUsingItem();
+        Journal.entry(Journal.Mark.PLAY, "finisher").who(player).put("on", EntityType.getKey(mob.getType())).put("magic", magic).write();
         int style = magic ? 2 : player.getMainHandItem().is(TWO_HANDED) ? 1 : 0;
         new SpectaclePayload(SpectacleCue.FINISHER, mob.getId(), player.getId(), mob.position(), player.getLookAngle(), path(player), style).sendAround(player);
         return true;
