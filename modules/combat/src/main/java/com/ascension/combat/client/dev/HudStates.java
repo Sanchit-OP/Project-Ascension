@@ -5,6 +5,7 @@ import com.ascension.combat.client.ClientAbilityCooldowns;
 import com.ascension.combat.client.ClientGrowth;
 import com.ascension.combat.client.hud.ClientRuneHud;
 import com.ascension.combat.client.ultimate.ClientUltimate;
+import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.UltimateStatusPayload;
 import com.ascension.combat.internal.rune.hud.RuneHudEntry;
@@ -15,6 +16,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemCooldowns;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -50,6 +52,12 @@ final class HudStates {
                     ClientUltimate.accept(new UltimateStatusPayload(Math.max(0, percent) * 16, Math.max(0, -percent) * 20, false, 0));
                     return 1;
                 })))
+                .then(Commands.literal("worn").executes(context -> {
+                    ItemCooldowns rests = Minecraft.getInstance().player.getCooldowns();
+                    rests.addCooldown(CombatContent.GARGOYLE_STONEPLATE.get(), 700);
+                    rests.addCooldown(CombatContent.ROCKETBELT.get(), 140);
+                    return 1;
+                }))
                 .then(Commands.literal("owed").then(Commands.argument("health", IntegerArgumentType.integer(1, 60)).executes(context -> {
                     long now = Minecraft.getInstance().level.getGameTime();
                     ClientRuneHud.clear();
