@@ -28,6 +28,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Keeps the place of everyone who logs out aboard a ship, so they log in aboard it wherever it has gone by then (ADR-0040): the ship may have
@@ -36,6 +37,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <p>Sable has a list like this for each world, but it only knows a player who is touching the deck, and forgets the ship when it
  * leaves that world. So this one holds the ship, the spot on it and the world it is in now, and has Sable make its own entry for the spot there;
  * at the next login the player is handed to Sable with that entry ({@link #beforeLoad}), which loads the ship and holds them on it.
+ *
+ * <p>Whoever sat in a seat is sat down in it again ({@link Seating}).
  *
  * <p>If the ship is gone, a player who would come out in the open sky or in space goes to their bed instead.
  *
@@ -47,7 +50,7 @@ public final class ShipBerths extends SavedData {
     /** Ground within this many blocks below is a landing, not a fall. */
     private static final int LANDING = 6;
 
-    private record Berth(UUID ship, Vec3 spot, ResourceKey<Level> level, UUID entry) {
+    private record Berth(UUID ship, Vec3 spot, ResourceKey<Level> level, UUID entry, @Nullable Seat seat) {
     }
 
     /** Somebody who is back and whose ship is not there yet: where they came out, and the tick at which it counts as gone. */
@@ -88,17 +91,17 @@ public final class ShipBerths extends SavedData {
         }
         for (ServerSubLevel part : ships.getAllSubLevels()) {
             if (ShipTransfer.aboard(part.boundingBox(), player.position())) {
-                all.put(player.getUUID(), part, part.logicalPose().transformPositionInverse(player.position()));
+                all.put(player.getUUID(), part, part.logicalPose().transformPositionInverse(player.position()), Seating.of(player));
                 return;
             }
         }
     }
 
-    private void put(UUID player, ServerSubLevel part, Vec3 spot) {
+    private void put(UUID player, ServerSubLevel part, Vec3 spot, @Nullable Seat seat) {
         ServerLevel level = part.getLevel();
         UUID entry = SubLevelTrackingPointSavedData.getOrLoad(level).generateTrackingPoint(spot, part);
         if (entry != null) {
-            berths.put(player, new Berth(part.getUniqueId(), spot, level.dimension(), entry));
+            berths.put(player, new Berth(part.getUniqueId(), spot, level.dimension(), entry, seat));
             setDirty();
         }
     }
@@ -113,7 +116,7 @@ public final class ShipBerths extends SavedData {
                 if (left != null) {
                     SubLevelTrackingPointSavedData.getOrLoad(left).take(berth.entry(), true);
                 }
-                all.put(away.getKey(), part, berth.spot());
+                all.put(away.getKey(), part, berth.spot(), berth.seat());
             }
         }
     }
@@ -139,6 +142,8 @@ public final class ShipBerths extends SavedData {
         all.setDirty();
         if (((PlayerFreezeExtension) player).sable$getFrozenToSubLevel() == null) {
             WAITING.put(player.getUUID(), new Waiting(berth, player.position(), player.server.getTickCount() + PATIENCE_TICKS));
+        } else if (berth.seat() != null) {
+            Seating.seat(player, berth.seat());
         }
     }
 
@@ -160,6 +165,9 @@ public final class ShipBerths extends SavedData {
             ServerSubLevelContainer ships = SubLevelContainer.getContainer(player.serverLevel());
             if (ships != null && ships.getSubLevel(waiting.berth().ship()) instanceof ServerSubLevel part) {
                 put(player, player.serverLevel(), part.logicalPose().transformPosition(waiting.berth().spot()));
+                if (waiting.berth().seat() != null) {
+                    Seating.seat(player, waiting.berth().seat());
+                }
                 return true;
             }
             if (now >= waiting.until()) {
@@ -199,7 +207,8 @@ public final class ShipBerths extends SavedData {
             CompoundTag berth = (CompoundTag) each;
             all.berths.put(berth.getUUID("player"), new Berth(berth.getUUID("ship"),
                     new Vec3(berth.getDouble("x"), berth.getDouble("y"), berth.getDouble("z")),
-                    ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(berth.getString("level"))), berth.getUUID("entry")));
+                    ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(berth.getString("level"))), berth.getUUID("entry"),
+                    berth.contains("seat") ? Seat.load(berth.getCompound("seat")) : null));
         }
         return all;
     }
@@ -216,6 +225,9 @@ public final class ShipBerths extends SavedData {
             each.putDouble("z", berth.spot().z);
             each.putString("level", berth.level().location().toString());
             each.putUUID("entry", berth.entry());
+            if (berth.seat() != null) {
+                each.put("seat", berth.seat().save());
+            }
             list.add(each);
         });
         tag.put("berths", list);

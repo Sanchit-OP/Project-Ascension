@@ -355,6 +355,10 @@ public final class LoginChecks {
             log(who + ": " + player.level().dimension().location() + " " + player.position() + ", riding " + player.getVehicle());
             if (judge) {
                 expect(who + " is in the ship's world, " + when, player.level().dimension().equals(shipLevel));
+                if (id.equals(SEATED)) {
+                    Seat seat = Seating.of(player);
+                    expect(who + " is seated, " + when, seat != null && BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(seat.block()).getBlock()).toString().equals(SEAT_BLOCK));
+                }
                 expect(who + " came out aboard, " + when + " (" + Math.round(firstSight[i] * 10) / 10.0 + " blocks from the ship's middle)", firstSight[i] < ABOARD);
             }
         }
