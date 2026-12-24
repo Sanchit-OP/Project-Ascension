@@ -152,6 +152,15 @@ A job that ends early takes the next one in its row at once. What is not reached
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
+**Answered by Sanchit, 2026-12-24, about 7:30 am: "yes to all downloads let mojang come. I want to still see hunter part myself i will comment on that"**
+
+- **Downloaded for testing** into `run/approved-downloads/` (ignored by git), from Modrinth, checksums compared: Distant Horizons `3.0.3-b-1.21.1` (a beta by its own label), MixAuth `1.4.0`, Colorwheel `1.3.3+mc1.21.1`
+  (fits our Iris, Create and Sable by its own list). The yes is for downloading and testing. Whether one goes into the pack or onto the real server is asked again with the result.
+- **The Mojang Studios logo is shown** while the game loads: briefly, read from the player's own game files, never shipped by us. Start screens builds it.
+- **The hunters wait:** he looks at the drawings himself and will comment. Nobody goes ahead with a direction before that.
+- **One session at a time since the restart** (the laptop hung at 7:13; memory, heat and the graphics driver looked normal in the last measurement, so the cause is unknown). Order: combat; start screens (pack builders, then the logo);
+  shaders (full builds, then Colorwheel); MixAuth on the local server (main session); world leak last, when he has left the PC (Distant Horizons 3.0.3, then the cause of the freezes).
+
 **Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
 freezes; window hidden, then ZGC), combat (its game run: yew, dash, grip), shaders (what it still owes) and start screens (the pack builders and First Light's two jars) **one after the other, not all at once**, and
 set the limit checks again. Mobs waits for the pick of the hunters. The pictures and the film for him are in the shared notes folder.
