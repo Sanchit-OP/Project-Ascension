@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
  */
 public final class MagicDamage {
 
-    /** Makes an attacker's magic damage stronger: Attunement and Gathering Charge are boosters. */
+    /** Makes an attacker's magic damage stronger: Slow Burn is a booster. */
     @FunctionalInterface
     public interface Booster {
         float multiplier(LivingEntity attacker, LivingEntity target);
@@ -50,6 +50,24 @@ public final class MagicDamage {
 
     public static void addObserver(Observer observer) {
         OBSERVERS.add(observer);
+    }
+
+    /** How much stronger what an attacker carries makes their magic against this target. */
+    static float boost(LivingEntity attacker, LivingEntity target) {
+        float boost = 1.0f;
+        for (Booster booster : BOOSTERS) {
+            boost *= booster.multiplier(attacker, target);
+        }
+        return boost;
+    }
+
+    public static void register(net.neoforged.bus.api.IEventBus bus) {
+        // Before the weapon's own effects add theirs, which are told of one by one.
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (LivingDamageEvent.Pre event) -> {
+            if (DamageKinds.isMagicBlow(event.getSource())) {
+                notifyDealt(event.getSource().getEntity(), event.getEntity(), event.getNewDamage());
+            }
+        });
     }
 
     private static void notifyDealt(Entity attacker, LivingEntity target, float amount) {
@@ -116,6 +134,23 @@ public final class MagicDamage {
     }
 
     /**
+     * One beat of damage over time ({@link com.ascension.combat.internal.lingering.Lingering}): the attacker's magic makes it stronger and the target's
+     * Magic Resist weaker, as with any magic, and it is dealt quietly.
+     */
+    public static float applyBeat(LivingEntity target, DamageSource source, float rawAmount) {
+        float mitigated = mitigate(rawAmount, target, source.getEntity());
+        DamageSource previous = settled;
+        settled = source;
+        try {
+            QuietDamage.hurt(target, source, mitigated);
+        } finally {
+            settled = previous;
+        }
+        notifyDealt(source.getEntity(), target, mitigated);
+        return mitigated;
+    }
+
+    /**
      * The one hit {@link #hurtSettled} is delivering right now, so {@link PhysicalDamage} can leave it
      * alone. Server thread only, set and cleared inside one call, never kept past it.
      */
@@ -141,7 +176,7 @@ public final class MagicDamage {
         DamageSource previous = settled;
         settled = source;
         try {
-            target.hurt(source, amount);
+            QuietDamage.hurtWhole(target, source, amount);
         } finally {
             settled = previous;
         }
@@ -163,9 +198,7 @@ public final class MagicDamage {
     private static float mitigate(float rawAmount, LivingEntity target, Entity attacker) {
         float boosted = rawAmount;
         if (attacker instanceof LivingEntity livingAttacker) {
-            for (Booster booster : BOOSTERS) {
-                boosted *= booster.multiplier(livingAttacker, target);
-            }
+            boosted *= boost(livingAttacker, target);
         }
         return mitigateBoosted(boosted, target, attacker);
     }

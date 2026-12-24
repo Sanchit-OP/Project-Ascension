@@ -1,0 +1,8 @@
+{
+  "damage_type": "ascension_combat:not_yet",
+  "color": "#A8283A",
+  "duration": 80,
+  "interval": 10,
+  "amount": {},
+  "again": "add"
+}

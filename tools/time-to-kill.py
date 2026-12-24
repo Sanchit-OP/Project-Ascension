@@ -10,6 +10,7 @@ It mirrors what the effects classes do, and it reads each weapon's numbers from 
   python tools/time-to-kill.py --tune endless_hunger 100 # the damage that makes it take 100 s alone
   python tools/time-to-kill.py --ultimates              # what each proposed ultimate system does to every weapon's time
   python tools/time-to-kill.py --players                # whole players (weapon, runes, growth, kit): sword, bow and magic, today and as docs/progression/power-rework.md proposes
+  python tools/time-to-kill.py --magic                  # the five items that carry Magic Power, on a whole late player, against every boss
   python tools/time-to-kill.py --finishers              # how often a normal mob is ever "weakened", and what a finisher costs
 
 "Kit" is a typical full set of legendary armour worn with the weapon: together its pieces add about +8
@@ -43,13 +44,13 @@ MAX_SWINGS_PER_SECOND = 8.0
 VEIGO_PCT, VEIGO_PER_AD = 0.04, 0.00075      # Veigo's Blade: share of the target's current health, and per Attack Damage
 SPEAR_PCT, SPEAR_PER_AD = 0.008, 0.0002        # Spear of Shojin: true damage, share of max health
 SUNDER_PCT, SUNDER_PER_AD = 0.025, 0.0007     # Divine Sunderer: each half
-DARKEN_PCT, DARKEN_PER_AD = 0.035, 0.0007     # Darken Blade: magic burst
+DARKEN_PCT, DARKEN_PER_MP = 0.047, 0.001       # Darken Blade: magic burst, and per Magic Power
 HUNT_PER_STACK = 0.02            # Heartwood's Hunt: share of the target's missing health per stack
-HEARTWOOD_MAGIC, HEARTWOOD_PER_AD = 4.5, 0.22   # Heartwood's on-hit magic: flat, and per Attack Damage
+HEARTWOOD_MAGIC, HEARTWOOD_PER_MP = 6.0, 0.35   # Heartwood's on-hit magic: flat, and per Magic Power
 GALE_PCT, GALE_PER_AD = 0.25, 0.007             # Galeforce's shot: share of the target's missing health, and per Attack Damage
 ENDLESS_AS_PER_AD, ENDLESS_LIMIT = 0.006, 3.0   # Endless Hunger: attack speed per point of Attack Damage, and the most it may reach
 KIT_AD, KIT_LETHALITY = 8.0, 8.0
-RAGE_MAGIC, RAGE_SCALE, RAGE_PER_HIT, RAGE_LIMIT = 4.5, 0.15, 0.03, 7.5   # Ragefang's on-hit magic (flat, per Attack Damage), attack speed per hit, and the most attack speed it may reach
+RAGE_MAGIC, RAGE_SCALE, RAGE_PER_HIT, RAGE_LIMIT = 4.0, 0.10, 0.03, 7.5   # Ragefang's on-hit magic (flat, per Magic Power), attack speed per hit, and the most attack speed it may reach. Its blow is magic too
 
 DUAL_WIELD = ['ragefang', 'endless_hunger']   # worn as a pair, one in each hand
 MELEE = ['veigos_blade', 'darius_axe', 'spear_of_shojin', 'divine_sunderer', 'darken_blade', 'ragefang',
@@ -128,6 +129,7 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
     stats = e.get('stats', {})
     kit_ad, kit_leth = (KIT_AD, KIT_LETHALITY) if kit else (0.0, 0.0)
     leth = stats.get('lethality', 0.0) + kit_leth
+    mp = stats.get('magic_power', 0.0) * (2 if pair else 1)
     t = 0.0
 
     if name in MELEE:
@@ -151,9 +153,10 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
                     magic_bonus = share
                 elif name == 'darken_blade' and hits % 2 == 0 and t - last_burst >= 8.0:
                     last_burst = t
-                    magic_bonus = boss.max_hp * (DARKEN_PCT + DARKEN_PER_AD * ad)
+                    magic_bonus = boss.max_hp * (DARKEN_PCT + DARKEN_PER_MP * mp)
                 elif name == 'ragefang':
-                    magic_bonus = (RAGE_MAGIC + RAGE_SCALE * ad) * (2 if hits % 3 == 0 else 1)
+                    magic_bonus = raw + (RAGE_MAGIC + RAGE_SCALE * mp) * (2 if hits % 3 == 0 else 1)
+                    raw = 0.0
                 boss.hp -= boss.physical(raw, leth) + boss.magic(magic_bonus) + true_bonus
                 if name == 'darius_axe':
                     boss.shred = min(12, boss.shred + 1)
@@ -180,7 +183,7 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
                 ignore = 0.6 if name == 'mortal_reminder' else 0.0
                 took = 1.0
                 if name == 'heartwood_of_pallas':
-                    magic = HEARTWOOD_MAGIC + HEARTWOOD_PER_AD * ad
+                    magic = HEARTWOOD_MAGIC + HEARTWOOD_PER_MP * mp
                     if t >= hunt_ready and hunt_stacks > 0:
                         hunt_ready, took = t + 15.0, 1.75
                         magic += (boss.max_hp - boss.hp) * hunt_stacks * HUNT_PER_STACK
@@ -293,14 +296,27 @@ STAGES = ('early', 'middle', 'late')
 # What a player of each kind carries. early: iron and a few points; middle: a first legendary, 14 points; late: everything.
 #   ad: all Attack Damage together (weapon, kit, growth); speed: swings or full draws a second; pen, mpen: shares of Armor and Magic Resist ignored
 #   mp: Magic Power, which only the proposal has
-SWORD = {'early': dict(ad=6, speed=1.6, leth=3), 'middle': dict(weapon='spear', ad=39, speed=1.4, leth=6), 'late': dict(weapon='spear', ad=51, speed=1.7, leth=20, pen=0.03)}
-BOW = {'early': dict(ad=7 + 1, speed=1.0, leth=3), 'middle': dict(weapon='mortal', ad=6 + 32.5, speed=1.0, leth=6), 'late': dict(weapon='mortal', ad=6 + 44.5, speed=1.0, leth=20, pen=0.03)}
+SWORD = {'early': dict(ad=6, speed=1.6, leth=3), 'middle': dict(weapon='spear', ad=39, speed=1.4, leth=6), 'late': dict(weapon='spear', ad=51, speed=1.7, leth=20, pen=0.08)}
+BOW = {'early': dict(ad=7 + 1, speed=1.0, leth=3), 'middle': dict(weapon='mortal', ad=6 + 32.5, speed=1.0, leth=6), 'late': dict(weapon='mortal', ad=6 + 44.5, speed=1.0, leth=20, pen=0.08)}
 MAGIC = {'early': dict(ad=6, speed=1.6, leth=3, kinds=5), 'middle': dict(weapon='ragefang', ad=20, speed=1.4, leth=6, kinds=12),
          'late': dict(weapon='ragefang', ad=32, speed=1.7, leth=20, pen=0.03, mpen=0.22, kinds=20)}
-# The same growth points and pieces, spent on Magic Power instead of on Attack Damage and Lethality.
-MAGIC_NEW = {'early': dict(ad=6, speed=1.6, mp=3, kinds=5), 'middle': dict(weapon='ragefang', ad=12, speed=1.4, mp=12 + 12, mpen=0.0, kinds=12),
-             'late': dict(weapon='ragefang', ad=12, speed=1.7, mp=12 + 24 + 19, mpen=0.22, kinds=20)}
-NEW = dict(attune=0.40, kind=0.6, star=(10.0, 1.60), arc=(0.8, 0.055), rage=(4.0, 0.14))
+# As built. Ragefang's own blow is magic, and all of its wielder's Attack Damage goes through it. The web's top (Magic Power) is 8 nodes of the 30 a late player
+# holds, so nearly all the web's Attack Damage is there beside it; only the off-hand and the boots are magic pieces in place of a sword's.
+#   middle: 9 on the weapon + 4 from 14 points; late: 9 + 10.5 from the web + 4 from helmet and legs
+MAGIC_NEW = {'early': dict(ad=6, speed=1.6, mp=3, kinds=5), 'middle': dict(weapon='ragefang', pure=True, ad=9 + 4, speed=1.4, mp=12 + 12, mpen=0.0, kinds=12),
+             'late': dict(weapon='ragefang', pure=True, ad=9 + 10.5 + 4, speed=1.7, leth=16, pen=0.08, mp=12 + 24 + 19, mpen=0.22, kinds=20)}
+
+
+def rune(name):
+    """A rune's own numbers, as the game reads them."""
+    with open(os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'data', 'ascension_combat', 'ascension_combat', 'rune', name + '.json'),
+              encoding='utf-8') as f:
+        return json.load(f)['values']
+
+
+STAR, ARC, BURN = rune('starfall'), rune('arc'), rune('slow_burn')
+NEW = dict(attune=rune('attunement')['power_per_attack_damage'], kind=rune('gathering_charge')['power_per_kind'], star=(STAR['base_damage'], STAR['power_ratio']),
+           arc=(ARC['base_damage'], ARC['power_ratio']), rage=(RAGE_MAGIC, RAGE_SCALE))
 
 
 # The burn, "Wax and Wane": a share of the enemy's full health as magic over three seconds, one burn on an enemy whoever set it; and the setter's damage growing
@@ -317,7 +333,7 @@ def team(party, target, wane=None):
     """The same for several players at once on one target: `party` is a list of (player, runes, new)."""
     _, hp, armor, mr = target
     wane = wane or WANE
-    each = [dict(p=p, runes=runes, new=new, bow='deadeye' in runes, speed=p['speed'], nxt=0.0, hits=0, star_at=None, star_ready=0.0, arc_at=0.0, gate=0.0) for p, runes, new in party]
+    each = [dict(p=p, runes=runes, new=new, bow='deadeye' in runes, speed=p['speed'], nxt=0.0, hits=0, star_at=None, star_ready=0.0, arc_at=0.0, gate=0.0, own=0.0, stacks=0) for p, runes, new in party]
     left, t, dealt_magic = float(hp), 0.0, 0.0
     burn_until, burn_share, burn_by = -1.0, 0.0, None
 
@@ -350,12 +366,23 @@ def team(party, target, wane=None):
             if t >= m['nxt']:
                 m['hits'] += 1
                 hits = m['hits']
-                raw, true_bonus, on_hit = ad, 0.0, 0.0
+                raw, true_bonus, on_hit, took = ad, 0.0, 0.0, 1.0
                 if weapon == 'spear' and hits % 3 == 0:
                     true_bonus = boss.max_hp * (SPEAR_PCT + SPEAR_PER_AD * ad)
                 if weapon == 'ragefang':
                     on_hit = (NEW['rage'][0] + NEW['rage'][1] * power if new else RAGE_MAGIC + RAGE_SCALE * ad) * (2 if hits % 3 == 0 else 1)
                     m['speed'] = min(p['speed'] * (1 + RAGE_PER_HIT * hits), RAGE_LIMIT)
+                if weapon == 'darken' and hits % 2 == 0 and t >= m['own']:
+                    m['own'] = t + 8.0
+                    on_hit = boss.max_hp * (DARKEN_PCT + DARKEN_PER_MP * power)
+                if weapon == 'heartwood':
+                    on_hit = HEARTWOOD_MAGIC + HEARTWOOD_PER_MP * power
+                    if t >= m['own'] and m['stacks'] > 0:       # Hunt: a longer draw, and a share of the missing health
+                        m['own'], took = t + 15.0, 1.75
+                        on_hit += (boss.max_hp - boss.hp) * m['stacks'] * HUNT_PER_STACK
+                        m['stacks'] = 0
+                    else:
+                        m['stacks'] += 1
                 if 'slayer' in runes:
                     raw *= 1.2 if boss.max_hp >= 200 else 1.0
                 if 'relentless' in runes:
@@ -383,7 +410,7 @@ def team(party, target, wane=None):
                     share = min(wane['burn'][2], wane['burn'][0] + wane['burn'][1] * power)
                     if t >= burn_until or share >= burn_share:
                         burn_until, burn_share, burn_by = t + wane['over'], share, m
-                m['nxt'] = t + 1.0 / min(m['speed'], MAX_SWINGS_PER_SECOND)
+                m['nxt'] = t + took / min(m['speed'], MAX_SWINGS_PER_SECOND)
             if struck:
                 dealt_magic += struck
                 if 'starfall' in runes and t >= m['gate']:      # a magic hit shortens the wait, at most once a second
@@ -440,12 +467,49 @@ def players():
         print()
 
 
+def magic_items():
+    """The five items that carry Magic Power, each on a whole late player, against the six bosses and the Dragon: docs/progression/balance.md section 3c."""
+    targets = TARGETS[2:]
+    page = ('attunement', 'gathering', 'slayer')
+    sword = [duel(SWORD['late'], t, ('resolve', 'slayer', 'finish'))[0] for t in targets]
+    bow = [duel(BOW['late'], t, ('deadeye', 'finish', 'slayer'))[0] for t in targets]
+
+    def row(label, player=None, runes=(), times=None):
+        times = times or [duel(player, t, runes, True)[0] for t in targets]
+        against = sum(a / b for a, b in zip(times, sword)) / len(times)
+        print('%-44s' % label + ' '.join('%8.1f' % x for x in times) + ' | %5.2f' % against)
+        return times
+
+    print('Late game, seconds to kill, everything hits; the last number is the time against the sword player\'s.')
+    print('%-44s' % '' + ' '.join('%8s' % t[0].split()[-1][:8] for t in targets))
+    row('Spear of Shojin, a sword player', times=sword)
+    row('Mortal Reminder, a bow player', times=bow)
+    # Attack Damage: the weapon + 10.5 from the web + 4 from helmet and legs. Magic Power: 12 on the weapon, 12 on each of the two pieces, 19 from the web.
+    full = MAGIC_NEW['late']
+    weapons = [('Ragefang', full), ('Darken Blade', dict(full, weapon='darken', pure=False, ad=28 + 10.5 + 4)),
+               ('Heartwood of Pallas', dict(full, weapon='heartwood', pure=False, ad=6 + 1 + 20 + 10.5 + 4, speed=1.0))]
+    for name, player in weapons:
+        for stone, label in (('starfall', 'Starfall'), ('arc', 'Arc'), ('wane', 'Slow Burn')):
+            if name == 'Ragefang' or stone == 'starfall':
+                row('%s, both pieces, %s' % (name, label), player, page + (stone,))
+    print()
+    for name, player in weapons:
+        both = row('%s, both pieces' % name, player, page + ('starfall',))
+        for label, change in (("Sterak's Harness, not Zonia's Hourglass", dict(mp=player['mp'] - 12, ad=player['ad'] + 1)),
+                              ("Berserker's Greaves, not Wizard's Agony", dict(mp=player['mp'] - 12, mpen=0.10, ad=player['ad'] + 2,
+                                                                             speed=player['speed'] if name.startswith('Heart') else player['speed'] + 1.4 * 0.27))):
+            row('  ' + label, dict(player, **change), page + ('starfall',))
+
+
 def main():
     if '--ultimates' in sys.argv:
         ultimates()
         return
     if '--burn' in sys.argv:
         burning()
+        return
+    if '--magic' in sys.argv:
+        magic_items()
         return
     if '--players' in sys.argv:
         players()

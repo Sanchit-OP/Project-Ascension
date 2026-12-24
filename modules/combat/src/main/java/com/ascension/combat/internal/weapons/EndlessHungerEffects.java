@@ -5,8 +5,8 @@ import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.DurationState;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -66,7 +66,7 @@ public final class EndlessHungerEffects {
 
     /** Below half health it is heard drinking, lower the weaker its wielder is, and never twice within a second. */
     private static void onDamagePost(LivingDamageEvent.Post event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer player) || !player.getMainHandItem().is(CombatContent.ENDLESS_HUNGER.get())) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer player) || !player.getMainHandItem().is(CombatContent.ENDLESS_HUNGER.get())) {
             return;
         }
         float health = clamp01(player.getHealth() / player.getMaxHealth());

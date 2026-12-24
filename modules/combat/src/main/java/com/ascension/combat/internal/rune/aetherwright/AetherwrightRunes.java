@@ -21,12 +21,14 @@ public final class AetherwrightRunes {
         ScholarEffects.register(bus);
         CloudstepEffects.register(bus);
 
-        MagicDamage.addBooster(AttunementEffects::boost);
-        MagicDamage.addBooster(GatheringChargeEffects::boost);
+        SlowBurnEffects.register(bus);
+        AttunementEffects.register(bus);
         MagicDamage.addObserver(SiphonEffects::onMagicDealt);
+        MagicDamage.addObserver(HeavySkyEffects::onMagicDealt);
+        MagicDamage.addObserver(UnweaveEffects::onMagicDealt);
         ItemAbilities.addHaste(QuickeningEffects::haste);
 
-        RuneModifiers.addRefresher(UnweaveEffects::refresh);
         RuneModifiers.addRefresher(CloudstepEffects::refresh);
+        RuneModifiers.addRefresher(GatheringChargeEffects::refresh);
     }
 }

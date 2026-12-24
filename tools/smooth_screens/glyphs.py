@@ -9,6 +9,7 @@ PATHS = {
     'aetherwright': ramp_of(['#1c0c34', '#482280', '#7846c6', '#a87cf0', '#ead8ff']),
     'bulwark': ramp_of(['#0c182c', '#24406c', '#3c6ca8', '#6ea0dc', '#d4e8ff']),
 }
+LEAF = ramp_of(['#16240c', '#34541c', '#5c8a2e', '#9ccc58', '#e6ffbe'])
 SLATE = ramp_of(['#1c1d22', '#3a3b42', '#6c6d76', '#a4a4ac', '#dcdce2'])
 BRASS = ramp_of(['#241a0c', '#5e4a26', '#a88a50', '#dcc48c', '#fff4d0'])
 CHALK = ramp_of(['#4e4460', '#8c8299', '#c8c0d4', '#ece6f4', '#ffffff'])
@@ -92,6 +93,15 @@ def vein_breaker(i):
     i.piece(0.56, 3).poly(turned(rounded(34, 32, 54, 52, 4), 48, 44, 42))
 
 
+def not_yet(i):
+    """A heart cut across, its lower third held apart: the share of the blow that waits."""
+    under = [(-20, 74), (120, 46), (120, 130), (-20, 130)]
+    over = [(-20, 74), (120, 46), (120, -30), (-20, -30)]
+    i.piece(0.40, 8).poly([(x + 5, y + 13) for x, y in heart(47, 45, 42)]).cut([(x + 5, y + 13) for x, y in over])
+    i.piece(0.70, 8, 9).poly(heart(47, 45, 42)).cut(under).shine([(19, 34), (27, 21)], 4)
+    i.piece(0.94, 2, shadow=0).poly(taper([(12, 65.5), (46, 58.5), (84, 51)], [0.4, 1.5, 0.4]))
+
+
 def ambush(i):
     """A dagger driven down, the streaks of its strike behind."""
     for a, b, w in (((6, 46), (34, 74), 5), ((4, 70), (22, 88), 4), ((46, 6), (74, 34), 5), ((70, 4), (88, 22), 4)):
@@ -147,6 +157,15 @@ def scholar(i):
             p.line(side(curve([(12, y - 1.5), (26, y - 3), (41, y + 3)])), 1.7)
     i.piece(0.30, 2, shadow=0).stroke([(50, 44), (50, 92)], 2.4)
     i.piece(0.58, 5, 12, gem=True).oval(50, 17, 15.5).shine([(43, 12), (47, 7.5)], 3.6)
+
+
+def slow_burn(i):
+    """A globe going to motes: its upper side lifts off, piece by piece."""
+    bite = curve([(38, 20), (56, 34), (58, 50), (72, 54), (90, 66)]) + [(110, 66), (110, -10), (38, -10)]
+    i.piece(0.46, 8, 16).oval(40, 62, 35).cut(bite).line(arc(52, 54, 44, 26, 100, 165), 2).shine([(17, 54), (25, 42)], 3.4)
+    i.piece(0.92, 2.4, shadow=0).poly(taper([(39, 27), (55, 37), (58, 50), (71, 55), (75, 60)], [0.4, 2.2, 2.2, 2.2, 0.4]))
+    for x, y, r, tone in ((72, 40, 8, 0.62), (57, 20, 7, 0.60), (84, 24, 6.4, 0.74), (72, 5, 5, 0.80), (95, 5, 4.2, 0.90)):
+        i.piece(tone, 3, 4, gem=True, shadow=0.4).oval(x, y, r)
 
 
 def brace(i):
@@ -313,6 +332,14 @@ def cloudstep(i):
     i.piece(0.86, 6).poly([(50, -4), (74, 24), (59, 24), (59, 44), (41, 44), (41, 24), (26, 24)])
 
 
+def heavy_sky(i):
+    """A heavy star falling onto a line that sags under it."""
+    for x, y0, y1, w in ((32, -4, 26, 3.4), (50, -10, 18, 4.4), (68, -4, 26, 3.4)):
+        i.piece(0.44, 3).poly(taper([(x, y0), (x, (y0 + y1) / 2), (x, y1)], [0.3, w * 0.7, w], False))
+    i.piece(0.54, 8, 20).oval(50, 47, 27).shine([(35, 38), (43, 29)], 4.4)
+    i.piece(0.66, 4).poly(taper([(-4, 52), (14, 60), (26, 78), (50, 88), (74, 78), (86, 60), (104, 52)], [1, 3.4, 4.6, 5.4, 4.6, 3.4, 1]))
+
+
 def siphon(i):
     """A goblet drinking magic back."""
     i.piece(0.48, 4, 3).poly(curve([(22, 92), (34, 84), (45, 78), (46, 56)]) + curve([(54, 56), (55, 78), (66, 84), (78, 92)]))
@@ -402,12 +429,13 @@ def challenge(i):
 
 
 EMBLEMS = {'vanguard': emblem_vanguard, 'reaver': emblem_reaver, 'aetherwright': emblem_aetherwright, 'bulwark': emblem_bulwark}
-KEYSTONES = {'vanguard': ('conquerors_resolve', 'cadence', 'vein_breaker'), 'reaver': ('ambush', 'deadeye', 'predator'),
-             'aetherwright': ('starfall', 'arc', 'scholar'), 'bulwark': ('brace', 'pack_leader', 'overheal')}
+KEYSTONES = {'vanguard': ('conquerors_resolve', 'cadence', 'not_yet'), 'reaver': ('ambush', 'deadeye', 'predator'),
+             'aetherwright': ('starfall', 'arc', 'slow_burn'), 'bulwark': ('brace', 'pack_leader', 'overheal')}
 MINORS = {'vanguard': ('second_wind', 'momentum', 'blooded', 'relentless_strikes', 'killing_surge', 'giant_slayer'),
           'reaver': ('pounce', 'drop_in', 'vanish', 'finishing_blow', 'overkill', 'trophy_hunter'),
-          'aetherwright': ('attunement', 'unweave', 'cloudstep', 'siphon', 'quickening', 'gathering_charge'),
+          'aetherwright': ('attunement', 'unweave', 'heavy_sky', 'siphon', 'quickening', 'gathering_charge'),
           'bulwark': ('plating', 'unbowed', 'deep_roots', 'riposte', 'revitalize', 'challenge')}
+WORLD = ('vein_breaker', 'scholar', 'cloudstep')           # no path's: leaf green, RuneKit.world
 
 
 def shades(colour):
@@ -477,7 +505,8 @@ def drawn(draw, ramp, **how):
     return icon.draw(**how)
 
 
-FUNCTIONS = {name: globals()['bolt' if name == 'arc' else name] for group in (KEYSTONES, MINORS) for names in group.values() for name in names}
+FUNCTIONS = {name: globals()['bolt' if name == 'arc' else name] for group in (KEYSTONES, MINORS, {'world': WORLD}) for names in group.values()
+             for name in names}
 
 
 # ---------------------------------------------------------------- the skill page: stats the shards do not have
@@ -528,6 +557,13 @@ def stat_step(i):
         i.piece(tone, 6).poly(rounded(x, y, 96, y + 28, 3))
 
 
+def stat_power(i):
+    """Three crystals out of one root: Magic Power."""
+    for points, tone in (([(20, 40), (33, 52), (40, 90), (30, 92), (14, 66)], 0.44), ([(80, 40), (67, 52), (60, 90), (70, 92), (86, 66)], 0.56)):
+        i.piece(tone, 6, 6, gem=True).poly(points)
+    i.piece(0.66, 8, 10, gem=True).poly([(50, 2), (68, 26), (64, 78), (50, 97), (36, 78), (32, 26)]).line([(50, 8), (50, 92)], 1.6).shine([(41, 58), (41, 28)], 4)
+
+
 def compass(i):
     """The middle of the web: a star with four long points and four short ones."""
     i.piece(0.42, 8).poly(turned(star(50, 50, 32, 12, 4), 45))
@@ -536,7 +572,7 @@ def compass(i):
 
 
 STAT_ONLY = {'leth': (stat_leth, '#f0b060'), 'pen': (stat_pen, '#f0805c'), 'omni': (stat_omni, '#e05858'), 'dig': (stat_dig, '#c8a878'),
-             'reach': (stat_reach, '#a0d8e8'), 'fall': (stat_fall, '#e8ecf4'), 'step': (stat_step, '#c8d0a0')}
+             'reach': (stat_reach, '#a0d8e8'), 'fall': (stat_fall, '#e8ecf4'), 'step': (stat_step, '#c8d0a0'), 'power': (stat_power, '#d07cff')}
 
 
 # ---------------------------------------------------------------- the library page

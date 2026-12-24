@@ -27,14 +27,15 @@ import net.minecraft.world.entity.player.Player;
 final class SmoothStatPage {
 
     static final int WIDTH = 236;
-    static final int HEIGHT = 208;
+    static final int HEIGHT = 225;
     private static final float ROW = 17;
     private static final float GAP = 8;
     private static final float FIRST = 33;
     private static final long OPENING_MS = 140;
     private static final Map<CombatStat, String> ICONS = Map.of(CombatStats.HEALTH, "shard/hp", CombatStats.ATTACK_DAMAGE, "shard/ad",
             CombatStats.ATTACK_SPEED, "shard/as", CombatStats.MOVE_SPEED, "shard/ms", CombatStats.ARMOR, "shard/armor", CombatStats.MAGIC_RESIST,
-            "shard/mr", CombatStats.OMNIVAMP, "stat/omni", CombatStats.LETHALITY, "stat/leth", CombatStats.MAGIC_PENETRATION, "stat/pen");
+            "shard/mr", CombatStats.OMNIVAMP, "stat/omni", CombatStats.LETHALITY, "stat/leth", CombatStats.MAGIC_PENETRATION, "stat/pen",
+            CombatStats.MAGIC_POWER, "stat/power");
 
     private final CharacterSheetScreen screen;
     private long openedAt;

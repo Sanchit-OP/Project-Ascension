@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "ascension_combat:lingering", "required": false },
+    { "id": "ascension_combat:lingering_magic", "required": false }
+  ]
+}

@@ -63,9 +63,6 @@ final class PersonaFilm {
         if (words.contains("personafilm") || words.contains("personafilm-mask")) {
             mask();
         }
-        if (words.contains("personafilm-mask")) {
-            finisher("thrust-behind", RunePath.VANGUARD, "minecraft:diamond_sword", 1.0f, CameraType.THIRD_PERSON_BACK);
-        }
     }
 
     /** The legs pulse only ten seconds into a fight; their clock is moved instead of filming ten seconds of nothing. The first pulse is two seconds from here. */
@@ -208,10 +205,10 @@ final class PersonaFilm {
 
     /** The mask is full after eight seconds of a fight; the first six are not filmed. */
     private static void mask() {
-        Consumer<ServerPlayer> fight = player -> foe(player).ifPresent(zombie -> {
+        Consumer<ServerPlayer> fight = player -> {
             player.invulnerableTime = 0;
-            player.hurt(player.damageSources().mobAttack(zombie), 1.0f);
-        });
+            player.hurt(player.damageSources().generic(), 1.0f);
+        };
         script.add(30, () -> {
             stage(-3.0, 14.0f, "item replace entity @s armor.head with ascension_combat:protean_mask");
             zombie(-0.9, 0.0, 900.0f);
@@ -223,7 +220,8 @@ final class PersonaFilm {
         script.add(60, () -> onServer(fight));
         script.add(4, () -> GalleryShots.command("tick rate " + RATE));
         script.add(2, () -> roll("persona-protean_mask"));
-        script.add(70, () -> onServer(fight));
+        script.add(20, () -> onServer(fight));
+        script.add(60, () -> onServer(fight));
         script.add(4, () -> cut("persona-protean_mask"));
     }
 

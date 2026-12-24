@@ -1,0 +1,35 @@
+{
+  "path": "vanguard",
+  "slot": "keystone",
+  "position": 2,
+  "icon": "ascension_combat:rune/not_yet",
+  "effect": "ascension_combat:not_yet",
+  "values": {
+    "waits": 0.33,
+    "seconds": 4,
+    "struck_off": 0.15
+  },
+  "numbers": [
+    {
+      "text": "rune.ascension_combat.not_yet.n0",
+      "parts": [
+        {
+          "value": "waits",
+          "format": "percent"
+        },
+        {
+          "value": "seconds"
+        }
+      ]
+    },
+    {
+      "text": "rune.ascension_combat.not_yet.n1",
+      "parts": [
+        {
+          "value": "struck_off",
+          "format": "percent"
+        }
+      ]
+    }
+  ]
+}

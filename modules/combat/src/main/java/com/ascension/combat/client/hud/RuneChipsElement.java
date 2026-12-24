@@ -86,7 +86,6 @@ public final class RuneChipsElement implements HudElement {
         for (int i = 0; i < n; i++) {
             RuneHudEntry entry = ClientRuneHud.entry(i);
             long total = ClientRuneHud.total(i);
-            RunePath path = RunePath.values()[Math.max(0, Math.min(RunePath.values().length - 1, entry.path()))];
 
             boolean live = RuneChipMath.live(entry.kind(), entry.value(), entry.endTick(), now);
             boolean full = RuneChipMath.full(entry.kind(), entry.value(), entry.max());
@@ -96,7 +95,8 @@ public final class RuneChipsElement implements HudElement {
             int x = i * (CHIP + GAP);
             int cx = x + CHIP / 2;
             int cy = CHIP / 2;
-            int colour = RuneKit.ramp(path, live ? 3 : 2) & 0xFFFFFF;
+            int tone = live ? 3 : 2;
+            int colour = (entry.path() >= RuneHudEntry.NO_PATH ? RuneKit.world(tone) : RuneKit.ramp(RunePath.values()[entry.path()], tone)) & 0xFFFFFF;
 
             if (full) {
                 // A slow breathing glow at a full stack.

@@ -2,6 +2,7 @@ package com.ascension.combat.internal.rune.reaver;
 
 import com.ascension.combat.api.stat.CombatStats;
 import com.ascension.combat.api.stat.StatReader;
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.rune.RuneDefinition;
 import com.ascension.combat.internal.rune.Runes;
 import java.util.Optional;
@@ -30,6 +31,9 @@ public final class FinishingBlowEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getAmount() <= 0.0f || !(event.getSource().getEntity() instanceof Player attacker)) {
             return;
         }

@@ -1,6 +1,7 @@
 package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.internal.CombatContent;
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundSource;
@@ -63,6 +64,9 @@ public final class CollectorsPantsEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getNewDamage() <= 0.0f) {
             return;
         }

@@ -10,8 +10,8 @@ displayName = "Ascension Compat: Immersive Damage Indicators"
 authors = "${mod_authors}"
 description = '''
 Repositions and enlarges Immersive Damage Indicators' floating combat numbers so they render
-above a hit target instead of inside its model. No dependency on any Ascension module -- a pure
-rendering tweak to a third party mod's own display, not a bridge to anything of ours.
+above a hit target instead of inside its model. With Ascension Combat installed, damage over time
+gets small numbers in its own colour.
 
 Optional. Without Immersive Damage Indicators installed, this jar simply is not present.
 '''
@@ -40,4 +40,12 @@ modId = "immersivedamageindicators"
 type = "required"
 versionRange = "${immersivedamageindicators_version_range}"
 ordering = "NONE"
+side = "CLIENT"
+
+# Optional: with ascension-combat present, the beats of its damage over time get their own numbers.
+[[dependencies.${mod_id}]]
+modId = "ascension_combat"
+type = "optional"
+versionRange = "[0.1.0,)"
+ordering = "AFTER"
 side = "CLIENT"

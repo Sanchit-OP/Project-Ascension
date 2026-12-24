@@ -3,6 +3,7 @@ package com.ascension.combat.internal.ultimate;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.api.growth.GrowthProgress;
 import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.mechanics.MagicDamage;
 import com.ascension.combat.internal.mechanics.Movements;
 import com.ascension.combat.internal.mechanics.TeamFire;
@@ -124,6 +125,9 @@ public final class Ultimates {
 
     /** A blow between the player and a hostile mob, either way, is a fight; falling down a hole is not. Bulwark's ring halves what its friends take. */
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getAmount() <= 0.0f || !UltimateConfig.ENABLED.get()) {
             return;
         }

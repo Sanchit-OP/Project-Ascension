@@ -66,6 +66,7 @@ public final class PhysicalDamage {
 
     public static void register(IEventBus bus) {
         bus.addListener(EventPriority.HIGHEST, PhysicalDamage::onIncomingDamage);
+        MagicDamage.register(bus);
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -101,6 +102,9 @@ public final class PhysicalDamage {
      * armour value is discarded for it exactly as for a physical hit.
      */
     private static void applyMagicResist(LivingIncomingDamageEvent event) {
+        if (DamageKinds.isMagicBlow(event.getSource()) && event.getSource().getEntity() instanceof LivingEntity attacker) {
+            event.setAmount(event.getAmount() * MagicDamage.boost(attacker, event.getEntity()));
+        }
         float passThrough = (float) MagicDamage.passThrough(event.getEntity(), event.getSource().getEntity());
         if (event.getSource().is(DamageTypeTags.BYPASSES_ARMOR)) {
             event.setAmount(event.getAmount() * passThrough);

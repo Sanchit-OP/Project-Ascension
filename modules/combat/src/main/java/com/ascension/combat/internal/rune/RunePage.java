@@ -11,6 +11,7 @@ import java.util.Set;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 /**
  * A rune page as chosen: what a player saves and what the client asks to save
@@ -26,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param secondary       the secondary path, if one is chosen
  * @param secondaryMinors up to two minors of the secondary path, one per row
  * @param shards          up to three stat shards, one per row
+ * @param world           the world rune, if one is chosen: needs no path and is open to everyone
  */
 public record RunePage(
         Optional<RunePath> primary,
@@ -33,7 +35,14 @@ public record RunePage(
         List<ResourceLocation> primaryMinors,
         Optional<RunePath> secondary,
         List<ResourceLocation> secondaryMinors,
-        List<ResourceLocation> shards) {
+        List<ResourceLocation> shards,
+        Optional<ResourceLocation> world) {
+
+    /** A page with no world rune. */
+    public RunePage(Optional<RunePath> primary, Optional<ResourceLocation> keystone, List<ResourceLocation> primaryMinors,
+            Optional<RunePath> secondary, List<ResourceLocation> secondaryMinors, List<ResourceLocation> shards) {
+        this(primary, keystone, primaryMinors, secondary, secondaryMinors, shards, Optional.empty());
+    }
 
     public static final RunePage EMPTY =
             new RunePage(Optional.empty(), Optional.empty(), List.of(), Optional.empty(), List.of(), List.of());
@@ -52,7 +61,8 @@ public record RunePage(
                     ResourceLocation.CODEC.listOf().optionalFieldOf("secondary_minors", List.of())
                             .forGetter(RunePage::secondaryMinors),
                     ResourceLocation.CODEC.listOf().optionalFieldOf("shards", List.of())
-                            .forGetter(RunePage::shards))
+                            .forGetter(RunePage::shards),
+                    ResourceLocation.CODEC.optionalFieldOf("world").forGetter(RunePage::world))
             .apply(instance, RunePage::new));
 
     private static final StreamCodec<ByteBuf, RunePath> PATH_STREAM =
@@ -61,13 +71,14 @@ public record RunePage(
     private static final StreamCodec<ByteBuf, List<ResourceLocation>> IDS =
             ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list(8));
 
-    public static final StreamCodec<ByteBuf, RunePage> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<ByteBuf, RunePage> STREAM_CODEC = NeoForgeStreamCodecs.composite(
             ByteBufCodecs.optional(PATH_STREAM), RunePage::primary,
             ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), RunePage::keystone,
             IDS, RunePage::primaryMinors,
             ByteBufCodecs.optional(PATH_STREAM), RunePage::secondary,
             IDS, RunePage::secondaryMinors,
             IDS, RunePage::shards,
+            ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), RunePage::world,
             RunePage::new);
 
     public RunePage {
@@ -76,12 +87,13 @@ public record RunePage(
         shards = List.copyOf(shards);
     }
 
-    /** Every rune on the page: keystone, minors and shards. */
+    /** Every rune on the page: keystone, minors, shards and the world rune. */
     public Set<ResourceLocation> runes() {
         Set<ResourceLocation> all = new HashSet<>(primaryMinors);
         keystone.ifPresent(all::add);
         all.addAll(secondaryMinors);
         all.addAll(shards);
+        world.ifPresent(all::add);
         return all;
     }
 
@@ -91,13 +103,17 @@ public record RunePage(
      */
     public boolean sameAs(RunePage other) {
         return primary.equals(other.primary) && keystone.equals(other.keystone)
-                && secondary.equals(other.secondary)
+                && secondary.equals(other.secondary) && world.equals(other.world)
                 && Set.copyOf(primaryMinors).equals(Set.copyOf(other.primaryMinors))
                 && Set.copyOf(secondaryMinors).equals(Set.copyOf(other.secondaryMinors))
                 && Set.copyOf(shards).equals(Set.copyOf(other.shards));
     }
 
     public RunePage withKeystone(ResourceLocation id) {
-        return new RunePage(primary, Optional.of(id), primaryMinors, secondary, secondaryMinors, shards);
+        return new RunePage(primary, Optional.of(id), primaryMinors, secondary, secondaryMinors, shards, world);
+    }
+
+    public RunePage withWorld(ResourceLocation id) {
+        return new RunePage(primary, keystone, primaryMinors, secondary, secondaryMinors, shards, Optional.of(id));
     }
 }

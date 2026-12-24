@@ -59,7 +59,7 @@ public final class RunePageState {
     }
 
     private RunePageState(RunePage page, Map<ResourceLocation, List<ResourceLocation>> growth, boolean legacy) {
-        this.page = replaceRemovedKeystone(legacy ? renameLegacyIds(page) : page);
+        this.page = moveWorldRunes(replaceRemovedKeystone(legacy ? renameLegacyIds(page) : page));
         this.legacy = legacy;
         growth.forEach((rune, kinds) -> this.growth.put(rune, new LinkedHashSet<>(kinds)));
     }
@@ -78,6 +78,33 @@ public final class RunePageState {
             }
             return page;
         }).orElse(page);
+    }
+
+    /** The runes that were a keystone or a minor until 2026-12-24 and have a place of their own now. */
+    private static final Set<String> WORLD_RUNES = Set.of("vein_breaker", "scholar", "cloudstep");
+
+    /**
+     * 2026-12-24: a page saved with one of them in a fighting seat keeps it, in the world place; the seat it leaves is empty, and
+     * filling an empty seat is free. A page that held two keeps the keystone: there is one world place.
+     */
+    private static RunePage moveWorldRunes(RunePage page) {
+        List<ResourceLocation> found = new ArrayList<>();
+        page.keystone().filter(RunePageState::isWorldRune).ifPresent(found::add);
+        page.primaryMinors().stream().filter(RunePageState::isWorldRune).forEach(found::add);
+        page.secondaryMinors().stream().filter(RunePageState::isWorldRune).forEach(found::add);
+        if (found.isEmpty()) {
+            return page;
+        }
+        return new RunePage(page.primary(), page.keystone().filter(id -> !isWorldRune(id)), withoutWorldRunes(page.primaryMinors()),
+                page.secondary(), withoutWorldRunes(page.secondaryMinors()), page.shards(), page.world().or(() -> Optional.of(found.get(0))));
+    }
+
+    private static List<ResourceLocation> withoutWorldRunes(List<ResourceLocation> ids) {
+        return ids.stream().filter(id -> !isWorldRune(id)).toList();
+    }
+
+    private static boolean isWorldRune(ResourceLocation id) {
+        return id.getNamespace().equals(AscensionCombat.MOD_ID) && WORLD_RUNES.contains(id.getPath());
     }
 
     public RunePage page() {
@@ -99,7 +126,7 @@ public final class RunePageState {
     }
 
     /**
-     * The page's runes as definitions, in a fixed order (keystone, minors, shards). Cached per
+     * The page's runes as definitions, in a fixed order (keystone, minors, shards, world). Cached per
      * registry instance: a datapack registry never changes while a server runs, and a new server
      * means a new instance. Ids the registry no longer holds (a datapack removed the rune) are
      * skipped, so a removed rune simply does nothing.
@@ -112,6 +139,7 @@ public final class RunePageState {
             ids.addAll(page.primaryMinors());
             ids.addAll(page.secondaryMinors());
             ids.addAll(page.shards());
+            page.world().ifPresent(ids::add);
             for (ResourceLocation id : ids) {
                 RuneDefinition rune = runes.get(id);
                 if (rune != null) {
@@ -199,7 +227,7 @@ public final class RunePageState {
                 saved.primaryMinors().stream().map(RunePageState::renameLegacyId).toList(),
                 saved.secondary(),
                 saved.secondaryMinors().stream().map(RunePageState::renameLegacyId).toList(),
-                saved.shards());
+                saved.shards(), saved.world());
     }
 
     private static boolean isLegacyId(ResourceLocation id) {

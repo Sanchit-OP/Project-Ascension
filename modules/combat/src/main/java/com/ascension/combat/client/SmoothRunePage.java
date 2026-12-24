@@ -1,5 +1,6 @@
 package com.ascension.combat.client;
 
+import static com.ascension.combat.client.rune.OrreryLayout.BLURB_TEXT_X1;
 import static com.ascension.combat.client.rune.OrreryLayout.BLURB_X0;
 import static com.ascension.combat.client.rune.OrreryLayout.BLURB_X1;
 import static com.ascension.combat.client.rune.OrreryLayout.BLURB_Y0;
@@ -56,10 +57,12 @@ final class SmoothRunePage {
     private static final long OPENING_MS = 140;
     private static final long HOVER_MS = 110;
     private static final long MOON_MS = 14_000;
-    /** The orbit round a world's keystone, as the picture has it: half its width and height, and its tilt. */
+    /** The orbit round the chosen world rune, as the picture has it: half its width and height, and its tilt. */
     private static final float ORBIT_WIDE = 19.5f;
     private static final float ORBIT_HIGH = 6.4f;
     private static final float ORBIT_TILT = -14 * Mth.DEG_TO_RAD;
+    /** It was drawn for a keystone's socket; a world rune's is smaller. */
+    private static final float ORBIT_SIZE = OrreryLayout.MINOR_SOCKET / (float) OrreryLayout.KEY_SOCKET;
 
     private final RuneScreen screen;
     private long openedAt;
@@ -105,7 +108,13 @@ final class SmoothRunePage {
         dial(b, nodes, now, true, primary, (float) turn, true);
         dial(b, nodes, now, false, secondary, 0, open);
         for (Node node : nodes) {
-            if (node.kind() == Kind.PRIMARY_TAB || node.kind() == Kind.SECONDARY_TAB || node.kind() == Kind.SHARD) {
+            if (node.kind() == Kind.PRIMARY_TAB || node.kind() == Kind.SECONDARY_TAB || node.kind() == Kind.SHARD
+                    || node.kind() == Kind.WORLD && !node.chosen()) {
+                node(b, node, now);
+            }
+        }
+        for (Node node : nodes) {                                    // last, so that its orbit passes over its neighbours
+            if (node.kind() == Kind.WORLD && node.chosen()) {
                 node(b, node, now);
             }
         }
@@ -115,6 +124,7 @@ final class SmoothRunePage {
             title(g, dirty, costs, cost, opened);
             pathWords(g, primary, secondary, open, opened);
             blurb(g, runes, now, opened);
+            world(g, opened);
         });
         g.pose().popPose();
 
@@ -205,10 +215,10 @@ final class SmoothRunePage {
             b.light("halo", x, y, size * 1.04f, SmoothText.faded(barred ? 0xFFA4A4AC : 0xFFE8EEFF, over * 0.55f));
         }
 
-        boolean world = node.kind() == Kind.KEYSTONE && node.rune().world();
+        boolean world = node.kind() == Kind.WORLD && node.chosen();
         float moon = now % MOON_MS / (float) MOON_MS * Mth.TWO_PI;
         if (world) {
-            b.at("orbit/far", x, y);
+            b.at("orbit/far", x, y, ORBIT_SIZE, 0xFFFFFFFF);
             moon(b, x, y, moon, Mth.sin(moon) < 0);
         }
         b.at("socket/" + kind + (node.chosen() ? "_lit" : barred ? "_locked" : "_open"), x, y);
@@ -217,7 +227,7 @@ final class SmoothRunePage {
         }
         icon(b, node, x, y, over);
         if (world) {
-            b.at("orbit/near", x, y);
+            b.at("orbit/near", x, y, ORBIT_SIZE, 0xFFFFFFFF);
             moon(b, x, y, moon, Mth.sin(moon) >= 0);
         }
         if (over > 0) {
@@ -264,11 +274,11 @@ final class SmoothRunePage {
 
     private static void moon(SmoothBatch b, float x, float y, float angle, boolean here) {
         if (here) {
-            float u = ORBIT_WIDE * Mth.cos(angle);
-            float v = ORBIT_HIGH * Mth.sin(angle);
+            float u = ORBIT_SIZE * ORBIT_WIDE * Mth.cos(angle);
+            float v = ORBIT_SIZE * ORBIT_HIGH * Mth.sin(angle);
             float c = Mth.cos(ORBIT_TILT);
             float s = Mth.sin(ORBIT_TILT);
-            b.at("orbit/moon", x + u * c - v * s, y + u * s + v * c);
+            b.at("orbit/moon", x + u * c - v * s, y + u * s + v * c, ORBIT_SIZE, 0xFFFFFFFF);
         }
     }
 
@@ -337,7 +347,7 @@ final class SmoothRunePage {
 
     private void blurb(GuiGraphics g, Registry<RuneDefinition> runes, long now, float strength) {
         float x = BLURB_X0 + 4;
-        float room = BLURB_X1 - BLURB_X0 - 8;
+        float room = BLURB_TEXT_X1 - x;
         float top = BLURB_Y0 + 8.5f;
         if (now < screen.statusUntil) {
             SmoothFrame.words(g, screen.status, x, top, 10, room, screen.statusBad ? SmoothFrame.BAD : SmoothFrame.GOOD, 11, BLURB_Y1);
@@ -352,11 +362,23 @@ final class SmoothRunePage {
         }
         Component name = Component.translatable(RuneCards.nameKey(id));
         SmoothText.write(g, name, x, top, 12, true, SmoothText.faded(RuneKit.ramp(rune.path().orElse(null), 4), strength), 0);
-        SmoothText.write(g, Component.translatable(rune.world() ? "gui.ascension_combat.blurb_world" : "gui.ascension_combat.blurb_keystone"),
-                x + 5 + SmoothText.width(name, 12, true), top + 0.8f, 9, false, SmoothText.faded(SmoothFrame.FAINT, strength), 0);
+        float after = x + 5 + SmoothText.width(name, 12, true);
+        Component tag = Component.translatable("gui.ascension_combat.blurb_keystone");
+        if (after + SmoothText.width(tag, 9, false) <= x + room) {
+            SmoothText.write(g, tag, after, top + 0.8f, 9, false, SmoothText.faded(SmoothFrame.FAINT, strength), 0);
+        }
         String blurb = RuneCards.nameKey(id) + ".blurb";
-        SmoothFrame.words(g, Component.translatable(I18n.exists(blurb) ? blurb : RuneCards.nameKey(id) + ".desc"), x, top + 13, 10, room,
-                SmoothText.faded(SmoothFrame.PLAIN, strength), 11, BLURB_Y1 - 4);
+        SmoothFrame.words(g, Component.translatable(I18n.exists(blurb) ? blurb : RuneCards.nameKey(id) + ".desc"), x, top + 12, 9, room,
+                SmoothText.faded(SmoothFrame.PLAIN, strength), 9.5f, BLURB_Y1);
+    }
+
+    private void world(GuiGraphics g, float strength) {
+        SmoothText.write(g, Component.translatable("gui.ascension_combat.rune_world_label"), OrreryLayout.WORLD_X, BLURB_Y0 + 5.5f, 8, false,
+                SmoothText.faded(SmoothFrame.DIM, strength), 0.5f);
+        ResourceLocation id = screen.edit.world().orElse(null);
+        SmoothText.write(g, id == null ? Component.translatable("gui.ascension_combat.pick_world") : Component.translatable(RuneCards.nameKey(id)),
+                OrreryLayout.WORLD_X, OrreryLayout.WORLD_Y + 16.5f, 9, false,
+                SmoothText.faded(id == null ? SmoothFrame.FAINT : RuneKit.world(3), strength), 0.5f);
     }
 
     // ------------------------------------------------------------------------------------- the question before growth is lost
@@ -404,7 +426,7 @@ final class SmoothRunePage {
 
     private static int colour(Node node) {
         if (node.kind() != Kind.SHARD || node.rune() == null) {
-            return RuneKit.ramp(node.path(), 3);
+            return node.ramp(3);
         }
         return switch (lastName(node.rune().icon())) {              // as tools/smooth_screens colours the shards
             case "ad" -> 0xFFF0903C;

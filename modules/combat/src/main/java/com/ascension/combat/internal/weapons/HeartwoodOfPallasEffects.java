@@ -7,13 +7,13 @@ import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,7 +123,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class HeartwoodOfPallasEffects {
 
     /** Placeholder -- combat-api.md section 3: Sanchit tunes by playing, not by spec. */
-    private static final float ON_HIT_MAGIC_DAMAGE = 4.5f;
+    private static final float ON_HIT_MAGIC_DAMAGE = 6.0f;
 
     /** Catalog-specified: refreshed while the target's been hit in the last 5s. */
     public static final long CORRUPTION_DECAY_TICKS = 100L;
@@ -294,7 +294,7 @@ public final class HeartwoodOfPallasEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f) {
             return;
         }
 
@@ -305,7 +305,7 @@ public final class HeartwoodOfPallasEffects {
         }
 
         MagicDamage.apply(event,
-                ON_HIT_MAGIC_DAMAGE + AbilityScaling.HEARTWOOD_ON_HIT_PER_AD * AbilityScaling.attackDamage(source.getEntity()));
+                ON_HIT_MAGIC_DAMAGE + AbilityScaling.HEARTWOOD_ON_HIT_PER_MP * AbilityScaling.magicPower(source.getEntity()));
 
         LivingEntity target = event.getEntity();
         if (!(target.level() instanceof ServerLevel serverLevel)) {

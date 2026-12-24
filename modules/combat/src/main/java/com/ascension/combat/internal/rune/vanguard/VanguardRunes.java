@@ -16,6 +16,7 @@ public final class VanguardRunes {
     public static void register(IEventBus bus) {
         ConquerorsResolveEffects.register(bus);
         CadenceEffects.register(bus);
+        NotYetEffects.register(bus);
         VeinBreakerEffects.register(bus);
         SecondWindEffects.register(bus);
         MomentumEffects.register(bus);

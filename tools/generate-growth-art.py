@@ -505,17 +505,17 @@ STAT_OF = {
     'minecraft:generic.max_health': 'hp', 'ascension_combat:armor': 'armor',
     'ascension_combat:magic_resist': 'mr', 'minecraft:generic.attack_damage': 'ad',
     'ascension_combat:lethality': 'leth', 'ascension_combat:armor_penetration_percent': 'pen',
-    'ascension_combat:magic_penetration_percent': 'pen', 'minecraft:generic.attack_speed': 'as',
+    'ascension_combat:magic_penetration_percent': 'pen', 'ascension_combat:magic_power': 'power', 'minecraft:generic.attack_speed': 'as',
     'ascension_combat:omnivamp': 'omni', 'minecraft:generic.movement_speed': 'ms',
     'minecraft:player.block_break_speed': 'dig', 'minecraft:player.block_interaction_range': 'reach',
     'minecraft:generic.safe_fall_distance': 'fall', 'minecraft:generic.step_height': 'step',
 }
 STAT.update({'leth': hexc('#f0b060'), 'pen': hexc('#f0805c'), 'dig': hexc('#c8a878'),
-             'reach': hexc('#a0d8e8'), 'fall': hexc('#e8ecf4'), 'step': hexc('#c8d0a0')})
+             'reach': hexc('#a0d8e8'), 'fall': hexc('#e8ecf4'), 'step': hexc('#c8d0a0'), 'power': hexc('#d07cff')})
 STAT_NAME = {
     'hp': 'HP', 'armor': 'Armor', 'mr': 'Magic Resist', 'ad': 'Attack Damage', 'leth': 'Lethality',
     'pen': 'Penetration', 'as': 'Attack Speed', 'omni': 'Omnivamp', 'ms': 'Move Speed',
-    'dig': 'Mining Speed', 'reach': 'Reach', 'fall': 'Safe Fall', 'step': 'Step Height',
+    'dig': 'Mining Speed', 'reach': 'Reach', 'fall': 'Safe Fall', 'step': 'Step Height', 'power': 'Magic Power',
 }
 
 # Seven by seven, one bit each. Placeholders for the icons G5 will polish, drawn to read at a glance:
@@ -534,6 +534,7 @@ GLYPHS = {
     'reach': [".......", "..#....", ".##....", "#######", ".##....", "..#....", "......."],
     'fall': ["....###", "..#####", ".#####.", "#####..", ".##....", "#......", "......."],
     'step': [".....##", ".....##", "...####", "...####", ".######", ".######", "......."],
+    'power': ["...#...", "..#.#..", ".##.##.", ".##.##.", ".##.##.", "..#.#..", "...#..."],
 }
 
 
@@ -841,7 +842,7 @@ def static_panel():
 TEXTURES = os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'assets', 'ascension_combat',
                         'textures', 'gui', 'growth')
 THEME_ORDER = ['power', 'fury', 'guard', 'wayfarer']
-GLYPH_ORDER = ['hp', 'armor', 'mr', 'ad', 'leth', 'pen', 'as', 'omni', 'ms', 'dig', 'reach', 'fall', 'step']
+GLYPH_ORDER = ['hp', 'armor', 'mr', 'ad', 'leth', 'pen', 'as', 'omni', 'ms', 'dig', 'reach', 'fall', 'step', 'power']
 SHEET_W, SHEET_H = 144, 144
 
 

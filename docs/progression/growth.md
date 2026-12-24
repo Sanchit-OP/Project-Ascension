@@ -168,7 +168,7 @@ several routes.
 
 | Theme | Stats | Where |
 |---|---|---|
-| **Power** | Attack Damage, Lethality, Penetration | The top-left corner |
+| **Power** | Attack Damage, Lethality, Penetration; Magic Power along the top | The top-left corner |
 | **Fury** | Attack Speed, Omnivamp, Move Speed | The top-right corner |
 | **Guard** | HP, Armor, Magic Resist | The bottom-right corner |
 | **Wayfarer** | Move speed, mining speed, reach, safe falls, step height | The bottom-left corner |
@@ -193,6 +193,9 @@ surviving them is a direction worth choosing.
 Each ring is a closed loop, and the rings are joined by spokes and by the extra links between
 sectors, so most nodes touch three or four others.
 
+**The top is magic (2026-12-24, ADR-0044).** Eight nodes round the top of the web give Magic Power; before, they gave a little Lethality, attack speed and Attack Damage each, and magic had one node of 56.
+No node and no line moved. **Everybody's points come back once,** at their first login after the change (`GrowthState` is saved with an edition number, `GrowthEvents.handBack`), with a line in the chat that says so.
+
 ### Rules
 
 - **Every node costs 1 point.** You can take a node if it is a start node, or **next to one you have**.
@@ -214,7 +217,7 @@ Small nodes: one stat each, a unit's worth.
 
 | Theme | Small nodes |
 |---|---|
-| **Power** | Might +1 Attack Damage, Edge +3 Lethality, Piercing +3% Armor Pen |
+| **Power** | Might +1 Attack Damage, Edge +3 Lethality, Piercing +8% Armor Pen (one node, 3% until 2026-12-24), Spark +1.5 Magic Power (six, along the top) |
 | **Fury** | Tempo +3% Attack Speed, Hunger +2% Omnivamp, Swiftness +3% Move Speed |
 | **Guard** | Vitality +3 HP, Plating +5 Armor, Warding +5 Magic Resist |
 | **Wayfarer** | Pace +3% Move Speed, Delving +20% mining speed, Long Arm +0.5 reach, Soft Landing +2 safe fall |
@@ -223,7 +226,7 @@ Notables, round the web (the top is Power and Fury, and so on clockwise):
 
 | Where | Ring 3 notable (3 points out) | Ring 4 capstone (4 points out) |
 |---|---|---|
-| Top (Power and Fury) | **Rampage:** +1 Attack Damage, +6% Attack Speed | **Sunder:** +10% Armor Pen, +10% Magic Pen |
+| Top (magic) | **Starlit:** +4 Magic Power | **Open Sky:** +6 Magic Power, +10% Magic Pen |
 | Top right (Fury) | **Frenzy:** +12% Attack Speed | **Whirlwind:** +18% Attack Speed |
 | Right (Fury and Guard) | **Bloodthirst:** +8% Omnivamp | **Lifeblood:** +5% Omnivamp, +8 HP |
 | Bottom right (Guard) | **Stout Heart:** +10 HP | **Unbroken:** +14 HP |
@@ -233,13 +236,12 @@ Notables, round the web (the top is Power and Fury, and so on clockwise):
 | Top left (Power) | **Heavy Hand:** +2 Attack Damage | **Executioner:** +3 Attack Damage |
 
 **The whole web would give** (all 56 nodes, which nobody has): +44 HP, +30 Armor, +25 Magic Resist,
-+13.5 Attack Damage, 12 Lethality, 13% Armor Pen and 10% Magic Pen, +54% Attack Speed, 19% Omnivamp,
-+43% Move Speed, +80% mining speed, +0.5 reach, +8 safe fall and a full-block step (it was +18 HP, +24 Armor, +20 Magic Resist,
++11.5 Attack Damage, +19 Magic Power, 9 Lethality, 8% Armor Pen and 10% Magic Pen, +39% Attack Speed, 19% Omnivamp,
++40% Move Speed, +80% mining speed, +0.5 reach, +8 safe fall and a full-block step (it was +18 HP, +24 Armor, +20 Magic Resist,
 +5.5 Attack Damage, 8 Lethality, 10% and 8% Pen, 10% Omnivamp, +29% Move Speed). `tools/check-balance.py` holds those totals. With 41 points a
 player holds 73% of the nodes: a whole corner pair and a little more, which is what makes the choice real. **A Power and Fury player**
-(30 nodes) has about +13 Attack Damage, 12 Lethality, 13% and 10% Pen, +54% Attack Speed and 19% Omnivamp, which on a kitted
-weapon (about 32 Attack Damage) is roughly 40% more per hit and 50% more hits, about double the damage of the same player with no
-growth. **A Guard player** (the 13-node corner, then Lifeblood) has +44 HP, +30 Armor and +25 Magic Resist: on 100 health,
+(30 nodes, the top among them) has about +10.5 Attack Damage, 19 Magic Power, 9 Lethality, 8% and 10% Pen, +39% Attack Speed and 19% Omnivamp, which on a kitted
+weapon (about 32 Attack Damage) is roughly a third more per hit and 40% more hits, before what the Magic Power does. **A Guard player** (the 13-node corner, then Lifeblood) has +44 HP, +30 Armor and +25 Magic Resist: on 100 health,
 about 70% more to chew through, a little less against magic.
 
 - **Deep Lungs** needs `ascension-atmosphere` to read a lung-capacity attribute (§11, §13 question
@@ -300,7 +302,7 @@ them), vanilla XP levels (spent on enchanting), endless paragon levels (a treadm
 So the stats session can price items against growth, everything is measured in **units**. One
 small node, one point, is one unit.
 
-| 1 unit is about | 3 HP | 5 Armor | 5 Magic Resist | 1 Attack Damage | 3% Attack Speed | 2% Omnivamp | 3 Lethality | 3% Penetration | 3% Move Speed |
+| 1 unit is about | 3 HP | 5 Armor | 5 Magic Resist | 1 Attack Damage or 1.5 Magic Power | 3% Attack Speed | 2% Omnivamp | 3 Lethality | 3% Penetration | 3% Move Speed |
 |---|---|---|---|---|---|---|---|---|---|
 
 Rough reasoning, redone 2026-10-22: a late player has about 100 HP, 32 Attack Damage and 100 Armor, so a unit is about 3% of each: +3 HP, +1 Attack Damage, +3% hits, +5 Armor (each point of Armor is 0.7% less damage taken, so about 3.5%) and 3 Lethality (each point is 0.7% more damage against armour). Before the raise a unit was 1 HP and 0.25 Attack Damage, sized for a 20-health player holding a 7-damage sword; against a 24-damage legendary +0.25 was under 1%.

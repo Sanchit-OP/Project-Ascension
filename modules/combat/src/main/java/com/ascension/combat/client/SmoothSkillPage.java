@@ -32,7 +32,7 @@ final class SmoothSkillPage {
 
     /** The picture of a stat, in the order of {@link GrowthDisplay#glyph}. */
     private static final String[] ICONS = {"shard/hp", "shard/armor", "shard/mr", "shard/ad", "stat/leth", "stat/pen", "shard/as", "stat/omni",
-            "shard/ms", "stat/dig", "stat/reach", "stat/fall", "stat/step"};
+            "shard/ms", "stat/dig", "stat/reach", "stat/fall", "stat/step", "stat/power"};
     private static final float SIDE = 272;
     private static final float SIDE_END = GrowthScreen.W - 9;
     private static final float ROW = 11;

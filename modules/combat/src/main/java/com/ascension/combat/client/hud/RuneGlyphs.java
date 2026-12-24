@@ -19,7 +19,8 @@ final class RuneGlyphs {
     /** In the order of the sheet's cells. Keep in step with the generator's NAMES. */
     private static final List<String> NAMES = List.of(
             "conquerors_resolve", "relentless_strikes", "momentum", "cadence", "arc", "second_wind",
-            "pack_leader", "starfall", "brace", "drop_in", "riposte", "killing_surge", "vanish", "plating", "cloudstep");
+            "pack_leader", "starfall", "brace", "drop_in", "riposte", "killing_surge", "vanish", "plating", "cloudstep",
+            "not_yet", "slow_burn");
 
     private static final ResourceLocation SHEET =
             ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "textures/gui/hud/rune_glyphs.png");

@@ -50,7 +50,7 @@ class GrowthDisplayTest {
         for (String attribute : new String[] {
                 "minecraft:generic.max_health", "ascension_combat:armor", "ascension_combat:magic_resist",
                 "minecraft:generic.attack_damage", "ascension_combat:lethality",
-                "ascension_combat:armor_penetration_percent", "ascension_combat:magic_penetration_percent",
+                "ascension_combat:armor_penetration_percent", "ascension_combat:magic_penetration_percent", "ascension_combat:magic_power",
                 "minecraft:generic.attack_speed", "ascension_combat:omnivamp", "minecraft:generic.movement_speed",
                 "minecraft:player.block_break_speed", "minecraft:player.block_interaction_range",
                 "minecraft:generic.safe_fall_distance", "minecraft:generic.step_height"}) {

@@ -2,6 +2,7 @@ package com.ascension.combat.internal.rune.bulwark;
 
 import com.ascension.combat.api.stat.CombatStats;
 import com.ascension.combat.api.stat.StatReader;
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.mechanics.MagicDamage;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.rune.RuneDefinition;
@@ -59,6 +60,9 @@ public final class BraceEffects {
     }
 
     private static void onDamage(LivingDamageEvent.Post event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0.0f) {
             return;
         }

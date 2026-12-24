@@ -1,6 +1,12 @@
 package com.ascension.compat.immersivedamageindicators.internal;
 
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import toni.immersivedamageindicators.api.CreateDamageIndicator;
+import toni.immersivedamageindicators.particle.DamageParticle;
 import toni.immersivemessages.api.OnPoseMessage;
 
 /**
@@ -58,13 +64,53 @@ public final class DamageIndicatorPositioning {
 
     private static final float Y_OFFSET = 24.0f;
     private static final float SIZE_MULTIPLIER = 1.6f;
+    /** Taller than this, and a number over its feet is inside it. */
+    private static final float BIG = 2.8f;
+
+    /** A number that is not a hit's, and its colour. Set by {@link BeatNumbers}, if there is anybody to tell of such numbers. */
+    record Quiet(int color) {
+    }
+
+    static Function<DamageParticle, Quiet> quiet = particle -> null;
 
     private DamageIndicatorPositioning() {
     }
 
+    /**
+     * A number stands two blocks over the feet of its mob, which is inside a boss: there it was drawn and hidden, for hits as for beats (2026-12-24). So for a
+     * mob much taller than a person it goes to the front of the body, towards whoever looks, and up to its chest.
+     */
+    private static void outOfTheBody(DamageParticle particle) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        Vec3 at = particle.getPos();
+        LivingEntity body = null;
+        for (LivingEntity one : mc.level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 0.2, 0.2, 0.2))) {
+            if (one.position().distanceToSqr(at) < 0.01 && one.getBbHeight() > BIG && (body == null || one.getBbHeight() > body.getBbHeight())) {
+                body = one;
+            }
+        }
+        if (body == null) {
+            return;
+        }
+        Vec3 way = mc.gameRenderer.getMainCamera().getPosition().subtract(at).multiply(1.0, 0.0, 1.0);
+        double out = Math.min(body.getBbWidth() * 0.85 + 0.4, Math.max(0.0, way.length() - 2.0));
+        Vec3 to = at.add(way.normalize().scale(out)).add(0.0, Math.max(0.0, body.getBbHeight() * 0.65 - 2.0), 0.0);
+        particle.setPos(to.x, to.y, to.z);
+    }
+
     public static void register() {
         CreateDamageIndicator.EVENT.register((particle, message) -> {
+            Quiet quietly = quiet.apply(particle);
+            outOfTheBody(particle);
+            if (quietly != null) {
+                QuietNumber.show(particle, message, quietly.color());
+                return;
+            }
             OnPoseMessage original = message.onPoseMessage;
+            float size = SIZE_MULTIPLIER;
             message.onPoseMessage = (msg, animation, context, bgOffset, anchor, align, objectWidth, objectHeight) -> {
                 var key = original != null
                         ? original.applyPose(msg, animation, context, bgOffset, anchor, align, objectWidth, objectHeight)
@@ -72,7 +118,7 @@ public final class DamageIndicatorPositioning {
 
                 context.pose().translate(0f, -Y_OFFSET, 0f);
                 context.pose().translate(objectWidth / 2f, objectHeight / 2f, 0f);
-                context.pose().scale(SIZE_MULTIPLIER, SIZE_MULTIPLIER, SIZE_MULTIPLIER);
+                context.pose().scale(size, size, size);
                 context.pose().translate(objectWidth / -2f, objectHeight / -2f, 0f);
 
                 return key;

@@ -52,7 +52,7 @@ import org.lwjgl.opengl.GL33C;
  * size 1920 1080 | gui 4            the window, the GUI scale
  * old runes | new runes             which drawing a page uses: runes, skills, library, sheet
  * open runes | close                a page
- * runes vanguard cadence blooded,giant_slayer bulwark plating,riposte    save a rune page on the server
+ * runes vanguard cadence blooded,giant_slayer bulwark plating,riposte vein_breaker    save a rune page on the server; the last is the world rune, or none
  * hover 98 122 | click 98 122       the pointer, on the page's own 400 x 224; "hover off"
  * cmd give @s stick                 a server command
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
@@ -241,7 +241,8 @@ public final class PageChecks {
             RuneConfig.INSTANCE.unlocks.set(RuneConfig.Unlocks.ALL);
             player.getData(CombatAttachments.RUNE_PAGE).set(new RunePage(Optional.of(path(words[1])), Optional.of(Runes.id(words[2])), minors,
                     words.length < 6 ? Optional.empty() : Optional.of(path(words[4])), others,
-                    List.of(Runes.id("shard_offence_attack_speed"), Runes.id("shard_flex_armor"), Runes.id("shard_defence_health"))));
+                    List.of(Runes.id("shard_offence_attack_speed"), Runes.id("shard_flex_armor"), Runes.id("shard_defence_health")),
+                    words.length < 7 ? Optional.empty() : Optional.of(Runes.id(words[6]))));
             RuneModifiers.refresh(player);
             Runes.sync(player);
         });
