@@ -127,7 +127,10 @@ vec4 airAlong(vec3 playerPos, vec3 sun) {
 #endif
     float amount = airAmount(distance);
 #if defined WORLD_MOON && MOON_NIGHT > 0
-    amount = max(amount, moonNight(playerPos));
+    // Night is as black as the sky it stands against; only a dust storm in front of it has the fog's own colour.
+    float dark = max(amount, moonNight(playerPos));
+    air *= amount / max(dark, 1.0e-4);
+    amount = dark;
 #endif
     return vec4(air, amount);
 }
