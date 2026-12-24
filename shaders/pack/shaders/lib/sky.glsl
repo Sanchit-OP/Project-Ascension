@@ -6,6 +6,10 @@ uniform float fogEnd;
 uniform vec3 fogColor;
 uniform int isEyeInWater;
 uniform ivec2 eyeBrightnessSmooth;
+uniform float far;
+#if defined WORLD_MOON && defined DISTANT_HORIZONS
+uniform int dhRenderDistance;
+#endif
 
 vec3 toLinear(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
 
@@ -74,6 +78,19 @@ vec3 skyColour(vec3 dir, vec3 sun) {
 #endif
 }
 
+#if defined WORLD_MOON && MOON_NIGHT > 0
+// The Moon's land is not made beyond some distance, and there is no air to hide where it ends. So night falls before that, by the way
+// along the ground: a ship high up still sees what lies under it.
+float moonNight(vec3 playerPos) {
+    float away = length(playerPos.xz);
+    #ifdef DISTANT_HORIZONS
+    return smoothstep(0.35, 0.95, away / min(float(MOON_NIGHT), float(dhRenderDistance)));
+    #else
+    return smoothstep(0.60, 0.97, away / far);
+    #endif
+}
+#endif
+
 // How much of a thing the air hides. The game's own fog numbers are kept, so a dust storm, the Nether's haze, blindness,
 // lava and a planet's weather all work here as they do with shaders off.
 float airAmount(float distance) {
@@ -108,7 +125,11 @@ vec4 airAlong(vec3 playerPos, vec3 sun) {
 #else
     vec3 air = toLinear(fogColor);
 #endif
-    return vec4(air, airAmount(distance));
+    float amount = airAmount(distance);
+#if defined WORLD_MOON && MOON_NIGHT > 0
+    amount = max(amount, moonNight(playerPos));
+#endif
+    return vec4(air, amount);
 }
 
 vec3 throughAir(vec3 colour, vec3 playerPos, vec3 sun) {
