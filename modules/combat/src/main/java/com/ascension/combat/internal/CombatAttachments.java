@@ -91,6 +91,11 @@ public final class CombatAttachments {
             "wraithblade_speed_boost",
             () -> AttachmentType.builder(DurationState::new).build());
 
+    /** Endless Hunger: until when its last draught is still being heard. */
+    public static final Supplier<AttachmentType<DurationState>> HUNGER_DRINKS = TYPES.register(
+            "hunger_drinks",
+            () -> AttachmentType.builder(DurationState::new).build());
+
     /**
      * Heartwood of Pallas's unlimited-stacking corruption (docs/technical/combat-api.md section
      * 6), attached to the target carrying it, same shape and reasoning as {@link #ARMOR_SHRED}

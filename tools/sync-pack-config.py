@@ -37,6 +37,8 @@ OLD_DEFAULTS = {
     'key.ascension_combat.ability_chest': 'key.keyboard.unknown',
     'key.ascension_combat.ability_off_hand': 'key.keyboard.unknown',
     'key.ascension_combat.ability_held': 'key.keyboard.unknown',
+    'key.ascension_combat.ultimate': 'key.keyboard.unknown',
+    'key.curios.open.desc': 'key.keyboard.g',
     'key.ftbquests.quests': 'key.keyboard.unknown',
     'key.keybindatlas.open_keyboard': 'key.keyboard.k',
     'key.cataclysm.helmet_ability': 'key.keyboard.c',

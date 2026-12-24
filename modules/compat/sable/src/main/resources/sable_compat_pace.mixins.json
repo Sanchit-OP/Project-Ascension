@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.ascension.compat.sable.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ShipPaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

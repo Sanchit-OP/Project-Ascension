@@ -1,7 +1,7 @@
 # Combat spectacle: abilities you can see, ultimates, finishers
 
-**Status: a design for Sanchit to choose from (2026-12-22). Nothing here is built, and nothing was run in a game.** Brief 5 of `plans/next-wave.md`.
-What exists today was read from the code. The numbers in sections 4 to 6 come from `tools/time-to-kill.py`.
+**Status, 2026-12-24: sections 1 to 6 are the design, decided by Sanchit on 2026-12-22; what is built of it is in sections 7, 11, 12 and 13.** Ultimates and finishers go into 1.0
+("I want both ult and finishers in 1.0 for sure"). Brief 5 of `plans/next-wave.md`. What sections 2 and 9 say of "today" was read from the code before any of it. The numbers in sections 4 to 6 come from `tools/time-to-kill.py`.
 
 ## The short version
 
@@ -504,7 +504,7 @@ The server decides and says so once (`Dash`, `DashPayload`); the player's own ga
 ### Ultimates, the server's side
 
 The rules of section 4 are in `internal/ultimate`: 80 seconds of fighting hostile mobs, five minutes' rest, half the charge lost with a death, the four moves, half and a quarter for the second and third on one boss within 20 seconds, at most 30% of a player's health.
-**They are off** (`ascension_combat-ultimates-server.toml`), and there is no key yet, because nothing is drawn. Their look waits until Sanchit has seen Heartwood's effects in the game.
+How they look, their key and their sounds are in section 13. Until then they were off; now they are on (`ascension_combat-ultimates-server.toml`, `allowed`).
 Two things the design left open were chosen here: with nobody to hit, nothing starts and nothing is spent; and a fourth ultimate on the same boss is halved once more.
 
 ### What has been seen
@@ -522,7 +522,7 @@ Two things the design left open were chosen here: with nobody to hit, nothing st
 | The dash through the player's own eyes, on free ground, out of a jump, into a wall and a zombie and over a ledge; both items | Yes, 2026-12-24, shaders off, at 120 pictures a second of the game's time | |
 | The gauntlet with a shield, a torch, a stone, a pickaxe and an apple in that hand | Yes, 2026-12-24, through the player's own eyes and from outside | Nothing to check: only drawn |
 | Heartwood's sounds follow what the player does | Yes, 2026-12-24: 20 checks of what the game played and for how long, no failures. **No person has heard them in the game yet**, only the .mp3 files | |
-| Ultimates' rules | Nothing to see yet | Yes, 22 checks |
+| Ultimates' rules, finishers' rules | Section 13 | Yes, section 13 |
 
 `damage-checks.txt` as a whole: 572 checks on 2026-12-24, no failures.
 
@@ -560,4 +560,58 @@ Nearly all of it is the processor's work and not the graphics card's (0.03 ms fo
 1. **Sanchit looks and listens:** Heartwood's sounds as the game played them (`combat-window-2` in the shared notes folder) and the dash through the player's own eyes (`combat-window-3`).
    He likes the dash from outside, and is content with the end of the stasis and with the claws through a shield as they are.
 2. **A dash on a moving ship's deck,** which needs a ship in the test world.
-3. **How the ultimates look,** once he has seen Heartwood's effects in the game.
+3. Ultimates and finishers: section 13.
+
+## 13. Ultimates and finishers, built (2026-12-24)
+
+**Both are in the game and on.** Sanchit wants both in 1.0. The rules are those of sections 4 and 5; this section says how they look, what was decided on the way, and what has been seen.
+
+### Ultimates
+
+| Part | What it is |
+|---|---|
+| Key | **G** in our pack, none by default for anybody who uses the jar alone. Curios gave it up (`docs/technical/controls.md`) |
+| Ring beside the hotbar | The move's own sign in a ring that fills while you fight, in your path's colour. Full: it glows, pulses once, sounds once and names its key. Resting: grey, and the minutes, then the seconds. Nobody sees it before the fifth milestone |
+| **Last Word** | A mark on the ground, and a ring that closes in on it as the time runs out. Your weapon forges itself from its tip up, hanging before you, and falls. The ground breaks into slabs, the iron stands there, cools, and burns away |
+| **Nobody Saw** | You are gone, shadow and all. A dark crimson copy of your weapon cuts each foe in turn, and you step out behind the last one |
+| **Falling Sky** | A piece of night with stars that join into your weapon's outline. It comes down as eight dark stones that stay stuck in the ground |
+| **Hold Here** | Eight copies of your weapon plant themselves round you and a ring of plates lies between them. After five seconds they close in on you, and the blow goes out from there |
+
+Decided on the way:
+
+- **Nobody Saw always makes five cuts.** With fewer than five enemies it goes round again, and each takes no more for it. Against a boss alone it was one cut, and then two seconds of nothing.
+- **An ultimate's blow is not a hit with your weapon.** The weapons' own effects do not answer it. Falling Sky's eight stones with Veigo's Blade would each have taken 4% of what the target had left, on top of the
+  8% that was agreed. Checked with every weapon we have.
+- **Dark first, light upon it.** Light can only brighten, so against a bright sky violet and crimson turned white. Each cut and each falling stone lies on a dark shape of its own, and it is put on the screen at once,
+  because Iris otherwise sorts it on top of the light.
+- **An ordinary item takes the colour itself.** An iron sword is nearly white already, and light added to white is not seen.
+- **The server's setting has a new name** (`allowed`, not `enabled`): a server that ran a beta has a file that says "off".
+
+### Finishers
+
+A mob that your next swing would kill shows a jagged crack of light on its breast, in your path's colour, for your eyes only. The first time, a note at the top right says what to press.
+
+| Weapon | What happens |
+|---|---|
+| One-handed | A dark copy of your weapon comes from over your shoulder and goes through it |
+| Two-handed (axes, the mace, Darius's Axe, Veigo's Blade) | It stands up beside the mob and comes down through it |
+| Bows, Ragefang, Darken Blade, Divine Sunderer, or the Aetherwright path with anything | **Unmaking**, from up to eight blocks: it is lifted, light opens at its neck, shoulders, waist and knees, and it comes apart in dark pieces that go out one at a time |
+
+- **The mark is only sent when something is hurt,** never on a timer. It goes when the mob heals, when you change weapon, or after twenty seconds.
+- **Tags for pack makers:** `ascension_combat:finisher_immune` (mobs), `ascension_combat:unmaking` and `ascension_combat:finisher_two_handed` (weapons).
+- **Your body does not move yet.** The weapon, the light and the sound are there; an animation of the arms needs player-animation-lib, and belongs in an optional jar of its own (section 8).
+- **The view leans in a little** while you stand still. The game took the standing still for a great slowness and zoomed to half.
+
+### What has been seen
+
+| | In a client | On a dedicated server |
+|---|---|---|
+| The ring, three states, four paths | Yes, 2026-12-24 | |
+| Four moves, through the player's own eyes and from outside, with eight weapons | Yes, 2026-12-24, by day, shaders off, on flat ground against four zombies | Rules: yes |
+| Finishers: all three, own eyes and from outside, six weapons | Yes, 2026-12-24: mark, note, weapon, cut, death, the 5% health | Rules: yes, 22 checks |
+| All damage checks | | 661 checks, no failures |
+| **Not seen** | Shaders on. Night, slopes, caves, water. A real boss. A second player's view of either. On a ship | A real second player |
+| **Not heard by anybody** | Fifteen new sounds. The game started each at the right moment, and the films carry them | |
+
+**Cost** in the middle frame (dev client, 1280x720, shaders off, RTX 4060 laptop): Hold Here, eight weapons for five seconds, 0.6 to 0.7 ms of the processor's time; Last Word 0.17 to 0.32; the other two 0.12 to 0.15; at most 0.06 ms of the graphics card's.
+Nothing at all while none is shown.

@@ -4,6 +4,7 @@ import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.rune.RuneConfig;
+import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,13 +29,18 @@ public final class UltimateChecks {
         boolean before = UltimateConfig.ENABLED.get();
         var unlocks = RuneConfig.INSTANCE.unlocks.get();
         UltimateState state = player.getData(UltimateContent.STATE.get());
+        // High in the open air: who can be aimed at must not hang on what stands where the stand-in happened to log in.
+        Vec3 came = player.position();
+        player.teleportTo(came.x, 260.0, came.z);
         Vec3 home = player.position();
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.DARIUS_AXE.get()));
         try {
+            state.charge = 0; // the checks before this one were a fight
+            state.rest = 0;
             UltimateConfig.ENABLED.set(false);
             state.fightingUntil = Long.MAX_VALUE;
             tick(player, 20);
-            expect.accept("off by default: fighting charges nothing", state.charge == 0);
+            expect.accept("switched off: fighting charges nothing", state.charge == 0);
             UltimateConfig.ENABLED.set(true);
 
             state.fightingUntil = 0;
@@ -69,12 +75,20 @@ public final class UltimateChecks {
             boss.removeData(UltimateContent.CROWD.get());
             float sky = cost(player, state, UltimateMove.FALLING_SKY, boss);
             expect.accept("Falling Sky's eight lights make one ultimate (" + sky + ")", near(sky, all));
+            for (var weapon : List.of(CombatContent.VEIGOS_BLADE, CombatContent.SPEAR_OF_SHOJIN, CombatContent.RAGEFANG, CombatContent.DARKEN_BLADE, CombatContent.DIVINE_SUNDERER,
+                    CombatContent.WRAITHBLADE, CombatContent.ENDLESS_HUNGER, CombatContent.HEARTWOOD_OF_PALLAS, CombatContent.GALEFORCE, CombatContent.MORTAL_REMINDER)) {
+                boss.removeData(UltimateContent.CROWD.get());
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon.get()));
+                float with = cost(player, state, UltimateMove.FALLING_SKY, boss);
+                expect.accept("and no more with " + weapon.get() + " in hand (" + with + ")", near(with, all));
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.DARIUS_AXE.get()));
             boss.removeData(UltimateContent.CROWD.get());
             float ring = cost(player, state, UltimateMove.HOLD_HERE, boss);
             expect.accept("Hold Here deals half (" + ring + ")", near(ring, all / 2));
             boss.removeData(UltimateContent.CROWD.get());
             float cut = cost(player, state, UltimateMove.NOBODY_SAW, boss);
-            expect.accept("Nobody Saw cuts a boss once (" + cut + ")", near(cut, all));
+            expect.accept("Nobody Saw's five cuts on a lone boss make one ultimate (" + cut + ")", near(cut, all));
             expect.accept("and the Reaver steps out within reach of it", player.distanceTo(boss) < 4.0f);
             boss.discard();
             player.teleportTo(home.x, home.y, home.z);
@@ -117,8 +131,18 @@ public final class UltimateChecks {
             UltimateConfig.ENABLED.set(before);
             RuneConfig.INSTANCE.unlocks.set(unlocks);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            player.teleportTo(home.x, home.y, home.z);
+            player.teleportTo(came.x, came.y, came.z);
         }
+    }
+
+    /** For the films: turned on, this full, still resting this long, and in a fight for the next minute. */
+    public static void open(ServerPlayer player, int charge, int rest) {
+        UltimateConfig.ENABLED.set(true);
+        UltimateState state = player.getData(UltimateContent.STATE.get());
+        state.charge = charge;
+        state.rest = rest;
+        state.fightingUntil = player.level().getGameTime() + 1200;
+        state.cast = null;
     }
 
     /** Uses one move to its end and says what it cost the target. */

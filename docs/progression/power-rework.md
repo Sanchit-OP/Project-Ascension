@@ -1,31 +1,75 @@
 # Runes, growth and magic: what I would change
 
-**A proposal, 2026-12-24. Nothing here is built.** Sanchit asked for it: "vein mining should be a small rune not main one", "magic one is still not that good rune path",
-"animation of comet and all was also trash". This first page is the whole of it; the rest is the evidence.
+**A proposal, second round, 2026-12-24. Nothing here is built.** This first page is all you need; the rest is the evidence.
 
 ## The two-minute version
 
-**What is wrong**
+**Settled by you:** magic gets its own stat, **Magic Power**. Few items carry it. The drawn look of Starfall is right.
 
-1. **Three runes sit in the wrong seat.** Vein Breaker (mining), Scholar (experience) and Cloudstep (jumping) take seats meant for fighting.
-2. **The magic path does almost nothing.** Take the same player and weapon against Ignis: with no magic keystone the fight lasts 32 seconds, with Starfall 30. That is 5%.
-   Vanguard's Conqueror's Resolve is worth 12%.
-3. **Nobody can build a mage.** All magic grows with Attack Damage or Health, no item gives magic strength, and of the 56 growth nodes one touches magic.
-4. **Magic is mostly an item.** What makes a magic player fast today is Ragefang, and any swordsman can carry it with no magic rune at all.
+### 1. Your burn: a main rune called **Wax and Wane**
 
-**Four things to decide**
+*An enemy you hit wanes: it loses up to 2% of its full health as magic damage over three seconds. One waning on an enemy, whoever set it; a new hit starts it again. And you wax: your magic grows
+2% stronger every second you fight, up to 10%.* It takes the main seat Scholar leaves, so Constellation is dropped.
+
+**No flames:** the enemy loses its light. A dark edge like the shadow on the moon creeps over it, and pale flecks drift off it.
+
+![Wax and Wane, a drawing](power-rework/wax-and-wane-proposed.jpg)
+
+**Two changes to your numbers, so that it does not beat the other two:**
+- **It starts at 1% and reaches 2% with 50 Magic Power,** which is a finished magic build. With 2% from the start, an iron-age player kills the Warden in 85 seconds; with Starfall it takes 123.
+- **The growth counts for magic damage only.** For all damage it would be a small copy of Vanguard's Conqueror's Resolve.
+
+| Late game, seconds to kill | Warden | Ignis | Wither | Ender Dragon |
+|---|---|---|---|---|
+| Alone: no main rune | 16 | 43 | 54 | 55 |
+| Alone: Starfall | 12 | 37 | 47 | 47 |
+| Alone: Arc | 13 | 37 | 47 | 47 |
+| Alone: **Wax and Wane** | 14 | **36** | **45** | **45** |
+| Four players, two of them magic with Starfall | 3 | 13 | 17 | 17 |
+| Four players, two of them magic with Wax and Wane | 4 | 14 | 17 | 18 |
+
+So: **Starfall for groups, Arc for crowds, Wax and Wane for the biggest bosses.** Because only one burn counts, a team wants one player with it, not four.
+**Are both halves too much for one rune?** With these two changes, no. If you want it simpler, cut the growth: a flat 2% burn alone is already as good as Starfall on the big bosses.
+**One thing to watch:** a single hit every three seconds keeps it going, so it is the best rune for somebody who mostly runs. Hitting a third as often, it kills the Dragon in 136 seconds, Starfall in 167.
+
+### 2. Which items are magic
+
+**One pure, three mixed, 22 physical or plain armour.**
+
+| | Items |
+|---|---|
+| **Pure magic** | **Ragefang:** the blow itself becomes magic too; carries 12 Magic Power |
+| **Mixed, and carry it** | **Darken Blade, Heartwood of Pallas:** steel blow or arrow, magic on top; 12 each |
+| **Mixed, but do not carry it** | **Divine Sunderer:** half its big blow is magic already and grows with Attack Damage. It is how a sword player gets through heavy Armor, and it should not need a second stat |
+| **Carry the stat only** | **Zonia's Hourglass, Wizard's Agony:** 12 each |
+
+So a magic player finds one weapon of three, one off-hand and one pair of boots. The other 20 stay as they are. All 26 are in section 4.
+
+### 3. Will the comet cost performance?
+
+**No.** Your worry was fast attacks raining comets: they cannot. A player has **one star in the air at most and gets a new one every 4 to 5 seconds** however fast they hit, and never faster.
+**Estimated, not measured:** one star is about 350 faces, and our measured pieces cost 0.5 ms for 961, so about 0.2 ms at the moment it lands. Four players landing theirs in the same frame: about 0.7 ms of the 16.7 a frame has at
+60 pictures a second. On average, all four together: under 0.1 ms. It gets measured with `Meter` before you see it, and if it costs more than 1 ms for four, it is drawn simpler.
+
+### What I still need from you
 
 | | Question | My pick | Instead |
 |---|---|---|---|
-| **1** | Where do the three everyday runes go? | **A small World slot of their own.** Everyone has it and picks one: Vein Breaker, Scholar or Cloudstep. It never costs a fighting rune | Put each into a small row of its path, where it does cost one |
-| **2** | What fills the two empty main seats? | **Vanguard: Not Yet.** A third of each blow waits; keep hitting and much of it never comes. **Aetherwright: Constellation.** Your hits hang stars in the air; the fifth joins them, and the lines burn whatever they cross | Leave both paths with two main runes |
-| **3** | Does magic get a stat of its own? | **Yes: Magic Power,** beside Attack Damage, on six items you already know, in the runes, and in one of the growth web's eight arms | Magic counts whichever is higher, Attack Damage or Magic Power: simpler, but then a swordsman is still the best mage |
-| **4** | Starfall and Arc: the new look? | **As drawn below:** a dark stone with light in its cracks that you see coming, and a bolt you can follow from enemy to enemy | Tell me what the drawings miss |
+| **1** | Wax and Wane with the two changes? | **Yes** | Your numbers as they are, or the burn without the growth |
+| **2** | The items as above? | **Yes** | Name the ones you want moved |
+| **3** | Vein Breaker, Scholar and Cloudstep: where? | **A small World slot of their own.** Everyone has it and picks one of the three; it never costs a fighting rune | A small seat in each path, where it does cost one |
+| **4** | Vanguard's empty main seat? | **Not Yet:** a third of each blow you take waits; keep hitting and much of it never comes | Leave Vanguard with two |
 
-**What it costs you:** everyone gets their growth points back once, to spend again. Rune pages with a moved rune open with that seat empty, free to fill.
-**What stays:** 26 of the 36 runes are untouched, the web keeps its 56 nodes and 41 points, and there are no new items and no spells.
+Everyone gets their growth points back once, to spend again. 26 of the 36 runes, the web's 56 nodes and its 41 points stay. No new items.
 
 ---
+
+## 0. What was wrong (first round)
+
+1. **Three runes sit in the wrong seat.** Vein Breaker (mining), Scholar (experience) and Cloudstep (jumping) take seats meant for fighting.
+2. **The magic path does almost nothing.** Take the same player and weapon against Ignis: with no magic keystone the fight lasts 32 seconds, with Starfall 30. That is 5%. Vanguard's Conqueror's Resolve is worth 12%.
+3. **Nobody can build a mage.** All magic grows with Attack Damage or Health, no item gives magic strength, and of the 56 growth nodes one touches magic.
+4. **Magic is mostly an item.** What makes a magic player fast today is Ragefang, and any swordsman can carry it with no magic rune at all.
 
 ## 1. The new runes
 
@@ -35,9 +79,13 @@ never comes. It is worth 12 to 13% less damage for someone who lands 1.6 hits a 
 are dark red, and you see them fill again as you hit. Considered and dropped: more attack speed the longer you fight (that is Ragefang), and hitting several enemies at once (Better Combat's
 swings already do).
 
-**Constellation** (Aetherwright, keystone). *Every full hit hangs a small star where it landed, one every half second at most, and up to five. The fifth joins them with lines, and every
-line burns what it crosses.* A line deals 2 + 20% of Magic Power; one enemy can be crossed by three. Fight on the spot and it is a steady burn; walk your enemies through your own pattern
-and it takes a whole room. By hand it comes to about 15% of a long fight, as the other two would.
+**Wax and Wane** (Aetherwright, keystone; Sanchit's idea, second round). The rules, so that nothing runs away:
+- The burn is 1% of full health, plus 0.02% for each point of Magic Power, at most 2%, over three seconds in six steps, cut by Magic Resist. While one runs, a weaker one does not replace it.
+- **Its steps set nothing else off:** they do not count as a magic hit for Unweave, Heavy Sky, Starfall or the enchantments, do not push the enemy and do not take the place of a real hit. Siphon does heal from them.
+- The growth resets when the fight ends. On ordinary enemies the burn is worth one point of damage or less; that is meant.
+- On screen it is a tint and a dozen flecks on one enemy, about 0.02 ms (estimated).
+
+All its numbers, for early, middle and late, for each half alone and for both as first said, are at the end of `power-rework-numbers.txt`. Constellation, the first round's idea for this seat, is dropped.
 
 **Heavy Sky** (Aetherwright, small). *Enemies your magic hits are 30% slower for a second and a half.* It keeps them where the star will land.
 
@@ -114,11 +162,11 @@ All together: 19 Magic Power, against the 11.5 Attack Damage that is left for a 
 | **Darken Blade** | A burst of the enemy's health | Attack Damage | Magic Power; carries 12 |
 | **Heartwood of Pallas** | On every arrow | 4.5 + 22% Attack Damage | Magic Power; carries 12 |
 | **Divine Sunderer** | Half of its blow | Attack Damage | Unchanged: it is a hammer |
-| **Unending Despair** | A pulse | Your Health | Unchanged, and carries 8 |
+| **Unending Despair** | A pulse | Your Health | Unchanged: it is a tank's |
 | **Brace** | A shockwave | Your Armor | Unchanged |
 | **Arcane Edge, Aether Tip** (enchantments) | On every hit | 4 + 12% Attack Damage a level | 4 + 12% Magic Power a level |
 
-Two more pieces carry it: **Zonia's Hourglass** (+8) and **Wizard's Agony** (+8, and its Armor Penetration goes). With those a full magic set is worth 24 Magic Power where a sword's is worth
+Two more pieces carry it: **Zonia's Hourglass** (+12) and **Wizard's Agony** (+12, and its Armor Penetration goes). With those a full magic set is worth 24 Magic Power where a sword's is worth
 8 Attack Damage and 8 Lethality. The three weapons give up a little Attack Damage for theirs; how much is worked out weapon by weapon when it is built.
 
 **The strongest magic in the game today is an enchantment on a sword.** Arcane Edge III adds 30 magic damage to every swing of a late swordsman; a whole bolt from Arc adds 9. It takes his Ignis from 38
@@ -126,6 +174,25 @@ seconds to 29. Growing with Magic Power it would still give him 12 a swing and 3
 
 **Magic also lands more easily than steel.** Every boss has far less Magic Resist than Armor (Ignis 90 against 160), so the same number does 60% more as magic before Penetration. That is good: it is
 what makes a mage worth having against late bosses. The proposal counts on it.
+
+### All 26 items
+
+| Item | Deals | Magic Power | Changes |
+|---|---|---|---|
+| **Ragefang** | **Pure magic** | 12 | The blow turns magic. So that it does not get stronger, its extra magic grows with 10% of Magic Power, not 14% |
+| **Darken Blade** | Mixed | 12 | Gives up some of its 29 damage |
+| **Heartwood of Pallas** | Mixed | 12 | Gives up some of its 21.5 Attack Damage |
+| **Divine Sunderer** | Mixed | none | No |
+| **Zonia's Hourglass** (off-hand) | Nothing | 12 | Gives up some Armor |
+| **Wizard's Agony** (boots) | Nothing | 12 | Loses its Armor Penetration, keeps 12% Magic Penetration |
+| Unending Despair (legs) | A magic pulse from your Health | none | No |
+| Veigo's Blade, Darius's Axe, Spear of Shojin, Endless Hunger, Wraithblade | Physical (the Spear also true) | none | No |
+| Mortal Reminder, Galeforce | Physical | none | No |
+| The Protean Mask, Edge of Night (head) | Nothing | none | No |
+| Gargoyle Stoneplate, Guardian's Wing (chest) | Nothing | none | No |
+| Rocketbelt, Collector's Pants (legs) | As today | none | No |
+| Mercury Treads, Ninja Tabi, Swifty, Berserker's Greaves, Tasted Blood (boots) | Nothing | none | No |
+| Sterak's Harness (off-hand) | Nothing | none | No |
 
 ### Three players, the same standing, seconds to kill
 
@@ -157,7 +224,7 @@ or two hits for all three, so there the difference is only how it feels.
 *You aim, and the sky does the rest. Every hit puts something in the air, and a moment later it comes down, so you win by where your enemies are going to be. Your blade is the
 weakest of the four paths, and nobody wants to stand where you have been fighting.*
 
-**Starfall** and **Constellation** carry "a moment later", **Arc** carries the crowd, **Heavy Sky** keeps them there, and **Attunement** lets you start with any weapon you own.
+**Starfall** and **Wax and Wane** carry "a moment later", **Arc** carries the crowd, **Heavy Sky** keeps them there, and **Attunement** lets you start with any weapon you own.
 
 ## 5. Starfall and Arc: the look
 
@@ -191,6 +258,6 @@ All of it is measured in the game before you are shown it.
 1. **Magic Power** as a stat (character page, tooltips, items, enchantments, `time-to-kill.py` and `check-balance.py` with it), then the eight growth nodes and the points handed back.
 2. **The World slot** and the three moves, on the rune screen and in the page's checks.
 3. **Starfall and Arc:** the look and their sounds, made as the bow and the dashes were.
-4. **The five other changed runes,** then **Not Yet, Constellation and Heavy Sky.**
+4. **The five other changed runes,** then **Not Yet, Wax and Wane and Heavy Sky.**
 
 Each is seen in a client and checked on a dedicated server before the next. The stat comes first because everything else leans on it. ADR-0012's "no spells" holds: every bit of magic still starts with a hit from a weapon.

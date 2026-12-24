@@ -1,5 +1,6 @@
 package com.ascension.combat.client.spectacle;
 
+import com.ascension.combat.client.ultimate.UltimateView;
 import com.ascension.combat.client.weapon.WornRenderer;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.internal.net.SpectaclePayload;
@@ -58,6 +59,7 @@ public final class SpectacleClient {
         gameBus.addListener(StasisView::holdKeys);
         gameBus.addListener(StasisView::letGo);
         LegendaryDrops.register(gameBus);
+        UltimateView.register(gameBus);
         gameBus.addListener(WornRenderer::onRenderHand);
         if (!FMLEnvironment.production) {
             gameBus.addListener(HeartwoodDraw::addClassicCommand);
@@ -70,7 +72,7 @@ public final class SpectacleClient {
         });
     }
 
-    static float now(float partial) {
+    public static float now(float partial) {
         return clock + partial;
     }
 
@@ -85,6 +87,7 @@ public final class SpectacleClient {
         LegendaryDrops.clear();
         Gilding.clear();
         DashRush.clear();
+        UltimateView.clear();
     }
 
     public static void receive(SpectaclePayload cue) {
@@ -140,10 +143,16 @@ public final class SpectacleClient {
             }
             case LIFELINE -> LifelineFlare.begin(cue.subjectId(), cue.count(), now);
             case STASIS_END -> Statues.end(level, cue.subjectId(), cue.position(), now);
+            case ULTIMATE -> UltimateView.begin(level, cue);
+            case ULTIMATE_CUT -> UltimateView.cut(level, cue);
+            case ULTIMATE_END -> UltimateView.end(cue.subjectId());
+            case FINISHABLE -> UltimateView.finishable(level, cue);
+            case FINISHER -> UltimateView.finish(level, cue);
+            case FINISHER_END -> UltimateView.end(cue.otherId());
         }
     }
 
-    static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+    public static void play(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
         level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch, false);
     }
 
@@ -162,13 +171,14 @@ public final class SpectacleClient {
         StasisView.tick(clock);
         LifelineFlare.tick(mc.level, clock);
         DashRush.tick(clock);
+        UltimateView.tick(mc.level);
         LegendaryDrops.tick(mc.level, mc.gameRenderer.getMainCamera().getPosition());
     }
 
     private static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES
                 || CorruptionMarks.isEmpty() && ThornBursts.isEmpty() && HuntBolts.isEmpty() && Statues.isEmpty() && LegendaryDrops.isEmpty()
-                && DashRush.isEmpty()) {
+                && DashRush.isEmpty() && UltimateView.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -192,6 +202,7 @@ public final class SpectacleClient {
         DashRush.render(pose.last(), buffers, camera, now);
         Statues.renderLight(level, pose, buffers, event.getCamera(), now);
         com.ascension.combat.client.dev.Meter.piece(null, buffers);
+        UltimateView.render(level, pose, buffers, event.getCamera(), Mth.clamp(partial, 0.0f, 1.0f));
         LegendaryDrops.render(level, pose, buffers, event.getCamera(), partial, now);
         buffers.endBatch();
     }

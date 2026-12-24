@@ -32,6 +32,11 @@ public final class AddedLight {
         return TYPE.apply(picture, RenderStateShard.ADDITIVE_TRANSPARENCY);
     }
 
+    /** The one thing here that takes light away: a shape laid under a light, so that its colour is still seen against a bright sky. */
+    public static RenderType shade(ResourceLocation picture) {
+        return TYPE.apply(picture, RenderStateShard.TRANSLUCENT_TRANSPARENCY);
+    }
+
     /** A picture with holes in it, such as an item's: nothing where it is empty. */
     public static RenderType withHoles(ResourceLocation picture) {
         return TYPE.apply(picture, RenderStateShard.LIGHTNING_TRANSPARENCY);

@@ -11,6 +11,10 @@ config = "sable_compat.mixins.json"
 [[mixins]]
 config = "sable_compat_propulsion.mixins.json"
 
+# ADR-0041: one mixin into Sable's clock, for the look only: a packet that comes late no longer makes a ship stand still for a tick.
+[[mixins]]
+config = "sable_compat_pace.mixins.json"
+
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"

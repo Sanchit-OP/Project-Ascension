@@ -13,6 +13,7 @@ import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -293,7 +294,7 @@ public final class HeartwoodOfPallasEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (event.getNewDamage() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

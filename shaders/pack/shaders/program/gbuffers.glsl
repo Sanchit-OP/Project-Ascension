@@ -126,8 +126,8 @@ vec4 water(vec3 n, vec3 sun) {
             screen = bent;
             thick = max(length(viewAt(bent, bentDepth)) - distance, 0.0);
         }
-        vec3 clear = exp(-thick * WATER_CLEAR * vec3(0.40, 0.125, 0.105)) * (1.0 - mirror);
-        vec3 other = body * (1.0 - exp(-thick * WATER_CLEAR * 0.26)) * (1.0 - mirror) + mirrored * mirror;
+        vec3 clear = seenThrough(thick) * (1.0 - mirror);
+        vec3 other = body * ownLight(thick) * (1.0 - mirror) + mirrored * mirror;
         float shore = FOAM * step(0.9, n.y) * lamp.y * (1.0 - smoothstep(0.10, 0.55, thick + 0.25 * sin(frameTimeCounter * 1.3 + dot(playerPos.xz + cameraPosition.xz, vec2(1.7, 2.3)))));
         clear *= 1.0 - shore;
         other = mix(other, light * 0.75, shore);

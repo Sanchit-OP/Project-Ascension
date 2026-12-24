@@ -83,6 +83,8 @@ import org.joml.Vector3d;
  * <p><b>Lab mode</b> ({@code lab=true} in the file): the same site, fuel and assembly, then the server is left running instead of
  * flying the ship and stopping. Someone who joins can fly it; and an operator (or RCON) gets {@code /ascension lab status},
  * {@code /ascension lab lever <0 lift | 1 main engines> <0-15>} (the stand-in pilot's right-clicks until the lever reads that),
+ * {@code /ascension lab jet <0 | 1>} (the nose jets' levers, on or off), {@code /ascension lab sit} (whoever asks, in the pilot's seat),
+ * {@code /ascension lab pace <sable | held>} (the clock ships are drawn by, ADR-0041),
  * {@code /ascension lab puffs <server | client>} (who makes the flames and smoke, ADR-0039) and
  * {@code /ascension lab fuel <mB>} (each tank emptied and filled to that). In a client, {@code ShipProbe} also logs how smoothly it flies. The command is registered only in lab mode, so no
  * ordinary game has it.
@@ -112,6 +114,8 @@ public final class FlightChecks {
     private static Vec3 pilotSpot;
     private static final List<BlockPos> thrusters = new ArrayList<>();
     private static final List<BlockPos> analogLevers = new ArrayList<>();
+    private static final List<BlockPos> jetLevers = new ArrayList<>();
+    private static BlockPos pilotSeat;
     private static BlockPos gyroscope;
     private static BlockPos engine;
     private static int fuelAtStart;
@@ -423,6 +427,8 @@ public final class FlightChecks {
     static int scanPlot(ServerSubLevel found) {
         thrusters.clear();
         analogLevers.clear();
+        jetLevers.clear();
+        pilotSeat = null;
         gyroscope = null;
         engine = null;
         BoundingBox3ic plot = found.getPlot().getBoundingBox();
@@ -440,6 +446,10 @@ public final class FlightChecks {
                         thrusters.add(pos);
                     } else if (isBlock(state, "create:analog_lever")) {
                         analogLevers.add(pos);
+                    } else if (isBlock(state, "minecraft:lever")) {
+                        jetLevers.add(pos);
+                    } else if (isBlock(state, "create:white_seat")) {
+                        pilotSeat = pilotSeat == null || pos.getX() > pilotSeat.getX() ? pos : pilotSeat;
                     } else if (isBlock(state, "aeroworks:gyroscope")) {
                         gyroscope = pos;
                     } else if (isBlock(state, "simulated:red_portable_engine")) {
@@ -449,6 +459,7 @@ public final class FlightChecks {
             }
         }
         analogLevers.sort((a, b) -> Integer.compare(b.getX(), a.getX()));
+        jetLevers.sort((a, b) -> Integer.compare(a.getZ(), b.getZ()));
         return blocks;
     }
 
@@ -473,9 +484,16 @@ public final class FlightChecks {
                                         .then(Commands.argument("level", IntegerArgumentType.integer(0, 15))
                                                 .executes(context -> reply(context, labLever(IntegerArgumentType.getInteger(context, "lever"),
                                                         IntegerArgumentType.getInteger(context, "level")))))))
+                        .then(Commands.literal("jet")
+                                .then(Commands.argument("jet", IntegerArgumentType.integer(0, 1))
+                                        .executes(context -> reply(context, labJet(IntegerArgumentType.getInteger(context, "jet"))))))
+                        .then(Commands.literal("sit").executes(context -> reply(context, labSit(context.getSource().getPlayer()))))
                         .then(Commands.literal("puffs")
                                 .then(Commands.literal("server").executes(context -> reply(context, labPuffs(false))))
                                 .then(Commands.literal("client").executes(context -> reply(context, labPuffs(true)))))
+                        .then(Commands.literal("pace")
+                                .then(Commands.literal("sable").executes(context -> reply(context, labPace(false))))
+                                .then(Commands.literal("held").executes(context -> reply(context, labPace(true)))))
                         .then(Commands.literal("fuel")
                                 .then(Commands.argument("mB", IntegerArgumentType.integer(0, 10000))
                                         .executes(context -> reply(context, labFuel(IntegerArgumentType.getInteger(context, "mB"))))))));
@@ -558,6 +576,34 @@ public final class FlightChecks {
         }
         pilot.setShiftKeyDown(wasSneaking);
         return (which == 0 ? "lift" : "main engines") + " lever now reads " + leverLevel(level, pos);
+    }
+
+    /** Ships drawn by Sable's own clock, or by the one ADR-0041 holds back. */
+    private static String labPace(boolean held) {
+        ShipPace.setHeld(held);
+        return "ships are drawn by " + (held ? "the held clock" : "Sable's own clock");
+    }
+
+    /** The stand-in pilot's right-click on a nose jet's lever: on, or off again. */
+    private static String labJet(int which) {
+        ServerSubLevel found = locate();
+        ServerPlayer pilot = pilotId == null ? null : server.getPlayerList().getPlayer(pilotId);
+        if (found == null || pilot == null || jetLevers.size() <= which) {
+            return "cannot: no ship, stand-in pilot or jet " + which;
+        }
+        click(found, pilot, jetLevers.get(which));
+        return "jet " + which + ": " + found.getLevel().getBlockState(jetLevers.get(which));
+    }
+
+    /** Whoever asks sits down in the pilot's seat, by a right-click on it. */
+    private static String labSit(ServerPlayer player) {
+        ServerSubLevel found = locate();
+        if (found == null || player == null || pilotSeat == null) {
+            return "cannot: no ship, player or seat";
+        }
+        player.gameMode.useItemOn(player, found.getLevel(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pilotSeat), Direction.UP, pilotSeat, false));
+        return "in the seat at " + pilotSeat.toShortString() + ", riding " + player.getVehicle();
     }
 
     /** Each thruster's tank emptied and filled to {@code mB}. */
