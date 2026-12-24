@@ -75,6 +75,8 @@ final class ActFilm {
         into.add(100, () -> {
             into.log("the stage is at " + stage);
             commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 5", "gamemode survival", "kill @e[type=!player,distance=..160]");
+            // Grass as high as a player is mown, the rest stays.
+            commands("execute at @s run fill ~-13 ~-4 ~-7 ~13 ~6 ~20 minecraft:air replace minecraft:tall_grass");
         });
         if (words.contains("aimchecks")) {
             aimChecks();
@@ -151,6 +153,29 @@ final class ActFilm {
         return new Vec3(x, ground(x, z), z);
     }
 
+    /** Where a bystander sees both the player and the mark best: near by, on ground as high as theirs, with nothing higher in between. */
+    private static Vec3 seat(double far) {
+        double[][] seats = {{-6.8, -1.8}, {6.8, -1.8}, {-8.0, -0.5}, {8.0, -0.5}, {-9.0, 1.5}, {9.0, 1.5}, {-7.5, -3.5}, {7.5, -3.5}};
+        Vec3 best = null;
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i < seats.length; i++) {
+            Vec3 at = place(seats[i][0], seats[i][1]);
+            double cost = Math.abs(at.y - stage.y) + i * 0.05;
+            for (double on : new double[] {0.0, far}) {
+                for (double t = 0.1; t < 0.95; t += 0.1) {
+                    Vec3 between = place(seats[i][0] * (1.0 - t), Math.max(0.0, seats[i][1] * (1.0 - t) + on * t));
+                    cost += Math.max(0.0, between.y - at.y) * 2.0;
+                }
+            }
+            if (cost < least) {
+                least = cost;
+                best = at;
+            }
+        }
+        script.log("    seat " + best + ", in the way " + least);
+        return best;
+    }
+
     private static void summon(String type, double aside, double on, float health, boolean still) {
         Vec3 at = place(aside, on);
         commands("summon " + type + " " + at.x + " " + at.y + " " + at.z + " {PersistenceRequired:1b,NoAI:1b,Tags:[\"" + (still ? "still" : "goes") + "\"],Rotation:[180f,0f],"
@@ -224,7 +249,7 @@ final class ActFilm {
                 RadianceShots.yaw = 24.0f;
                 RadianceShots.pitch = 6.0f;
             } else {
-                watch(place(-9.0, 0.5), place(0.0, far * 0.66).add(0.0, 4.6, 0.0));
+                watch(seat(far), place(0.0, far * 0.60).add(0.0, big ? 5.4 : 4.4, 0.0));
                 onServer(player -> {
                     if (player == StandIn.player()) {
                         StandIn.put(stage, 0.0f);
