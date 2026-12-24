@@ -78,7 +78,15 @@ public final class Ultimates {
     private static final int PAST = 29;
     private static final int OPEN = 41;
     private static final int LET_GO = 44;
-    private static final int LIGHTS = 8;
+    /**
+     * Falling Sky: from when they stand under the broken sky and look up, when its first splinter comes down, how many follow it every two ticks, and when the last does.
+     * All but the last do nine hundredths of it each. A tick later than each is seen, as with the others.
+     */
+    private static final int LOOK_UP = 18;
+    private static final int SPLINTER = 39;
+    private static final int SPLINTERS = 7;
+    private static final int LAST_SPLINTER = 55;
+    private static final float SPLINTER_PART = 0.09f;
     private static final double RING = UltimateMove.HOLD_HERE.reach;
     /**
      * Last Word: from when the ground holds whoever stands on the mark, when the great weapon lands, and when they are thrown. The last two are a tick later than
@@ -411,8 +419,21 @@ public final class Ultimates {
                 }
             }
             case FALLING_SKY -> {
-                if (cast.age >= 18 && (cast.age - 18) % 4 == 0 && (cast.age - 18) / 4 < LIGHTS) {
-                    strikeAll(player, cast, cast.move.reach, 1.0f / LIGHTS);
+                int since = cast.age - SPLINTER;
+                if (since >= 0 && since % 2 == 0 && since / 2 < SPLINTERS) {
+                    strikeAll(player, cast, cast.move.reach, SPLINTER_PART);
+                } else if (cast.age == LAST_SPLINTER) {
+                    strikeAll(player, cast, cast.move.reach, 1.0f - SPLINTERS * SPLINTER_PART);
+                }
+                if (cast.age >= LOOK_UP && cast.age < LAST_SPLINTER) {
+                    if (cast.age % 4 == 0) {
+                        cast.path.clear();
+                        foes(player, cast.centre, cast.move.reach).forEach(foe -> cast.path.add(foe.getId()));
+                    }
+                    hold(player, cast);
+                    lookUp(player, cast);
+                } else if (cast.age == LAST_SPLINTER) {
+                    throwOut(player, cast, 0.6);
                 }
             }
             case HOLD_HERE -> {
@@ -435,6 +456,14 @@ public final class Ultimates {
                 if (mob instanceof Creeper creeper) {
                     creeper.setSwellDir(-1);
                 }
+            }
+        }
+    }
+
+    private static void lookUp(ServerPlayer player, UltimateState.Cast cast) {
+        for (int id : cast.path) {
+            if (player.level().getEntity(id) instanceof Mob mob) {
+                mob.getLookControl().setLookAt(cast.centre.x, cast.centre.y + 14.0, cast.centre.z, 30.0f, 60.0f);
             }
         }
     }

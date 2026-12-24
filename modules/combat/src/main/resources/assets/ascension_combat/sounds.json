@@ -423,12 +423,30 @@
       }
     ]
   },
-  "ultimate.falling_sky.join": {
-    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.join",
+  "ultimate.falling_sky.rise": {
+    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.rise",
     "sounds": [
       {
-        "name": "ascension_combat:ultimate/falling_sky_join1",
-        "attenuation_distance": 48
+        "name": "ascension_combat:ultimate/falling_sky_rise1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ultimate.falling_sky.crack": {
+    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.crack",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/falling_sky_crack1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ultimate.falling_sky.pull": {
+    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.pull",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/falling_sky_pull1",
+        "attenuation_distance": 32
       }
     ]
   },
@@ -446,6 +464,19 @@
       {
         "name": "ascension_combat:ultimate/falling_sky_star3",
         "attenuation_distance": 48
+      },
+      {
+        "name": "ascension_combat:ultimate/falling_sky_star4",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ultimate.falling_sky.last": {
+    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.last",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/falling_sky_last1",
+        "attenuation_distance": 64
       }
     ]
   },

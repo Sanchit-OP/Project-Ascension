@@ -10,8 +10,8 @@ public enum UltimateMove implements StringRepresentable {
     LAST_WORD("last_word", 1.0f, 54, 3.5),
     /** Reaver: gone, up to five enemies are cut in turn, and all the cuts open at once when they stand past them. */
     NOBODY_SAW("nobody_saw", 1.0f, 52, 8.0),
-    /** Aetherwright: eight lights come down one by one. */
-    FALLING_SKY("falling_sky", 1.0f, 50, 4.0),
+    /** Aetherwright: they rise, the sky over the target breaks, and eight splinters of it come down one by one, the last the hardest. */
+    FALLING_SKY("falling_sky", 1.0f, 64, 4.0),
     /** Bulwark: a ring that halves what allies inside it take, and closes with a shockwave. Half the damage, because it also protects. */
     HOLD_HERE("hold_here", 0.5f, 100, 5.0);
 
@@ -33,7 +33,7 @@ public enum UltimateMove implements StringRepresentable {
 
     /** Whether the player's own body does it from its first tick to its last: they stand on firm ground, cannot walk, are not pushed, and blows count half. */
     public boolean isActed() {
-        return this == LAST_WORD || this == NOBODY_SAW;
+        return this != HOLD_HERE;
     }
 
     /** Whether it is laid on a place, rather than round whoever uses it. */

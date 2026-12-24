@@ -39,6 +39,9 @@ final class Lights {
     static final ResourceLocation HOLE = picture("hole");
     static final ResourceLocation SHAFT = picture("shaft");
     static final ResourceLocation SEAM = picture("seam");
+    /** What is behind a sky that has broken: one great wheel of stars, and a field of them that joins on to itself. */
+    static final ResourceLocation GALAXY = picture("galaxy");
+    static final ResourceLocation STARS = picture("stars");
     static final ResourceLocation RIFT_SHADE = picture("rift_shade");
     static final ResourceLocation MARK_SHADE = picture("mark_shade");
 

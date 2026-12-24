@@ -102,7 +102,7 @@ final class ActFilm {
             into.add(2, () -> hand(part[3].equals("left") ? HumanoidArm.LEFT : HumanoidArm.RIGHT));
             if (part[1].equals("nobodysaw")) {
                 nobodySaw(word.substring(4), own, part[3], part[4].equals("dusk"));
-            } else if (part[1].equals("lastword")) {
+            } else if (part[1].equals("lastword") || part[1].equals("fallingsky")) {
                 boolean built = part[3].equals("ship") || part[3].equals("roof") || part[3].equals("sail");
                 if (built) {
                     if (part[3].equals("sail")) {
@@ -304,9 +304,10 @@ final class ActFilm {
     // --- the takes ---
 
     private static void lastWord(String name, boolean own, boolean big, boolean dusk) {
-        String weapon = big ? "minecraft:netherite_sword" : "ascension_combat:darius_axe";
-        double far = big ? 9.5 : 11.5;
-        script.add(30, () -> clear(own, dusk, weapon, RunePath.VANGUARD));
+        boolean sky = name.startsWith("fallingsky");
+        String weapon = big ? "minecraft:netherite_sword" : sky ? "ascension_combat:heartwood_of_pallas" : "ascension_combat:darius_axe";
+        double far = big ? 9.5 : sky ? 8.5 : 11.5;
+        script.add(30, () -> clear(own, dusk, weapon, sky ? RunePath.AETHERWRIGHT : RunePath.VANGUARD));
         script.add(30, () -> {
             if (big) {
                 summon("cataclysm:netherite_monstrosity", 0.0, far, 0.0f, true);

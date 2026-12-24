@@ -77,7 +77,7 @@ public final class UltimateChecks {
             }
             boss.removeData(UltimateContent.CROWD.get());
             float sky = cost(player, state, UltimateMove.FALLING_SKY, boss);
-            expect.accept("Falling Sky's eight lights make one ultimate (" + sky + ")", near(sky, all));
+            expect.accept("Falling Sky's eight splinters make one ultimate (" + sky + ")", near(sky, all));
             for (var weapon : List.of(CombatContent.VEIGOS_BLADE, CombatContent.SPEAR_OF_SHOJIN, CombatContent.RAGEFANG, CombatContent.DARKEN_BLADE, CombatContent.DIVINE_SUNDERER,
                     CombatContent.WRAITHBLADE, CombatContent.ENDLESS_HUNGER, CombatContent.HEARTWOOD_OF_PALLAS, CombatContent.GALEFORCE, CombatContent.MORTAL_REMINDER)) {
                 boss.removeData(UltimateContent.CROWD.get());
@@ -106,6 +106,7 @@ public final class UltimateChecks {
             aiming(level, player, state, husk, home, expect);
             lastWord(level, player, state, husk, home, expect);
             nobodySaw(level, player, state, husk, home, expect);
+            fallingSky(level, player, state, husk, home, expect);
 
             // The ring protects while it stands, and the vanished cannot be chosen.
             Ultimates.begin(player, UltimateMove.HOLD_HERE);
@@ -276,6 +277,32 @@ public final class UltimateChecks {
         far.discard();
         BlockPos.betweenClosed(under.offset(-1, 0, -4), under.offset(14, 4, 4)).forEach(at -> level.setBlock(at, Blocks.AIR.defaultBlockState(), 2));
         player.teleportTo(home.x, home.y, home.z);
+        husk.setHealth(husk.getMaxHealth());
+        husk.setPos(home.add(2.0, 0.0, 0.0));
+        husk.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** What stands under the broken sky is held until the last of it has come down, and nothing is hurt before the arms come down. */
+    private static void fallingSky(ServerLevel level, ServerPlayer player, UltimateState state, Mob husk, Vec3 home, BiConsumer<String, Boolean> expect) {
+        husk.setPos(home.add(6.0, 0.0, 0.0));
+        husk.setHealth(husk.getMaxHealth());
+        husk.setDeltaMovement(Vec3.ZERO);
+        Ultimates.begin(player, UltimateMove.FALLING_SKY, at(husk.getId(), husk.position()));
+        expect.accept("they do not walk while they call the sky", player.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0);
+        tick(player, 25);
+        husk.setDeltaMovement(0.4, 0.4, 0.4);
+        tick(player, 1);
+        expect.accept("whoever is under it stands still", husk.getDeltaMovement().length() < 0.001);
+        tick(player, 12);
+        expect.accept("nothing is hurt before the first splinter", husk.getHealth() == husk.getMaxHealth());
+        float blow = (float) (5.0 * player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        tick(player, 15);
+        float some = husk.getMaxHealth() - husk.getHealth();
+        expect.accept("seven of them do less than two thirds of it (" + some + " of " + blow + ")", near(some, blow * 0.63f));
+        tick(player, 2);
+        expect.accept("and the last the rest", near(husk.getMaxHealth() - husk.getHealth(), blow));
+        tick(player, UltimateMove.FALLING_SKY.length);
+        expect.accept("then they walk again", state.cast == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
         husk.setHealth(husk.getMaxHealth());
         husk.setPos(home.add(2.0, 0.0, 0.0));
         husk.setDeltaMovement(Vec3.ZERO);

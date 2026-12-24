@@ -129,21 +129,80 @@ def forge_mark():
 
 
 def chart_mark():
-    """Aetherwright: points joined by lines, never a closed figure, with the ring they are drawn on."""
-    im, d = canvas(256)
-    ring(d, 256, 0.96, 0.012)
-    ring(d, 256, 0.72, 0.006, 120)
-    pts = [(205, .88), (168, .5), (110, .78), (40, .38), (355, .84), (300, .62), (245, .42), (70, .90)]
-    p = [at(256, math.radians(a), r) for a, r in pts]
+    """Aetherwright: a chart of the sky as it is drawn by hand, all hairlines: circles, a scale round the rim, and seven stars joined by lines that never close."""
+    size = 512
+    im, d = canvas(size)
+    for r, wide, fill in ((0.975, 0.0045, 255), (0.945, 0.0025, 150), (0.70, 0.0022, 120), (0.44, 0.0022, 95)):
+        ring(d, size, r, wide, fill)
+    for i in range(144):
+        turn = 2 * math.pi * i / 144
+        d.line([at(size, turn, 0.918 if i % 12 == 0 else 0.930 if i % 4 == 0 else 0.937), at(size, turn, 0.945)], fill=230 if i % 12 == 0 else 130, width=SS)
+    for i in range(12):                 # the lines of the hours do not reach the middle
+        turn = 2 * math.pi * (i + 0.5) / 12
+        d.line([at(size, turn, 0.44), at(size, turn, 0.918)], fill=42, width=SS)
+    c = size * SS / 2
+    for tilt in (0.55, 2.35):           # two ways a planet goes
+        path = []
+        for k in range(181):
+            t = 2 * math.pi * k / 180
+            x, y = math.cos(t) * 0.80, math.sin(t) * 0.36
+            path.append((c + (x * math.cos(tilt) - y * math.sin(tilt)) * c, c + (x * math.sin(tilt) + y * math.cos(tilt)) * c))
+        d.line(path, fill=78, width=SS)
+    stars = [(205, .86, 1.0), (168, .52, .7), (112, .74, 1.2), (38, .36, .8), (352, .80, 1.0), (298, .58, .7), (243, .40, .9), (72, .86, .7)]
+    p = [at(size, math.radians(a), r) for a, r, _ in stars]
     for a, b in ((0, 1), (1, 2), (1, 3), (3, 4), (3, 5), (5, 6), (2, 7)):
-        d.line([p[a], p[b]], fill=200, width=2 * SS)
-    for i, (x, y) in enumerate(p):
-        r = (5 if i % 3 else 7) * SS
-        d.polygon([(x, y - r), (x + r * .32, y - r * .32), (x + r, y), (x + r * .32, y + r * .32), (x, y + r), (x - r * .32, y + r * .32), (x - r, y), (x - r * .32, y - r * .32)], fill=255)
-    for i in range(48):
-        a = 2 * math.pi * i / 48
-        d.line([at(256, a, 0.90 if i % 4 else 0.86), at(256, a, 0.945)], fill=170, width=SS)
-    return glow(im, 256, 1.6, 0.6)
+        (x, y), (u, v) = p[a], p[b]     # a line stops short of its star
+        far = math.hypot(u - x, v - y)
+        off = 15 * SS / far
+        d.line([(x + (u - x) * off, y + (v - y) * off), (u - (u - x) * off, v - (v - y) * off)], fill=205, width=round(1.4 * SS))
+    for (x, y), (_, _, big) in zip(p, stars):
+        r, w = 11 * SS * big, 2.0 * SS * big
+        d.polygon([(x, y - r), (x + w, y - w), (x + r, y), (x + w, y + w), (x, y + r), (x - w, y + w), (x - r, y), (x - w, y - w)], fill=255)
+        q = 15 * SS * big
+        d.ellipse([x - q, y - q, x + q, y + q], outline=110, width=SS)
+    return glow(im, size, 2.0, 0.5)
+
+
+def galaxy():
+    """One great wheel of stars, seen a little from the side: a burning middle, two arms and what is between them, lanes of dust, and thousands of single stars."""
+    size = 512
+    y, x = np.mgrid[-1:1:size * 1j, -1:1:size * 1j]
+    turn = 0.5
+    u, v = x * math.cos(turn) + y * math.sin(turn), (-x * math.sin(turn) + y * math.cos(turn)) / 0.62
+    r, a = np.hypot(u, v), np.arctan2(v, u)
+    winding = a - 2.9 * np.log(r + 0.06)
+    arms = (0.5 + 0.5 * np.cos(2 * winding)) ** 2.2 + 0.32 * (0.5 + 0.5 * np.cos(2 * winding + 2.1)) ** 5
+    clumps = smoke(31, size, 6, 6)
+    fine = smoke(77, size, 16, 5)
+    dust = np.clip((smoke(5, size, 8, 5) - 0.46) * 5, 0, 1) * (0.5 + 0.5 * np.cos(2 * winding - 0.75)) ** 3
+    fade = np.clip(1 - r / 0.97, 0, 1) ** 1.15
+    disc = arms * np.clip((clumps - 0.28) * 2.4, 0, 1.3) * (0.55 + 0.9 * np.clip((fine - 0.35) * 2.5, 0, 1)) * fade * np.exp(-r * 0.6)
+    light = 1.55 * disc * (1 - 0.8 * dust) + 0.95 * np.exp(-(r / 0.10) ** 1.3) + 0.34 * np.exp(-r / 0.17) + 0.07 * fade ** 2 * clumps
+    rng = np.random.default_rng(3)
+    many = rng.random((size, size))
+    light += np.where(many < 0.012 * np.clip(disc * 2.2 + 0.05, 0, 1), rng.random((size, size)) ** 2 * 0.9, 0) * (fade > 0)
+    return np.clip(light, 0, 1) * np.clip((1 - np.maximum(np.abs(x), np.abs(y))) / 0.06, 0, 1)
+
+
+def stars():
+    """A field of stars that joins on to itself on every side: many faint ones, a few bright, the brightest with the thin cross that an eye sees."""
+    size = 512
+    rng = np.random.default_rng(12)
+    out = np.zeros((size, size))
+    span = np.arange(-24, 25)
+    dy, dx = np.meshgrid(span, span, indexing="ij")
+    for i in range(420):
+        cx, cy = rng.random(2) * size
+        bright = 0.16 + 0.84 * rng.random() ** 5
+        wide = 0.55 + 1.1 * bright ** 3
+        fx, fy = dx - cx % 1, dy - cy % 1
+        spot = bright * np.exp(-(fx ** 2 + fy ** 2) / (2 * wide ** 2))
+        if bright > 0.72:
+            far = np.hypot(fx, fy)
+            spot += bright * 0.55 * (np.exp(-np.abs(fx) * 1.7) + np.exp(-np.abs(fy) * 1.7)) * np.clip(1 - far / 20, 0, 1) ** 2 + 0.10 * np.exp(-far / 5)
+        rows, cols = (int(cy) + span) % size, (int(cx) + span) % size
+        out[np.ix_(rows, cols)] = np.maximum(out[np.ix_(rows, cols)], spot)
+    return np.clip(out, 0, 1)
 
 
 def plate_mark():
@@ -416,7 +475,7 @@ def sign(name):
 
 SIGNS = ["last_word", "nobody_saw", "falling_sky", "hold_here"]
 LIGHTS = dict(halo=halo, streak=streak, star=star, ring=thin_ring, shock=shock, cracks=cracks, slash=slash, forge_mark=forge_mark, chart_mark=chart_mark,
-              plate_mark=plate_mark, curtain=curtain, rift=rift, hole=hole, shaft=shaft, seam=seam,
+              plate_mark=plate_mark, curtain=curtain, rift=rift, hole=hole, shaft=shaft, seam=seam, galaxy=galaxy, stars=stars,
               gash=lambda: gash(True))
 
 
@@ -452,15 +511,15 @@ def main():
     save(sheet, HUD / "ultimate_signs.png")
     print(f"{len(LIGHTS) + 12} pictures")
     if args.preview:
-        out = Image.new("RGB", (6 * 262, 3 * 262), (20, 22, 28))
+        out = Image.new("RGB", (6 * 262, 4 * 262), (20, 22, 28))
         tints = dict(forge_mark=(255, 138, 42), cracks=(255, 138, 42), shock=(255, 217, 160), slash=(255, 58, 72), chart_mark=(168, 124, 240), star=(234, 216, 255), plate_mark=(110, 160, 220), curtain=(110, 160, 220))
         for i, (name, im) in enumerate(made.items()):
             t = Image.new("RGB", im.size, tints.get(name, (235, 184, 72)))
             out.paste(Image.composite(t, Image.new("RGB", im.size), im.convert("L")).resize((256, 256)), (i % 6 * 262, i // 6 * 262))
         big = sheet.resize((1024, 256), Image.LANCZOS)
-        out.paste(big, (0, 524), big)
+        out.paste(big, (0, 786), big)
         small = sheet.resize((128, 32), Image.LANCZOS)
-        out.paste(small, (1060, 600), small)
+        out.paste(small, (1060, 860), small)
         out.save(args.preview)
 
 

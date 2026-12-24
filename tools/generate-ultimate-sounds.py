@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The sounds of the four ultimates, made here from noise, sines and struck metal (docs/progression/combat-spectacle.md section 4). Each path sounds like its own
-thing: Vanguard a hammer on an anvil, Reaver a blade drawn and then silence, Aetherwright struck glass, Bulwark a low bell.
+thing: Vanguard a hammer on an anvil, Reaver a blade drawn and then silence, Aetherwright a frozen lake that breaks, Bulwark a low bell.
 
     python tools/generate-ultimate-sounds.py --listen FOLDER     to hear them
     python tools/generate-combat-sounds.py                       puts them into the mod with all the others
@@ -145,44 +145,109 @@ def nobody_saw_open(rng):
     track = np.zeros(int(1.9 * RATE))
     for i, at in enumerate((0.0, 0.016, 0.037, 0.052, 0.078)):
         t = time(0.05)
-        put(track, band(noise(rng, 0.05), 1400 + 500 * i, 11000) * np.exp(-t * 75), at, 1.3)
+        put(track, band(noise(rng, 0.05), 1400 + 500 * i, 11000) * np.exp(-t * 75), at, 2.6)
         t = time(0.34)
         rip = band(noise(rng, 0.34), 700 + 260 * i, 3800 + 700 * i)
         teeth = 0.45 + 0.55 * (np.sin(2 * np.pi * (74 + 13 * i) * t * (1 - 0.5 * t)) > 0)
-        put(track, rip * teeth * np.exp(-t * (8 + i)), at + 0.004, 0.75)
+        put(track, rip * teeth * np.exp(-t * (8 + i)), at + 0.004, 1.7)
         put(track, struck(1480 + 210 * i, 0.5, 11, ANVIL), at, 0.13)
-    put(track, thump(0.55, 150, 38, 7), 0.0, 2.1)
+    put(track, thump(0.55, 150, 38, 7), 0.0, 1.4)
     t = time(0.16)
-    put(track, low(noise(rng, 0.16), 900) * np.exp(-t * 26), 0.0, 1.7)
+    put(track, low(noise(rng, 0.16), 900) * np.exp(-t * 26), 0.0, 1.2)
     t = time(0.30)
-    put(track, band(noise(rng, 0.30), 240, 1300) * np.exp(-((t - 0.10) / 0.06) ** 2), 0.05, 0.9)
+    put(track, band(noise(rng, 0.30), 240, 1300) * np.exp(-((t - 0.10) / 0.06) ** 2), 0.05, 1.6)
     put(track, low(rubble(rng, 0.8, 26, 0.1), 1500), 0.22, 0.5)
     return hall(rng, track, 1.5, 0.30, 2600)
 
 
-def falling_sky_join(rng):
-    """Points of light, one after another, each its own small glass, climbing as the figure closes."""
-    track = np.zeros(int(1.7 * RATE))
-    scale = [1046.5, 1174.7, 1396.9, 1568.0, 1864.7, 2093.0, 2349.3, 2793.8]
-    for i in range(13):
-        at = 0.03 + 0.055 * i
-        put(track, struck(scale[min(7, i * 8 // 13)] * (1 if i % 3 else 0.5), 0.8, 7, GLASS), at, 0.35 + 0.03 * i)
-    t = time(1.0)
-    put(track, (np.sin(2 * np.pi * 261.6 * t) + 0.7 * np.sin(2 * np.pi * 392 * t)) * (t / 1.0) ** 1.5 * np.clip((1.0 - t) / 0.25, 0, 1), 0.0, 0.35)
-    return hall(rng, track, 1.3, 0.45)
+def splinters(rng, seconds, count, first=0.0, spread=1.6):
+    """Broken panes: short dry snaps with no note in them, thinning out."""
+    track = np.zeros(int(seconds * RATE))
+    for _ in range(count):
+        at = first + (seconds - first - 0.05) * rng.random() ** spread
+        t = time(0.045)
+        centre = rng.uniform(2200, 7600)
+        put(track, band(noise(rng, 0.045), centre * 0.8, min(15500, centre * 1.7)) * np.exp(-t * rng.uniform(90, 220)), at, rng.uniform(0.15, 1.0) * (1 - 0.7 * at / seconds))
+    return track
+
+
+def snap(rng, weight=1.0):
+    """Thick ice giving way: a hard crack, its body, and the long groan that runs off through the sheet."""
+    track = np.zeros(int(1.1 * RATE))
+    t = time(0.035)
+    put(track, band(noise(rng, 0.035), 1500, 12000) * np.exp(-t * 110), 0.0, 3.4)
+    t = time(0.14)
+    put(track, band(noise(rng, 0.14), 260, 1700) * np.exp(-t * 30), 0.002, 3.0 * weight)
+    put(track, thump(0.32, 190, 48, 13), 0.0, 0.9 * weight)
+    run = glide(0.75, 1650, 210, 0.35)      # how a frozen lake sounds when a crack runs across it
+    t = time(0.75)
+    put(track, run * np.exp(-t * 7.5) * np.minimum(1, t / 0.004), 0.004, 0.30)
+    return track
+
+
+def falling_sky_rise(rng):
+    """The air goes up with them: a long breath inwards that climbs, and something very low waking under it. Its end is where the sky breaks, 0.8 s on."""
+    track = np.zeros(int(1.0 * RATE))
+    t = time(0.80)
+    swell = (t / 0.80) ** 2.2 * np.clip((0.80 - t) / 0.03, 0, 1)
+    air = noise(rng, 0.80)
+    for lo, hi, start in ((180, 520, 0.0), (420, 1200, 0.35), (1100, 3400, 0.7)):
+        put(track, band(air, lo, hi) * np.exp(-((t / 0.80 - start - 0.25) / 0.30) ** 2) * swell ** 0.5, 0.0, 2.4)
+    put(track, glide(0.80, 38, 74, 1.4) * swell, 0.0, 0.7)
+    put(track, glide(0.80, 57, 111, 1.4) * swell, 0.0, 0.5)
+    return track
+
+
+def falling_sky_crack(rng):
+    """The sky gives way in three jerks (ticks 0, 3 and 5), its pieces come loose (from tick 6), and behind it is a cold wind out of a very large place. Gone by tick 17."""
+    track = np.zeros(int(1.9 * RATE))
+    for at, loud, weight in ((0.0, 1.0, 1.25), (0.13, 0.62, 0.7), (0.26, 0.85, 0.9)):
+        put(track, snap(rng, weight), at, loud)
+    put(track, splinters(rng, 0.62, 58, 0.0, 0.9), 0.27, 1.5)
+    t = time(1.05)
+    wind = np.sin(np.pi * np.clip(t / 1.05, 0, 1)) ** 1.4
+    put(track, band(noise(rng, 1.05), 90, 480) * wind, 0.24, 0.8)
+    put(track, band(noise(rng, 1.05), 700, 1900) * wind * (0.7 + 0.3 * np.sin(2 * np.pi * 2.3 * t)), 0.24, 0.16)
+    put(track, glide(1.0, 62, 41, 1.0) * wind[:int(1.0 * RATE)], 0.24, 0.35)
+    return hall(rng, track, 1.7, 0.34, 3600)
+
+
+def falling_sky_pull(rng):
+    """Both arms come down, and all of it with them."""
+    track = np.zeros(int(0.62 * RATE))
+    t = time(0.30)
+    rush = noise(rng, 0.30)
+    put(track, band(rush, 240, 1500) * (t / 0.30) ** 2.4, 0.0, 2.2)
+    put(track, band(rush, 1500, 6000) * (t / 0.30) ** 4, 0.0, 2.0)
+    put(track, glide(0.30, 160, 52, 0.7) * (t / 0.30) ** 1.6, 0.0, 0.35)
+    t = time(0.22)
+    put(track, band(noise(rng, 0.22), 500, 3200) * np.exp(-t * 17), 0.29, 0.5)
+    return track
 
 
 def falling_sky_star(rng):
-    """Struck glass and what it does to the ground."""
-    track = np.zeros(int(1.0 * RATE))
-    put(track, struck(1174.7, 0.95, 5.0, GLASS), 0.0, 0.9)
-    put(track, struck(783.99, 0.95, 4.2, GLASS), 0.0, 0.6)
-    put(track, thump(0.30, 130, 45, 11), 0.0, 1.2)
-    t = time(0.10)
-    put(track, band(noise(rng, 0.10), 3000, 12000) * np.exp(-t * 42), 0.0, 0.8)
-    for _ in range(9):
-        put(track, struck(rng.uniform(2600, 6200), 0.16, 26, GLASS), 0.03 + 0.28 * rng.random(), rng.uniform(0.05, 0.16))
-    return hall(rng, track, 0.8, 0.3)
+    """A pane as tall as somebody goes into the ground, and through whoever stood there."""
+    track = np.zeros(int(0.75 * RATE))
+    put(track, thump(0.24, 175, 50, 15), 0.0, 1.0)
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 1700, 13000) * np.exp(-t * 80), 0.0, 3.4)
+    t = time(0.11)
+    put(track, band(noise(rng, 0.11), 320, 1500) * np.exp(-t * 32), 0.0, 3.0)
+    put(track, splinters(rng, 0.42, 24, 0.0, 1.8), 0.012, 2.0)
+    put(track, low(rubble(rng, 0.4, 8), 1600), 0.05, 0.5)
+    return hall(rng, track, 0.7, 0.16, 5000)
+
+
+def falling_sky_last(rng):
+    """The largest of them."""
+    track = np.zeros(int(2.0 * RATE))
+    put(track, thump(0.85, 125, 30, 4.6), 0.0, 1.7)
+    put(track, snap(rng, 1.4), 0.0, 1.2)
+    t = time(0.30)
+    put(track, low(noise(rng, 0.30), 1200) * np.exp(-t * 14), 0.0, 1.7)
+    put(track, splinters(rng, 0.95, 95, 0.0, 2.0), 0.02, 2.2)
+    put(track, rubble(rng, 1.1, 40), 0.10, 1.2)
+    return hall(rng, track, 1.7, 0.30, 4200)
 
 
 def hold_here_rise(rng):
@@ -284,8 +349,11 @@ SOUNDS = {
     "nobody_saw.cut": (nobody_saw_cut, 3, 32, 0.85),
     "nobody_saw.back": (nobody_saw_back, 1, 32, 0.65),
     "nobody_saw.open": (nobody_saw_open, 2, 56, 0.96),
-    "falling_sky.join": (falling_sky_join, 1, 48, 0.62),
-    "falling_sky.star": (falling_sky_star, 3, 48, 0.88),
+    "falling_sky.rise": (falling_sky_rise, 1, 32, 0.62),
+    "falling_sky.crack": (falling_sky_crack, 1, 64, 0.94),
+    "falling_sky.pull": (falling_sky_pull, 1, 32, 0.70),
+    "falling_sky.star": (falling_sky_star, 4, 48, 0.86),
+    "falling_sky.last": (falling_sky_last, 1, 64, 0.97),
     "hold_here.rise": (hold_here_rise, 1, 48, 0.80),
     "hold_here.close": (hold_here_close, 1, 64, 0.95),
     "finisher.grab": (finish_grab, 1, 16, 0.60),
