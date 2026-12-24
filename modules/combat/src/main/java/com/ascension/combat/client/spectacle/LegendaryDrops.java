@@ -233,11 +233,12 @@ public final class LegendaryDrops {
         pose.mulPose(Axis.YP.rotation(item.getSpin(partial)));
         // Asked only now: a weapon that is a smooth model in the hand is a flat picture on the ground.
         BakedModel lying = ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.GROUND, false);
-        boolean flat = !lying.isGui3d() && !lying.isCustomRenderer();
+        List<BakedQuad> pictures = lying.isCustomRenderer() ? List.of() : pictures(item.getItem().getItem(), lying);
+        boolean flat = !pictures.isEmpty(); // a picture with a layer that glows calls itself three-dimensional, so that is not worth asking
         if (flat) {
             pose.translate(-0.5f, -0.5f, -0.5f);
             VertexConsumer buffer = into.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
-            for (BakedQuad quad : pictures(item.getItem().getItem(), lying)) {
+            for (BakedQuad quad : pictures) {
                 buffer.putBulkData(pose.last(), quad, 1.0f, 1.0f, 1.0f, 1.0f, light, OverlayTexture.NO_OVERLAY);
             }
         }

@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/endless_hunger_icon"
+      "parent": "ascension_combat:item/endless_hunger_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/endless_hunger_icon"

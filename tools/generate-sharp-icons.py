@@ -415,15 +415,16 @@ def main():
             model = {"parent": "neoforge:item/default", "loader": "neoforge:item_layers", "textures": layers,
                      "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}}
         overrides = {"overrides": [{"predicate": {"ascension_combat:classic": 1}, "model": item + "_classic"}]}
+        sw.write_json(models / f"{name}_icon.json", model)
+        sw.write_flat(name, glows)
+        model = {"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_icon"}, "perspectives": {"gui": {"parent": item + "_flat"}}}
         if name in ON_THE_HAND:                        # in a hand the client draws it itself (WornRenderer), so there the item shows nothing
-            sw.write_json(models / f"{name}_icon.json", model)
             sw.write_json(models / "nothing.json", {"textures": {"particle": item + "_icon"}, "elements": []})
-            model = {"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_icon"}, "perspectives": {
-                f"{person}person_{hand}hand": {"parent": "ascension_combat:item/nothing"} for person in ("third", "first") for hand in ("right", "left")}}
+            model["perspectives"].update({f"{person}person_{hand}hand": {"parent": "ascension_combat:item/nothing"}
+                                          for person in ("third", "first") for hand in ("right", "left")})
         if name in IN_THE_HAND:
-            sw.write_json(models / f"{name}_icon.json", model)
-            model = {"loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_3d"},
-                     "perspectives": {p: {"parent": item + "_icon"} for p in ("gui", "ground", "fixed")}}
+            model["base"] = {"parent": item + "_3d"}
+            model["perspectives"].update({p: {"parent": item + "_icon"} for p in ("ground", "fixed")})
         sw.write_json(models / f"{name}.json", {**model, **overrides})
         sheet.paste(face.resize((192, 192), 0), (270 * (n % 5) + 4, 200 * (n // 5) + 4), face.resize((192, 192), 0))
         sheet.paste(face.resize((48, 48), Image.BOX), (270 * (n % 5) + 205, 200 * (n // 5) + 10), face.resize((48, 48), Image.BOX))

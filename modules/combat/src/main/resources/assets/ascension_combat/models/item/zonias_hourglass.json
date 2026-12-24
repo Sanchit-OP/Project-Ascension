@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/zonias_hourglass_icon"
+      "parent": "ascension_combat:item/zonias_hourglass_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/zonias_hourglass_icon"

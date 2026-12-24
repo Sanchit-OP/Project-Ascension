@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/divine_sunderer_icon"
+      "parent": "ascension_combat:item/divine_sunderer_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/divine_sunderer_icon"

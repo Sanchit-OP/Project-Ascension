@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/mortal_reminder_icon"
+      "parent": "ascension_combat:item/mortal_reminder_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/mortal_reminder_icon"

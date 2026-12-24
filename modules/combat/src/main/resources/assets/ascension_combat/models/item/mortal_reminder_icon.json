@@ -1,17 +1,6 @@
 {
-  "parent": "neoforge:item/default",
-  "loader": "neoforge:item_layers",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "ascension_combat:item/mortal_reminder_icon",
-    "layer1": "ascension_combat:item/mortal_reminder_icon_glow"
-  },
-  "neoforge_data": {
-    "layers": {
-      "1": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      }
-    }
+    "layer0": "ascension_combat:item/mortal_reminder_icon"
   }
 }

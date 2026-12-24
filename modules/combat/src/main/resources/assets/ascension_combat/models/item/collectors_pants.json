@@ -1,7 +1,13 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "ascension_combat:item/collectors_pants_icon"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_combat:item/collectors_pants_icon"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/collectors_pants_flat"
+    }
   },
   "overrides": [
     {

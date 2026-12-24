@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/ragefang_icon"
+      "parent": "ascension_combat:item/ragefang_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/ragefang_icon"

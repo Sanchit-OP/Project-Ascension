@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/wraithblade_icon"
+      "parent": "ascension_combat:item/wraithblade_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/wraithblade_icon"

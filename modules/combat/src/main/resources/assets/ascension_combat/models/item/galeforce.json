@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/galeforce_icon"
+      "parent": "ascension_combat:item/galeforce_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/galeforce_icon"

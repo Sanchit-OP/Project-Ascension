@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/darken_blade_icon"
+      "parent": "ascension_combat:item/darken_blade_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/darken_blade_icon"

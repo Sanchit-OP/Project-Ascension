@@ -250,6 +250,15 @@ def icon(build, base, glow, thick, bright):
     return face, light
 
 
+def write_flat(name, glows):
+    """The icon as a menu or the hotbar shows it: from straight ahead, so its front is all there is to draw. The game's own way of making an item out of a
+    picture gives it a rim as well, a sliver for every step along its edge, and at 64x64 that is some three hundred faces nobody sees there."""
+    item = "ascension_combat:item/" + name
+    front = [{"from": [0, 0, 7.5], "to": [16, 16, 8.5], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#" + layer}}} for layer in ("layer0", "layer1")[:1 + bool(glows)]]
+    write_json(ASSETS / f"models/item/{name}_flat.json", {
+        "gui_light": "front", "textures": {"particle": item + "_icon", "layer0": item + "_icon", **({"layer1": item + "_icon_glow"} if glows else {})}, "elements": front})
+
+
 def write_json(path, data, tight=False):
     path.write_text(json.dumps(data, separators=(",", ":")) if tight else json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -321,13 +330,14 @@ def write(name, build, paint, hands, display, classic, thick=1.75, bright=1.5, p
 
     write_json(ASSETS / f"models/item/{name}.json", {
         "loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": item + "_3d"},
-        "perspectives": {p: {"parent": item + "_icon"} for p in ("gui", "ground", "fixed")},
+        "perspectives": {"gui": {"parent": item + "_flat"}, **{p: {"parent": item + "_icon"} for p in ("ground", "fixed")}},
         "overrides": [{"predicate": {"ascension_combat:classic": 1, **when}, "model": item + then} for when, then, _ in classic]})
     for _, then, old in classic:
         if old is not None:
             write_json(ASSETS / f"models/item/{name}{then}.json", old)
     write_json(ASSETS / f"models/item/{name}_3d.json", {
         "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": item + "_icon"}, "display": display})
+    write_flat(name, light.any())
     write_json(ASSETS / f"models/item/{name}_icon.json", {"parent": "minecraft:item/generated", "textures": {"layer0": item + "_icon"}} if not light.any() else {
         "parent": "neoforge:item/default", "loader": "neoforge:item_layers", "textures": {"layer0": item + "_icon", "layer1": item + "_icon_glow"},
         "neoforge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}}}})

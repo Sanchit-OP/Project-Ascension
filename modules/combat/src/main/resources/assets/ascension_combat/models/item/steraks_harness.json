@@ -5,6 +5,9 @@
     "parent": "ascension_combat:item/steraks_harness_icon"
   },
   "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/steraks_harness_flat"
+    },
     "thirdperson_righthand": {
       "parent": "ascension_combat:item/nothing"
     },
