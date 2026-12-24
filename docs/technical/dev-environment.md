@@ -494,20 +494,24 @@ The gateway key needs that component: a key without it opens nothing (`GatewayRu
 Put `lab=true` in `flight-checks.txt` (with `schematic=` and `origin=` as above) and `FlightChecks` stops after assembling: the ship stands fuelled on its pad at the origin,
 the server keeps running, and nothing is flown. Use a throwaway `level-name`, `enable-rcon=true`, a random `rcon.password`, and `server-ip=127.0.0.1` (so the game port and RCON are
 local only), run `./gradlew runDevServer` in the background, and run `chunky pause` over RCON as soon as `RCON running` appears (see above). The log says `LAB READY` when the ship is built.
-Four op commands exist only in lab mode (permission 4, so RCON can run them):
+These op commands exist only in lab mode (permission 4, so RCON can run them):
 
 ```
 ascension lab status                  where the ship is, climb, speed, tilt, mass, fuel, both levers, engine and gyroscope rpm, who is online
 ascension lab lever <0|1> <0-15>      the stand-in pilot's right-clicks until the lift (0) or main-engine (1) lever reads that
 ascension lab fuel <mB>               every thruster tank emptied and filled to that
 ascension lab puffs <server|client>   who makes the flames and smoke: Create Propulsion's server, or each client (ours, ADR-0039)
+ascension lab jet <0|1>               the lever of a nose jet, port or starboard, turned over: the ship turns
+ascension lab sit                     whoever asks sits down in the pilot's seat (creative or survival, not spectator)
+ascension lab pace <sable|held>       the clock ships are drawn by: Sable's own, or the one that waits for late packets (ours, ADR-0041);
+                                      only where client and server are one program
 ```
 
 With RCON that is enough to fly it from a script (`lab lever`, then `lab status` each second, and `sable ...` for the rest); a person who joins (offline mode, `localhost`) can sit in the
 seats and fly it too, and `tp <name> 10 209 9` puts them on the deck. Stop it with `rcon_client.py stop`, then put `server.properties` back and delete the world.
 
 **In a client** (`flight-checks.txt` in `run/client/` beside `shader-lab.txt`) the lab ship can be filmed: the shader lab's `chase NAME TICKS ship DX DY DZ 3` goes
-along with it in every frame (`shaders.md` section 6), and `ShipProbe` writes down where the ship is on the server each tick and where it is drawn, and the eye, each
+along with it in every frame (`shaders.md` section 6), `chase NAME TICKS - 0 0 0 3` films from the seat instead, `look YAW PITCH` turns the head there, and `ShipProbe` writes down where the ship is on the server each tick and where it is drawn, and the eye, each
 frame (`shader-lab/ship-server.tsv`, `ship-client.tsv`). A ship that seems to tremble is judged by those numbers first: the film's own camera was the fault once.
 
 ### The crossing check with a crew (stand-in player)
