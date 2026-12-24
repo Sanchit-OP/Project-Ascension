@@ -7,15 +7,16 @@
   "effect": "ascension_combat:gathering_charge",
   "growth_cap": 20,
   "values": {
-    "bonus_per_kind": 0.0125
+    "power_per_kind": 0.6
   },
   "numbers": [
     {
       "text": "rune.ascension_combat.gathering_charge.n0",
       "parts": [
         {
-          "value": "bonus_per_kind",
-          "format": "plus_percent"
+          "value": "power_per_kind",
+          "format": "plus",
+          "stat": "magic_power"
         }
       ]
     }

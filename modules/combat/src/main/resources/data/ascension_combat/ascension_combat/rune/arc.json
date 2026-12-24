@@ -7,7 +7,8 @@
   "values": {
     "hits": 3,
     "strikes": 4,
-    "ad_ratio": 0.05,
+    "base_damage": 0.8,
+    "power_ratio": 0.055,
     "falloff": 0.7,
     "jump_radius": 5,
     "bolt_gap_seconds": 0.3
@@ -28,9 +29,12 @@
           "value": "strikes"
         },
         {
-          "value": "ad_ratio",
+          "value": "base_damage"
+        },
+        {
+          "value": "power_ratio",
           "format": "percent",
-          "stat": "attack_damage"
+          "stat": "magic_power"
         }
       ]
     },

@@ -77,7 +77,7 @@ public final class RuneScreenshots {
         add(6, () -> shoot("card-minor-3"));
         // unsaved choices: Vein Breaker in place of Cadence (a swap, so the cost shows), then the dial turning to Reaver
         add(2, () -> screen.devHover(-1000, -1000));
-        add(3, () -> screen.devClick(OrreryLayout.primaryKeystone(2, true, 0).x(), OrreryLayout.primaryKeystone(2, true, 0).y()));
+        add(3, () -> screen.devClick(OrreryLayout.primaryKeystone(2, 0).x(), OrreryLayout.primaryKeystone(2, 0).y()));
         add(10, () -> shoot("changed-3"));
         add(3, () -> screen.devClick(OrreryLayout.primaryTab(1).x(), OrreryLayout.primaryTab(1).y()));
         add(4, () -> shoot("turning-3"));
@@ -136,7 +136,7 @@ public final class RuneScreenshots {
     }
 
     private static Point hoverKeystone() {
-        return OrreryLayout.primaryKeystone(1, false, 0);
+        return OrreryLayout.primaryKeystone(1, 0);
     }
 
     private static Point hoverMinor() {
@@ -171,7 +171,7 @@ public final class RuneScreenshots {
 
     private static final List<PathPage> PATH_PAGES = List.of(
             new PathPage("reaver", RunePath.REAVER, "deadeye", List.of("pounce", "trophy_hunter"), RunePath.AETHERWRIGHT,
-                    List.of("cloudstep", "quickening")),
+                    List.of("unweave", "quickening")),
             new PathPage("aetherwright", RunePath.AETHERWRIGHT, "starfall", List.of("attunement", "gathering_charge"), RunePath.BULWARK,
                     List.of("plating", "riposte")),
             new PathPage("bulwark", RunePath.BULWARK, "brace", List.of("deep_roots", "revitalize"), RunePath.REAVER,
@@ -180,9 +180,9 @@ public final class RuneScreenshots {
     /** Where every card of a path's dial can be summoned: three keystones, then six minors. */
     private static List<Point> cardPoints() {
         List<Point> points = new ArrayList<>();
-        points.add(OrreryLayout.primaryKeystone(0, false, 0));
-        points.add(OrreryLayout.primaryKeystone(1, false, 0));
-        points.add(OrreryLayout.primaryKeystone(0, true, 0));
+        for (int position = 0; position < 3; position++) {
+            points.add(OrreryLayout.primaryKeystone(position, 0));
+        }
         for (int row = 0; row < 2; row++) {
             for (int place = 0; place < 3; place++) {
                 points.add(OrreryLayout.primaryMinor(row, place, 0));

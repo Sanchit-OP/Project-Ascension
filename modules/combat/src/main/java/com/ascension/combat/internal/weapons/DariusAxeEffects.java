@@ -4,9 +4,9 @@ import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -71,7 +71,7 @@ public final class DariusAxeEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
+        if (NoHit.now() || event.getAmount() <= 0.0f) {
             return;
         }
 

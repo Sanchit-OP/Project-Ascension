@@ -2,6 +2,8 @@ package com.ascension.combat.client.hud;
 
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.client.AbilityCooldownDecorator;
+import com.ascension.combat.internal.rune.vanguard.NotYetEffects;
+import com.ascension.core.api.client.HealthOwed;
 import com.ascension.core.api.client.HudItemRests;
 import com.ascension.core.api.client.HudRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +35,7 @@ public final class CombatHudClient {
         HudItemRests.register(new AbilityCooldownDecorator.Rests());
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "skill_points"), POINTS);
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "ultimate"), new com.ascension.combat.client.ultimate.UltimateRing());
+        HealthOwed.register(() -> ClientRuneHud.value(NotYetEffects.ID));
         // Dormant unless its trigger file is in the game directory.
         com.ascension.combat.client.dev.RuneHudScreenshots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }

@@ -26,7 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class RuneCards {
 
     /** A rune's card, as text. {@code growth} and {@code fine} are empty when there is nothing to say. */
-    public record Card(RunePath path, Component title, Component tag, Component body, List<Component> numbers,
+    public record Card(Component title, Component tag, Component body, List<Component> numbers,
             Optional<Component> growth, Optional<Component> fine) {
     }
 
@@ -50,10 +50,10 @@ public final class RuneCards {
         Component pathName = path == null ? Component.empty()
                 : Component.translatable("rune_path.ascension_combat." + path.getSerializedName());
         Component tag = switch (rune.slot()) {
-            case KEYSTONE -> Component.translatable(
-                    rune.world() ? "gui.ascension_combat.card.world_keystone" : "gui.ascension_combat.card.keystone", pathName);
+            case KEYSTONE -> Component.translatable("gui.ascension_combat.card.keystone", pathName);
             case MINOR -> Component.translatable("gui.ascension_combat.card.minor", pathName);
             case SHARD -> Component.translatable("gui.ascension_combat.card.shard");
+            case WORLD -> Component.translatable("gui.ascension_combat.card.world");
         };
         List<Component> numbers = new ArrayList<>();
         for (RuneNumberLine line : rune.numbers()) {
@@ -61,7 +61,7 @@ public final class RuneCards {
         }
         Optional<Component> growth = rune.growthCap().map(cap ->
                 Component.translatable("gui.ascension_combat.card.grown", grown, cap));
-        return new Card(path, Component.translatable(key), tag, Component.translatable(key + ".desc"), numbers, growth,
+        return new Card(Component.translatable(key), tag, Component.translatable(key + ".desc"), numbers, growth,
                 finePrint(id, rune, saved, primarySide, chalk, levels, lookup));
     }
 
@@ -101,6 +101,9 @@ public final class RuneCards {
             Function<ResourceLocation, RuneDefinition> lookup) {
         if (rune.slot() == RuneSlot.KEYSTONE) {
             return saved.keystone();
+        }
+        if (rune.slot() == RuneSlot.WORLD) {
+            return saved.world();
         }
 
         List<ResourceLocation> candidates = rune.slot() == RuneSlot.SHARD ? saved.shards()

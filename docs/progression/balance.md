@@ -248,6 +248,72 @@ use is about 270 health (it was about 175), every 5 seconds. **The mace (12 at 0
 2026-10-22 against the old legendary times, now sit well behind the legendaries (295 s and 126 s at the standard boss alone); the mace's
 real attack is its smash, and the trident was meant to be only a little good, so they stand as Sanchit set them.
 
+### 3c. Magic Power (2026-12-24, ADR-0044)
+
+Five items carry 12 Magic Power each and gave something up for it. The three weapons were solved again with `tools/time-to-kill.py`, so that they take as long as before, for somebody who wears nothing else.
+
+| Item | Before | Now |
+|---|---|---|
+| Ragefang | 12 damage; +4.5 magic a hit, +0.15 per Attack Damage | **9 damage, all of it magic**; +4 magic a hit, +0.1 per Magic Power |
+| Darken Blade | 29 damage; 3.5% of max health, +0.07% per Attack Damage | **28**; **4.7%, +0.1% per Magic Power** (its shield still grows with Attack Damage) |
+| Heartwood of Pallas | +21.5 Attack Damage; +4.5 magic an arrow, +0.22 per Attack Damage | **+20**; **6, +0.35 per Magic Power** |
+| Zonia's Hourglass | 27 Armor | **13 Armor** |
+| Wizard's Agony | 12% Armor and 12% Magic Penetration | **12% Magic Penetration** |
+
+| Seconds to kill | Standard boss: alone / kit | Wither: alone / kit |
+|---|---|---|
+| Ragefang | 36 / 29 | 100 / 73 |
+| Darken Blade | 56 / 44 | 170 / 148 |
+| Heartwood of Pallas | 54 / 49 | 175 / 153 |
+
+The kit of this table is still a swordsman's (+8 Attack Damage, +8 Lethality), which is why the last two lose a little in it.
+
+**Three players of the same standing** (`tools/time-to-kill.py --players`, and `--burn` for the last column; the target stands still, everything hits, no enchantments). Sword: Vanguard with Spear of Shojin. Bow: Reaver with Mortal
+Reminder. Magic: Aetherwright with Ragefang, by keystone. Late, everybody has 41 points in the web, and the magic player wears Zonia's Hourglass and Wizard's Agony.
+
+| Late game | Sword | Bow | Magic, Starfall | Magic, Arc | Magic, Slow Burn |
+|---|---|---|---|---|---|
+| Warden | 10 | 12 | 10 | 10 | 11 |
+| Ender Golem | 17 | 21 | 14 | 15 | 16 |
+| Ender Guardian | 22 | 28 | 19 | 19 | 19 |
+| Netherite Monstrosity | 29.5 | 38 | 24 | 24 | 24 |
+| Ignis | 37 | 48 | 28 | 28 | **27.5** |
+| Wither | 44 | 62 | 35 | 35 | **33** |
+| Ender Dragon | 47 | 67 | 34 | 34 | **32** |
+
+**Corrected 2026-12-25: this table said that magic comes out even, and it does not.** It still counted Ragefang's own blow as physical, and it took all of the web's Attack Damage away from the magic player, who in truth keeps nearly all of
+it (the web's top is 8 nodes of about 30). As built, a Ragefang player who never stops hitting needs **0.81 times a sword player's time late and 0.84 in the middle game**; against sword and bow together 0.71 and 0.84. Before Magic Power it
+was 0.74 and 0.82 (`power-rework.md`), so Ragefang's lead is where it was. Early, without Ragefang, nothing changes: 0.93 with Starfall, 0.80 with Arc.
+
+**The lead is Ragefang's rising speed, and it needs an unbroken fight.** Every hit makes it 3% faster and a second without one starts to undo it. Late, against the sword player:
+
+| Hits in a row before something interrupts | never interrupted | about 33 | about 17 | about 10 |
+|---|---|---|---|---|
+| Time against the sword's | 0.81 | 0.92 | 1.05 | 1.14 |
+
+A boss that walks, shoots and shields itself interrupts, so nothing was changed for it: the friends' play test decides. If Ragefang is ahead there too, its rising speed is the place: at most 3.5 hits a second (7.5 now) with 12.5 damage
+(9 now) takes as long alone against the standard boss, and longer against the Wither (147 seconds, 100 now), and brings a late player to 0.86.
+
+**The five items on a whole late magic player** (`tools/time-to-kill.py --magic`, with Starfall; the last column is the time against the sword player's):
+
+| | Warden | Ender Golem | Ender Guardian | Monstrosity | Ignis | Wither | Ender Dragon | |
+|---|---|---|---|---|---|---|---|---|
+| **Ragefang**, both pieces | 10 | 14 | 19 | 24 | 28 | 35 | 34 | 0.81 |
+| **Darken Blade**, both pieces | 9 | 17 | 24 | 34 | 42 | 50 | 50 | 1.06 |
+| **Heartwood of Pallas**, both pieces | 11 | 17 | 25 | 33 | 46.5 | 60 | 60 | 1.17 (the bow player: 1.31) |
+
+| What a piece is worth | Ragefang | Darken Blade | Heartwood |
+|---|---|---|---|
+| **Zonia's Hourglass** instead of Sterak's Harness | 2% faster | 4% faster | 6% faster |
+| **Wizard's Agony** instead of Berserker's Greaves | **11% slower** | 1% slower | 7% faster |
+
+- **Darken Blade and Heartwood** are where they should be: beside the sword, and between sword and bow.
+- **Wizard's Agony is the wrong boot for Ragefang.** More swings are worth more to it than Magic Power, of which it uses a tenth. For the other two the boots do their work.
+- Alone, Slow Burn is ahead on Ignis, the Wither and the Dragon, in the middle game on everything from the Ender Golem on (Wither 57 seconds against Starfall's 64). For four players, two of them magic, Starfall is the best of the three,
+  except by a breath on the Wither and the Dragon in the middle game.
+
+`tools/check-balance.py` holds who carries Magic Power and how much, and fails the build when somebody else does.
+
 ## 4. Scaling the abilities
 
 An ability's base number stays in its effects class. Each gains an extra from one stat, read as a total
@@ -256,11 +322,11 @@ through `StatReader`, never from an attribute directly. Every coefficient is in 
 | Ability | Base | Gains |
 |---|---|---|
 | Veigo's Blade, Wither | 4% of current health | +0.075% per Attack Damage |
-| Darken Blade, burst | 3.5% of max health, 10 shield | +0.07% and +0.8 shield per Attack Damage |
+| Darken Blade, burst | 4.7% of max health, 10 shield | +0.1% per Magic Power, +0.8 shield per Attack Damage |
 | Divine Sunderer | 2.5% physical + 2.5% magic of max health | +0.07% each per Attack Damage |
 | Spear of Shojin | 0.8% of max health, true | +0.02% per Attack Damage |
-| Ragefang, Rage | 4.5 magic per hit | +0.15 per Attack Damage |
-| Heartwood of Pallas | 4.5 magic per hit (Hunt: 2% of missing health a stack) | +0.22 per Attack Damage |
+| Ragefang, Rage | 4 magic per hit | +0.1 per Magic Power |
+| Heartwood of Pallas | 6 magic per hit (Hunt: 2% of missing health a stack) | +0.35 per Magic Power |
 | Galeforce | 25% of missing health | +0.7% per Attack Damage |
 | Rocketbelt | 6 burst damage | +0.5 per Attack Damage |
 | Unending Despair | 12 magic per pulse | +0.1 per point of Health |

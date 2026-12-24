@@ -50,6 +50,12 @@ final class HudStates {
                     ClientUltimate.accept(new UltimateStatusPayload(Math.max(0, percent) * 16, Math.max(0, -percent) * 20, false, 0));
                     return 1;
                 })))
+                .then(Commands.literal("owed").then(Commands.argument("health", IntegerArgumentType.integer(1, 60)).executes(context -> {
+                    long now = Minecraft.getInstance().level.getGameTime();
+                    ClientRuneHud.clear();
+                    ClientRuneHud.update(List.of(rune("not_yet", RuneHudEntry.NO_PATH, Kind.WINDOW, IntegerArgumentType.getInteger(context, "health"), 0, now + 80)), now);
+                    return 1;
+                })))
                 .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0, 41)).executes(context -> {
                     points(IntegerArgumentType.getInteger(context, "points"));
                     return 1;

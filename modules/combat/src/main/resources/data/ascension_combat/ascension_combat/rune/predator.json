@@ -1,7 +1,6 @@
 {
   "path": "reaver",
   "slot": "keystone",
-  "world": true,
   "position": 2,
   "icon": "ascension_combat:rune/predator",
   "effect": "ascension_combat:predator",

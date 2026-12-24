@@ -116,4 +116,17 @@ class HealthBarModelTest {
         model.update(10, 20, 0, 0, tick + 1);
         assertEquals(soon, model.redEnd(0), 1e-3f);
     }
+
+    @Test
+    void whatIsOwedIsTheEndOfTheGreenPartAndNeverMoreThanIt() {
+        HealthBarModel m = new HealthBarModel();
+        m.update(300, 600, 0, 0, 0);
+        m.owe(60);
+        assertEquals(0.4f, m.paidEnd(), 1e-4f);
+        assertEquals(0.5f, m.greenEnd(), 1e-4f);
+        m.owe(900);
+        assertEquals(0.0f, m.paidEnd(), 1e-4f);
+        m.owe(0);
+        assertEquals(m.greenEnd(), m.paidEnd(), 1e-4f);
+    }
 }

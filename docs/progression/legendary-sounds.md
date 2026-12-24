@@ -1,7 +1,7 @@
 # The legendaries' sounds: who each one is, what it plays today, what it should play
 
 Written 2026-12-24 for Sanchit to decide from. **He said yes to it the same day** ("i like the persona we will do it"). The eight and six of the nine are made and in the game
-since that evening (`tools/generate-persona-sounds.py`); **nobody has listened to them yet**, and the six marked "A or B" wait for his pick. He rejected the two dash sounds that day because
+since that evening (`tools/generate-persona-sounds.py`); **nobody has listened to them yet**, Protean Mask's did not start in two test films (the reason is not known, it may be a real fault), and the six marked "A or B" wait for his pick. He rejected the two dash sounds that day because
 they were the game's own fireworks, and asked for sounds that come from who the weapon is. This table asks the same question of all 26.
 
 | | How many | Which |

@@ -3,16 +3,18 @@ plugins {
 }
 
 description = "Repositions and enlarges Immersive Damage Indicators' floating numbers so they " +
-    "render above a hit target instead of inside its model."
+    "render above a hit target instead of inside its model, and gives damage over time its own colour."
 
 val idiVersion: String = providers.gradleProperty("immersivedamageindicators_version").get()
 val immersiveMessagesVersion: String = providers.gradleProperty("immersivemessages_version").get()
 val txniLibVersion: String = providers.gradleProperty("txnilib_version").get()
 
 dependencies {
-    // No Ascension module involved at all -- this is a pure rendering tweak to a third party
-    // mod's own floating combat text, not a bridge to anything of ours (unlike every other
-    // compat jar so far). Compile-only, same reasoning as ascension-compat-chunky: never bundled,
+    // Damage over time tells this jar of its beats (LingeringBeatEvent), so that their numbers get
+    // its colour. Optional at run time: without ascension-combat only the position is changed.
+    implementation(project(":modules:combat"))
+
+    // Compile-only, same reasoning as ascension-compat-chunky: never bundled,
     // and this jar's own neoforge.mods.toml requires Immersive Damage Indicators, so NeoForge
     // simply never loads this mod at all without the real thing present.
     compileOnly("maven.modrinth:immersive-damage-indicators:$idiVersion")

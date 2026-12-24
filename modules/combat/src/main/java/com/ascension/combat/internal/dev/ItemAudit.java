@@ -152,7 +152,7 @@ public final class ItemAudit {
             }
         }
 
-        StringBuilder csv = new StringBuilder("item,class,category,slot,attack,speed,armor,magic_resist,health,lethality,armor_pen,magic_pen,"
+        StringBuilder csv = new StringBuilder("item,class,category,slot,attack,speed,armor,magic_resist,health,lethality,armor_pen,magic_pen,magic_power,"
                 + "omnivamp,attack_speed_pct,move_speed_pct,vanilla_armor,vanilla_toughness,points,vs_netherite,other,flags\n");
         int noStats = 0;
         int belowNetherite = 0;
@@ -160,7 +160,7 @@ public final class ItemAudit {
             List<String> flags = new ArrayList<>();
             Row ref = row.category.equals("ARMOR") ? netherite.get(row.slot) : null;
             double versus = ref == null || ref.points() == 0.0 ? Double.NaN : row.points() / ref.points();
-            if (row.category.equals("ARMOR") && row.points() == 0.0 && row.stat("armor_penetration") == 0 && row.stat("magic_penetration") == 0
+            if (row.category.equals("ARMOR") && row.points() == 0.0 && row.stat("armor_penetration") == 0 && row.stat("magic_penetration") == 0 && row.stat("magic_power") == 0
                     && row.stat("omnivamp") == 0) {
                 flags.add("NO_STATS");
                 noStats++;
@@ -181,7 +181,7 @@ public final class ItemAudit {
             }
             csv.append(String.join(",", row.id.toString(), row.itemClass, row.category, row.slot.getName(),
                     num(row.attack()), num(row.speed()), num(row.stat("armor")), num(row.stat("magic_resist")), num(row.stat("health")),
-                    num(row.stat("lethality")), num(row.stat("armor_penetration")), num(row.stat("magic_penetration")),
+                    num(row.stat("lethality")), num(row.stat("armor_penetration")), num(row.stat("magic_penetration")), num(row.stat("magic_power")),
                     num(row.stat("omnivamp")), num(row.stat("attack_speed")), num(row.stat("move_speed")),
                     num(row.vanillaArmor), num(row.vanillaToughness), num(row.points()),
                     Double.isNaN(versus) ? "" : String.format(Locale.ROOT, "%.2f", versus),

@@ -1,7 +1,7 @@
 {
   "arm": "fury",
   "name": {
-    "translate": "growth.ascension_combat.node.swiftness"
+    "translate": "growth.ascension_combat.node.spark"
   },
   "position": [
     0.765,
@@ -14,9 +14,8 @@
   ],
   "stats": [
     {
-      "attribute": "minecraft:generic.movement_speed",
-      "amount": 0.03,
-      "operation": "add_multiplied_base"
+      "attribute": "ascension_combat:magic_power",
+      "amount": 1.5
     }
   ]
 }

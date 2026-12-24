@@ -44,7 +44,15 @@ public final class RuneKit {
     /** The slate a locked or undecided dial wears. */
     private static final int[] NEUTRAL = {0xFF2A2A2E, 0xFF4A4A50, 0xFF76767E, 0xFFA4A4AC, 0xFFDCDCE2};
 
+    /** The world runes' own ramp, leaf green: they belong to no path. */
+    private static final int[] WORLD = {0xFF16240C, 0xFF34541C, 0xFF5C8A2E, 0xFF9CCC58, 0xFFE6FFBE};
+
     private RuneKit() {
+    }
+
+    /** Colour {@code index} of the world runes' ramp, as {@link #ramp}. */
+    public static int world(int index) {
+        return WORLD[index];
     }
 
     /** Colour {@code index} (0 outline, 1 dark, 2 mid, 3 light, 4 highlight) of a path's ramp; none is slate. */
@@ -87,8 +95,12 @@ public final class RuneKit {
         return chosen ? icon : ResourceLocation.fromNamespaceAndPath(icon.getNamespace(), icon.getPath() + "_open");
     }
 
-    public static ResourceLocation keystoneSocket(RunePath path, boolean world, boolean chosen) {
-        return sprite("socket/" + pathName(path) + (world ? "_world_" : "_key_") + (chosen ? "chosen" : "open"));
+    public static ResourceLocation keystoneSocket(RunePath path, boolean chosen) {
+        return sprite("socket/" + pathName(path) + "_key_" + (chosen ? "chosen" : "open"));
+    }
+
+    public static ResourceLocation worldSocket(boolean chosen) {
+        return sprite("socket/world_minor_" + (chosen ? "chosen" : "open"));
     }
 
     public static ResourceLocation minorSocket(RunePath path, boolean chosen) {

@@ -1,5 +1,8 @@
 package com.ascension.combat.internal.rune.hud;
 
+import com.ascension.combat.api.lingering.LingeringDamage;
+import com.ascension.combat.internal.rune.aetherwright.SlowBurnEffects;
+import com.ascension.combat.internal.rune.vanguard.NotYetEffects;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.internal.mechanics.CombatStackState;
 import com.ascension.combat.internal.mechanics.DurationState;
@@ -45,10 +48,17 @@ public final class RuneHudProbes {
                 CombatStackState s = p.getData(RuneAttachments.CONQUERORS_RESOLVE);
                 return new RuneHudEntry(id, path, Kind.STACKS, s.stacks(), r.count("max_stacks", 10), 0L);
             }),
+            new Registered(SlowBurnEffects.ID, (p, r, id, path, now) ->
+                    new RuneHudEntry(id, path, Kind.STACKS, p.getData(RuneAttachments.SLOW_BURN).stacks(), SlowBurnEffects.steps(r), 0L)),
             new Registered(Runes.id("relentless_strikes"), (p, r, id, path, now) ->
                     stacking(p.getData(RuneAttachments.RELENTLESS_STRIKES), r.count("max_stacks", 4), id, path, now)),
             new Registered(Runes.id("momentum"), (p, r, id, path, now) ->
                     stacking(p.getData(RuneAttachments.MOMENTUM), r.count("max_stacks", 5), id, path, now)),
+
+            // What is still owed, in health points; the health bar reads it from here too.
+            new Registered(NotYetEffects.ID, (p, r, id, path, now) ->
+                    new RuneHudEntry(id, path, Kind.STACKS, (int) Math.ceil(LingeringDamage.left(p, NotYetEffects.OWED)),
+                            (int) Math.ceil(p.getMaxHealth()), 0L)),
 
             // Runs toward a payoff.
             new Registered(Runes.id("cadence"), (p, r, id, path, now) -> {
@@ -126,7 +136,7 @@ public final class RuneHudProbes {
             if (rune.isEmpty()) {
                 continue;
             }
-            int path = rune.get().path().map(RunePath::ordinal).orElse(0);
+            int path = rune.get().path().map(RunePath::ordinal).orElse(RuneHudEntry.NO_PATH);
             if (out == null) {
                 out = new ArrayList<>(4);
             }

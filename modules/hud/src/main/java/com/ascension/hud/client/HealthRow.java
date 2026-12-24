@@ -34,12 +34,13 @@ final class HealthRow {
         float wide = bar[2];
         long tick = player.level().getGameTime();
         float now = from + wide * model.greenEnd();
+        float paid = from + wide * model.paidEnd();
         float shield = from + wide * model.whiteEnd();
         float due = from + wide * model.greyEnd();
         float lost = Math.max(due, from + wide * model.redEnd(partialTick));
         pen.lower();
         pen.put(sheet.piece("vitals/under"), 0, 0);
-        pen.crop(sheet.piece("vitals/spill"), 0, 0, from, now, GREEN_LIGHT, 1, 0);
+        pen.crop(sheet.piece("vitals/spill"), 0, 0, from, paid, GREEN_LIGHT, 1, 0);
         pen.crop(sheet.piece("vitals/lost"), 0, 0, due, lost, HudPen.WHITE, 1, 1);
         float flash = model.flash(tick, partialTick);
         if (flash > 0) {
@@ -47,10 +48,13 @@ final class HealthRow {
         }
         pen.crop(sheet.piece("vitals/due"), 0, 0, shield, due, HudPen.WHITE, 1, 1);
         pen.crop(sheet.piece("vitals/shield"), 0, 0, now, shield, HudPen.WHITE, 1, 1);
-        pen.crop(sheet.piece("vitals/now"), 0, 0, from, now, HudPen.WHITE, 1, 1);
+        if (paid < now) {                                                              // still there, but owed: HealthOwed
+            pen.crop(sheet.piece("vitals/owed"), 0, 0, paid, now, HudPen.WHITE, 1, 1);
+        }
+        pen.crop(sheet.piece("vitals/now"), 0, 0, from, paid, HudPen.WHITE, 1, 1);
         pen.put(sheet.piece("vitals/over"), 0, 0);
-        if (model.greenEnd() < 0.999f) {
-            pen.put(sheet.piece("vitals/edge"), now, bar[1], 1, model.shield() > 0 ? HudPen.WHITE : EDGE, 0.9f, 0);
+        if (model.paidEnd() < 0.999f) {
+            pen.put(sheet.piece("vitals/edge"), paid, bar[1], 1, model.shield() > 0 && paid == now ? HudPen.WHITE : EDGE, 0.9f, 0);
         }
 
         float[] level = sheet.spot("vitals.level");
