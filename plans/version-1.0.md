@@ -22,8 +22,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   **Yes to the plan (5:30 pm):** "I like the decisions you can build them as you metioned". The World slot (Vein Breaker, Scholar, Cloudstep), Not Yet for Vanguard, Magic Power (Ragefang pure; Darken Blade, Heartwood and Divine Sunderer mixed; Zonia's
   and Wizard's Agony carry the stat only), the burn as Aetherwright's third main rune with its two changes. Being built by the combat session, after ultimates, finishers and the shared damage over time.
 - [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Built and filmed 2026-12-24 (section 13 there); his verdict, a second player's view and a real boss are still open. **Both are in 1.0 for sure** (Sanchit, 2026-12-24, 3:25 pm), after the runes and magic.
-  **First verdict on the films (2026-12-24, about 6 pm), the details follow in the evening:** "its not a good review for audios specially . Finisher would be fully changed and alot to change and have feel for the ultimate". Until then nothing more
-  is built on today's finishers, ultimates or item sounds, though all three are on main.
+  **His review (10 pm) is in [`combat-review-2026-12-24.md`](combat-review-2026-12-24.md):** the four ideas for ultimates stay, but the player's own body must act, in the third person, and grand; finishers are made new, by kind of weapon and with a
+  pose; most item sounds are rejected (Wraithblade B is in, Unending Despair keeps the second half of A). Last Word is finished first and shown to him before the rest.
 - [ ] **The Gravity Sensor's look** is rejected: "the block design is ass and low res" (5:15 pm). Redrawn in high resolution by the start-screens session, two designs to pick from; what it does stays.
 - [ ] **Nobody stays seated when a ship changes worlds** (Sanchit, 3:25 pm: "everone gets off there seats"). Since `14432d48` (15 December, in beta.2) the server sits a rider down again, proved with one stand-in in a Create seat.
   **Checked with a real client the same day** (`SeatChecks`, ADR-0035): beta.1 has no such repair, beta.2 does and keeps everyone in ordinary seats through all four crossings, client and stand-ins alike. Mended now: seats on a turning Create part, and the
@@ -50,9 +50,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 - [x] **A player who logged out in space was found on Earth** at the next login. Understood and mended (ADR-0040): whoever logs out aboard a ship logs in aboard it, also after a restart, after the ship was put away and after the others took it to
   another world; if the ship is gone they wake at their bed. 24 checks on a dedicated server with stand-ins, seat and deck, none failed (3:01 pm). Not yet seen with a person.
 - [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
-- [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). Made for twelve more items 2026-12-24 (`docs/progression/legendary-sounds.md`); six of them wait for his pick of A or B, and three items are still silent (Veigo's Blade, Ragefang, Mortal Reminder).
+- [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). Made for twelve more items 2026-12-24 (`docs/progression/legendary-sounds.md`); heard and mostly rejected the same evening (`combat-review-2026-12-24.md`); three items are still silent (Veigo's Blade, Ragefang, Mortal Reminder).
 - [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
-- [ ] A world from beta.2 loads in it, with a party, items, runes and growth kept.
 
 ## For the play test with friends
 
