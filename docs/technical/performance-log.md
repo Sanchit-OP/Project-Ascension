@@ -105,6 +105,10 @@ A leak shows up as that *low point* climbing over time, not as a high peak.
 Flat across cycles is healthy. Climbing means something is holding a `Level`, `Player` or
 `BlockEntity` past unload — [ADR-0007](../decisions/0007-performance-contract.md) rule 1.
 
+For the client there is a script that counts instead of eyeballing: `WorldLeakChecks` in `ascension-worlds` (dev only, asleep unless
+`world-leak.txt` is in the game folder) travels between worlds from a plan file and logs how many old worlds are still alive after a
+full collection. Its class comment lists the commands.
+
 ---
 
 ## Item stats - the stat system's heap and tick reading
@@ -325,3 +329,122 @@ About 0.9% of a 60 fps frame on average. The 4.5 ms worst frame in the second ro
 (not repeated, probably a garbage collection or first draw of the edge sprite) and has not been
 investigated. **Not measured:** a Spark profile with the HUD on and off, and a dedicated server with two
 players; the relog check started but was interrupted before its result was read.
+
+## 2026-12-23: worlds the client keeps after leaving them
+
+**Configuration:** dev client, singleplayer, the full mod stack (68 jars: Create Aeronautics 1.3.2, Sable 2.0.5, Distant Horizons 2.4.5-b,
+Jade 15.10.6), shaders **off**, render distance 16, world `shader-world`. **Method:** `WorldLeakChecks`: weak references to every
+`ClientLevel` and `LocalPlayer` seen, counted after two full collections. 1 is right. The two counts were equal in every row.
+
+| Moment | Worlds alive | Entries in Aeronautics' list | Heap |
+|---|---|---|---|
+| Start, after 2 trips | 3 | 1 | 1,872 MB |
+| 10 trips, no ship in sight (Nether and End) | 5 | 1 | 2,012 MB |
+| 10 trips, a ship in sight at every other stop (Earth and Nether) | 8 | 6 | 2,160 MB |
+| The same moment, with only Aeronautics' list emptied | 4 | 0 | 1,836 MB |
+| 20 more trips, no ship in sight | 5 | 0 | 1,940 MB |
+| Separate launch: 2 real ship crossings with the player aboard (Earth, space, Moon) | 3 | 0 | 2,188 MB |
+
+**What grows without end:** `LevititeShaderManager.managers` in Aeronautics 1.3.2, a static map from each ship drawn to its shader state. Every
+ship on screen gets an entry, levitite or not. An entry goes only when its ship is marked removed, and nothing in Sable 2.0.5 does that when
+the client changes world. Five visits to a ship left five entries; emptying the map freed four worlds, about 80 MB each. In the first
+sighting (76 worlds after some 150 trips) the map also held exactly 76 entries. Aeronautics 1.3.3 and its newest public source still have it.
+
+**What is capped** (traced in a heap dump taken after the fifth row, when the map was empty): Sable's `SubLevelRenderer.dispatcher` and Jade's
+`ObjectDataCenter` (the last thing looked at) each kept one old world; Distant Horizons kept one through its chunk update queue and one
+through a worker thread's cache. That was two to four old worlds over 42 trips, with no steady climb. The last one is kept per thread, so it could be a few more.
+
+**None of the holders is ours,** and no path from a root to an old world went through a `com.ascension` class.
+
+**For players of beta.1 and beta.2** (both ship these versions of Aeronautics and Sable): affected. Each time a player leaves a world while a ship is
+drawn there (a gate beside a parked ship, or dying there and waking up in another world), about 80 MB stays until the game is closed. A normal flight does not add to it, because the
+ship goes ahead of its crew and is marked removed first.
+
+### 2026-12-24: the fix, and a second holder on servers
+
+**The fix** is ours to make without touching either mod: `ShipsLeftBehind` in `ascension-compat-sable` marks a world's ships removed when the
+client drops that world, and Aeronautics then clears its own list on its next tick. Same configuration as above, a fresh launch each,
+with the fix taken off and put back inside the launch (`WorldLeakChecks` `off` / `on`). A trip is Nether to Earth or back, with the starter
+ship in sight on Earth.
+
+| Moment | Without: worlds alive | Without: list | With: worlds alive | With: list |
+|---|---|---|---|---|
+| Single-player, 10 trips, 5 of them leaving the ship in sight | 9 | 6 | 5 | 1 |
+| Then two more times quitting to the title screen and rejoining | 9 | 8 | 2 | 1 |
+
+**It does not harm travel** (the same launches; one client): the ship left behind was there, drawn, after 10 trips and after quitting and rejoining, in
+single-player and on a dedicated server; on the server also after 45 seconds with nobody near it. It then took off from its pad, crossed into space
+with the client aboard, came back to Earth with its lift on, climbed past the sky and crossed again, its crew with it each time. The fix only
+touches the client's picture of a ship: the ship itself lives on the server, which is not told.
+
+**A second holder, on a dedicated server only:** there the client keeps **every** world it leaves, ship or no ship, with the fix or
+without: 23 of 23 after 22 trips, 28 of 28 at the end, and still all of them after quitting to the title screen. It costs about 20 MB a trip (1,806 MB with 13 worlds alive, 2,014 with
+23). A heap dump names Distant Horizons 2.4.5-b, in two places:
+
+- `ClientOnlySaveStructure.levelWrapperToFileMap`, a map with the world itself as its key. It gets an entry for every world joined on a server,
+  and nothing in that class takes one out. It alone held 4 of the 9 worlds in the dump.
+- requests to the server for far terrain (`DhClientLevel$LodRequestState`) still waiting in its work queue: 3 more.
+
+JEI's anvil page (`AnvilHelper.ANVIL_MENU`) kept one, the first world joined, and does not grow. This is Distant Horizons' own fault and has not been touched: the choices are in `todo.md`
+under "Pack-level polish". **Players of both betas on our server have it.** Not measured: a client without Distant Horizons on a server, or a newer
+Distant Horizons.
+
+## 2026-12-24: the pack against plain Minecraft
+
+**The question** (Sanchit): the pack should give a player more frames than plain Minecraft. **The answer: it does, by half to three quarters, once Distant Horizons is
+out of it. With Distant Horizons as we ship it, it gives fewer, and the picture freezes for 4 to 6 seconds at a time.**
+
+**Configuration:** `docs/technical/frame-rate.md` says how. One PC (Ryzen 7 7435HS, RTX 4060 Laptop, 24 GB), 1920 x 1080, render and simulation distance 12, Fancy, no clouds,
+no cap, no VSync, no shaders, G1, 6 GB limit. "Plain" is NeoForge 21.1.249 with only the measuring mod. Every version played a fresh copy of one save, one launch each,
+12 seconds a scene, two rounds. Average fps / average of the slowest 1%, round one and round two. A slowest 1% of 0 to 5 means a freeze fell in that reading.
+
+| Scene | Plain | Pack as shipped | Pack, no Distant Horizons | Distant Horizons, 2 threads at half time | Distant Horizons, far generation off | Pack without our mods |
+|---|---|---|---|---|---|---|
+| Forest | 211/99, 211/97 | 129/21, 84/2 | **349/150, 374/176** | 229/96, 111/2 | 255/105, 273/117 | 31/0, 80/1 |
+| Village | 190/101, 195/98 | 116/17, 116/19 | **275/106, 307/141** | 192/71, 200/68 | 221/91, 238/109 | 92/2, 70/1 |
+| Nether | 241/113, 260/117 | 75/1, 134/24 | **368/155, 368/152** | 261/105, 109/2 | 193/5, 93/1 | 151/24, 149/26 |
+| The End | **788/349, 789/347** | not read (see below) | 429/208, 429/207 | 124/2, 253/81 | not read | 169/25, 175/26 |
+| Fight | 224/73, 187/87 | 55/1, 123/21 | **281/128, 333/135** | 196/59, 199/64 | 144/4, 232/111 | 139/21, 137/26 |
+| Freezes in play | none | in 4 of 10 readings | none in 10 | in 3 of 10 | in 3 of 8 | in 4 of 10 |
+| Memory in use, scenes | 0.6 to 1.2 GB | 3.0 to 5.7 GB | 1.4 to 2.3 GB | 1.6 to 2.6 GB | 1.7 to 2.3 GB | 2.3 to 5.4 GB |
+| Start to title screen | 18 s, 0.4 GB | 40 s, 1.2 GB | 43 s, 1.5 GB | 38 s | 39 s | 35 s |
+
+- **Why Distant Horizons costs so much:** in "existing chunks only" mode, which we need (`optimisation-stack.md`), it still asks the save for every chunk in a 256-chunk radius, with 8 threads, and
+  makes an empty chunk for each. The recording charged those threads with about three quarters of all memory the game asked for, so the collector stops the game 8 to 18 times in 12 seconds.
+- **The freezes** are the graphics driver: the drawing thread waits inside it, the card shows 0% use, and the driver does not answer other programs either. It happened
+  with every Distant Horizons setting tried, its other upload mode (`glUploadMode = DATA`, with 2 threads) included, and in no reading without it. Which call sets it off was not found. Seen on this one PC and driver.
+- **Our own mods** are not what costs: taking all 20 out, with Distant Horizons left in, did not bring the pack back to plain.
+- **The End** is the one scene where the pack loses without Distant Horizons, by about a millisecond a frame. Not looked into. In the "as shipped" run the camera ended up in space
+  instead (a jump above the End's sky, corrected in `scenes.py`), which is how the next part was found.
+
+**Ours, found and fixed: space.** Without Distant Horizons, beside the belt: **168/85 and 191/98 before, 336/179 and 366/171 after** (5.1 to 5.8 ms a frame, now 2.6 to 2.8).
+
+- `SpaceChartElement` sent every pixel of its circles to the graphics card on its own. A circle is one batch now.
+- `LitSphere` worked out every point of a planet's face four times, once for each square that touches it. Now once. This also serves the bodies in every sky (5% of the drawing thread in the fight).
+
+**Scenes plain Minecraft does not have,** pack without Distant Horizons, with the fix: workshop (100 presses and 9 driven rows) 318/145, 405/195; Moon 299/121, 521/259; the opened Nether from
+above 294/100, 317/106; the starter ship, from its deck, 214/52 (one reading; whether it was moving was not checked).
+
+**Not measured:** Distant Horizons once it has finished an area (every run here was a first visit), a client on a server, generational ZGC, shaders and Complementary, other graphics cards, and any
+other mod taken out on its own. Plain rounds agree within 8%, except the fight (20%). Other programs used about 10% of the processor.
+
+### 2026-12-24, late morning: the same after merging `main`, and our HUD at half its cost
+
+**What changed since the table above:** `main` with the start screens, the redrawn pages, the new materials and our shader pack; and our HUD, which now asks the graphics card for about half as many draws
+(a panel's nine pieces and a bar's three go as one, and so do the numbers of the health row and the stat block). Both were measured without Distant Horizons, one after the other in one turn, 12 seconds a
+scene after a warm-up round. **One round each, so a few percent either way mean nothing.** Average fps / average of the slowest 1%:
+
+| Scene | Before | Merged | HUD before | HUD merged |
+|---|---|---|---|---|
+| Forest | 352/184 | **414/180** | 403 µs | **214 µs** |
+| Village | 295/131 | **339/133** | 409 µs | **217 µs** |
+| The End | 416/210 | **482/221** | 396 µs | **203 µs** |
+| Space, beside the belt | 384/190 | **427/190** | 294 µs | **220 µs** |
+| Earth from close by, in space | 441/220 | **493/249** | 292 µs | **217 µs** |
+
+- "Before" already has last night's space fix, so space gained on top of it. Most of the gain is the HUD's fifth of a millisecond.
+- **With our Film shader:** forest 255/136, Moon 358/196, space 329/180, Earth from close by 335/195, the Nether planet from close by 335/209.
+- **Start to title screen:** 37.6 s before, 38.5 s merged. The first launch of the day took 55.7 s, after the laptop had been restarted.
+- **The world leak fix still holds:** 3 worlds alive before ten trips past the starter ship and 3 after; with the fix off, six more trips left 3 more. The ship was there and drawn at the end.
+- **Looked at:** forest, village, Moon, space, and Earth, the Moon and the Nether from close by, with and without Film. All draw as they should.
+- **Thrown out:** a first run's fight, space and planet scenes, because another program was using 6 to 18% of the processor.

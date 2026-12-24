@@ -106,12 +106,15 @@ public final class StatBlockElement implements HudElement {
 
     @Override
     public void render(GuiGraphics g, HudTheme theme, float partialTick, float opacity) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null) {
-            return;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            // The divider and the six numbers go to the graphics card together, over the panel and the icons.
+            g.drawManaged(() -> draw(g, theme, player, opacity));
         }
-        Font font = mc.font;
+    }
+
+    private void draw(GuiGraphics g, HudTheme theme, LocalPlayer player, float opacity) {
+        Font font = Minecraft.getInstance().font;
         long tick = player.level().getGameTime();
 
         theme.panel(g, 0, 0, WIDTH, HEIGHT, opacity);

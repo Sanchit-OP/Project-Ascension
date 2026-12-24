@@ -90,7 +90,7 @@ chest from every mod, and Lootr gives each player their own.
 - **Everyone gets loot.** Lootr gives each player their own chest contents.
 - **Storage that scales.** Sophisticated Storage and Tom's Simple Storage, and Traveler's Backpack (with a sleeping bag in it).
 - **Waystones.** Fast travel inside a world. Travel between worlds is refused: that is what ships and gates are for.
-- **Claims and a map.** FTB Chunks protects your base; Xaero's Minimap and World Map draw the map, and **M** opens it.
+- **A map.** Xaero's Minimap and World Map draw the land you have walked and the players near you, and **M** opens it.
 
 ## Music
 
@@ -117,10 +117,10 @@ Atlas are in to make the controls bearable.
   enchantments), HUD, soundtrack (the music), and compatibility jars that tie the rest together.
 - **Ships and tech:** Create, Create Aeronautics, Create: Aeroworks, Create Propulsion, Create Crafts & Additions (with its Sable addon), Create: Petrochem, Sable.
 - **Combat and bosses:** L_Ender's Cataclysm, Better Combat, Enderman Overhaul, Caelus API and Icarus for the Elytra.
-- **Quests and teams:** FTB Quests, FTB Teams, FTB Chunks, FTB Library.
+- **Quests and teams:** FTB Quests, FTB Teams, FTB Library.
 - **Storage and travel:** Sophisticated Storage and Core, Tom's Simple Storage, Traveler's Backpack, Lootr, Waystones, Curios API.
 - **Small comforts:** FallingTree (a tree comes down in one go), Paragliders, Farmer's Delight, Double Doors (with Collective) and GraveStone Mod.
-- **Maps:** Xaero's Minimap and World Map, FTB Chunks (claims).
+- **Maps:** Xaero's Minimap and World Map.
 - **Information and interface:** JEI, Just Enough Resources, Jade, Immersive Damage Indicators, Controlling, Keybind Atlas,
   Mouse Tweaks, Ok Zoomer, Default Options, Iris.
 - **Shaders (off until you pick one):** Complementary Shaders - Reimagined and Complementary Shaders - Unbound, each also with Euphoria Patches (four packs in the list; the two Euphoria ones are built on your computer the first time the game starts).
