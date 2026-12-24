@@ -144,6 +144,8 @@ makes the file a player drops in).
 `ShaderLab` (`modules/worlds/.../client/dev/`) is dev-only and asleep unless `shader-lab.txt` is in the game folder. It opens the world
 `shader-world`, plays `shader-lab/plan.txt` (stand here, use this pack, photograph, time the frames) and plays it again whenever the
 file changes, so a pack can be edited while the game runs: our pack reloads in one to two seconds, Complementary in three to thirteen.
+A film of something on the move (`chase`) places the camera in every frame since 2026-12-24; before that it did so once a tick, and the ship
+in the first flight film shook by a block because of it. A file named `stop` in its folder ends the game from outside.
 Photographs were taken with the game's window hidden, so that it was in nobody's way. **Frame times were not: a hidden window halves the
 frame rate** (125, 232 and 125 for the same view hidden, shown and hidden again), so a first round of timings was thrown away and
 everything in section 3 was timed again with the window showing.

@@ -6,10 +6,13 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.StreamSupport;
@@ -24,6 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -54,9 +58,12 @@ import org.lwjgl.glfw.GLFW;
  *   <li>{@code window hide|show}: the game draws just the same with its window hidden, which is how it starts, so that it
  *       is in nobody's way;</li>
  *   <li>{@code film NAME TICKS X Y Z YAW PITCH}: move the camera there in so many ticks, a picture each tick, for a clip;</li>
- *   <li>{@code chase NAME TICKS WHO DX DY DZ}: the same, but beside someone on the move (a player's or a mob's name)
- *       and looking at them;</li>
+ *   <li>{@code chase NAME TICKS WHO DX DY DZ [PER_TICK]}: beside something on the move and looking at it, for so many ticks, with so
+ *       many pictures in each (3 make a clip of 60 a second, 0 only rides along). {@code WHO} is a player's or a mob's name, or {@code ship}, the lab
+ *       ship. The camera goes along in every frame, not in every tick. The game cannot store 60 pictures a second in real time:
+ *       slow it down first ({@code cmd tick rate 5});</li>
  *   <li>{@code fps NAME SECONDS}: frame times with nothing else going on; {@code dh on|off}: Distant Horizons;</li>
+ *   <li>{@code copy FILE TO}: a file of the lab's folder over one of the game's, for a setting that is read again as it changes;</li>
  *   <li>{@code flywheel}: log which backend Create's renderer is using; {@code quit}.</li>
  * </ul>
  *
@@ -124,8 +131,14 @@ public final class ShaderLab {
         if (mc.player == null || mc.getOverlay() != null) {
             return;
         }
+        clientTicks++;
+        if (clientTicks % 20 == 0 && deleted("stop")) {
+            log("told to stop");
+            mc.stop();
+            return;
+        }
         hold(mc);
-        if (sampling != null) {
+        if (sampling != null || chase != null) {
             return;
         }
         if (wait > 0) {
@@ -139,6 +152,15 @@ public final class ShaderLab {
         Step step = STEPS.poll();
         step.action().run();
         wait = step.waitAfter();
+    }
+
+    /** A file named {@code stop} in the lab's folder ends the game from outside, for whoever watches the machine's memory. */
+    private static boolean deleted(String name) {
+        try {
+            return Files.deleteIfExists(folder().resolve(name));
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /** A hand on the mouse or the keyboard must not move the picture. */
@@ -257,6 +279,7 @@ public final class ShaderLab {
             case "fps" -> add(1, () -> sample(t[1], Double.parseDouble(t[2])));
             case "dh" -> add(20, () -> distantHorizons(t[1].equals("on")));
             case "flywheel" -> add(1, ShaderLab::flywheel);
+            case "copy" -> add(60, () -> copy(t[1], t[2]));
             case "quit" -> add(1, mc::stop);
             default -> {
                 return false;
@@ -306,6 +329,14 @@ public final class ShaderLab {
         mc.reloadResourcePacks();
     }
 
+    private static void copy(String from, String to) {
+        try {
+            Files.copy(folder().resolve(from), FMLPaths.GAMEDIR.get().resolve(to), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            log("cannot copy " + from + ": " + e);
+        }
+    }
+
     private static void shoot(String name) {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, "lab-" + name + ".png", mc.getMainRenderTarget(),
@@ -335,22 +366,73 @@ public final class ShaderLab {
         }
     }
 
-    /** chase NAME TICKS WHO DX DY DZ: a picture a tick from beside someone who is moving, such as a stand on the lab ship's roof. */
+    /** Something the lab's camera can go beside: where it is drawn in this very frame, or null while it is nowhere. */
+    public interface Subject {
+        Vec3 drawnAt(float partialTick);
+    }
+
+    private record Chase(String name, int pictures, int perTick, Subject subject, Vec3 offset, float yaw, float pitch) {
+    }
+
+    private static final Map<String, Subject> SUBJECTS = new HashMap<>();
+    private static Chase chase;
+    private static int chaseShot;
+    private static double chaseNext;
+    private static long clientTicks;
+
+    /** For another module's own test aids, which know where their things are drawn (the ship lab: {@code ship}). */
+    public static void subject(String name, Subject subject) {
+        SUBJECTS.put(name, subject);
+    }
+
     private static void chase(String[] t) {
         double dx = Double.parseDouble(t[4]);
         double dy = Double.parseDouble(t[5]);
         double dz = Double.parseDouble(t[6]);
+        int perTick = t.length > 7 ? Integer.parseInt(t[7]) : 1;
         float yaw = (float) (Mth.atan2(dx, -dz) * Mth.RAD_TO_DEG);
         float pitch = (float) (Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
-        for (int i = 0; i <= Integer.parseInt(t[2]); i++) {
-            String name = String.format(Locale.ROOT, "film-%s-%03d", t[1], i);
-            add(0, () -> {
-                Minecraft mc = Minecraft.getInstance();
-                StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).filter(p -> p.getName().getString().equals(t[3])).findFirst().ifPresentOrElse(
-                        p -> stand = new Stand(mc.level.dimension().location().toString(), p.getX() + dx, p.getY() + dy, p.getZ() + dz, yaw, pitch),
-                        () -> log("chase: " + t[3] + " is not in sight"));
-                shoot(name);
-            });
+        Subject who = SUBJECTS.getOrDefault(t[3], partial -> StreamSupport.stream(Minecraft.getInstance().level.entitiesForRendering().spliterator(), false)
+                .filter(e -> e.getName().getString().equals(t[3])).findFirst().map(e -> e.getPosition(partial)).orElse(null));
+        add(0, () -> {
+            chaseShot = 0;
+            chaseNext = clientTicks + (perTick == 0 ? Integer.parseInt(t[2]) : 2.0);
+            chase = new Chase(t[1], Integer.parseInt(t[2]) * perTick, perTick, who, new Vec3(dx, dy, dz), yaw, pitch);
+        });
+    }
+
+    /** The camera goes to its place beside the subject before the frame is drawn, with nothing left to smooth between two ticks. */
+    @SubscribeEvent
+    public static void onFrameStart(RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (chase == null || mc.level == null || mc.player == null) {
+            return;
+        }
+        Vec3 at = chase.subject().drawnAt(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        if (at == null) {
+            log("chase: " + chase.name() + " has nobody to follow");
+            chase = null;
+            return;
+        }
+        Vec3 eye = at.add(chase.offset()).subtract(0.0, mc.player.getEyeHeight(), 0.0);
+        stand = new Stand(mc.level.dimension().location().toString(), eye.x, eye.y, eye.z, chase.yaw(), chase.pitch());
+        hold(mc);
+    }
+
+    /** A picture whenever the game's clock has moved on by its share of a tick. */
+    private static void filmChase(RenderFrameEvent.Post event) {
+        double now = clientTicks + event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        if (chase == null || now < chaseNext) {
+            return;
+        }
+        if (chase.perTick() == 0) {
+            chase = null;
+            return;
+        }
+        shoot(String.format(Locale.ROOT, "film-%s-%04d", chase.name(), chaseShot++));
+        chaseNext = Math.max(chaseNext + 1.0 / chase.perTick(), now - 1.0);
+        if (chaseShot > chase.pictures()) {
+            chase = null;
         }
     }
 
@@ -439,6 +521,7 @@ public final class ShaderLab {
 
     @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Post event) {
+        filmChase(event);
         if (sampling == null) {
             return;
         }

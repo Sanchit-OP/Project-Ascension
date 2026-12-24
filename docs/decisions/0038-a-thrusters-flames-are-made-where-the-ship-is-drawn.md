@@ -1,0 +1,44 @@
+# ADR-0038: A thruster's flames are made where the ship is drawn, with two mixins into Create Propulsion
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+
+## Context
+
+Sanchit, about the film of a climbing ship: "the ship was going up and down a lot, and the ship's rockets... upside, downside... make it
+smoother". Two things trembled, and only one of them was the film's.
+
+- **The hull, in the film only.** The lab's camera took the ship's place once a tick while the ship is drawn between ticks. In the game the
+  ship is even (measured below).
+- **The flames and the smoke, in the game, for everyone.** Create Propulsion makes every puff on the server, at the place the ship has
+  there, and sends it to each player near it. Sable draws a ship some ticks late on each client, so that it moves evenly. A puff therefore
+  starts where the ship will be, not where one sees it: MEASURED_AHEAD, and by another distance every time the server and the client do not
+  keep the same pace. A new puff also stands still for its first tick, and then flies along at the ship's speed for the rest of its life,
+  so smoke does not stay behind, and overtakes a ship that slows down.
+
+## Decision
+
+`ascension-compat-sable` makes the puffs on the client, with the mod's own method, at the nozzle of the ship as it is drawn.
+
+1. **`ThrusterPlumeMixin`**: the server no longer calls `emitResolvedParticles`; the client calls it in the thruster's own client tick, for a
+   nozzle within the range the mod itself uses. Everything a puff needs (power, fuel, the kind of thruster, what blocks the nozzle) is on the
+   client already.
+2. **`PlumePuffMixin`**: a puff is on its way from its first frame, and loses a tenth of the ship's speed each tick where there is air. In
+   space it keeps it, as before.
+
+Per ADR-0003 rule 2: Tier 2 only, and this ADR is the justification. The mixins have their own file,
+`sable_compat_propulsion.mixins.json`, applied only when Create Propulsion is installed; Sable ships fly without it. If a later version of
+the mod changes these methods, the file is not required: the log says so and the mod's own puffs come back.
+
+## Why not without a mixin
+
+- **The mod's other flame** (`renderMode = SHADER` in `createpropulsion-client.toml`) is drawn on the ship, but it is a plain cone with no smoke
+  that a shader pack does not light.
+- **Drawing the ship without its delay.** The delay is what makes every ship even for everyone aboard and beside it.
+- **Moving the puffs when their packet arrives.** The packet names a place, not a thruster.
+
+## Consequences
+
+- One packet for every puff and every player near it is gone from the server: MEASURED_PACKETS.
+- A client without this jar sees no flames from a server that has it. Our pack always ships both sides together.
+- The version of Create Propulsion is checked by eye after each update: fly the lab ship (`docs/technical/dev-environment.md`).

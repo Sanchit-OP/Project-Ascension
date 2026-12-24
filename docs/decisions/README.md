@@ -64,3 +64,4 @@ forgets it.
 | [0035](0035-a-crossing-waits-for-the-far-side.md) | A ship's crossing waits until the chunks it needs on the far side are ticking, the ship crosses before its crew, and no faster than 32 blocks a second | Accepted |
 | [0036](0036-planet-5-hunts-you.md) | Planet 5 keeps track of the player and hunts the mark: four steps from Quiet to Hunted, a trail that water breaks, one sense for each breed, a boss that leaves its lair | Accepted |
 | [0037](0037-our-own-start-screens-with-a-way-back.md) | Our own start screens in First Light: an early jar for the first window with NeoForge's window behind it, and a client-only mod whose title, world list and pause menu extend Minecraft's own; one switch turns them off | Accepted |
+| [0038](0038-a-thrusters-flames-are-made-where-the-ship-is-drawn.md) | A thruster's flames and smoke are made on each client, where the ship is drawn: two mixins into Create Propulsion in `ascension-compat-sable` | Accepted |
