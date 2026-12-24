@@ -119,6 +119,36 @@ public final class DashChecks {
         run("a slab", "fill 299 " + (FLOOR + 1) + " 4 302 " + (FLOOR + 1) + " 12 minecraft:stone_slab", () -> { },
                 path -> check("walks up it and goes on: " + round(far(path)) + ", up " + round(last(path).y - path.get(0).y),
                         far(path) > 5.2 && Math.abs(last(path).y - path.get(0).y - 0.5) < 0.05));
+        for (String[] shut : new String[][] {{"a fence", "oak_fence"}, {"a shut fence gate", "oak_fence_gate"}, {"a cobblestone wall", "cobblestone_wall"}}) {
+            run(shut[0], "fill 299 " + (FLOOR + 1) + " 4 302 " + (FLOOR + 1) + " 4 minecraft:" + shut[1], () -> { },
+                    path -> check("stops in front of it: " + round(far(path)), far(path) > 2.8 && far(path) < 3.7));
+        }
+        run("a shut door", "fill 299 " + (FLOOR + 1) + " 4 302 " + (FLOOR + 3) + " 4 minecraft:stone", () -> {
+            command("setblock 300 " + (FLOOR + 1) + " 4 minecraft:oak_door[half=lower,facing=north]");
+            command("setblock 300 " + (FLOOR + 2) + " 4 minecraft:oak_door[half=upper,facing=north]");
+        }, path -> check("stops in front of it, unhurt, and it stays shut: " + round(far(path)), far(path) > 2.8 && far(path) < 4.2
+                && player().getHealth() >= player().getMaxHealth()));
+        run("water two blocks deep", "fill 298 " + (FLOOR - 2) + " 1 303 " + FLOOR + " 25 minecraft:stone", () -> command("fill 299 " + (FLOOR - 1) + " 2 302 " + FLOOR
+                + " 24 minecraft:water"), path -> {
+                    check("is not slowed by it: " + round(far(path)) + ", down " + round(path.get(0).y - last(path).y), far(path) > 5.0);
+                    command("fill 298 " + (FLOOR - 2) + " 1 303 " + (FLOOR - 1) + " 25 minecraft:air");
+                });
+        run("a cobweb", "setblock 300 " + (FLOOR + 1) + " 3 minecraft:cobweb", () -> { }, path -> check("is caught in it: " + round(far(path)), far(path) > 1.5 && far(path) < 4.5));
+        run("a zombie in the way", "", () -> command("summon minecraft:zombie " + X + " " + (FLOOR + 1) + " " + (Z + 3.0) + " {NoAI:1b,Silent:1b,PersistenceRequired:1b}"), path -> {
+            check("goes through it, as a walk does: " + round(far(path)), far(path) > 5.0);
+            command("kill @e[type=minecraft:zombie,distance=..30]");
+        });
+        // A wall across the way at an angle, built as a stair of blocks would catch at every one; so the player turns instead, and the wall is straight.
+        for (int[] turn : new int[][] {{30, 1}, {75, 0}}) {
+            run("a wall met at " + turn[0] + " degrees from straight along it", "fill 302 " + (FLOOR + 1) + " -6 302 " + (FLOOR + 3) + " 24 minecraft:stone", () -> yaw = -turn[0],
+                    path -> {
+                        yaw = 0.0f;
+                        double along = last(path).z - path.get(0).z;
+                        double most = 6.0 * Math.cos(Math.toRadians(turn[0]));
+                        check((turn[1] == 1 ? "slides on along it: " : "stops at it: ") + round(along) + " of " + round(most) + " along the wall",
+                                turn[1] == 1 ? along > most * 0.85 : along < most * 0.85);
+                    });
+        }
         run("sneaking, an edge two blocks off", "fill 290 " + FLOOR + " 3 311 " + FLOOR + " 24 minecraft:air",
                 () -> Minecraft.getInstance().options.keyShift.setDown(true),
                 path -> {

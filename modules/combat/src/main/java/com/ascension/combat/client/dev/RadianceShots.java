@@ -58,6 +58,7 @@ public final class RadianceShots {
 
     private static String mode = "off";
     private static float yaw;
+    static float pitch = 4.0f;
     private static final it.unimi.dsi.fastutil.longs.LongArrayList FRAMES = new it.unimi.dsi.fastutil.longs.LongArrayList();
     private static long lastFrame;
 
@@ -87,6 +88,11 @@ public final class RadianceShots {
                 holding();
                 asked = true;
             }
+            if (worn.contains("dashfilm")) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                DashFilm.steps(SCRIPT, bus);
+                asked = true;
+            }
             if (worn.contains("film") || worn.contains("filmdash")) {
                 film(worn.contains("filmdash"));
                 asked = true;
@@ -109,7 +115,7 @@ public final class RadianceShots {
                 }
                 mc.mouseHandler.releaseMouse();
                 mc.player.setYRot(yaw);
-                mc.player.setXRot(4.0f);
+                mc.player.setXRot(pitch);
                 if (mc.getCameraEntity() != mc.player) {
                     mc.options.setCameraType(CameraType.FIRST_PERSON); // the stand-in is the camera; stasis would step back from it
                 }
@@ -647,7 +653,7 @@ public final class RadianceShots {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
             Minecraft.getInstance().getToasts().clear();
         });
-        add(3, () -> GalleryShots.command("tick rate " + Film.SLOW));
+        add(3, () -> GalleryShots.command("tick rate " + 20.0f / Film.SLOW));
         add(1, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
         add(6, () -> Film.roll(name + (outside ? "" : "-own"), perTick));
     }

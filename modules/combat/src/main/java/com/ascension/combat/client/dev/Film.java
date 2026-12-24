@@ -10,7 +10,7 @@ import net.minecraft.client.Screenshot;
  */
 final class Film {
 
-    static final int SLOW = 4;
+    static final int SLOW = 10;
 
     private static String name;
     private static int perTick;
