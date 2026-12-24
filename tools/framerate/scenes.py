@@ -126,17 +126,20 @@ def main():
     p.add_argument('--no-quit', action='store_true')
     p.add_argument('--profile', type=float, default=0, help='one more round of this many seconds a scene after a line MARK PROFILE, for a recording')
     p.add_argument('--windows', default='', help='instead of --passes, one round for each of: shown, hidden, small, vsync, comma between; the scenes get that name added')
+    p.add_argument('--distances', default='', help='instead of --passes, one round for each render distance, e.g. 12,16,8; the scenes get _r12 and so on added')
+    p.add_argument('--loading', action='store_true', help='first of all one round straight after opening the world, while Distant Horizons is still at work; the scenes get _loading added')
+    p.add_argument('--dhquiet', type=int, default=0, help='before each reading but those of --loading, wait until Distant Horizons has finished, so many seconds at most')
     p.add_argument('--make', action='store_true', help='make the save first (plain Minecraft only, once)')
     a = p.parse_args()
-    names = [n for n, (_, kind) in SCENES.items() if a.which == 'all' or kind == a.which or n in a.which.split(',')]
+    names = [n for n, (_, kind) in SCENES.items() if a.which == 'all' or {kind, n} & set(a.which.split(','))]
     out = ['window 1920 1080', 'create bench %d' % SEED if a.make else 'open bench', 'wait 60', *RULES, *PLACES, *[x.strip() for x in a.before.split(';') if x.strip()], 'report']
     if a.warm:
         for n in names:
             if n != 'ship':
                 out += [*SCENES[n][0](), 'wait 40', 'settle', 'wait 100']
-    def round_of(seconds, shots, tag=''):
+    def round_of(seconds, shots, tag='', quiet=a.dhquiet):
         for n in names:
-            out.extend([*SCENES[n][0](), 'wait 60', 'settle', 'wait 60'])
+            out.extend([*SCENES[n][0](), 'wait 60', 'settle', *(['dhquiet %d' % quiet] if quiet else []), 'wait 60'])
             if shots:
                 out.append('shot fr-' + n)
             if n == 'ship':
@@ -156,7 +159,12 @@ def main():
         out += ['mark WINDOW ' + how, *WINDOWS[how], 'wait 40']
         round_of(a.seconds, False, '_' + how)
         out += ['vsync off', 'shown on', 'window 1920 1080']
-    for i in range(0 if a.windows else a.passes):
+    if a.loading:
+        round_of(a.seconds, False, '_loading', 0)
+    for far in filter(None, a.distances.split(',')):
+        out += ['render ' + far, 'wait 100']
+        round_of(a.seconds, False, '_r' + far)
+    for i in range(0 if a.windows or a.distances else a.passes):
         round_of(a.seconds, a.shots and i == 0)
     if a.profile:
         out.extend(['mark PROFILE', 'wait 60'])

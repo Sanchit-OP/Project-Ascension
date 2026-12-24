@@ -7,6 +7,7 @@ whatever jars lie in <game folder>/mods), modules/compat/chunky for the whole pa
     ./gradlew :<host>:prepareClientRun :<host>:createClientLaunchScript        (Server likewise)
 Beside the log it writes <log file>.load.csv: once a second the graphics card's load, clock, heat and memory, this game's share of the processor
 and everybody else's, with the busiest other programs, because another game or a build running makes a frame rate worthless.
+It stops the game by itself when the machine has less than 2 GB of memory left, because the laptop hung once (2026-12-24, 7:15).
 It only ever stops the process it started. Take the machine's lock yourself first (docs/technical/frame-rate.md).
 """
 import ctypes
@@ -19,6 +20,7 @@ import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+LEAST_FREE_MB = 2048
 JAVA = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot/bin/java.exe'
 
 
@@ -52,8 +54,9 @@ def busy_times():
     return found, (kernel.value + user.value - idle.value, kernel.value + user.value)
 
 
-def watch(pid, path, over):
+def watch(run, path, over):
     """One line a second until the game ends. Shares are of the whole processor, all its threads together."""
+    pid = run.pid
     before, (busy0, all0) = busy_times()
     with open(path, 'w') as out:
         out.write('time,gpu %,gpu MHz,gpu C,gpu W,gpu MB,game cpu %,others cpu %,free MB,busiest others\n')
@@ -69,6 +72,10 @@ def watch(pid, path, over):
             out.write('%s,%s,%.1f,%.1f,%d,%s\n' % (time.strftime('%H:%M:%S'), card, game, max(0.0, 100.0 * (busy1 - busy0) / whole - game), memory.free >> 20,
                                                   ' '.join('%s=%.1f' % (n.replace(' ', '_'), s) for s, n in sorted(shares.values(), reverse=True)[:4])))
             out.flush()
+            if memory.free >> 20 < LEAST_FREE_MB:
+                out.write('STOPPED: %d MB of memory free, less than %d\n' % (memory.free >> 20, LEAST_FREE_MB))
+                run.kill()
+                return
             before, busy0, all0 = now, busy1, all1
 
 
@@ -93,7 +100,7 @@ def main():
         run = subprocess.Popen(command, cwd=game, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
         print('pid', run.pid, flush=True)
         over = threading.Event()
-        threading.Thread(target=watch, args=(run.pid, os.path.join(ROOT, log) + '.load.csv', over), daemon=True).start()
+        threading.Thread(target=watch, args=(run, os.path.join(ROOT, log) + '.load.csv', over), daemon=True).start()
         try:
             code = run.wait(limit)
         except subprocess.TimeoutExpired:

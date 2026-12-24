@@ -9,8 +9,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -60,7 +62,8 @@ import org.lwjgl.glfw.GLFW;
  * with the command's answer and the player's place in the log); {@code wait TICKS}; {@code settle} (until the chunks in view are built, 30 seconds at most);
  * {@code scene NAME SECONDS PITCH [every TICKS COMMAND]}; {@code still NAME SECONDS} (camera left alone, for riding or flying);
  * {@code shot NAME}; {@code hide} (no HUD, no hand, for pictures); {@code shown on|off} (the game's own window);
- * {@code vsync on|off}; {@code render CHUNKS}; {@code quit}.
+ * {@code vsync on|off}; {@code shaders PACK|off} (a pack in {@code shaderpacks/}); {@code dh on|off} (Distant Horizons' drawing);
+ * {@code dhquiet SECONDS} (wait until its threads have done next to nothing for ten seconds, or so long at most); {@code render CHUNKS}; {@code quit}.
  */
 @Mod("framerate_check")
 @EventBusSubscriber(modid = "framerate_check", value = Dist.CLIENT)
@@ -79,6 +82,12 @@ public final class FramerateCheck {
     private static int titleTicks;
     private static int wait;
     private static int settling;
+    /** Waiting for Distant Horizons: the most seconds, the seconds so far, and how many of them in a row it has been quiet. */
+    private static int quietLimit;
+    private static int quietSeconds;
+    private static int quietSince;
+    private static int quietTick;
+    private static final Map<Long, Long> threadTimes = new HashMap<>();
     private static int quietTicks;
     private static int lastSections;
     private static long planTime;
@@ -239,6 +248,12 @@ public final class FramerateCheck {
             wait--;
             return;
         }
+        if (quietLimit > 0) {
+            if (mc.player != null && ++quietTick % 20 == 0) {
+                watchDistantHorizons();
+            }
+            return;
+        }
         if (settling > 0) {
             settling--;
             int sections = mc.levelRenderer.countRenderedSections();
@@ -339,11 +354,87 @@ public final class FramerateCheck {
                     GLFW.glfwHideWindow(window);
                 }
             });
+            case "shaders" -> add(() -> shaders(t[1]));
+            case "dh" -> add(() -> distantHorizons(t[1].equals("on")));
+            case "dhquiet" -> add(() -> {
+                quietLimit = Integer.parseInt(t[1]);
+                quietSince = 0;
+                quietSeconds = 0;
+                threadTimes.clear();
+            });
             case "vsync" -> anywhere(() -> Minecraft.getInstance().options.enableVsync().set(t[1].equals("on")));
             case "hide" -> anywhere(() -> Minecraft.getInstance().options.hideGui = true);
             case "mark" -> anywhere(() -> log("MARK " + line.substring(5)));
             case "quit" -> anywhere(() -> Minecraft.getInstance().stop());
             default -> log("unknown command: " + line);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ other mods, by name
+
+    private static void shaders(String name) {
+        try {
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, !name.equals("off"));
+            if (!name.equals("off")) {
+                config.getClass().getMethod("setShaderPackName", String.class).invoke(config, name);
+            }
+            config.getClass().getMethod("save").invoke(config);
+            iris.getMethod("reload").invoke(null);
+            log("shaders " + name + ": now " + iris.getMethod("getCurrentPackName").invoke(null) + ", error " + iris.getMethod("getStoredError").invoke(null));
+        } catch (ReflectiveOperationException e) {
+            log("SHADERS FAILED: " + (e.getCause() == null ? e : e.getCause()));
+        }
+    }
+
+    private static void distantHorizons(boolean on) {
+        String api = "com.seibel.distanthorizons.api.";
+        try {
+            Object configs = Class.forName(api + "DhApi$Delayed").getField("configs").get(null);
+            Object graphics = Class.forName(api + "interfaces.config.IDhApiConfig").getMethod("graphics").invoke(configs);
+            Object drawing = Class.forName(api + "interfaces.config.client.IDhApiGraphicsConfig").getMethod("renderingEnabled").invoke(graphics);
+            Class.forName(api + "interfaces.config.IDhApiConfigValue").getMethod("setValue", Object.class).invoke(drawing, on);
+            log("Distant Horizons draws: " + on);
+        } catch (ReflectiveOperationException e) {
+            log("no Distant Horizons: " + e);
+        }
+    }
+
+    /** Once a second: the processor time its threads took, and every ten seconds what it says of its own queues on the F3 screen. */
+    private static void watchDistantHorizons() {
+        var threads = ManagementFactory.getThreadMXBean();
+        long took = 0;
+        int counted = 0;
+        for (long id : threads.getAllThreadIds()) {
+            var info = threads.getThreadInfo(id);
+            if (info == null || !info.getThreadName().startsWith("DH-")) {
+                continue;
+            }
+            long time = threads.getThreadCpuTime(id);
+            Long before = threadTimes.put(id, time);
+            if (before != null) {
+                took += time - before;
+            }
+            counted++;
+        }
+        quietSeconds++;
+        boolean first = quietSeconds == 1;
+        quietSince = !first && took < 50_000_000L ? quietSince + 1 : 0;
+        boolean over = quietSince >= 10 || quietSeconds >= quietLimit;
+        if (quietSeconds % 10 == 0 || over) {
+            List<String> lines = new java.util.ArrayList<>();
+            try {
+                Class.forName("com.seibel.distanthorizons.core.logging.f3.F3Screen").getMethod("addStringToDisplay", List.class).invoke(null, lines);
+            } catch (ReflectiveOperationException e) {
+                lines.add("no F3 lines: " + e);
+            }
+            log(String.format(Locale.ROOT, "DH after %d s: %d threads used %.0f%% of one core in the last second; %s", quietSeconds, counted, took / 1e7,
+                    String.join(" | ", lines).replaceAll("\u00a7.", "")));
+        }
+        if (over) {
+            log("DH " + (quietSince >= 10 ? "FINISHED, quiet for ten seconds after " + quietSeconds + " s" : "NOT FINISHED after " + quietSeconds + " s"));
+            quietLimit = 0;
         }
     }
 

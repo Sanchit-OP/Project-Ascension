@@ -122,16 +122,14 @@ See the register or the linked doc for reasoning:
 - **On a dedicated server the client keeps every world it leaves (found 2026-12-24; Distant Horizons', not fixed, waits for Sanchit).** With or without a ship, about 20 MB a trip, also
   after quitting to the title screen; single-player does not have it. Distant Horizons 2.4.5-b uses the world itself as the key of a map it never clears (`ClientOnlySaveStructure`), and old
   requests to the server for far terrain wait in its queue. Both betas have it. Numbers: `docs/technical/performance-log.md`, 2026-12-24. The choices:
-  - **Try Distant Horizons 3.0.3 for 1.21.1** (it exists; its notes do not name this fault, so count with `WorldLeakChecks` before believing it). A download and a mod update.
+  - A newer Distant Horizons is ruled out (Sanchit, 2026-12-24: he keeps 2.4.5, because land looked broken far away with the newer one).
   - **A small teardown in `ascension-compat-distanthorizons`:** take a world out of that map when the client drops it. It has to reach into a private field, so it can break with any
     update of theirs, and it does not cover the waiting requests.
   - **Report it to Distant Horizons** and leave it until they fix it: a restart of the game clears it.
 
-- **Distant Horizons makes the pack slower than plain Minecraft (measured 2026-12-24, waits for Sanchit).** Without it the pack gives half to three quarters more frames than plain; with it, as shipped,
-  about half of plain's, and freezes of 4 to 6 seconds. Numbers: `docs/technical/performance-log.md`, 2026-12-24. The choices, which also settle the memory entry above:
-  - **Measure 3.0.3 for 1.21.1 once, and take Distant Horizons out if it still freezes (recommended).** A download. One batch: `tools/framerate`, then `WorldLeakChecks` on a server.
-  - **Take it out now.** No view past the render distance; the best numbers, and nothing else in the pack needs it (our compat jar for it goes too).
-  - **Keep it with `enableDistantGeneration = false`.** The average is above plain, the freezes stay, and pre-generated land should only show once a player has been near it (from the setting's description, not looked at).
+- **Distant Horizons makes the pack slower than plain Minecraft while it loads (measured 2026-12-24).** Without it the pack gives half to three quarters more frames than plain; with it, on a first
+  visit, about half of plain's, and freezes of 4 to 6 seconds. **Decided (Sanchit, 2026-12-24): 2.4.5 stays,** and slower minutes while it loads are fine if the rate is good afterwards.
+  Being measured: the rate once it has finished, how long that takes, render distances 8, 12 and 16, and what sets off the freezes. Numbers: `docs/technical/performance-log.md`, 2026-12-24.
 - **Frame rate, next** (2026-12-24): the End loses a millisecond a frame to plain and nobody knows to what; shaders against Complementary; take the other mods out in halves without Distant Horizons.
 
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). Players of beta.1 and beta.2 see two
