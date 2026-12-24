@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -285,11 +286,13 @@ public final class DamageChecks {
                             () -> fail("Cataclysm's flame_strike damage type is missing"));
             var golem = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("cataclysm", "ender_golem")).create(level);
             if (golem instanceof LivingEntity livingGolem) {
-                hit("the Ender Golem's fist (physical)", pig, damage.mobAttack(livingGolem), HIT);
+                hit("the Ender Golem's fist (physical), as hard as its share says", pig, damage.mobAttack(livingGolem),
+                        HIT * (float) com.ascension.combat.internal.mobs.MobBlows.times((net.minecraft.world.entity.Mob) livingGolem));
             }
         }
 
         pig.discard();
+        checkMobBlows(level);
 
         // The stand-in player for part two: joins now, is hurt eighty ticks later.
         UUID id = UUID.nameUUIDFromBytes("OfflinePlayer:DamageChecks".getBytes(StandardCharsets.UTF_8));
@@ -310,6 +313,7 @@ public final class DamageChecks {
             fail("no stand-in player");
             return;
         }
+        checkMostOfAHit(level);
         var damage = level.damageSources();
 
         connection.forget();
@@ -1618,6 +1622,91 @@ public final class DamageChecks {
         float before = standIn.getHealth();
         standIn.hurt(source, amount);
         return before - standIn.getHealth();
+    }
+
+    /**
+     * How hard mobs hit (balance.md sections 2 and 5): each boss's share is on a fist, a skull and a breath alike and on no attribute as well, the worlds'
+     * shares reach ordinary mobs only, the two dials work at once, and one hit of a boss never takes more of a player than it may.
+     */
+    private static void checkMobBlows(ServerLevel level) {
+        log("--- how hard mobs hit");
+        final float small = 4.0f;
+        Pig target = EntityType.PIG.create(level);
+        target.moveTo(level.getSharedSpawnPos().getX() + 0.5, 250.0, level.getSharedSpawnPos().getZ() + 0.5);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        java.util.function.BiFunction<DamageSource, Float, Float> lost = (source, amount) -> {
+            target.setHealth(1000.0f);
+            target.invulnerableTime = 0;
+            target.hurt(source, amount);
+            return 1000.0f - target.getHealth();
+        };
+        var damage = level.damageSources();
+        for (String name : List.of("minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "cataclysm:ender_golem", "cataclysm:ender_guardian",
+                "cataclysm:ignis", "cataclysm:netherite_monstrosity")) {
+            if (!(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(name)).create(level) instanceof net.minecraft.world.entity.Mob boss)) {
+                log("SKIP " + name + " is not loaded");
+                continue;
+            }
+            DifficultyScaling.Scale scale = DifficultyScaling.INSTANCE.scaleFor(boss.getType(), level.getDifficulty());
+            float share = 1.0f + (float) scale.damageDealtPercent() / 100.0f;
+            expectNear(name + ": a fist is worth " + share + " times", lost.apply(damage.mobAttack(boss), small), small * share);
+            expectNear(name + ": a skull too", lost.apply(damage.witherSkull(new net.minecraft.world.entity.projectile.WitherSkull(EntityType.WITHER_SKULL, level), boss), small), small * share);
+            expectNear(name + ": and its breath", lost.apply(damage.indirectMagic(new net.minecraft.world.entity.AreaEffectCloud(level, 0, 0, 0), boss), small), small * share);
+            level.addFreshEntity(boss);
+            var fist = boss.getAttribute(Attributes.ATTACK_DAMAGE);
+            expect(name + ": nothing on its Attack Damage as well", scale.attackDamagePercent() == 0.0 && (fist == null || fist.getValue() == fist.getBaseValue()), true);
+            boss.discard();
+        }
+        for (var place : List.of(Map.entry("minecraft:zombie", net.minecraft.world.level.Level.OVERWORLD), Map.entry("minecraft:wither_skeleton", net.minecraft.world.level.Level.NETHER),
+                Map.entry("minecraft:piglin_brute", net.minecraft.world.level.Level.NETHER), Map.entry("minecraft:enderman", net.minecraft.world.level.Level.END),
+                Map.entry("minecraft:pig", net.minecraft.world.level.Level.END), Map.entry("minecraft:wither", net.minecraft.world.level.Level.NETHER))) {
+            var mob = (net.minecraft.world.entity.Mob) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(place.getKey())).create(server.getLevel(place.getValue()));
+            float expected = switch (place.getKey()) {
+                case "minecraft:wither_skeleton", "minecraft:enderman" -> 1.0f + (float) DifficultyScaling.INSTANCE.worldDamagePercent(place.getValue(), level.getDifficulty()) / 100.0f;
+                case "minecraft:wither" -> 1.0f + (float) DifficultyScaling.INSTANCE.scaleFor(mob.getType(), level.getDifficulty()).damageDealtPercent() / 100.0f;
+                default -> 1.0f;
+            };
+            expectNear(place.getKey() + " in " + place.getValue().location() + " hits " + expected + " times as hard", lost.apply(damage.mobAttack(mob), small), small * expected);
+        }
+        expect("the Nether and the End do have a share", DifficultyScaling.INSTANCE.worldDamagePercent(net.minecraft.world.level.Level.END, level.getDifficulty())
+                > DifficultyScaling.INSTANCE.worldDamagePercent(net.minecraft.world.level.Level.NETHER, level.getDifficulty())
+                && DifficultyScaling.INSTANCE.worldDamagePercent(net.minecraft.world.level.Level.NETHER, level.getDifficulty()) > 0.0, true);
+
+        var dials = com.ascension.combat.internal.mobs.MobConfig.INSTANCE;
+        Zombie zombie = EntityType.ZOMBIE.create(level);
+        var warden = EntityType.WARDEN.create(level);
+        var wolf = EntityType.WOLF.create(level);
+        wolf.setOwnerUUID(UUID.randomUUID());
+        dials.mobDamage.set(0.5);
+        dials.bossDamage.set(2.0);
+        expectNear("mobDamage 0.5: a zombie hits half as hard at once", lost.apply(damage.mobAttack(zombie), small), small / 2);
+        expectNear("bossDamage 2.0: the Warden twice as hard", lost.apply(damage.mobAttack(warden), small), small * 2);
+        expectNear("a tamed wolf hits as before", lost.apply(damage.mobAttack(wolf), small), small);
+        dials.mobDamage.set(1.0);
+        dials.bossDamage.set(1.0);
+        target.discard();
+    }
+
+    /** A hit far too big, from a boss that has a most and from one that has none, on a player with no armour at all. */
+    private static void checkMostOfAHit(ServerLevel level) {
+        var wither = EntityType.WITHER.create(level);
+        double most = DifficultyScaling.INSTANCE.scaleFor(wither.getType(), level.getDifficulty()).mostHealthPercentAHit() / 100.0;
+        standIn.setHealth(standIn.getMaxHealth());
+        standIn.setAbsorptionAmount(0.0f);
+        standIn.invulnerableTime = 0;
+        standIn.hurt(level.damageSources().mobAttack(wither), 500.0f);
+        expectNear("one hit of the Wither, however big, takes " + most + " of a player's health", 1.0f - standIn.getHealth() / standIn.getMaxHealth(), (float) most);
+        // A small hit of the Wither, which adds a share of the player's own health to it, whoever the player is; magic, so Magic Resist cuts both parts.
+        double share = DifficultyScaling.INSTANCE.scaleFor(wither.getType(), level.getDifficulty()).playerHealthPercentAHit() / 100.0;
+        double kept = Math.pow(0.5, com.ascension.combat.api.stat.StatReader.value(standIn, com.ascension.combat.api.stat.CombatStats.MAGIC_RESIST) / 100.0);
+        standIn.setHealth(standIn.getMaxHealth());
+        standIn.invulnerableTime = 0;
+        standIn.hurt(level.damageSources().indirectMagic(wither, wither), 1.0f);
+        expect("the Wither has a share of your health in its hits", share > 0.0, true);
+        expectNear("a small hit of the Wither takes itself and " + share + " of a player's health", standIn.getMaxHealth() - standIn.getHealth(),
+                (float) ((1.0 * com.ascension.combat.internal.mobs.MobBlows.times(wither) + share * standIn.getMaxHealth()) * kept));
+        standIn.setHealth(standIn.getMaxHealth());
+        standIn.invulnerableTime = 0;
     }
 
     /**

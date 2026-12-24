@@ -13,6 +13,11 @@ other mods (FTB Teams and FTB Quests). A beta.2 world should load as it is (**no
 connection held up, bosses, deaths and crossings. It is there so that what went wrong can be found afterwards. **Anybody can mark a moment with `/journal note it lagged here`.** The files hold player names and places, and never an IP address, a
 password or chat; they stay on the host's disk and nothing is sent anywhere. `enabled = false` in `config/ascension_journal-common.toml` turns it off. **Seen on a server with two stand-in players, not yet with real ones.**
 
+**Bosses hit harder, and so do the later worlds.** Until now a full set of gear could stand still in front of the Wither or the Dragon and take almost forty hits. Now it is about eight of the Wither's, six of the
+Dragon's, seven of Ignis's. The Warden and the Netherite Monstrosity hit as before. One hit of any later boss takes at most 60% of your health on Normal (40% on Easy, 80% on Hard). Ordinary monsters hit 25% harder on the Moon,
+50% in the Nether and 170% in the End; Earth is as it was, and the Piglin Brute too. **Too much or too little? Two numbers on the server change it at once**, without a restart: `bossDamage` and `mobDamage` in
+`config/ascension_combat-mobs-server.toml`. **Tried on a server with stand-in players, not yet with real ones.**
+
 ## 0.1.0-beta.2 (2026-12-15)
 
 The second beta, the same day's work after beta.1 went out: the starter ship and the pilot's chart that were held back, a pilot who stays in their seat across a crossing, and the Cloudstep jump fixed

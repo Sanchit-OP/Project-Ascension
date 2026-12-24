@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -18,6 +19,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 
 /**
@@ -26,8 +28,14 @@ import org.slf4j.Logger;
  *
  * <pre>
  * { "tiers": { "boss": { "health_percent": 75, "attack_damage_percent": 25 } },
- *   "types": { "minecraft:warden": { "health_total": 1500, "attack_damage_percent": 20 } } }
+ *   "types": { "minecraft:wither": { "health_total": 4225, "player_health_percent_a_hit": 22, "most_health_percent_a_hit": 60 } },
+ *   "worlds": { "minecraft:the_end": { "damage_dealt_percent": 170 } } }
  * </pre>
+ *
+ * <p>Two levers for damage, never both on one mob: {@code attack_damage_percent} raises the attribute, so fists alone; {@code damage_dealt_percent} is put on
+ * every hit, whatever it is made with ({@link MobBlows}). {@code player_health_percent_a_hit} adds a share of the struck player's own health to it, for a boss that
+ * met both early and late: plain damage alone is either deadly early or nothing late. {@code worlds} is a second share for every hostile mob that is no boss, by where it fights; a type
+ * with {@code "same_in_every_world": true} is left out of it.
  *
  * <p>A mob is scaled by its entry in {@code types}, else by its tier ({@code
  * #ascension_combat:tier/<name>}), else not at all. Percentages are of the mob's own base value, so
@@ -39,20 +47,22 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
 
     public static final DifficultyScaling INSTANCE = new DifficultyScaling();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Scale NONE = new Scale(0.0, 0.0, Double.NaN);
+    private static final Scale NONE = new Scale(0.0, 0.0, Double.NaN, 0.0, 0.0, Double.NaN, false);
 
     /**
      * What a difficulty does to a mob: percent changes to its own base health and attack damage, and
      * optionally a total health that replaces the mob's own ({@code health_total}, for bosses whose
-     * health is written down as a number; NaN when absent, and then the percent applies).
+     * health is written down as a number; NaN when absent, and then the percent applies). The last four are {@link MobBlows}'s: the share on every hit,
+     * the part of the struck player's own maximum health that comes on top, the most of a player's health one hit may take (NaN: no limit), and whether the world's share passes it by.
      */
-    public record Scale(double healthPercent, double attackDamagePercent, double healthTotal) {
+    public record Scale(double healthPercent, double attackDamagePercent, double healthTotal, double damageDealtPercent, double playerHealthPercentAHit, double mostHealthPercentAHit,
+            boolean sameInEveryWorld) {
         public boolean hasHealthTotal() {
             return !Double.isNaN(healthTotal);
         }
     }
 
-    private record Table(Map<String, Scale> tiers, Map<ResourceLocation, Scale> types) {
+    private record Table(Map<String, Scale> tiers, Map<ResourceLocation, Scale> types, Map<ResourceLocation, Double> worlds) {
     }
 
     private volatile Map<Difficulty, Table> tables = Map.of();
@@ -81,6 +91,12 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
         return NONE;
     }
 
+    /** The share {@code world} puts on the hits of its ordinary hostile mobs, in percent. */
+    public double worldDamagePercent(ResourceKey<Level> world, Difficulty difficulty) {
+        Table table = tables.get(difficulty);
+        return table == null ? 0.0 : table.worlds().getOrDefault(world.location(), 0.0);
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resources, ProfilerFiller profiler) {
         Map<Difficulty, Table> loaded = new HashMap<>();
@@ -92,7 +108,7 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
                 return;
             }
             try {
-                Table table = loaded.computeIfAbsent(difficulty, d -> new Table(new HashMap<>(), new HashMap<>()));
+                Table table = loaded.computeIfAbsent(difficulty, d -> new Table(new HashMap<>(), new HashMap<>(), new HashMap<>()));
                 JsonObject root = json.getAsJsonObject();
                 if (root.has("tiers")) {
                     GsonHelper.getAsJsonObject(root, "tiers").entrySet()
@@ -101,6 +117,10 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
                 if (root.has("types")) {
                     GsonHelper.getAsJsonObject(root, "types").entrySet().forEach(e ->
                             table.types().put(ResourceLocation.parse(e.getKey()), scale(e.getValue().getAsJsonObject())));
+                }
+                if (root.has("worlds")) {
+                    GsonHelper.getAsJsonObject(root, "worlds").entrySet().forEach(e -> table.worlds().put(ResourceLocation.parse(e.getKey()),
+                            GsonHelper.getAsDouble(e.getValue().getAsJsonObject(), "damage_dealt_percent", 0.0)));
                 }
             } catch (RuntimeException e) {
                 LOGGER.error("[{}] bad mob_difficulty {}: {}", AscensionCombat.MOD_ID, id, e.getMessage());
@@ -112,7 +132,11 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
     private static Scale scale(JsonObject object) {
         return new Scale(GsonHelper.getAsDouble(object, "health_percent", 0.0),
                 GsonHelper.getAsDouble(object, "attack_damage_percent", 0.0),
-                GsonHelper.getAsDouble(object, "health_total", Double.NaN));
+                GsonHelper.getAsDouble(object, "health_total", Double.NaN),
+                GsonHelper.getAsDouble(object, "damage_dealt_percent", 0.0),
+                GsonHelper.getAsDouble(object, "player_health_percent_a_hit", 0.0),
+                GsonHelper.getAsDouble(object, "most_health_percent_a_hit", Double.NaN),
+                GsonHelper.getAsBoolean(object, "same_in_every_world", false));
     }
 
     private static Difficulty difficultyNamed(String name) {

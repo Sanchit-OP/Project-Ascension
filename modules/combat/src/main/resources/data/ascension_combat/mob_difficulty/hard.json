@@ -1,5 +1,5 @@
 {
-  "_comment": "Hard: tougher mobs, on top of vanilla's own hard-mode damage (raised 2026-12-15 so it stays above Normal, which now scales too). Percent of a mob's own base value, by tier. docs/progression/balance.md section 2. Placeholders Sanchit tunes by playing. The six bosses carry their own totals in `types` (docs/progression/balance.md section 5): easy is 15% less health and 15 points less damage than normal, hard 25% more health and 20 points more.",
+  "_comment": "Hard: tougher mobs, on top of vanilla's own hard-mode damage (raised 2026-12-15 so it stays above Normal, which now scales too). Percent of a mob's own base value, by tier. docs/progression/balance.md section 2. Placeholders Sanchit tunes by playing. The six bosses carry their own totals in `types` (docs/progression/balance.md section 5): easy is 15% less health and 15 points less damage than normal, hard 25% more health and 20 points more. Damage (2026-12-25): `damage_dealt_percent` is on every hit of the mob, before Armor; `worlds` is the same for ordinary hostile mobs by the world they fight in. The game itself nearly halves a mob's hits on Easy and makes them half again as hard on Hard, so an Easy number may be the larger one. The brute already hits as hard as the Nether should.",
   "tiers": {
     "swarm": {
       "health_percent": 30
@@ -24,15 +24,34 @@
   "types": {
     "minecraft:warden": {
       "health_total": 1219,
-      "attack_damage_percent": 20
+      "damage_dealt_percent": 20
     },
     "minecraft:ender_dragon": {
       "health_total": 5688,
-      "attack_damage_percent": 0
+      "damage_dealt_percent": 560,
+      "most_health_percent_a_hit": 80
     },
     "minecraft:wither": {
       "health_total": 5281,
-      "attack_damage_percent": 120
+      "damage_dealt_percent": 10,
+      "player_health_percent_a_hit": 36,
+      "most_health_percent_a_hit": 80
+    },
+    "minecraft:piglin_brute": {
+      "health_percent": 50,
+      "attack_damage_percent": 20,
+      "same_in_every_world": true
+    }
+  },
+  "worlds": {
+    "ascension_worlds:moon": {
+      "damage_dealt_percent": 25
+    },
+    "minecraft:the_nether": {
+      "damage_dealt_percent": 50
+    },
+    "minecraft:the_end": {
+      "damage_dealt_percent": 170
     }
   }
 }
