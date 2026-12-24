@@ -1,7 +1,10 @@
 package com.ascension.combat.client.smooth;
 
 import com.ascension.combat.AscensionCombat;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,34 +19,53 @@ import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import org.joml.Matrix4f;
 
 /**
- * The smooth pages' lettering (Barlow, as on the start screens), at any size. Minecraft draws a letter from a picture of
- * it without smoothing, so each size takes the picture nearest to the pixels it will cover, and every line starts on a
- * whole pixel. A letter Barlow lacks is drawn in Minecraft's own.
+ * The smooth pages' lettering (Barlow, as on the start screens). A letter is drawn from a picture of it, and thin strokes
+ * survive only when that picture has exactly the pixels it covers. So there is a picture for every height the pages use
+ * (tools/make-letters.py makes them from the lists here), words are shown at the nearest one, and every line sits on
+ * whole pixels. Words with a letter Barlow lacks are drawn in Minecraft's own.
+ *
+ * <p>Working out a line (its translation, its order, its width) costs far more than drawing it, so lines are kept until the
+ * pages' pictures are given back, and never more than {@link #KEPT} of them.
  */
 public final class SmoothText {
 
-    /** The size every font file here is declared with. */
+    /** The heights, in pixels of the screen, that letters are made for. Read by make-letters.py. */
+    private static final int[] REGULAR = {9, 10, 16, 18, 20, 27, 30, 36, 40, 60, 80};
+    private static final int[] SEMIBOLD = {10, 13, 16, 20, 24, 26, 30, 36, 40, 48, 52, 80};
+    /** What the trimmed fonts hold beside the letters below U+0180, and what they lack there. Read by make-letters.py. */
+    private static final String MORE = "\u2010\u2013\u2014\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2021\u2022\u2026\u2030\u2032\u2033\u2039\u203a\u2044\u20ac\u2122\u2212\u221e\u2248\u2260\u2264\u2265";
+    private static final String LESS = "\u0114\u0115\u012c\u0132\u0138\u013f\u0149\u014e\u017f";
+
+    /** The size every font file here is declared with, and where its letters stand at that size. */
     private static final float DECLARED = 10;
-    /** From the top of a line to the middle of its capitals, at that size. */
-    private static final float MIDDLE = 3.5f;
-    /** How finely the pictures of the letters are drawn: font/smooth/<weight>_<this>.json. */
-    private static final int[] FINE = {2, 3, 4, 6, 8};
+    private static final float FOOT = 7;
+    /** How much smaller or larger than asked for words may be shown so that their letters stay sharp. */
+    private static final float NEAR = 0.085f;
+    private static final int KEPT = 400;
+
+    private static final Map<Key, List<Line>> LINES = new HashMap<>();
+    private static Language language;
+
+    /** Words made ready: their letters, how wide they are and one unit of them, both in pixels of the screen. */
+    public record Line(FormattedCharSequence words, float width, float unit, boolean ours) {
+    }
+
+    private record Key(Component words, boolean bold, float pixels, float room, boolean cut) {
+    }
 
     private SmoothText() {
     }
 
-    private static Font font() {
-        return Minecraft.getInstance().font;
+    /** Forgets every line that was worked out. */
+    static void forget() {
+        LINES.clear();
     }
 
-    /**
-     * Draws all of a page's words in one go. Meanwhile letters are sampled softly, as pictures are: Minecraft takes the nearest
-     * texel, which leaves out whole strokes where a letter's picture is a little larger than its place on the screen.
-     */
+    /** Draws all of a page's words in one go. */
     public static void all(GuiGraphics graphics, Runnable words) {
         graphics.flush();
         boolean before = NeoForgeRenderTypes.enableTextTextureLinearFiltering;
-        NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;
+        NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;       // for the few sizes no picture was made for
         try {
             graphics.drawManaged(words);
         } finally {
@@ -51,25 +73,71 @@ public final class SmoothText {
         }
     }
 
-    private static Component set(Component words, boolean bold, int fine) {
-        ResourceLocation name = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID,
-                "smooth/" + (bold ? "semibold_" : "regular_") + fine);
-        return words.copy().withStyle(style -> style.withFont(name));
+    private static Font font() {
+        return Minecraft.getInstance().font;
     }
 
-    /** The picture for letters that will cover {@code pixels} for each unit of the declared size. */
-    private static int fine(GuiGraphics graphics, float size) {
-        float pixels = size / DECLARED * graphics.pose().last().pose().m00() * (float) Minecraft.getInstance().getWindow().getGuiScale();
-        for (int fine : FINE) {
-            if (fine >= pixels - 0.15f) {
-                return fine;
-            }
+    private static float gui() {
+        return (float) Minecraft.getInstance().getWindow().getGuiScale();
+    }
+
+    private static float pixels(GuiGraphics graphics) {
+        return graphics.pose().last().pose().m00() * gui();
+    }
+
+    private static boolean ours(String words) {
+        return words.codePoints().allMatch(c -> c >= ' ' && c < 0x180 && LESS.indexOf(c) < 0 || MORE.indexOf(c) >= 0);
+    }
+
+    /** The words made ready, broken into lines no wider than {@code room} pixels, or cut there with dots after them; 0 is any width. */
+    private static List<Line> ready(Component words, float pixels, boolean bold, float room, boolean cut) {
+        if (language != Language.getInstance()) {        // another one was chosen, or everything was loaded again
+            language = Language.getInstance();
+            LINES.clear();
         }
-        return FINE[FINE.length - 1];
+        Key key = new Key(words, bold, pixels, room, cut);
+        List<Line> known = LINES.get(key);
+        if (known != null) {
+            return known;
+        }
+        boolean ours = ours(words.getString());
+        float unit;
+        Function<Component, Component> set;
+        if (ours) {
+            int[] made = bold ? SEMIBOLD : REGULAR;
+            int height = made[0];
+            for (int each : made) {                      // the nearest, shown as it is; or if none is near, the next larger one made smaller
+                height = Math.abs(each - pixels) < Math.abs(height - pixels) || height < pixels * (1 - NEAR) ? each : height;
+            }
+            unit = (Math.abs(height - pixels) <= pixels * NEAR ? height : pixels) / DECLARED;
+            ResourceLocation name = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "smooth/" + (bold ? "semibold_" : "regular_") + height);
+            set = some -> some.copy().withStyle(style -> style.withFont(name));
+        } else {
+            unit = Math.max(1, Math.round(pixels / DECLARED));       // Minecraft's own letters are only right at whole sizes
+            set = some -> some;
+        }
+        Font font = font();
+        List<FormattedCharSequence> lines;
+        if (room == 0 || font.width(set.apply(words)) * unit <= room) {
+            lines = List.of(set.apply(words).getVisualOrderText());
+        } else if (cut) {
+            Component dots = set.apply(CommonComponents.ELLIPSIS);
+            FormattedText kept = font.substrByWidth(set.apply(words), Mth.floor(room / unit) - font.width(dots));
+            lines = List.of(Language.getInstance().getVisualOrder(FormattedText.composite(kept, dots)));
+        } else {
+            lines = font.split(set.apply(words), Mth.floor(room / unit));
+        }
+        List<Line> ready = lines.stream().map(line -> new Line(line, font.width(line) * unit, unit, ours)).toList();
+        if (LINES.size() >= KEPT) {
+            LINES.clear();
+        }
+        LINES.put(key, ready);
+        return ready;
     }
 
+    /** How wide the words are on a page drawn at its full size. */
     public static float width(Component words, float size, boolean bold) {
-        return font().width(set(words, bold, 4)) * size / DECLARED;
+        return ready(words, size * gui(), bold, 0, false).getFirst().width / gui();
     }
 
     /**
@@ -77,37 +145,42 @@ public final class SmoothText {
      * @param y the middle of the capitals
      */
     public static void write(GuiGraphics graphics, Component words, float x, float y, float size, boolean bold, int argb, float from) {
-        line(graphics, set(words, bold, fine(graphics, size)).getVisualOrderText(), x, y, size, argb, from);
+        line(graphics, ready(words, size * pixels(graphics), bold, 0, false).getFirst(), x, y, argb, from);
     }
 
     /** Words broken into lines no wider than {@code room}, for {@link #line}. */
-    public static List<FormattedCharSequence> split(GuiGraphics graphics, Component words, float size, boolean bold, float room) {
-        return font().split(set(words, bold, fine(graphics, size)), Mth.floor(room * DECLARED / size));
+    public static List<Line> split(GuiGraphics graphics, Component words, float size, boolean bold, float room) {
+        return ready(words, size * pixels(graphics), bold, room * pixels(graphics), false);
     }
 
-    /** As much of the words as fits in {@code room}, letter by letter, with dots after it. */
-    public static FormattedCharSequence cut(GuiGraphics graphics, Component words, float size, boolean bold, float room) {
-        int fine = fine(graphics, size);
-        FormattedText kept = font().substrByWidth(set(words, bold, fine), Mth.floor((room - width(CommonComponents.ELLIPSIS, size, bold)) * DECLARED / size));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(kept, set(CommonComponents.ELLIPSIS, bold, fine)));
+    /** The words, or as many of them as fit in {@code room} with dots after them. */
+    public static Line cut(GuiGraphics graphics, Component words, float size, boolean bold, float room) {
+        return ready(words, size * pixels(graphics), bold, room * pixels(graphics), true).getFirst();
     }
 
-    public static void line(GuiGraphics graphics, FormattedCharSequence words, float x, float y, float size, int argb, float from) {
-        if (argb >>> 24 < 4) {                        // Minecraft draws nearly clear letters fully solid
+    public static void line(GuiGraphics graphics, Line line, float x, float y, int argb, float from) {
+        if (argb >>> 24 < 4) {                           // Minecraft draws nearly clear letters fully solid
             return;
         }
-        float scale = size / DECLARED;
-        float left = x - (from == 0 ? 0 : from * font().width(words) * scale);
-        float top = y - MIDDLE * scale;
         Matrix4f pose = graphics.pose().last().pose();
-        float real = (float) Minecraft.getInstance().getWindow().getGuiScale();
-        left = (Math.round((left * pose.m00() + pose.m30()) * real) / real - pose.m30()) / pose.m00();
-        top = (Math.round((top * pose.m11() + pose.m31()) * real) / real - pose.m31()) / pose.m11();
+        float gui = gui();
+        float across = pose.m00() * gui;
+        int capitals = Math.round(FOOT * line.unit);
+        float left = Math.round(x * across + pose.m30() * gui - from * line.width);
+        float top = Math.round((y * pose.m11() + pose.m31()) * gui + capitals / 2f) - FOOT * line.unit;
+        if (!line.ours) {
+            graphics.flush();
+            NeoForgeRenderTypes.enableTextTextureLinearFiltering = false;
+        }
         graphics.pose().pushPose();
-        graphics.pose().translate(left, top, 0);
-        graphics.pose().scale(scale, scale, 1);
-        graphics.drawString(font(), words, 0, 0, argb, false);
+        graphics.pose().translate((left / gui - pose.m30()) / pose.m00(), (top / gui - pose.m31()) / pose.m11(), 0);
+        graphics.pose().scale(line.unit / across, line.unit / across, 1);
+        graphics.drawString(font(), line.words, 0, 0, argb, false);
         graphics.pose().popPose();
+        if (!line.ours) {
+            graphics.flush();
+            NeoForgeRenderTypes.enableTextTextureLinearFiltering = true;
+        }
     }
 
     /** {@code argb} with its strength scaled. */

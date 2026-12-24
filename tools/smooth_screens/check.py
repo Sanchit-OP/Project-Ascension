@@ -1,14 +1,19 @@
 """Plays the smooth pages in a dev client, photographs them beside the old ones and times both (client/dev/PageChecks).
 --old only names the library's pictures: they show whatever is built.
 
-    python tools/smooth_screens/check.py runes|skills|sheet|library|block|times|broken ... [--old] [--wait minutes] [--limit seconds]
+    python tools/smooth_screens/check.py runes|skills|sheet|library|block|times|items|sizes|broken|server ... [--old] [--pack] [--stay]
+                                         [--wait minutes] [--limit seconds] [--jfr]
 
-Prepare once: gradlew :modules:combat:prepareClientRun :modules:combat:createLaunchScripts :modules:combat:classes -PnoDevMods
+"server" starts a dedicated server without other mods, joins it and does everything as a player would, by clicks. --pack plays in the
+whole pack (host chunky). --stay lets another script open the world, First Light's checks for one.
+Prepare once: gradlew :modules:combat:prepareClientRun :modules:combat:prepareServerRun :modules:combat:createLaunchScripts
+:modules:combat:classes -PnoDevMods (or :modules:compat:chunky:... without the switch, for --pack)
 and copy a test world to run/client/saves/runes-test. Pictures land in run/client/screenshots/page-*.png, the log in
 run/checks/pages.txt. Takes the machine's heavy-job lock, unless ASCENSION_HEAVY_JOB says a batch holds it already.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -32,6 +37,9 @@ STAGE = ['cmd time set 6000', 'cmd gamerule doDaylightCycle false', 'cmd weather
          'cmd setblock 2 151 1 minecraft:lantern', 'cmd setblock 4 150 1 ' + SHELF, 'cmd setblock 6 150 1 minecraft:enchanting_table',
          'cmd setblock 7 150 1 minecraft:lectern', 'cmd setblock 5 150 3 ' + SHELF, 'cmd gamemode spectator', 'hud off']
 VIEWS = [('near', '5.9 150.1 5.6 160 22'), ('row', '4.5 150.2 6.4 180 14'), ('above', '4.2 151.2 4.6 197 48')]
+PORT = 25599
+FULL = ['cmd give @s %s' % i for i in ('diamond_sword', 'book 12', 'enchanted_book', 'diamond_pickaxe', 'bow', 'stone 64', 'torch 64', 'bread 32', 'oak_log 64',
+        'iron_ingot 40', 'gold_ingot 9', 'shield', 'water_bucket', 'ender_pearl 16', 'white_wool 3', 'crafting_table', 'chest 2', 'diamond_helmet')]
 GRANTS = ['cmd advancement grant @s only ascension_combat:growth/' + boss for boss in ('warden', 'wither', 'ender_dragon')]
 STEPS = {
     'block': ['size 1920 1080', 'gui 4', 'close'] + STAGE + [s for name, at in VIEWS for s in ('cmd tp @s ' + at, 'wait 30', 'shot block-@-' + name)]
@@ -71,6 +79,28 @@ STEPS = {
               'cmd gamemode creative'],
     'broken': ['size 1920 1080', 'gui 4', 'close', VANGUARD, 'break', 'open runes', 'wait 5', 'shot broken-runes', 'open skills', 'wait 5', 'shot broken-skills',
                'open sheet', 'wait 5', 'shot broken-sheet', 'close', 'library 4 150 1', 'wait 5', 'shot broken-library', 'close'],
+    # every page at every size once more, for a look at the letters
+    'sizes': ['close', VANGUARD] + [s for w, h, g in ((1920, 1080, 4), (1920, 1080, 3), (1920, 1080, 2), (1920, 1080, 1), (854, 480, 2), (640, 480, 2))
+              for s in ['size %d %d' % (w, h), 'gui %d' % g] + [t for p in ('runes', 'skills', 'sheet')
+                                                              for t in ('open ' + p, 'wait 4', 'shot %s-%dx%d-gui%d' % (p, w, h, g))]] + ['close'],
+    # what the items cost on the library's page: none, three, eighteen
+    'items': ['size 1920 1080', 'gui 4', 'close'] + STAGE + ['cmd gamemode creative', 'cmd tp @s 4 150 3 180 10', 'cmd xp set @s 30 levels', 'point 5 5']
+             + [s for name, fill in (('no', []), ('three', FULL[:3]), ('eighteen', FULL)) for s in ['close', 'cmd clear @s'] + fill
+                + [t for which in ('old', 'new') for t in ('close', which + ' library', 'library 4 150 1', 'wait 20', 'time library-%s-%s-items 100' % (which, name))]]
+             + ['close', 'point off', 'hud on'],
+    # on a dedicated server, where a page is only right if the server says the same: everything by clicks, then opened again
+    'server': ['size 1920 1080', 'gui 4'] + STAGE[:-2] + ['cmd gamemode survival', 'cmd tp @s 4 150 3 180 10', 'cmd clear @s', 'cmd give @s diamond_sword',
+               'cmd give @s book 3', 'cmd give @s enchanted_book[stored_enchantments={levels:{"minecraft:frost_walker":2}}]',
+               'cmd give @s ascension_combat:rune_chalk 2', 'cmd xp set @s 60 levels'] + GRANTS + ['cmd advancement grant @s only ascension_combat:growth/discovery/ancient_city',
+               'wait 40', 'open runes', 'shot server-runes-new']
+              + ['click %d %d' % at for at in ((21, 35), (130, 103), (37, 87), (159, 157), (369, 61), (220, 99), (276, 53), (227, 153), (291, 153), (338, 153))]
+              + ['wait 4', 'shot server-runes-marked', 'click 367 10', 'wait 30', 'close', 'open runes', 'shot server-runes-saved', 'cmd ascension runes show',
+                 'click 98 159', 'wait 4', 'shot server-runes-swap', 'click 367 10', 'wait 30', 'shot server-runes-swapped', 'close', 'cmd ascension runes show',
+                 'open skills', 'shot server-skills-new'] + ['click %d %d' % at for at in ((150, 136), (156, 121), (150, 106), (165, 91), (181, 75))]
+              + ['wait 4', 'shot server-skills-marked', 'click 372 9', 'wait 30', 'close', 'open skills', 'wait 5', 'shot server-skills-taken', 'close', 'cmd ascension growth',
+                 'library 4 150 1', 'shot server-library', 'sort minecraft:enchanted_book', 'wait 8', 'shot server-library-fed', 'pick minecraft:sharpness',
+                 'pick minecraft:unbreaking', 'sort minecraft:book', 'wait 8', 'shot server-library-picked', 'press', 'wait 12', 'shot server-library-taken', 'close',
+                 'cmd item replace entity @s armor.chest with diamond_chestplate', 'open sheet', 'wait 5', 'shot server-sheet', 'close', 'cmd ascension stats'],
     'times': ['size 1920 1080', 'gui 4'] + GRANTS + ['wait 10', VANGUARD, 'close', 'time nothing-open 100']
              + [s for _ in range(2) for s in ('old runes', 'open runes', 'wait 20', 'time runes-old 100', 'new runes', 'open runes', 'wait 20',
                                               'time runes-new 100', 'hover 130 104', 'time runes-new-with-card 60', 'old runes', 'open runes',
@@ -80,11 +110,46 @@ STEPS = {
 }
 
 
+def start(which, host, *more):
+    built = os.path.join(ROOT, host, 'build', 'moddev')
+    with open(os.path.join(built, 'run%s.cmd' % which.capitalize())) as f:
+        folders = re.search(r'-Dfml\.modFolders=(\S+)', f.read()).group(0).replace('%%%%', '%%')
+    os.makedirs(os.path.join(ROOT, 'run', 'checks'), exist_ok=True)
+    path = os.path.join(ROOT, 'run', 'checks', 'pages.txt' if which == 'client' else 'pages-server.txt')
+    with open(path, 'wb') as log:
+        return path, subprocess.Popen([JAVA, *more, '@' + os.path.join(built, which + 'RunClasspath.txt'), '@' + os.path.join(built, which + 'RunVmArgs.txt'),
+                                       folders, 'net.neoforged.devlaunch.Main', '@' + os.path.join(built, which + 'RunProgramArgs.txt')],
+                                      cwd=os.path.join(ROOT, 'run', which), stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT)
+
+
+def start_server(host):
+    """A flat world of its own, for the Dev player only, on a port no other check uses. Mojang's licence was accepted by Sanchit in that file."""
+    folder = os.path.join(ROOT, 'run', 'server')
+    for name in ('eula.txt', 'ops.json'):
+        shutil.copyfile('E:/code/Project-Ascension/run/server/' + name, os.path.join(folder, name))
+    with open(os.path.join(folder, 'server.properties'), 'w') as f:
+        f.write('online-mode=false\nserver-ip=127.0.0.1\nserver-port=%d\nlevel-name=pages-check\nlevel-type=minecraft\\:flat\nspawn-protection=0\n'
+                'view-distance=6\nspawn-monsters=false\n' % PORT)
+    path, server = start('server', host, '-Xmx2G')
+    for _ in range(240):
+        with open(path, encoding='utf-8', errors='replace') as f:
+            if 'Done (' in f.read():
+                return path, server
+        if server.poll() is not None:
+            break
+        time.sleep(0.5)
+    server.kill()
+    sys.exit('The server did not start: ' + path)
+
+
 def main():
     option = lambda name, default: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+    host = 'modules/compat/chunky' if '--pack' in sys.argv else 'modules/combat'
+    served = 'server' in sys.argv
     steps = [s.replace('@-', ('old' if '--old' in sys.argv else 'new') + '-') if s.startswith(('shot', 'time')) else s
              for name in sys.argv[1:] if name in STEPS for s in STEPS[name]] + ['quit']
-    until, mine = time.time() + option('--wait', 0) * 60, 'ASCENSION_HEAVY_JOB' not in os.environ
+    steps = (['join 127.0.0.1:%d' % PORT] if served else ['stay', 'wait 400'] if '--stay' in sys.argv else []) + steps
+    until, mine, logs, server = time.time() + option('--wait', 0) * 60, 'ASCENSION_HEAVY_JOB' not in os.environ, [], None
     while mine:
         try:
             os.mkdir(LOCK)
@@ -97,32 +162,36 @@ def main():
         if mine:
             with open(os.path.join(LOCK, 'owner'), 'w') as f:
                 f.write('hd-screens (tools/smooth_screens/check.py)\n')
+        if served:
+            path, server = start_server(host)
+            logs.append(path)
         with open(os.path.join(GAME, 'page-checks.txt'), 'w') as f:
             f.write('\n'.join(steps) + '\n')
-        built = os.path.join(ROOT, 'modules', 'combat', 'build', 'moddev')
-        with open(os.path.join(built, 'runClient.cmd')) as f:
-            folders = re.search(r'-Dfml\.modFolders=(\S+)', f.read()).group(0).replace('%%%%', '%%')
-        os.makedirs(os.path.join(ROOT, 'run', 'checks'), exist_ok=True)
-        path = os.path.join(ROOT, 'run', 'checks', 'pages.txt')
-        with open(path, 'wb') as log:
-            game = subprocess.Popen([JAVA, '@' + os.path.join(built, 'clientRunClasspath.txt'), '@' + os.path.join(built, 'clientRunVmArgs.txt'),
-                                     folders, 'net.neoforged.devlaunch.Main', '@' + os.path.join(built, 'clientRunProgramArgs.txt')],
-                                    cwd=GAME, stdout=log, stderr=subprocess.STDOUT)
-            try:
-                game.wait(option('--limit', 300))
-            except subprocess.TimeoutExpired:
-                game.kill()
-                game.wait()
-                print('STOPPED: it did not finish by itself')
+        path, game = start('client', host, *(['-XX:StartFlightRecording=filename=pages.jfr,settings=profile'] if '--jfr' in sys.argv else []))
+        logs.append(path)
+        try:
+            game.wait(option('--limit', 300))
+        except subprocess.TimeoutExpired:
+            game.kill()
+            game.wait()
+            print('STOPPED: it did not finish by itself')
+        print('ended with code %s' % game.returncode)
     finally:
+        if server is not None:
+            try:
+                server.communicate(b'stop\n', 60)
+            except subprocess.TimeoutExpired:
+                server.kill()
+            print('server ended with code %s' % server.returncode)
         if mine:
             os.remove(os.path.join(LOCK, 'owner'))
             os.rmdir(LOCK)
-    print('ended with code %s' % game.returncode)
-    with open(path, encoding='utf-8', errors='replace') as f:
-        for line in f:
-            if re.search(r'\[page-checks\]|smooth .* page failed|/ERROR\]|/FATAL\]|Crash report|^Caused by', line) and 'ChunkSerializer' not in line:
-                print('  ' + line.rstrip()[:240])
+    for path in logs:
+        print(os.path.basename(path))
+        with open(path, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                if re.search(r'\[page-checks\]|\[CHAT\]|smooth .* page failed|/ERROR\]|/FATAL\]|Crash report|^Caused by', line) and 'ChunkSerializer' not in line:
+                    print('  ' + line.rstrip()[:300])
 
 
 if __name__ == '__main__':

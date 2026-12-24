@@ -89,6 +89,7 @@ public final class SmoothSheet {
             Minecraft.getInstance().getTextureManager().release(picture);
             pieces = Map.of();
             ready = false;
+            SmoothText.forget();
         }
     }
 

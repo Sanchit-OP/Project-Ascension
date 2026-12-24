@@ -29,6 +29,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +48,7 @@ import org.lwjgl.opengl.GL33C;
  * drawing, and times both. {@code tools/smooth_screens/check.py} writes the file and starts the game; one step a line:
  *
  * <pre>
+ * stay | join localhost:25565       the first line: another script opens the world | a dedicated server, where commands need an operator
  * size 1920 1080 | gui 4            the window, the GUI scale
  * old runes | new runes             which drawing a page uses: runes, skills, library, sheet
  * open runes | close                a page
@@ -53,6 +56,7 @@ import org.lwjgl.opengl.GL33C;
  * hover 98 122 | click 98 122       the pointer, on the page's own 400 x 224; "hover off"
  * cmd give @s stick                 a server command
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
+ * sort minecraft:book               a shift-click on it in the inventory, with one of our menus open
  * press | point 300 420 | point off    the library's Take; the pointer, in the window's own pixels
  * break                               the smooth drawing fails for the rest of the run
  * hud off                           everything drawn over the world
@@ -83,6 +87,11 @@ public final class PageChecks {
         if (!DevScript.armed("page-checks.txt")) {
             return;
         }
+        if (!steps.isEmpty() && steps.getFirst().startsWith("join ")) {
+            SCRIPT.connectTo(steps.getFirst().substring(5).trim());
+        } else if (!steps.isEmpty() && steps.getFirst().equals("stay")) {
+            SCRIPT.leaveWorldToOthers();
+        }
         SCRIPT.add(120, () -> Minecraft.getInstance().options.pauseOnLostFocus = false);
         for (String step : steps) {
             String[] words = step.trim().split(" ");
@@ -109,7 +118,7 @@ public final class PageChecks {
             case "time" -> Integer.parseInt(words[2]);
             case "size", "gui" -> 10;
             case "open" -> 14;
-            case "runes", "cmd", "library", "pick", "slot" -> 12;
+            case "runes", "cmd", "library", "pick", "slot", "sort" -> 12;
             default -> 5;
         };
     }
@@ -168,6 +177,14 @@ public final class PageChecks {
             case "point" -> pointer = words[1].equals("off") ? null : new int[] {Integer.parseInt(words[1]), Integer.parseInt(words[2])};
             case "slot" -> onServer(player -> player.containerMenu.getSlot(Integer.parseInt(words[1])).set(
                     new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(words[2])), 3)));
+            case "sort" -> {
+                var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(words[1]));
+                mc.player.containerMenu.slots.stream().filter(slot -> slot.container == mc.player.getInventory() && slot.getItem().is(item)).findFirst()
+                        .ifPresent(slot -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot.index, 0,
+                                ClickType.QUICK_MOVE, mc.player));
+            }
+            case "stay", "join" -> {
+            }
             case "hud" -> mc.options.hideGui = words[1].equals("off");
             case "cmd" -> command(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "shot" -> pending = words[1];
@@ -198,11 +215,21 @@ public final class PageChecks {
     }
 
     private static void command(String command) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getSingleplayerServer() == null) {
+            mc.player.connection.sendCommand(command);
+            return;
+        }
         onServer(player -> player.getServer().getCommands().performPrefixedCommand(
                 player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command));
     }
 
     private static void use(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getSingleplayerServer() == null) {        // as a player does it: a right click, sent to the server
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false));
+            return;
+        }
         onServer(player -> player.serverLevel().getBlockState(pos).useWithoutItem(player.serverLevel(), player,
                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
     }

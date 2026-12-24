@@ -70,6 +70,11 @@ final class DevScript {
         this.server = address;
     }
 
+    /** Another script opens the world; this one only waits for it. */
+    void leaveWorldToOthers() {
+        this.opening = true;
+    }
+
     /** After leaving the world: let the script open it again, once the menu has settled. */
     void reopenWorld() {
         this.opening = false;

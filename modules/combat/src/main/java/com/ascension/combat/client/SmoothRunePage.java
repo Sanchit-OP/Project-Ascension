@@ -383,7 +383,7 @@ final class SmoothRunePage {
         SmoothBatch b = SmoothBatch.begin(g, SmoothPages.SHEET);
         b.plate("plate/body", 0, 0, PANEL_W, PANEL_H, 4, 0xB4000000);
         b.plate("plate/shadow", left - 5, top - 3, left + w + 5, top + h + 7, 10, 0xD0000000);
-        b.plate("plate/body", left, top, left + w, top + h, 4, SmoothFrame.GLASS | 0xFF000000);
+        b.plate("plate/body", left, top, left + w, top + h, 4, SmoothFrame.GLASS);
         b.plate("plate/line", left, top, left + w, top + h, 4, RuneKit.ramp(path, 3));
         SmoothFrame.button(b, no.x(), no.y(), no.w(), no.h(), true, true, no.contains(x, y));
         SmoothFrame.button(b, yes.x(), yes.y(), yes.w(), yes.h(), true, false, yes.contains(x, y));
@@ -391,7 +391,7 @@ final class SmoothRunePage {
         SmoothText.all(g, () -> {
             float at = top + 13;
             for (var line : lines) {
-                SmoothText.line(g, line, left + 10, at, 10, SmoothFrame.PLAIN, 0);
+                SmoothText.line(g, line, left + 10, at, SmoothFrame.PLAIN, 0);
                 at += 11;
             }
             SmoothFrame.buttonWords(g, keep, no.x(), no.y(), no.w(), no.h(), true, true, 1);

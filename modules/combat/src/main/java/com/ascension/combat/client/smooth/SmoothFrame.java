@@ -4,7 +4,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -20,7 +19,7 @@ public final class SmoothFrame {
     public static final int DARK = 0xFF1A120A;
     public static final int BRASS = 0xFFA88A50;
     public static final int BRASS_LIT = 0xFFDCC48C;
-    public static final int GLASS = 0xF6070B18;
+    public static final int GLASS = 0xFF070B18;
     public static final int BAD = 0xFFFF7A70;
     public static final int GOOD = 0xFFA6E86A;
 
@@ -71,11 +70,11 @@ public final class SmoothFrame {
 
     /** Several lines; gives back where the next one would go. Stops before {@code lowest}. */
     public static float words(GuiGraphics g, Component text, float x, float y, float size, float room, int colour, float step, float lowest) {
-        for (FormattedCharSequence line : SmoothText.split(g, text, size, false, room)) {
+        for (SmoothText.Line line : SmoothText.split(g, text, size, false, room)) {
             if (y > lowest) {
                 break;
             }
-            SmoothText.line(g, line, x, y, size, colour, 0);
+            SmoothText.line(g, line, x, y, colour, 0);
             y += step;
         }
         return y;
@@ -88,13 +87,13 @@ public final class SmoothFrame {
      * @param scale how large the page is drawn, so that the card keeps its distance
      */
     public static void card(GuiGraphics g, int screenWidth, int screenHeight, double x, double y, double scale, Card card) {
-        List<List<FormattedCharSequence>> blocks = card.blocks().stream()
+        List<List<SmoothText.Line>> blocks = card.blocks().stream()
                 .map(block -> block.stream().flatMap(words -> SmoothText.split(g, words, 9.6f, false, INNER).stream()).toList())
                 .filter(block -> !block.isEmpty()).toList();
-        List<FormattedCharSequence> title = SmoothText.split(g, card.title(), 12, true, INNER);
+        List<SmoothText.Line> title = SmoothText.split(g, card.title(), 12, true, INNER);
         boolean tagged = !card.tag().getString().isEmpty();
         float high = 13 + title.size() * 13 + (tagged ? 12 : 0);
-        for (List<FormattedCharSequence> block : blocks) {
+        for (List<SmoothText.Line> block : blocks) {
             high += block.size() * 11 + 4;
         }
         float left = (float) (x + 20 * scale);
@@ -116,8 +115,8 @@ public final class SmoothFrame {
         float from = top;
         SmoothText.all(g, () -> {
             float at = from + 11;
-            for (FormattedCharSequence line : title) {
-                SmoothText.line(g, line, in, at, 12, PALE, 0);
+            for (SmoothText.Line line : title) {
+                SmoothText.line(g, line, in, at, PALE, 0);
                 at += 13;
             }
             if (tagged) {
@@ -126,8 +125,8 @@ public final class SmoothFrame {
             }
             for (int i = 0; i < blocks.size(); i++) {
                 boolean fine = i == blocks.size() - 1 && blocks.size() > 2;
-                for (FormattedCharSequence line : blocks.get(i)) {
-                    SmoothText.line(g, line, in, at, 9.6f, fine ? FAINT : PLAIN, 0);
+                for (SmoothText.Line line : blocks.get(i)) {
+                    SmoothText.line(g, line, in, at, fine ? FAINT : PLAIN, 0);
                     at += 11;
                 }
                 at += 4;

@@ -20,7 +20,6 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 /**
@@ -289,9 +288,9 @@ final class SmoothSkillPage {
             y += ROW;
             Component gave = Component.literal("+" + source.points());
             float room = SIDE_END - SIDE - SmoothText.width(gave, 10, true) - 4;
-            List<FormattedCharSequence> title = SmoothText.split(g, source.title(), 10, false, room);
+            List<SmoothText.Line> title = SmoothText.split(g, source.title(), 10, false, room);
             if (!title.isEmpty()) {
-                SmoothText.line(g, title.get(0), SIDE, y, 10, plain, 0);
+                SmoothText.line(g, title.get(0), SIDE, y, plain, 0);
             }
             SmoothText.write(g, gave, SIDE_END, y, 10, true, SmoothText.faded(SmoothFrame.BRASS_LIT, strength), 1);
         }

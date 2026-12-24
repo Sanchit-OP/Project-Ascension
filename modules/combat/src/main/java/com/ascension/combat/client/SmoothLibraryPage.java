@@ -192,10 +192,6 @@ final class SmoothLibraryPage {
 
     /** One line, cut short where it runs out of room. */
     private static void line(GuiGraphics g, Component words, float x, float y, float size, boolean bold, float room, int colour) {
-        if (SmoothText.width(words, size, bold) <= room) {
-            SmoothText.write(g, words, x, y, size, bold, colour, 0);
-        } else {
-            SmoothText.line(g, SmoothText.cut(g, words, size, bold, room), x, y, size, colour, 0);
-        }
+        SmoothText.line(g, SmoothText.cut(g, words, size, bold, room), x, y, colour, 0);
     }
 }

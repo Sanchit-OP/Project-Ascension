@@ -1,0 +1,1 @@
+{ "providers": [ { "type": "ttf", "file": "ascension_combat:smooth/barlow_regular.ttf", "size": 10.0, "oversample": 3.0, "shift": [0.0, 0.0] } ] }
