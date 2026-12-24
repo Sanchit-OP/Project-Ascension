@@ -100,8 +100,8 @@ final class ActFilm {
             }
             boolean own = part[2].equals("own");
             into.add(2, () -> hand(part[3].equals("left") ? HumanoidArm.LEFT : HumanoidArm.RIGHT));
-            if (part[1].equals("nobodysaw")) {
-                nobodySaw(word.substring(4), own, part[3], part[4].equals("dusk"));
+            if (part[1].equals("nobodysaw") || part[1].equals("holdhere")) {
+                atOnce(word.substring(4), own, part[3], part[4].equals("dusk"));
             } else if (part[1].equals("lastword") || part[1].equals("fallingsky")) {
                 boolean built = part[3].equals("ship") || part[3].equals("roof") || part[3].equals("sail");
                 if (built) {
@@ -362,17 +362,20 @@ final class ActFilm {
         });
     }
 
-    private static void nobodySaw(String name, boolean own, String who, boolean dusk) {
+    /** Those that need no aiming. */
+    private static void atOnce(String name, boolean own, String who, boolean dusk) {
         boolean big = who.equals("big");
-        String weapon = own ? big ? "ascension_combat:wraithblade" : "ascension_combat:darken_blade" : "minecraft:netherite_sword";
-        script.add(30, () -> clear(own, dusk, weapon, RunePath.REAVER));
+        boolean hold = name.startsWith("holdhere");
+        String weapon = hold ? "ascension_combat:divine_sunderer" : own ? big ? "ascension_combat:wraithblade" : "ascension_combat:darken_blade" : "minecraft:netherite_sword";
+        script.add(30, () -> clear(own, dusk, weapon, hold ? RunePath.BULWARK : RunePath.REAVER));
         script.add(30, () -> {
             if (big) {
                 summon("cataclysm:netherite_monstrosity", 0.0, 6.5, 0.0f, true);
             } else if (who.equals("one")) {
                 summon("minecraft:zombie", 0.0, 4.0, 400.0f, false);
             } else {
-                double[][] spots = {{-1.9, 3.3}, {1.7, 3.9}, {-0.2, 5.2}, {-2.9, 6.4}, {2.6, 6.6}};
+                double[][] spots = hold ? new double[][] {{-1.2, 2.4}, {3.4, 6.0}, {-0.4, 7.4}, {-5.8, 4.6}, {6.6, 2.2}, {-7.0, -1.5}, {1.9, 8.6}}
+                        : new double[][] {{-1.9, 3.3}, {1.7, 3.9}, {-0.2, 5.2}, {-2.9, 6.4}, {2.6, 6.6}};
                 for (double[] spot : spots) {
                     summon(spot == spots[2] ? "minecraft:husk" : spot == spots[4] ? "minecraft:vindicator" : "minecraft:zombie", spot[0], spot[1], spot == spots[1] ? 260.0f : 30.0f, false);
                 }
@@ -391,7 +394,12 @@ final class ActFilm {
             }
         });
         script.add(4, () -> commands("tick rate " + RATE));
-        script.add(own ? 10 : 8, () -> roll(name));
+        script.add(own ? 10 : 8, () -> {
+            roll(name);
+            if (hold) {
+                commands("execute as @e[tag=goes,distance=..60] run data merge entity @s {NoAI:0b}");
+            }
+        });
         script.add(own ? 2 : 0, () -> {
             if (own) {
                 press(true);
@@ -407,8 +415,8 @@ final class ActFilm {
                 }
             });
         });
-        script.add(46, () -> {
-            if (own) {
+        script.add(hold ? 82 : 46, () -> {
+            if (own && !hold) {
                 RadianceShots.yaw = 180.0f; // as the server has turned them: the script holds their head
                 RadianceShots.pitch = 0.0f;
             }

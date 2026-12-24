@@ -12,8 +12,8 @@ public enum UltimateMove implements StringRepresentable {
     NOBODY_SAW("nobody_saw", 1.0f, 52, 8.0),
     /** Aetherwright: they rise, the sky over the target breaks, and eight splinters of it come down one by one, the last the hardest. */
     FALLING_SKY("falling_sky", 1.0f, 64, 4.0),
-    /** Bulwark: a ring that halves what allies inside it take, and closes with a shockwave. Half the damage, because it also protects. */
-    HOLD_HERE("hold_here", 0.5f, 100, 5.0);
+    /** Bulwark: a wall of shields that nobody gets through and that takes three quarters of every blow, and then falls outward. Half the damage, because it also protects. */
+    HOLD_HERE("hold_here", 0.5f, 82, 5.0);
 
     /** How far off the ones that are laid on a place may be laid. */
     public static final double SIGHT = 24.0;
@@ -29,11 +29,6 @@ public enum UltimateMove implements StringRepresentable {
         this.strength = strength;
         this.length = length;
         this.reach = reach;
-    }
-
-    /** Whether the player's own body does it from its first tick to its last: they stand on firm ground, cannot walk, are not pushed, and blows count half. */
-    public boolean isActed() {
-        return this != HOLD_HERE;
     }
 
     /** Whether it is laid on a place, rather than round whoever uses it. */

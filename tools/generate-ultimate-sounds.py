@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The sounds of the four ultimates, made here from noise, sines and struck metal (docs/progression/combat-spectacle.md section 4). Each path sounds like its own
-thing: Vanguard a hammer on an anvil, Reaver a blade drawn and then silence, Aetherwright a frozen lake that breaks, Bulwark a low bell.
+thing: Vanguard a hammer on an anvil, Reaver a blade drawn and then silence, Aetherwright a frozen lake that breaks, Bulwark doors of iron.
 
     python tools/generate-ultimate-sounds.py --listen FOLDER     to hear them
     python tools/generate-combat-sounds.py                       puts them into the mod with all the others
@@ -250,31 +250,66 @@ def falling_sky_last(rng):
     return hall(rng, track, 1.7, 0.30, 4200)
 
 
-def hold_here_rise(rng):
-    """Eight blades into the ground, one after another round you, and the bell that says the ring holds."""
+def plate(rng, weight=1.0):
+    """A door of iron that is struck or set down: a dull blow, and a body that is dead at once. Nothing in it rings."""
+    track = np.zeros(int(0.42 * RATE))
+    t = time(0.04)
+    put(track, band(noise(rng, 0.04), 1100, 6500) * np.exp(-t * 120), 0.0, 1.9)
+    t = time(0.18)
+    put(track, band(noise(rng, 0.18), 210, 1100) * np.exp(-t * 28), 0.0, 2.6 * weight)
+    for pitch, loud, dies in ((173, 0.9, 19), (291, 0.55, 25), (447, 0.40, 31), (823, 0.22, 40)):
+        pitch *= rng.uniform(0.94, 1.06)
+        t = time(0.36)
+        put(track, np.sin(2 * np.pi * pitch * t) * np.exp(-t * dies), 0.0, loud * weight)
+    put(track, thump(0.24, 120, 46, 17), 0.0, 0.9 * weight)
+    return track
+
+
+def hold_here_stand(rng):
+    """The weapon goes into the ground, and twelve shields stand up out of it, from the front round to the back, both ways at once (from tick 0.6, two to the tick)."""
+    track = np.zeros(int(1.9 * RATE))
+    put(track, thump(0.40, 140, 42, 9), 0.0, 1.6)
+    t = time(0.10)
+    put(track, band(noise(rng, 0.10), 500, 4200) * np.exp(-t * 44), 0.0, 2.2)
+    t = time(0.62)
+    grind = band(noise(rng, 0.62), 160, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
+    put(track, grind * np.sin(np.pi * np.clip(t / 0.62, 0, 1)) ** 0.8, 0.02, 1.5)
+    for i in range(6):
+        put(track, plate(rng, 0.8), 0.13 + 0.0475 * i, 0.50 + 0.05 * i)
+        put(track, plate(rng, 0.8), 0.15 + 0.0475 * i, 0.40 + 0.05 * i)
+    put(track, plate(rng, 1.6), 0.42, 1.1)
+    put(track, rubble(rng, 0.9, 30), 0.30, 0.7)
+    return hall(rng, track, 1.4, 0.24, 3200)
+
+
+def hold_here_knock(rng):
+    """Something strikes the wall."""
+    track = np.zeros(int(0.6 * RATE))
+    put(track, plate(rng, 1.0), 0.0, 1.0)
+    t = time(0.03)
+    put(track, band(noise(rng, 0.03), 3000, 12000) * np.exp(-t * 170), 0.0, 1.4)
+    return hall(rng, track, 0.6, 0.16, 3500)
+
+
+def hold_here_fall(rng):
+    """The second stroke; the wall groans and goes over; and a fifth of a second on (tick 4) all of it meets the ground."""
     track = np.zeros(int(2.6 * RATE))
-    for i in range(8):
-        at = 0.15 + 0.075 * i
-        put(track, thump(0.16, 150 + 6 * i, 62, 20), at, 0.9)
-        t = time(0.05)
-        put(track, band(noise(rng, 0.05), 700, 5000) * np.exp(-t * 80), at, 0.7)
-        put(track, struck(520 + 23 * i, 0.4, 13, ANVIL), at, 0.22)
-    put(track, struck(130.8, 1.8, 1.9, ((1.0, 0.7, 1.0), (2.0, 1.0, 1.4), (2.4, 0.7, 1.7), (3.0, 0.6, 2.2), (4.5, 0.4, 3.4)), 0.008), 0.74, 1.2)
-    return hall(rng, track, 1.5, 0.3, 4000)
-
-
-def hold_here_close(rng):
-    """The ring drawn in over the ground for twelve ticks, then the blow."""
-    track = np.zeros(int(3.0 * RATE))
-    t = time(0.6)
-    put(track, low(noise(rng, 0.6), 900) * (t / 0.6) ** 1.8 * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * t)), 0.0, 1.5)
-    put(track, band(noise(rng, 0.6), 1800, 5200) * (t / 0.6) ** 2.5, 0.0, 0.35)
-    put(track, thump(0.8, 110, 36, 5.5), 0.6, 1.2)
-    t = time(0.3)
-    put(track, low(noise(rng, 0.3), 3200) * np.exp(-t * 16), 0.6, 1.2)
-    put(track, struck(98.0, 2.4, 1.5, ((1.0, 0.7, 1.0), (2.0, 1.0, 1.3), (2.4, 0.8, 1.6), (3.0, 0.7, 2.0), (4.5, 0.5, 3.0), (6.0, 0.3, 4.0)), 0.004), 0.6, 1.4)
-    put(track, rubble(rng, 1.1, 45), 0.68, 0.4)
-    return hall(rng, track, 1.6, 0.3, 4500)
+    put(track, thump(0.18, 170, 60, 20), 0.0, 1.1)
+    t = time(0.07)
+    put(track, band(noise(rng, 0.07), 700, 5200) * np.exp(-t * 60), 0.0, 1.5)
+    t = time(0.20)
+    rush = noise(rng, 0.20)
+    put(track, band(rush, 200, 1300) * (t / 0.20) ** 2.2, 0.0, 1.6)
+    put(track, band(rush, 1300, 5200) * (t / 0.20) ** 3.5, 0.0, 0.9)
+    for i in range(12):
+        put(track, plate(rng, 1.3), 0.197 + 0.011 * rng.random(), 0.75)
+    put(track, thump(0.95, 118, 28, 4.4), 0.2, 2.6)
+    t = time(0.34)
+    put(track, low(noise(rng, 0.34), 1500) * np.exp(-t * 12), 0.2, 2.4)
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 1500, 9000) * np.exp(-t * 80), 0.2, 3.0)
+    put(track, rubble(rng, 1.5, 70), 0.30, 1.5)
+    return hall(rng, track, 1.7, 0.30, 4200)
 
 
 def finish_grab(rng):
@@ -354,8 +389,9 @@ SOUNDS = {
     "falling_sky.pull": (falling_sky_pull, 1, 32, 0.70),
     "falling_sky.star": (falling_sky_star, 4, 48, 0.86),
     "falling_sky.last": (falling_sky_last, 1, 64, 0.97),
-    "hold_here.rise": (hold_here_rise, 1, 48, 0.80),
-    "hold_here.close": (hold_here_close, 1, 64, 0.95),
+    "hold_here.stand": (hold_here_stand, 1, 56, 0.90),
+    "hold_here.knock": (hold_here_knock, 4, 32, 0.70),
+    "hold_here.fall": (hold_here_fall, 1, 64, 0.97),
     "finisher.grab": (finish_grab, 1, 16, 0.60),
     "finisher.thrust": (finish_thrust, 2, 24, 0.90),
     "finisher.split": (finish_split, 2, 24, 0.92),

@@ -224,6 +224,83 @@ def plate_mark():
     return glow(im, 256)
 
 
+def shield_drawing(back):
+    """How high the steel of one side of a great shield stands, 0 to 1, and its grooves alone. Twice as tall as wide."""
+    w, h = 256, 512
+    im = Image.new("L", (w * SS, h * SS), 118)
+    d = ImageDraw.Draw(im)
+    lines = Image.new("L", im.size, 0)
+    g = ImageDraw.Draw(lines)
+
+    def p(x, y):
+        return x * w * SS, y * h * SS
+
+    def poly(points, fill):
+        d.polygon([p(x, y) for x, y in points], fill=fill)
+
+    def groove(points, wide=5):
+        for draw, fill, more in ((d, 40, 0), (g, 255, 0)):
+            draw.line([p(x, y) for x, y in points], fill=fill, width=round((wide + more) * SS), joint="curve")
+    rivets = [(x, y) for y in (0.10, 0.26, 0.42, 0.58, 0.74, 0.90) for x in (0.052, 0.948)]
+    d.rectangle([p(0, 0), p(1, 1)], outline=205, width=26 * SS)            # the band round it
+    if back:
+        for x in (0.33, 0.67):                                             # two uprights and three bars across them, as it is held together
+            d.rectangle([p(x - 0.045, 0.03), p(x + 0.045, 0.97)], fill=165)
+        for y in (0.20, 0.50, 0.80):
+            d.rectangle([p(0.09, y - 0.022), p(0.91, y + 0.022)], fill=215)
+            rivets += [(0.33, y), (0.67, y), (0.14, y), (0.86, y)]
+        groove([(0.5, 0.075), (0.90, 0.125), (0.90, 0.935), (0.10, 0.935), (0.10, 0.125), (0.5, 0.075)], 4)
+    else:
+        poly([(0.5, 0.05), (0.60, 0.16), (0.60, 0.93), (0.5, 0.97), (0.40, 0.93), (0.40, 0.16)], 165)      # the ridge down its middle
+        poly([(0.5, 0.05), (0.535, 0.13), (0.535, 0.94), (0.5, 0.97), (0.465, 0.94), (0.465, 0.13)], 235)
+        for y in (0.30, 0.37, 0.44):                                       # three folds that hang from the ridge: the same three on the sign by the hotbar
+            groove([(0.13, y - 0.085), (0.385, y + 0.02)])
+            groove([(0.87, y - 0.085), (0.615, y + 0.02)])
+        for x in (0.25, 0.75):                                             # and a closed gate under them
+            groove([(x - 0.105, 0.86), (x - 0.105, 0.62), (x, 0.555), (x + 0.105, 0.62), (x + 0.105, 0.86), (x - 0.105, 0.86)])
+            groove([(x, 0.60), (x, 0.82)], 3)
+        poly([(0.5, 0.40), (0.63, 0.50), (0.5, 0.60), (0.37, 0.50)], 250)  # the boss
+        groove([(0.5, 0.425), (0.602, 0.50), (0.5, 0.575), (0.398, 0.50), (0.5, 0.425)], 4)
+    for x, y in rivets:
+        r = 0.020
+        d.ellipse([x * w * SS - r * w * SS, y * h * SS - r * w * SS, x * w * SS + r * w * SS, y * h * SS + r * w * SS], fill=255)
+    def small(image, soft):
+        return np.asarray(image.filter(ImageFilter.GaussianBlur(soft * SS)).resize((w, h), Image.LANCZOS), float) / 255
+    return small(im, 1.2), small(lines, 0.7), small(lines, 3.5)
+
+
+def shield():
+    """A great shield of dark blue steel: its front on the left half, its back on the right. Hammered, scratched, bright where it is worn, dark in its grooves."""
+    sides, grooves = [], []
+    for back in (False, True):
+        high, groove, soft = shield_drawing(back)
+        h, w = high.shape
+        seed = 60 + 7 * back
+        hammered = np.asarray(Image.fromarray((smoke(seed, 512, 24, 3) * 255).astype("uint8")).resize((w, h)), float) / 255
+        grain = np.asarray(Image.fromarray((smoke(seed + 1, 512, 8, 6) * 255).astype("uint8")).resize((w, h)), float) / 255
+        rng = np.random.default_rng(seed)
+        marks = Image.new("L", (w * 2, h * 2), 0)
+        d = ImageDraw.Draw(marks)
+        for _ in range(70 if not back else 26):                            # what other weapons left on it
+            x, y, turn, far = rng.random() * w * 2, rng.random() * h * 2, rng.normal(0.9, 0.7), rng.uniform(8, 70)
+            d.line([(x, y), (x + math.cos(turn) * far, y + math.sin(turn) * far)], fill=int(rng.uniform(60, 230)), width=1)
+        marks = np.asarray(marks.resize((w, h), Image.LANCZOS), float) / 255
+        relief = high * 5.0 + hammered * 0.9 - marks * 0.7
+        dy, dx = np.gradient(relief)
+        light = np.clip(0.62 - 1.35 * dy - 0.85 * dx, 0.12, 1.5)           # light from over its left shoulder
+        worn = np.clip((high - 0.72) * 2.2, 0, 1) * np.clip((grain - 0.35) * 2.4, 0, 1)
+        tone = light * (0.62 + 0.42 * grain) * (1 - 0.62 * groove) + 0.34 * worn + 0.30 * marks * light
+        v = np.linspace(0, 1, h)[:, None]
+        tone = tone * (1.08 - 0.34 * v ** 2) * (0.74 if back else 1.0)     # earth and shadow towards its foot
+        steel = np.array([96, 112, 138]) * (1 - worn[..., None] * 0.6) + np.array([176, 186, 200]) * worn[..., None] * 0.6
+        rust = np.clip((v - 0.80) * 4, 0, 1) * np.clip((grain - 0.45) * 4, 0, 1)
+        colour = steel * (1 - 0.45 * rust[..., None]) + np.array([92, 74, 58]) * 0.45 * rust[..., None]
+        sides.append(np.clip(tone[..., None] * colour * 1.38, 0, 255))
+        grooves.append(np.clip(groove + 0.55 * soft, 0, 1))
+    solid = np.concatenate(sides, axis=1)
+    return np.dstack([solid, np.full(solid.shape[:2], 255.0)]).astype("uint8"), np.concatenate(grooves, axis=1)
+
+
 def curtain():
     """Goes round four times: bright at the ground, gone at the top, in upright strips like the staves of a shield."""
     v, u = np.mgrid[0:1:64j, 0:1:128j]
@@ -503,13 +580,17 @@ def main():
     save(Image.fromarray(shade(rift(), 1.4), "RGBA"), EFFECT / "rift_shade.png")
     save(Image.fromarray(shade(mark()), "RGBA"), EFFECT / "mark_shade.png")
     save(Image.fromarray(gash(False), "RGBA"), EFFECT / "gash_shade.png")
+    steel, burning = shield()
+    save(Image.fromarray(steel, "RGBA"), EFFECT / "shield.png")
+    burning = (burning * 255).round().astype("uint8")
+    save(Image.fromarray(np.dstack([burning] * 3 + [np.clip(burning.astype(int) * 8, 0, 255).astype("uint8")]), "RGBA"), EFFECT / "shield_grooves.png")
     for name, solid in dict(cloud=cloud, dust=dust, blood=blood).items():
         save(Image.fromarray(solid(), "RGBA"), EFFECT / f"{name}.png")
     sheet = Image.new("RGBA", (256, 64), (255, 255, 255, 0))
     for i, name in enumerate(SIGNS):
         sheet.paste(sign(name), (64 * i, 0))
     save(sheet, HUD / "ultimate_signs.png")
-    print(f"{len(LIGHTS) + 12} pictures")
+    print(f"{len(LIGHTS) + 14} pictures")
     if args.preview:
         out = Image.new("RGB", (6 * 262, 4 * 262), (20, 22, 28))
         tints = dict(forge_mark=(255, 138, 42), cracks=(255, 138, 42), shock=(255, 217, 160), slash=(255, 58, 72), chart_mark=(168, 124, 240), star=(234, 216, 255), plate_mark=(110, 160, 220), curtain=(110, 160, 220))

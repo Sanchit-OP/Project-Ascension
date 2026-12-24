@@ -86,8 +86,9 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> FALLING_SKY_PULL = sound("ultimate.falling_sky.pull");
     public static final Supplier<SoundEvent> FALLING_SKY_STAR = sound("ultimate.falling_sky.star");
     public static final Supplier<SoundEvent> FALLING_SKY_LAST = sound("ultimate.falling_sky.last");
-    public static final Supplier<SoundEvent> HOLD_HERE_RISE = sound("ultimate.hold_here.rise");
-    public static final Supplier<SoundEvent> HOLD_HERE_CLOSE = sound("ultimate.hold_here.close");
+    public static final Supplier<SoundEvent> HOLD_HERE_STAND = sound("ultimate.hold_here.stand");
+    public static final Supplier<SoundEvent> HOLD_HERE_KNOCK = sound("ultimate.hold_here.knock");
+    public static final Supplier<SoundEvent> HOLD_HERE_FALL = sound("ultimate.hold_here.fall");
 
     /** Finishers, by hand and from afar. */
     public static final Supplier<SoundEvent> FINISH_GRAB = sound("ultimate.finisher.grab");

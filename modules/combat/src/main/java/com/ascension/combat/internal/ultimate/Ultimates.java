@@ -88,6 +88,10 @@ public final class Ultimates {
     private static final int LAST_SPLINTER = 55;
     private static final float SPLINTER_PART = 0.09f;
     private static final double RING = UltimateMove.HOLD_HERE.reach;
+    /** Hold Here: when its wall stands, when it falls (a tick later than it is seen, as with the others), and how far out it falls. */
+    private static final int WALL_STANDS = 13;
+    private static final int WALL_FALLS = 72;
+    private static final double WALL_REACH = 8.4;
     /**
      * Last Word: from when the ground holds whoever stands on the mark, when the great weapon lands, and when they are thrown. The last two are a tick later than
      * they are seen: whoever is hit turns red as soon as the news is there, and that was before the weapon was.
@@ -165,7 +169,7 @@ public final class Ultimates {
         PacketDistributor.sendToPlayer(player, state.told);
     }
 
-    /** A blow between the player and a hostile mob, either way, is a fight; falling down a hole is not. Bulwark's ring halves what its friends take. */
+    /** A blow between the player and a hostile mob, either way, is a fight; falling down a hole is not. Bulwark's wall takes three quarters of what its friends would. */
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (Lingering.isBeat()) {
             return;
@@ -180,8 +184,8 @@ public final class Ultimates {
         } else if (by instanceof ServerPlayer player && RuneTargets.wasFoe(player, hurt)) {
             fighting(player);
         }
-        if (hurt instanceof ServerPlayer player && (isHeld(player) || isBraced(player))) {
-            event.setAmount(event.getAmount() * 0.5f);
+        if (hurt instanceof ServerPlayer player) {
+            event.setAmount(event.getAmount() * (isHeld(player) ? 0.25f : isBraced(player) ? 0.5f : 1.0f));
         }
     }
 
@@ -229,7 +233,7 @@ public final class Ultimates {
             return;
         }
         UltimateMove move = UltimateMove.of(player.getData(CombatAttachments.RUNE_PAGE).page().primary().orElseThrow());
-        if (move.isActed() && (player.isPassenger() || !player.onGround())) {
+        if (player.isPassenger() || !player.onGround()) {
             player.displayClientMessage(Component.translatable("message.ascension_combat.ultimate.no_ground"), true);
             return;
         }
@@ -336,7 +340,7 @@ public final class Ultimates {
         }
         Journal.entry(Journal.Mark.PLAY, "ultimate").who(player).put("move", move.name().toLowerCase(Locale.ROOT)).write();
         state(player).cast = cast;
-        Rooting.set(player, ROOTED, move.isActed());
+        Rooting.set(player, ROOTED, true); // their own body does it, from its first tick to its last
         new SpectaclePayload(SpectacleCue.ULTIMATE, player.getId(), cast.target, cast.centre, player.getLookAngle(), 1.0f, move.ordinal()).sendAround(player);
         if (move == UltimateMove.NOBODY_SAW) {
             for (int i = 0; i < cast.path.size(); i++) {
@@ -437,8 +441,15 @@ public final class Ultimates {
                 }
             }
             case HOLD_HERE -> {
-                if (cast.age == cast.move.length) {
-                    strikeAll(player, cast, RING + 1.0, 1.0f);
+                if (cast.age >= WALL_STANDS && cast.age < WALL_FALLS && cast.age % 2 == 1) {
+                    keepOut(player, cast);
+                }
+                if (cast.age == WALL_FALLS) {
+                    strikeAll(player, cast, WALL_REACH, 1.0f);
+                    cast.path.clear();
+                    foes(player, cast.centre, WALL_REACH).forEach(foe -> cast.path.add(foe.getId()));
+                } else if (cast.age == WALL_FALLS + 2) {
+                    throwOut(player, cast, 0.8);
                 }
             }
         }
@@ -456,6 +467,20 @@ public final class Ultimates {
                 if (mob instanceof Creeper creeper) {
                     creeper.setSwellDir(-1);
                 }
+            }
+        }
+    }
+
+    /** Nobody gets through the wall: whoever stands in it or against it is set back outside. Bosses do as they like. */
+    private static void keepOut(ServerPlayer player, UltimateState.Cast cast) {
+        for (LivingEntity foe : foes(player, cast.centre, RING)) {
+            if (foe instanceof Mob mob && !mob.getType().is(BOSSES)) {
+                Vec3 out = mob.position().subtract(cast.centre).multiply(1.0, 0.0, 1.0);
+                double far = out.length();
+                out = far < 0.1 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : out.scale(1.0 / far);
+                double hard = Math.clamp(0.16 * (RING + 0.5 * mob.getBbWidth() - far), 0.08, 0.7);
+                mob.setDeltaMovement(out.x * hard, Math.max(mob.getDeltaMovement().y, hard > 0.3 ? 0.18 : 0.0), out.z * hard);
+                mob.hurtMarked = true;
             }
         }
     }
@@ -485,7 +510,7 @@ public final class Ultimates {
 
     /** Whether they are in the middle of a move that their own body does: nothing moves them, and blows count half. */
     private static boolean isBraced(ServerPlayer player) {
-        return player.getExistingData(UltimateContent.STATE.get()).map(state -> state.cast != null && state.cast.move.isActed()).orElse(false);
+        return player.getExistingData(UltimateContent.STATE.get()).map(state -> state.cast != null).orElse(false);
     }
 
     private static void onKnockBack(LivingKnockBackEvent event) {

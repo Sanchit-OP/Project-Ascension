@@ -107,12 +107,13 @@ public final class UltimateChecks {
             lastWord(level, player, state, husk, home, expect);
             nobodySaw(level, player, state, husk, home, expect);
             fallingSky(level, player, state, husk, home, expect);
+            holdHere(player, state, husk, home, expect);
 
             // The ring protects while it stands, and the vanished cannot be chosen.
             Ultimates.begin(player, UltimateMove.HOLD_HERE);
             var hit = new LivingIncomingDamageEvent(player, new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(husk), 10.0f));
             NeoForge.EVENT_BUS.post(hit);
-            expect.accept("inside the ring a blow counts half (" + hit.getAmount() + ")", near(hit.getAmount(), 5.0f));
+            expect.accept("inside the wall a blow counts a quarter (" + hit.getAmount() + ")", near(hit.getAmount(), 2.5f));
             Ultimates.begin(player, UltimateMove.NOBODY_SAW);
             husk.setTarget(player);
             expect.accept("nothing can choose the Reaver while they are gone", husk.getTarget() == null);
@@ -302,6 +303,29 @@ public final class UltimateChecks {
         tick(player, 2);
         expect.accept("and the last the rest", near(husk.getMaxHealth() - husk.getHealth(), blow));
         tick(player, UltimateMove.FALLING_SKY.length);
+        expect.accept("then they walk again", state.cast == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
+        husk.setHealth(husk.getMaxHealth());
+        husk.setPos(home.add(2.0, 0.0, 0.0));
+        husk.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** The wall puts out who is in it, and falls upon who stands before it. */
+    private static void holdHere(ServerPlayer player, UltimateState state, Mob husk, Vec3 home, BiConsumer<String, Boolean> expect) {
+        husk.setHealth(husk.getMaxHealth());
+        husk.setPos(home.add(2.0, 0.0, 0.0));
+        husk.setDeltaMovement(Vec3.ZERO);
+        Ultimates.begin(player, UltimateMove.HOLD_HERE);
+        expect.accept("they stand still for Hold Here", player.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0);
+        tick(player, 13);
+        expect.accept("whoever is inside the wall is put out (" + husk.getDeltaMovement() + ")", husk.getDeltaMovement().x > 0.2);
+        husk.setPos(home.add(7.5, 0.0, 0.0));
+        husk.setDeltaMovement(Vec3.ZERO);
+        tick(player, 58);
+        expect.accept("whoever stands before it is let be until it falls", husk.getHealth() == husk.getMaxHealth() && husk.getDeltaMovement().length() < 0.001);
+        tick(player, 1);
+        float blow = (float) (2.5 * player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        expect.accept("and then it falls upon them (" + (husk.getMaxHealth() - husk.getHealth()) + " of " + blow + ")", near(husk.getMaxHealth() - husk.getHealth(), blow));
+        tick(player, UltimateMove.HOLD_HERE.length);
         expect.accept("then they walk again", state.cast == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
         husk.setHealth(husk.getMaxHealth());
         husk.setPos(home.add(2.0, 0.0, 0.0));
