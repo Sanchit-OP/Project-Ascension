@@ -215,6 +215,11 @@ final class HudSheet {
         return piece;
     }
 
+    /** Our own sign for a status effect, or null for its mod's picture. */
+    Piece effect(ResourceLocation effect) {
+        return pieces.get("effect/" + effect.getNamespace() + "/" + effect.getPath());
+    }
+
     float[] spot(String name) {
         float[] spot = spots.get(name);
         if (spot == null) {

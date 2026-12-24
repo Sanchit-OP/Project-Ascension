@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,6 +33,10 @@ final class EffectRings {
     private final List<MobEffectInstance> shown = new ArrayList<>();
     private final it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap<MobEffect> longest = new it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap<>();
     private final it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap<MobEffect> last = new it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap<>();
+
+    /** Our own signs, looked up once for each sheet. */
+    private final it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap<MobEffect, HudSheet.Piece> signs = new it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap<>();
+    private HudSheet signsOf;
 
     void tick(LocalPlayer player) {
         shown.clear();
@@ -83,8 +88,12 @@ final class EffectRings {
             int left = effect.getDuration();
             float share = effect.isInfiniteDuration() ? 1 : Mth.clamp((left - partialTick) / Math.max(1, longest.getInt(kind)), 0, 1);
             float breath = !effect.isInfiniteDuration() && left < ENDING ? 0.7f + 0.3f * Mth.cos((left - partialTick) * Mth.PI / 5) : 1;
-            pen.badge(x, y, SIZE, share, helps ? light(kind.getColor()) : HARM, effect.isAmbient() ? 0.7f : breath);
-            if (!custom(effect)) {
+            int colour = helps ? light(kind.getColor()) : HARM;
+            pen.badge(x, y, SIZE, share, colour, effect.isAmbient() ? 0.7f : breath);
+            HudSheet.Piece sign = sign(pen.sheet(), effect.getEffect());
+            if (sign != null) {
+                pen.put(sign, x, y, 1, HudPen.pale(colour), breath, 1);
+            } else if (!custom(effect)) {
                 TextureAtlasSprite sprite = Minecraft.getInstance().getMobEffectTextures().get(effect.getEffect());
                 float size = sheetSize(pen);
                 pen.sign(sprite.atlasLocation(), sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1(), x - size / 2, y - size / 2, size, size,
@@ -96,6 +105,18 @@ final class EffectRings {
     /** Vanilla's pictures are 18 pixels wide: a whole number of the screen's for each of theirs, so that they stay even. */
     private static float sheetSize(HudPen pen) {
         return Math.max(1, Math.round(13f * pen.pixels() / 18)) * 18 / pen.pixels();
+    }
+
+    private HudSheet.Piece sign(HudSheet sheet, Holder<MobEffect> effect) {
+        if (sheet != signsOf) {
+            signsOf = sheet;
+            signs.clear();
+        }
+        MobEffect kind = effect.value();
+        if (!signs.containsKey(kind)) {
+            signs.put(kind, effect.unwrapKey().map(key -> sheet.effect(key.location())).orElse(null));
+        }
+        return signs.get(kind);
     }
 
     private static boolean custom(MobEffectInstance effect) {
@@ -113,7 +134,7 @@ final class EffectRings {
             MobEffectInstance effect = shown.get(i);
             boolean helps = effect.getEffect().value().isBeneficial();
             int x = screenW - STEP * (helps ? ++good : ++bad);
-            if (custom(effect)) {
+            if (custom(effect) && signs.get(effect.getEffect().value()) == null) {
                 int y = helps ? 1 : 1 + ROW;
                 if (!IClientMobEffectExtensions.of(effect).renderGuiIcon(effect, Minecraft.getInstance().gui, graphics, x, y, 0, 1)) {
                     graphics.blit(x + 3, y + 3, 0, 18, 18, Minecraft.getInstance().getMobEffectTextures().get(effect.getEffect()));

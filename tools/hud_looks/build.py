@@ -9,6 +9,7 @@ import sys
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import effects  # noqa: E402
 from kit import ROOT, SCALES, Letters, Sheet, write_index  # noqa: E402
 
 OUT = os.path.join(ROOT, 'modules', 'hud', 'src', 'main', 'resources', 'assets', 'ascension_hud', 'textures', 'gui', 'hud')
@@ -25,6 +26,8 @@ def make(job):
     module = __import__(look)
     sheet = Sheet(s)
     for name, piece in module.pieces(s):
+        sheet.add(name, piece)
+    for name, piece in effects.pieces(s):
         sheet.add(name, piece)
     for name, (face, high) in module.FACES.items():
         sheet.letters[name] = Letters(face, high, s, SIGNS[name])
