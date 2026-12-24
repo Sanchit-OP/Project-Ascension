@@ -136,6 +136,8 @@ A job that ends early takes the next one in its row at once. What is not reached
 - **Distant Horizons is why the pack is slower than plain Minecraft.** Measured by the world leak session: forest 211 fps plain, 84 to 129 as shipped, 349 to 374 without it. Allow one download of
   version 3.0.3 to measure, or take the mod out now. The session would measure 3.0.3 and take the mod out if it still freezes.
 - **The login mod for friends without an official account:** may MixAuth 1.4.0 (3.1 MB, Modrinth) be downloaded and tested on the local server? The comparison is below.
+- **Which hunters:** `design/mobs/hunter-directions.png`, three directions, and the walk of one hound beside it. The mobs session and the main session both recommend the third, "the empty leads". It adds three things to
+  the story: Pip was left holding the leads, the four come from his line, and each wears a bell, ribbons, a red rag or a glass.
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
