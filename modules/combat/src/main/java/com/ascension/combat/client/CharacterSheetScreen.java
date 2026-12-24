@@ -61,6 +61,7 @@ public final class CharacterSheetScreen extends Screen {
                     player -> Math.round(player.getHealth()) + " / " + Math.round(player.getMaxHealth()),
                     List.of(CombatStats.HEALTH), false),
             single("gui.ascension_combat.stat_attack_damage", CombatStats.ATTACK_DAMAGE, false),
+            single("gui.ascension_combat.stat_magic_power", CombatStats.MAGIC_POWER, false),
             single("gui.ascension_combat.stat_attack_speed", CombatStats.ATTACK_SPEED, false),
             single("gui.ascension_combat.stat_move_speed", CombatStats.MOVE_SPEED, false),
             single("gui.ascension_combat.stat_armor", CombatStats.ARMOR, true),

@@ -1,7 +1,6 @@
 {
   "path": "bulwark",
   "slot": "keystone",
-  "world": true,
   "position": 2,
   "icon": "ascension_combat:rune/overheal",
   "effect": "ascension_combat:overheal",

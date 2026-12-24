@@ -19,7 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * "Requested stats", rather than registering an attribute of its own.
  *
  * <p>Four live on vanilla attributes, so every mod's weapon or potion already feeds them; the
- * other six are this module's own ({@code internal.CombatAttributes}).
+ * others are this module's own ({@code internal.CombatAttributes}).
  *
  * <p>Attack Speed and Move Speed bonuses add up before they scale the speed
  * ({@link Operation#ADD_MULTIPLIED_BASE}): two +20% bonuses make +40%, as League's do.
@@ -32,6 +32,8 @@ public final class CombatStats {
             stat("health", Kind.POINTS, Operation.ADD_VALUE, 0x4CD483, () -> Attributes.MAX_HEALTH);
     public static final CombatStat ATTACK_DAMAGE =
             stat("attack_damage", Kind.POINTS, Operation.ADD_VALUE, 0xFF9A3C, () -> Attributes.ATTACK_DAMAGE);
+    public static final CombatStat MAGIC_POWER = stat("magic_power", Kind.POINTS, Operation.ADD_VALUE, 0xD07CFF,
+            () -> com.ascension.combat.internal.CombatAttributes.MAGIC_POWER);
     public static final CombatStat ATTACK_SPEED =
             stat("attack_speed", Kind.SPEED, Operation.ADD_MULTIPLIED_BASE, 0xF5D04C, () -> Attributes.ATTACK_SPEED);
     public static final CombatStat MOVE_SPEED =

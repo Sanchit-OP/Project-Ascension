@@ -14,7 +14,7 @@ physical, if it's blasting like a creeper then its magic." Minecraft already nam
 *damage type* (`mob_attack`, `explosion`, `sonic_boom`, ...), so the answer is read from that, not from a
 list of mobs.
 
-A hit is **magic** when either is true:
+A hit is **magic** when one of these is true:
 
 1. its damage type is in the tag **`#ascension_combat:magic`**; or
 2. the entity that *directly* hit is in the tag **`#ascension_combat:magic_attack`** and is not the attacker
@@ -22,10 +22,13 @@ A hit is **magic** when either is true:
    `mob_projectile`, the same as a shulker bullet). A mob's own swing has no other entity, so melee is always
    judged by its damage type, which is `mob_attack`, which is physical.
 
+3. **the weapon in the hand that struck is in the item tag `#ascension_combat:magic_weapon`** (2026-12-24, ADR-0044): its own blow is magic, and what strengthens magic strengthens it. One item is in it:
+   Ragefang.
+
 Everything else is **physical**. Damage nobody dealt on purpose (falling, drowning, starving, suffocation, the
 void, cacti) is in neither tag, and neither defence touches it, as before.
 
-Both tags are plain data. Another mod's attacks, or a change of mind about fire, are a JSON edit.
+All three tags are plain data. Another mod's attacks, or a change of mind about fire, are a JSON edit.
 
 ## What each defence does now
 

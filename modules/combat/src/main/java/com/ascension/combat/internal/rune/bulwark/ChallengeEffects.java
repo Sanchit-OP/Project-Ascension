@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * you. The challenger is a UUID, found again when needed, never held (ADR-0007). Works on bosses
  * too: it changes a decision, it applies no effect.
  *
- * <p>Its number is the rune's data: {@code seconds}.
+ * <p>What they have challenged also hurts them less. Its numbers are the rune's data: {@code seconds} and {@code softer}, a fraction.
  */
 public final class ChallengeEffects {
 
@@ -34,6 +34,7 @@ public final class ChallengeEffects {
     public static void register(IEventBus bus) {
         bus.addListener(ChallengeEffects::onIncomingDamage);
         bus.addListener(ChallengeEffects::onChangeTarget);
+        bus.addListener(ChallengeEffects::onHurtByChallenged);
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -53,6 +54,17 @@ public final class ChallengeEffects {
         mob.getData(RuneAttachments.CHALLENGED.get())
                 .challenge(attacker.getUUID(), mob.level().getGameTime() + rune.get().ticks("seconds", 4.0));
         mob.setTarget(attacker);
+    }
+
+    private static void onHurtByChallenged(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof Mob mob)
+                || Lingering.isBeat() || !mob.hasData(RuneAttachments.CHALLENGED.get())) {
+            return;
+        }
+        ChallengeState state = mob.getData(RuneAttachments.CHALLENGED.get());
+        if (state.active(mob.level().getGameTime()) && player.getUUID().equals(state.challenger())) {
+            Runes.active(player, ID).ifPresent(rune -> event.setAmount(event.getAmount() * (1.0f - (float) rune.value("softer", 0.1))));
+        }
     }
 
     private static void onChangeTarget(LivingChangeTargetEvent event) {

@@ -1,0 +1,58 @@
+{
+  "path": "aetherwright",
+  "slot": "keystone",
+  "position": 2,
+  "icon": "ascension_combat:rune/slow_burn",
+  "effect": "ascension_combat:slow_burn",
+  "values": {
+    "burn": 0.01,
+    "burn_per_magic_power": 0.0002,
+    "burn_most": 0.02,
+    "seconds": 3,
+    "growth": 0.02,
+    "growth_most": 0.1
+  },
+  "numbers": [
+    {
+      "text": "rune.ascension_combat.slow_burn.n0",
+      "parts": [
+        {
+          "value": "burn",
+          "format": "percent",
+          "stat": "health"
+        },
+        {
+          "value": "seconds"
+        }
+      ]
+    },
+    {
+      "text": "rune.ascension_combat.slow_burn.n1",
+      "parts": [
+        {
+          "value": "burn_per_magic_power",
+          "format": "plus_percent",
+          "stat": "health"
+        },
+        {
+          "value": "burn_most",
+          "format": "percent",
+          "stat": "health"
+        }
+      ]
+    },
+    {
+      "text": "rune.ascension_combat.slow_burn.n2",
+      "parts": [
+        {
+          "value": "growth",
+          "format": "plus_percent"
+        },
+        {
+          "value": "growth_most",
+          "format": "plus_percent"
+        }
+      ]
+    }
+  ]
+}

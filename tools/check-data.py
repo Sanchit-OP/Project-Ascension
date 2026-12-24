@@ -39,7 +39,7 @@ RULES = [
 ATTRIBUTE_KEYS = {'id', 'attribute', 'amount', 'operation'}
 OPERATIONS = {'add_value', 'add_multiplied_base', 'add_multiplied_total'}
 OUR_ATTRIBUTES = {'armor', 'magic_resist', 'omnivamp', 'lethality',
-                  'armor_penetration_percent', 'magic_penetration_percent'}
+                  'armor_penetration_percent', 'magic_penetration_percent', 'magic_power'}
 
 
 def walk(node, path=()):

@@ -39,11 +39,12 @@ final class GrowthDisplay {
             Map.entry("minecraft:player.block_break_speed", 9),
             Map.entry("minecraft:player.block_interaction_range", 10),
             Map.entry("minecraft:generic.safe_fall_distance", 11),
-            Map.entry("minecraft:generic.step_height", 12));
+            Map.entry("minecraft:generic.step_height", 12),
+            Map.entry("ascension_combat:magic_power", 13));
 
     private static final int[] GLYPH_COLOUR = {
             rgb(0x62c86a), rgb(0xd8b070), rgb(0x9c90f8), rgb(0xf0903c), rgb(0xf0b060), rgb(0xf0805c),
-            rgb(0xf0d850), rgb(0xe05858), rgb(0xdce4ec), rgb(0xc8a878), rgb(0xa0d8e8), rgb(0xe8ecf4), rgb(0xc8d0a0)};
+            rgb(0xf0d850), rgb(0xe05858), rgb(0xdce4ec), rgb(0xc8a878), rgb(0xa0d8e8), rgb(0xe8ecf4), rgb(0xc8d0a0), rgb(0xd07cff)};
 
     /** Stats stored as a fraction (0.01 is 1%) rather than with a percent operation. */
     private static final Set<String> FRACTIONS = Set.of(

@@ -23,6 +23,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -61,6 +62,12 @@ public final class Lingering {
         gameBus.addListener((EntityLeaveLevelEvent event) -> {
             if (event.getEntity() instanceof LivingEntity living) {
                 forget(living);
+            }
+        });
+        // Armour still cuts a beat of the physical kinds, but six small beats a hit would wear it out six times as fast.
+        gameBus.addListener((ArmorHurtEvent event) -> {
+            if (beating) {
+                event.setCanceled(true);
             }
         });
         LingeringCommands.register(gameBus);

@@ -23,9 +23,9 @@ GAME = os.path.join(ROOT, 'run', 'client')
 LOCK = 'E:/code/Project-Ascension/run/heavy-job.lock'
 JAVA = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot/bin/java.exe'
 
-VANGUARD = 'runes vanguard cadence blooded,giant_slayer bulwark plating,riposte'
-OTHERS = ['runes reaver deadeye pounce,trophy_hunter aetherwright cloudstep,quickening',
-          'runes aetherwright starfall attunement,gathering_charge bulwark plating,riposte',
+VANGUARD = 'runes vanguard cadence blooded,giant_slayer bulwark plating,riposte vein_breaker'
+OTHERS = ['runes reaver deadeye pounce,trophy_hunter aetherwright heavy_sky,quickening scholar',
+          'runes aetherwright slow_burn attunement,gathering_charge bulwark plating,riposte cloudstep',
           'runes bulwark brace deep_roots,revitalize reaver vanish,overkill']
 STORED = {'sharpness': 5, 'unbreaking': 3, 'mending': 1, 'looting': 3, 'sweeping_edge': 3, 'fire_aspect': 2, 'protection': 4, 'feather_falling': 4,
           'efficiency': 5, 'fortune': 3, 'silk_touch': 1, 'respiration': 3, 'smite': 4, 'power': 5}

@@ -26,8 +26,8 @@ public final class AbilityScaling {
 
     /** Veigo's Blade: extra share of the target's current health per point of Attack Damage (0.075%). */
     public static final float VEIGO_CURRENT_HP_PER_AD = 0.00075f;
-    /** Darken Blade: extra share of the target's max health per Attack Damage (0.07%), and shield per point. */
-    public static final float DARKEN_MAX_HP_PER_AD = 0.0007f;
+    /** Darken Blade: extra share of the target's max health per Magic Power (0.1%), and shield per point of Attack Damage. */
+    public static final float DARKEN_MAX_HP_PER_MP = 0.001f;
     public static final float DARKEN_SHIELD_PER_AD = 0.8f;
     /** Divine Sunderer: extra share of max health per Attack Damage, for each of its two halves (0.07%). */
     public static final float SUNDERER_MAX_HP_PER_AD = 0.0007f;
@@ -35,9 +35,9 @@ public final class AbilityScaling {
     public static final float SHOJIN_MAX_HP_PER_AD = 0.0002f;
     /** Galeforce: extra share of the target's missing health per Attack Damage (0.7%). */
     public static final float GALEFORCE_MISSING_HP_PER_AD = 0.007f;
-    /** Heartwood of Pallas and Ragefang: extra flat magic damage per Attack Damage on each hit. */
-    public static final float HEARTWOOD_ON_HIT_PER_AD = 0.22f;
-    public static final float RAGEFANG_ON_HIT_PER_AD = 0.15f;
+    /** Heartwood of Pallas and Ragefang: extra flat magic damage per Magic Power on each hit. */
+    public static final float HEARTWOOD_ON_HIT_PER_MP = 0.35f;
+    public static final float RAGEFANG_ON_HIT_PER_MP = 0.1f;
     /** Rocketbelt: extra burst damage per Attack Damage. */
     public static final float ROCKETBELT_BURST_PER_AD = 0.5f;
     /** Unending Despair: extra pulse damage per point of Health (10%). */
@@ -52,6 +52,11 @@ public final class AbilityScaling {
     /** The Attack Damage of whoever dealt a hit, 0 for anything that is not a living entity. */
     public static float attackDamage(@Nullable Entity entity) {
         return stat(entity, CombatStats.ATTACK_DAMAGE);
+    }
+
+    /** The Magic Power of whoever dealt a hit, 0 for anything that is not a living entity. */
+    public static float magicPower(@Nullable Entity entity) {
+        return stat(entity, CombatStats.MAGIC_POWER);
     }
 
     public static float stat(@Nullable Entity entity, CombatStat stat) {

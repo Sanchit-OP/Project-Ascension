@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 public final class DarkenBladeEffects {
 
     /** Placeholder -- combat-api.md section 3: Sanchit tunes by playing, not by spec. */
-    private static final float MAGIC_MAX_HP_PERCENT = 0.035f;
+    private static final float MAGIC_MAX_HP_PERCENT = 0.047f;
 
     private static final float SHIELD_AMOUNT = 10.0f;
     private static final int PROC_COOLDOWN_TICKS = 160;
@@ -76,7 +76,7 @@ public final class DarkenBladeEffects {
 
         LivingEntity target = event.getEntity();
         float rawMagicBonus = target.getMaxHealth()
-                * (MAGIC_MAX_HP_PERCENT + AbilityScaling.DARKEN_MAX_HP_PER_AD * AbilityScaling.attackDamage(attacker));
+                * (MAGIC_MAX_HP_PERCENT + AbilityScaling.DARKEN_MAX_HP_PER_MP * AbilityScaling.magicPower(attacker));
         MagicDamage.apply(event, rawMagicBonus);
 
         Presence.burst(attacker, SpectacleContent.DARKEN_BLADE_BURST.get(), 0.8f, 1.0f, ParticleTypes.SOUL_FIRE_FLAME, 15, 0.5);

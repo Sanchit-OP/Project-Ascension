@@ -6,15 +6,16 @@
   "icon": "ascension_combat:rune/attunement",
   "effect": "ascension_combat:attunement",
   "values": {
-    "bonus": 0.15
+    "power_per_attack_damage": 0.4
   },
   "numbers": [
     {
       "text": "rune.ascension_combat.attunement.n0",
       "parts": [
         {
-          "value": "bonus",
-          "format": "plus_percent"
+          "value": "power_per_attack_damage",
+          "format": "percent",
+          "stat": "magic_power"
         }
       ]
     }

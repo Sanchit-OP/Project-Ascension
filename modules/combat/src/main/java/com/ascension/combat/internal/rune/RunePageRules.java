@@ -29,6 +29,7 @@ public final class RunePageRules {
         WRONG_MINOR,
         ONE_PER_ROW,
         WRONG_SHARD,
+        WRONG_WORLD,
         SECONDARY_LOCKED,
         SHARD_LOCKED,
         IN_COMBAT,
@@ -41,7 +42,7 @@ public final class RunePageRules {
     }
 
     /**
-     * Which slots this player has opened (section 6): the primary path is always open; the
+     * Which slots this player has opened (section 6): the primary path and the world place are always open; the
      * secondary path and each shard row open with growth's milestones.
      */
     public record OpenSlots(boolean secondary, boolean offence, boolean flex, boolean defence) {
@@ -69,6 +70,15 @@ public final class RunePageRules {
      */
     public static Optional<Refusal> validate(
             RunePage page, Function<ResourceLocation, Optional<RuneDefinition>> runes, OpenSlots open) {
+        if (page.world().isPresent()) {
+            Optional<RuneDefinition> world = runes.apply(page.world().get());
+            if (world.isEmpty()) {
+                return Optional.of(Refusal.UNKNOWN_RUNE);
+            }
+            if (world.get().slot() != RuneSlot.WORLD) {
+                return Optional.of(Refusal.WRONG_WORLD);
+            }
+        }
         if (page.primary().isEmpty()) {
             boolean anything = page.keystone().isPresent() || !page.primaryMinors().isEmpty()
                     || page.secondary().isPresent() || !page.secondaryMinors().isEmpty();

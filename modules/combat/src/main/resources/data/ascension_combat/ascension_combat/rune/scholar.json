@@ -1,8 +1,6 @@
 {
-  "path": "aetherwright",
-  "slot": "keystone",
-  "world": true,
-  "position": 2,
+  "slot": "world",
+  "position": 1,
   "icon": "ascension_combat:rune/scholar",
   "effect": "ascension_combat:scholar",
   "values": {

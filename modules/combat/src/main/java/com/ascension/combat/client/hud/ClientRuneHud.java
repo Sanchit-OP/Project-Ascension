@@ -70,6 +70,16 @@ public final class ClientRuneHud {
         return entries.get(i);
     }
 
+    /** The number a rune's chip carries, 0 when it has none. */
+    public static int value(ResourceLocation rune) {
+        for (RuneHudEntry entry : entries) {
+            if (entry.rune().equals(rune)) {
+                return entry.value();
+            }
+        }
+        return 0;
+    }
+
     public static long total(int i) {
         return totals[i];
     }

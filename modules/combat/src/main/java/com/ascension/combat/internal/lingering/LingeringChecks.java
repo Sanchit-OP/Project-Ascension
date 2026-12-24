@@ -44,8 +44,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LingeringChecks {
 
-    private static final ResourceKey<LingeringKind> AFTERGLOW =
-            ResourceKey.create(LingeringKind.REGISTRY, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "afterglow"));
+    private static final ResourceKey<LingeringKind> SLOW_BURN =
+            ResourceKey.create(LingeringKind.REGISTRY, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "slow_burn"));
     private static final float HEALTH = 6000.0f;
     /** One percent of {@link #HEALTH} over six beats. */
     private static final float BEAT = 10.0f;
@@ -103,10 +103,10 @@ public final class LingeringChecks {
         }
         ALL.forEach(watched -> watched.look(now));
         if (now <= 60 && now % 4 == 0) {
-            Lingering.set(fast.mob, player, AFTERGLOW, 1.0f, 0.0f);
+            Lingering.set(fast.mob, player, SLOW_BURN, 1.0f, 0.0f);
         }
         if (now == 5) {
-            expect.accept("a weaker one from somebody else changes nothing", !Lingering.set(stolen.mob, other, AFTERGLOW, 1.0f, 0.0f));
+            expect.accept("a weaker one from somebody else changes nothing", !Lingering.set(stolen.mob, other, SLOW_BURN, 1.0f, 0.0f));
             Lingering.setHeld(level, stack.mob, player, stackKind, 1.0f, 0.0f);
             Lingering.setHeld(level, stack.mob, player, stackKind, 1.0f, 0.0f);
             Lingering.setHeld(level, stack.mob, player, stackKind, 1.0f, 0.0f);
@@ -149,10 +149,10 @@ public final class LingeringChecks {
         dies.before = dies.mob.getHealth();
 
         for (Watched watched : List.of(fast, once, resists, leaves)) {
-            expect.accept("it can be set", Lingering.set(watched.mob, player, AFTERGLOW, 1.0f, 0.0f));
+            expect.accept("it can be set", Lingering.set(watched.mob, player, SLOW_BURN, 1.0f, 0.0f));
         }
-        Lingering.set(dies.mob, player, AFTERGLOW, 0.0f, 6.0f * BEAT);
-        Lingering.set(stolen.mob, player, AFTERGLOW, 2.0f, 0.0f);
+        Lingering.set(dies.mob, player, SLOW_BURN, 0.0f, 6.0f * BEAT);
+        Lingering.set(stolen.mob, player, SLOW_BURN, 2.0f, 0.0f);
         Lingering.setHeld(level, armoured.mob, player, steelKind, 1.0f, 0.0f);
         Lingering.setHeld(level, each.mob, player, eachKind, 1.0f, 0.0f);
         Lingering.setHeld(level, each.mob, other, eachKind, 1.0f, 0.0f);
@@ -165,9 +165,12 @@ public final class LingeringChecks {
                 "cataclysm:ignis", "cataclysm:netherite_monstrosity")) {
             ResourceLocation id = ResourceLocation.parse(name);
             if (BuiltInRegistries.ENTITY_TYPE.containsKey(id) && BuiltInRegistries.ENTITY_TYPE.get(id).create(level) instanceof Mob boss) {
-                Watched watched = add(level, boss, came.add(30.0 + 30.0 * BOSSES.size(), 60.0, 60.0));
+                // In a ring close by: Cataclysm's bosses take less from anybody beyond their range, and nothing from half as far again.
+                // The Ender Golem's range is the shortest: nine blocks is already half as far again.
+                double away = name.endsWith("golem") ? 5.5 : 12.0;
+                Watched watched = add(level, boss, player.position().add(new Vec3(away, 0.0, 0.0).yRot(BOSSES.size() * 0.9f)));
                 BOSSES.add(watched);
-                Lingering.set(boss, player, AFTERGLOW, 1.0f, 0.0f);
+                Lingering.set(boss, player, SLOW_BURN, 1.0f, 0.0f);
             }
         }
     }
@@ -194,6 +197,9 @@ public final class LingeringChecks {
 
             for (Watched boss : BOSSES) {
                 float whole = (float) (boss.mob.getMaxHealth() * 0.01 * MagicDamage.passThrough(boss.mob, player));
+                if (boss.lost < 0.75f * whole && boss.mob.getType().toString().endsWith("ender_golem")) {
+                    whole /= 2.0f; // asleep it takes half of everything but the game's own magic
+                }
                 expect.accept(BuiltInRegistries.ENTITY_TYPE.getKey(boss.mob.getType()) + ": 1% of " + boss.mob.getMaxHealth() + " through its Magic Resist is " + whole
                         + ", and it lost " + boss.lost + " " + boss.at, Math.abs(boss.lost - whole) < 0.02f * whole);
             }
@@ -265,9 +271,9 @@ public final class LingeringChecks {
             page(player, rune.path().get(), rune.slot() == RuneSlot.KEYSTONE ? id : null, rune.slot() == RuneSlot.KEYSTONE ? null : id);
             player.setHealth(1.0f);
             float lost = beat(level, mob, player) + beat(level, mob, player);
-            // These make all magic, or all damage, stronger: that is meant, a proc is not.
-            boolean stronger = List.of("attunement", "unweave", "gathering_charge").contains(id.getPath());
-            if (stronger ? lost > 2.7f * BEAT : !near(lost, 2 * BEAT) || near.getHealth() < near.getMaxHealth()) {
+            // It makes all magic stronger the longer a fight goes on: that is meant, a proc is not.
+            boolean stronger = id.getPath().equals("slow_burn");
+            if (stronger ? lost > 2.21f * BEAT : !near(lost, 2 * BEAT) || near.getHealth() < near.getMaxHealth()) {
                 wrong.add(id.getPath() + " " + lost / 2);
             }
             if (id.getPath().equals("siphon")) {
@@ -293,10 +299,10 @@ public final class LingeringChecks {
         List<String> wrong = new ArrayList<>();
         for (var entry : Runes.registry(player).entrySet()) {
             RuneDefinition rune = entry.getValue();
-            if (rune.path().orElse(null) != RunePath.BULWARK || rune.slot() == RuneSlot.SHARD) {
+            ResourceLocation id = entry.getKey().location();
+            if (!id.getPath().equals("not_yet") && rune.path().orElse(null) != RunePath.BULWARK || rune.slot() == RuneSlot.SHARD) {
                 continue;
             }
-            ResourceLocation id = entry.getKey().location();
             page(player, rune.path().get(), rune.slot() == RuneSlot.KEYSTONE ? id : null, rune.slot() == RuneSlot.KEYSTONE ? null : id);
             float due = (float) (BEAT * MagicDamage.passThrough(player, other));
             player.setHealth(player.getMaxHealth());
@@ -305,7 +311,7 @@ public final class LingeringChecks {
                 wrong.add(id.getPath() + " " + lost + " of " + due);
             }
         }
-        expect.accept("no Bulwark rune answers a beat on its wearer " + wrong, wrong.isEmpty());
+        expect.accept("no Bulwark rune, nor Not Yet, answers a beat on its wearer " + wrong, wrong.isEmpty());
         page(player, null, null, null);
         player.setHealth(player.getMaxHealth());
         Lingering.deal(level, player, new LingeringLedger.Beat(player.getUUID(), steelKind, other.getUUID(), BEAT));
@@ -316,7 +322,7 @@ public final class LingeringChecks {
     }
 
     private static float beat(ServerLevel level, LivingEntity target, LivingEntity by) {
-        Holder<LingeringKind> kind = Lingering.kind(level, AFTERGLOW).orElseThrow();
+        Holder<LingeringKind> kind = Lingering.kind(level, SLOW_BURN).orElseThrow();
         float before = target.getHealth() + target.getAbsorptionAmount();
         Lingering.deal(level, target, new LingeringLedger.Beat(target.getUUID(), kind, by.getUUID(), BEAT));
         return before - target.getHealth() - target.getAbsorptionAmount();

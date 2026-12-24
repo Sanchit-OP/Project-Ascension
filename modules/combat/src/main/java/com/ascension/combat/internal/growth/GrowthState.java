@@ -1,6 +1,7 @@
 package com.ascension.combat.internal.growth;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,17 +18,40 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class GrowthState {
 
-    public static final Codec<GrowthState> CODEC = ResourceLocation.CODEC.listOf()
-            .xmap(GrowthState::new, state -> List.copyOf(state.taken));
+    /**
+     * The edition of the web these nodes were taken in. Raised when so much of it means something else that everyone's points go back once, for free
+     * ({@link #handBack}). 1: as first built. 2: the north arm turned to Magic Power (2026-12-24).
+     */
+    static final int EDITION = 2;
+
+    /** Before there were editions the nodes were saved as a bare list. */
+    private static final Codec<GrowthState> FIRST = ResourceLocation.CODEC.listOf().xmap(taken -> new GrowthState(1, taken), GrowthState::takenInOrder);
+
+    public static final Codec<GrowthState> CODEC = Codec.withAlternative(RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.fieldOf("edition").forGetter(state -> state.edition),
+            ResourceLocation.CODEC.listOf().fieldOf("taken").forGetter(GrowthState::takenInOrder)).apply(instance, GrowthState::new)), FIRST);
 
     private final Set<ResourceLocation> taken;
+    private int edition;
 
     public GrowthState() {
-        this.taken = new LinkedHashSet<>();
+        this(EDITION, List.of());
     }
 
-    private GrowthState(List<ResourceLocation> taken) {
+    private GrowthState(int edition, List<ResourceLocation> taken) {
+        this.edition = edition;
         this.taken = new LinkedHashSet<>(taken);
+    }
+
+    /** Gives back the points of nodes taken in an older edition, once. True if there were any. */
+    boolean handBack() {
+        if (edition >= EDITION) {
+            return false;
+        }
+        edition = EDITION;
+        boolean any = !taken.isEmpty();
+        taken.clear();
+        return any;
     }
 
     public Set<ResourceLocation> taken() {

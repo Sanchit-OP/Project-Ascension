@@ -38,7 +38,6 @@ class RuneDataTest {
         assertEquals(5, rune.count("max_stacks", 0));
         assertEquals(40L, rune.ticks("chain_seconds", 0));
         assertEquals(7.0, rune.value("missing", 7.0));
-        assertFalse(rune.world());
         assertFalse(rune.grows());
     }
 
@@ -53,8 +52,8 @@ class RuneDataTest {
                 {"path": "reaver", "slot": "shard", "icon": "a:b", "effect": "a:b"}""").isError(),
                 "a shard has no path");
         assertTrue(rune("""
-                {"path": "reaver", "slot": "minor", "world": true, "icon": "a:b", "effect": "a:b"}""").isError(),
-                "only keystones can be world keystones");
+                {"path": "reaver", "slot": "world", "icon": "a:b", "effect": "a:b"}""").isError(),
+                "a world rune has no path");
         assertTrue(rune("""
                 {"path": "lancer", "slot": "keystone", "icon": "a:b", "effect": "a:b"}""").isError(),
                 "unknown path");
@@ -77,7 +76,7 @@ class RuneDataTest {
 
     @Test
     void theShippedVanguardRunesReadTheirOwnFiles() throws Exception {
-        for (String name : List.of("conquerors_resolve", "cadence", "vein_breaker", "second_wind", "momentum",
+        for (String name : List.of("conquerors_resolve", "cadence", "second_wind", "momentum",
                 "blooded", "relentless_strikes", "killing_surge", "giant_slayer")) {
             try (var in = RuneDataTest.class.getResourceAsStream(
                     "/data/ascension_combat/ascension_combat/rune/" + name + ".json")) {
@@ -111,13 +110,52 @@ class RuneDataTest {
         assertEquals(Optional.empty(), state.page().keystone());
     }
 
+    private static RunePage load(String json) {
+        return RunePageState.SAVED_CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow().page();
+    }
+
+    private static ResourceLocation ours(String name) {
+        return ResourceLocation.fromNamespaceAndPath("ascension_combat", name);
+    }
+
+    @Test
+    void aRuneThatBecameAWorldRuneMovesAndLeavesItsSeatEmpty() {
+        RunePage page = load("""
+                {"page": {"primary_path": "vanguard", "keystone": "ascension_combat:vein_breaker",
+                  "primary_minors": ["ascension_combat:blooded", "ascension_combat:giant_slayer"],
+                  "secondary_path": "bulwark", "secondary_minors": ["ascension_combat:plating"],
+                  "shards": ["ascension_combat:shard_flex_armor"]}}""");
+        assertEquals(Optional.empty(), page.keystone());
+        assertEquals(Optional.of(ours("vein_breaker")), page.world());
+        assertEquals(List.of(ours("blooded"), ours("giant_slayer")), page.primaryMinors());
+        assertEquals(List.of(ours("plating")), page.secondaryMinors());
+        assertEquals(List.of(ours("shard_flex_armor")), page.shards());
+
+        RunePage jumper = load("""
+                {"page": {"primary_path": "reaver", "keystone": "ascension_combat:ambush", "secondary_path": "aetherwright",
+                  "secondary_minors": ["ascension_combat:cloudstep", "ascension_combat:siphon"]}}""");
+        assertEquals(Optional.of(ours("ambush")), jumper.keystone());
+        assertEquals(List.of(ours("siphon")), jumper.secondaryMinors());
+        assertEquals(Optional.of(ours("cloudstep")), jumper.world());
+    }
+
+    @Test
+    void ofTwoWorldRunesOnAnOldPageTheKeystoneIsKept() {
+        RunePage page = load("""
+                {"page": {"primary_path": "aetherwright", "keystone": "ascension_combat:scholar",
+                  "primary_minors": ["ascension_combat:cloudstep", "ascension_combat:siphon"]}}""");
+        assertEquals(Optional.of(ours("scholar")), page.world());
+        assertEquals(List.of(ours("siphon")), page.primaryMinors());
+        assertEquals(Optional.empty(), page.keystone());
+    }
+
     @Test
     void aPageSurvivesSavingAndLoading() {
         RunePageState state = new RunePageState();
         ResourceLocation key = ResourceLocation.fromNamespaceAndPath("ascension_combat", "cadence");
         ResourceLocation blooded = ResourceLocation.fromNamespaceAndPath("ascension_combat", "blooded");
         state.set(new RunePage(Optional.of(RunePath.VANGUARD), Optional.of(key), List.of(blooded),
-                Optional.of(RunePath.BULWARK), List.of(), List.of()));
+                Optional.of(RunePath.BULWARK), List.of(), List.of()).withWorld(ours("scholar")));
         state.grow(blooded, ResourceLocation.withDefaultNamespace("zombie"), 12);
 
         JsonElement saved = RunePageState.SAVED_CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow();

@@ -93,6 +93,11 @@ public final class RadianceShots {
                 DashFilm.steps(SCRIPT, bus, worn.contains("dashfilm-short"));
                 asked = true;
             }
+            if (worn.contains("lingerfilm") || worn.contains("lingerboss")) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                LingeringFilm.steps(SCRIPT, worn.contains("lingerboss"));
+                asked = true;
+            }
             if (worn.contains("runefilm")) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 RuneFilm.steps(SCRIPT);
@@ -101,11 +106,6 @@ public final class RadianceShots {
             if (worn.stream().anyMatch(word -> word.startsWith("act-") || word.equals("aimchecks"))) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 ActFilm.steps(SCRIPT, worn);
-                asked = true;
-            }
-            if (worn.contains("lingerfilm")) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
-                LingeringFilm.steps(SCRIPT);
                 asked = true;
             }
             if (worn.stream().anyMatch(word -> word.startsWith("ultimate"))) {

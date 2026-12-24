@@ -68,7 +68,7 @@
 	"quest.0FB0E7741D93E932.quest_desc": ["Press K. A gold note above your health row tells you when you have points to spend.", "Click a node to mark it, click again to unmark, then press Confirm. Hover a node for what it gives.", "A node costs one point and must touch one you already hold, or sit in the ring round the centre."]
 	"quest.429C425E53ACA485.title": "What each corner gives"
 	"quest.429C425E53ACA485.quest_subtitle": "Power, Fury, Guard, Wayfarer"
-	"quest.429C425E53ACA485.quest_desc": ["Power: Attack Damage, Lethality and Penetration. Fury: Attack Speed and Omnivamp.", "Guard: Health, Armor and Magic Resist. Wayfarer: Move Speed, mining speed, reach and safe falls.", "A small node is about 3% of what a geared player has: +1 Attack Damage, +3 Health or +5 Armor.", "Notables and the outer ring give several times that. The corners shade into one another, so you can drift."]
+	"quest.429C425E53ACA485.quest_desc": ["Power: Attack Damage, Lethality and Penetration. Fury: Attack Speed and Omnivamp. Between them, at the top, Magic Power.", "Guard: Health, Armor and Magic Resist. Wayfarer: Move Speed, mining speed, reach and safe falls.", "A small node is about 3% of what a geared player has: +1 Attack Damage, +3 Health or +5 Armor.", "Notables and the outer ring give several times that. The corners shade into one another, so you can drift."]
 	"quest.41F78D9CDB3575A5.title": "Change your mind"
 	"quest.41F78D9CDB3575A5.quest_subtitle": "Twenty levels, out of a fight"
 	"quest.41F78D9CDB3575A5.quest_desc": ["The Respec button returns every point to spend again. It works anywhere out of combat and costs 20 experience levels.", "It moves points; it never makes them. Death takes nothing from the web."]
@@ -80,7 +80,7 @@
 	"quest.3ED688C8E8F5D437.quest_desc": ["Vanguard keeps hitting: damage that grows the longer a fight lasts. Reaver strikes first and finishes fast.", "Aetherwright makes the magic do more. Bulwark stands in front: defence, pets and the team.", "Every rune can be tried from the first minute; only the slots are locked."]
 	"quest.2C168EA9DEC4569D.title": "Keystones"
 	"quest.2C168EA9DEC4569D.quest_subtitle": "The rune that sets your style"
-	"quest.2C168EA9DEC4569D.quest_desc": ["Your main path gives one keystone and one small rune from each of its two rows. Each path has three keystones: two for fighting and a third that stands apart.", "The third one stands apart on the dial: vein mining, Lethality as damage, more experience, or healing that becomes a shield.", "Your second path gives two small runes and no keystone."]
+	"quest.2C168EA9DEC4569D.quest_desc": ["Your main path gives one of its three keystones and one small rune from each of its two rows.", "Your second path gives two small runes and no keystone.", "The World slot stands apart and costs no fighting rune. Pick one: vein mining, more experience, or a second jump in the air."]
 	"quest.728021FC304009D2.title": "Slots that open"
 	"quest.728021FC304009D2.quest_subtitle": "The page grows as you do"
 	"quest.728021FC304009D2.quest_desc": ["The main path is open from the start. Your team's first boss kill or lit gate opens the second path; the next three open the offence, flex and defence shards.", "Points from places do not open slots. A locked slot says what opens it."]
