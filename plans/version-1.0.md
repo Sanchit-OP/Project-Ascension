@@ -10,7 +10,9 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 
 ## Being worked on now
 
-- [ ] The two dash sounds, three versions each; Sanchit picks.
+- [ ] The two dash sounds: he picked Galeforce A (the gust) and Rocketbelt B (the turbine), 2026-12-24 1:20 pm. They go into the game.
+- [ ] **The runes, the character and magic, thought through again** (Sanchit, same message): some regrouping, Vein Breaker a small rune, the magic path better, Starfall's comet a new look ("trash"), magic damage itself. The combat session writes the
+  proposal first (`docs/progression/power-rework.md`); nothing is built before he says yes.
 - [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off. The ship's jitter.
 - [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
 
@@ -20,7 +22,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   proved on a dedicated server (628 checks, 0 failures; 24 failed before). **So nobody has yet fought most bosses at their real strength:** the play test decides whether that is too much.
 - [ ] **A player who logged out in space was found on Earth** at the next login. Not understood.
 - [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
-- [ ] Which of the ordinary Minecraft sounds on our legendaries are replaced (the table comes from the combat session; Sanchit decides).
+- [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). First the six that still borrow a Minecraft sound, then the silent ones.
 - [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
 - [ ] A world from beta.2 loads in it, with a party, items, runes and growth kept.
 

@@ -4,6 +4,7 @@
   "package": "com.ascension.compat.sable.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EntityMixin",
     "SubLevelContainerMixin"
   ]
 }

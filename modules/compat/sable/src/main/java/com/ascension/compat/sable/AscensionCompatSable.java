@@ -2,6 +2,8 @@ package com.ascension.compat.sable;
 
 import com.ascension.compat.sable.internal.CrossingChecks;
 import com.ascension.compat.sable.internal.FlightChecks;
+import com.ascension.compat.sable.internal.LoginChecks;
+import com.ascension.compat.sable.internal.ShipBerths;
 import com.ascension.compat.sable.internal.SableCommands;
 import com.ascension.compat.sable.internal.ShipAir;
 import com.ascension.compat.sable.internal.ShipVoyages;
@@ -39,6 +41,8 @@ public final class AscensionCompatSable {
         ShipChecks.register(NeoForge.EVENT_BUS);
         CrossingChecks.register(NeoForge.EVENT_BUS);
         FlightChecks.register(NeoForge.EVENT_BUS);
+        LoginChecks.register(NeoForge.EVENT_BUS);
+        ShipBerths.register(NeoForge.EVENT_BUS);
         LOGGER.info("Ascension Compat: Sable loaded");
     }
 }
