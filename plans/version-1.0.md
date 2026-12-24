@@ -23,6 +23,10 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   several people, seats of other mods. To do: a scripted client in a seat through a crossing, then two riders; and at login too, sit them down again (`ShipBerths` keeps the spot, not the seat).
 - [ ] **A ship spins out of control where there is no gravity** (same message): the thrusters that carry it on Earth keep pushing in space, and nothing slows the turning. Ideas sent to him: ships steady themselves in space; lift that follows
   the gravity, by itself or through a sensor block. Also seen: on the Moon a ship falls with great weight (233 blocks in five seconds in `LoginChecks`), because only space has its own gravity data for ships.
+  **He likes the gravity sensor block** (3:33 pm): a signal as strong as the gravity. Shape proposed to him: it stands between the pilot's lever and the lift thrusters and passes the lever's signal on, scaled by the gravity (Earth all of it, Moon a
+  sixth, space none or a small floor one can set); with nothing coming in it gives the gravity itself, 15, 3, 0. It reads Sable's `dimension_physics`, so a new world needs no code; the Moon needs its own file there first (default is -11 for all).
+  **Steadying** (he asked for a full explanation, no yes yet): a weak brake on turning, in space only. Sable gives `RigidBodyHandle.getAngularVelocity` and `applyAngularImpulse`, and a `universal_drag` for each world. Aeroworks, already in the pack, has a
+  **Gyroscope** block that levels a ship when Create turns it; to try in space before we build our own. He has not played beta.2, so whether seats hold with real players is still unknown.
 - [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter is still open.
 - Worlds from the beta do **not** have to work in 1.0 (Sanchit, 2:50 pm). No check of old worlds, no conversion; the release page says to start a new world.
 - [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
