@@ -53,6 +53,7 @@ import org.lwjgl.glfw.GLFW;
  *   <li>{@code window hide|show}: the game draws just the same with its window hidden, which is how it starts, so that it
  *       is in nobody's way;</li>
  *   <li>{@code film NAME TICKS X Y Z YAW PITCH}: move the camera there in so many ticks, a picture each tick, for a clip;</li>
+ *   <li>{@code chase NAME TICKS WHO DX DY DZ}: the same, but beside a player on the move and looking at them;</li>
  *   <li>{@code fps NAME SECONDS}: frame times with nothing else going on; {@code dh on|off}: Distant Horizons;</li>
  *   <li>{@code flywheel}: log which backend Create's renderer is using; {@code quit}.</li>
  * </ul>
@@ -250,6 +251,7 @@ public final class ShaderLab {
             case "wait" -> add(Integer.parseInt(t[1]), () -> { });
             case "shot" -> add(4, () -> shoot(t[1]));
             case "film" -> film(t);
+            case "chase" -> chase(t);
             case "fps" -> add(1, () -> sample(t[1], Double.parseDouble(t[2])));
             case "dh" -> add(20, () -> distantHorizons(t[1].equals("on")));
             case "flywheel" -> add(1, ShaderLab::flywheel);
@@ -326,6 +328,25 @@ public final class ShaderLab {
                 Stand a = from[0];
                 stand = new Stand(a.dimension(), Mth.lerp(along, a.x(), to[0]), Mth.lerp(along, a.y(), to[1]), Mth.lerp(along, a.z(), to[2]),
                         (float) Mth.lerp(along, a.yaw(), to[3]), (float) Mth.lerp(along, a.pitch(), to[4]));
+                shoot(name);
+            });
+        }
+    }
+
+    /** chase NAME TICKS WHO DX DY DZ: a picture a tick from beside a player who is moving, such as the one who flies the lab ship. */
+    private static void chase(String[] t) {
+        double dx = Double.parseDouble(t[4]);
+        double dy = Double.parseDouble(t[5]);
+        double dz = Double.parseDouble(t[6]);
+        float yaw = (float) (Mth.atan2(dx, -dz) * Mth.RAD_TO_DEG);
+        float pitch = (float) (Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
+        for (int i = 0; i <= Integer.parseInt(t[2]); i++) {
+            String name = String.format(Locale.ROOT, "film-%s-%03d", t[1], i);
+            add(0, () -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.level.players().stream().filter(p -> p.getGameProfile().getName().equals(t[3])).findFirst().ifPresentOrElse(
+                        p -> stand = new Stand(mc.level.dimension().location().toString(), p.getX() + dx, p.getY() + dy, p.getZ() + dz, yaw, pitch),
+                        () -> log("chase: " + t[3] + " is not in sight"));
                 shoot(name);
             });
         }

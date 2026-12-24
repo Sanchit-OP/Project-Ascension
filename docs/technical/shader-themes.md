@@ -148,7 +148,8 @@ first round, taken while the world was still being built, is left out):
 | River in rain | 140 fps, 11.3 ms | 126 and 136 fps, 12.7 and 11.3 ms |
 | Lanterns at night | 152 fps, 9.8 ms | 130 and 148 fps, 12.3 and 9.9 ms |
 
-Every scene got faster from round to round, whichever pack was on, so the last two rounds are the pair to compare: they differ by 3 to 4%.
+Every scene got faster from round to round, whichever pack was on, so the last two rounds are the pair to compare: they differ by 2 to 4%, three scenes
+slower now and one faster.
 
 ![Rain and snow, before and now](shaders/film-rain.jpg)
 
