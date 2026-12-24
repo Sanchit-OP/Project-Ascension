@@ -1,12 +1,12 @@
 package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.Shield;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -62,7 +62,7 @@ public final class GargoyleStoneplateEffects {
         float armor = AbilityScaling.stat(player, com.ascension.combat.api.stat.CombatStats.ARMOR);
         float shield = Math.min(MAX_SHIELD + AbilityScaling.GARGOYLE_CAP_PER_ARMOR * armor,
                 nearbyEnemies * (SHIELD_PER_NEARBY_ENEMY + AbilityScaling.GARGOYLE_PER_ENEMY_PER_ARMOR * armor));
-        Presence.burst(player, SoundEvents.IRON_GOLEM_REPAIR, 1.0f, 0.7f, ParticleTypes.CRIT, 25, 0.6);
+        Presence.burst(player, SpectacleContent.STONEPLATE_SHIELD.get(), 1.0f, 1.0f, ParticleTypes.CRIT, 25, 0.6);
         Shield.grant(player, shield);
         player.getCooldowns().addCooldown(CombatContent.GARGOYLE_STONEPLATE.get(), ItemAbilities.cooldown(player, COOLDOWN_TICKS));
     }
