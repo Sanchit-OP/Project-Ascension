@@ -21,8 +21,8 @@ Dictated after seeing and hearing the four films of the afternoon. Garbled names
 | Collector's Pants | **No sound at all**, like the boots: "these are not the things which needs to make sounds" (10:15 pm) | Take the sound out, do not redo it |
 | Edge of Night, Protean Mask | Not mentioned | Stay for now, but have to hold beside the new ones |
 
-Why ours sound thin: every one of them is pure synthesis, one layer each. A heavy hit is four at once: a low thump, the material's crack, the rush before it, the tail of the place. **Asked: may we use recordings that are in the public domain?**
-Nothing is downloaded before a yes.
+Why ours sound thin: every one of them is pure synthesis, one layer each. A heavy hit is four at once: a low thump, the material's crack, the rush before it, the tail of the place. **Recordings in the public domain may be used**
+("you can use public domain or if not then make yourself", 10:20 pm); he sees the list of them before anything is downloaded.
 
 ## Ultimates
 
