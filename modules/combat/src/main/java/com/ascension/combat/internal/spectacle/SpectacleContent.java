@@ -63,7 +63,6 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> STERAKS_TRIGGER = sound("item.steraks_harness.trigger");
     public static final Supplier<SoundEvent> NIGHT_ARMED = sound("item.edge_of_night.armed");
     public static final Supplier<SoundEvent> NIGHT_SAVED = sound("item.edge_of_night.saved");
-    public static final Supplier<SoundEvent> COLLECTOR_EXECUTE = sound("item.collectors_pants.execute");
     public static final Supplier<SoundEvent> SHOJIN_ONE = sound("item.spear_of_shojin.one");
     public static final Supplier<SoundEvent> SHOJIN_TWO = sound("item.spear_of_shojin.two");
     public static final Supplier<SoundEvent> SHOJIN_THREE = sound("item.spear_of_shojin.three");

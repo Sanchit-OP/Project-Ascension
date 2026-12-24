@@ -251,15 +251,6 @@
       }
     ]
   },
-  "item.collectors_pants.execute": {
-    "subtitle": "subtitles.ascension_combat.collectors_pants.execute",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/collectors_pants/execute1",
-        "attenuation_distance": 24
-      }
-    ]
-  },
   "item.spear_of_shojin.one": {
     "subtitle": "subtitles.ascension_combat.spear_of_shojin.one",
     "sounds": [

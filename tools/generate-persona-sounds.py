@@ -2,7 +2,7 @@
 """The sounds the legendaries make for what they do, each from who the item is (docs/progression/legendary-sounds.md). Nothing is taken from the game or from
 anybody else: noise, sines and struck metal, the same every time.
 
-Six items borrowed a Minecraft sound; those have two versions, A and B, for Sanchit to pick from. {PICKED} says which one is in the game.
+Six items borrowed a Minecraft sound; those got two versions, A and B, for Sanchit to pick from. {PICKED} says which one is in the game.
 
     python tools/generate-persona-sounds.py --listen FOLDER      to hear all of them
     python tools/generate-combat-sounds.py                       puts the picked ones into the mod with all the others
@@ -61,18 +61,6 @@ def scrape(rng, seconds, centre, grain=90):
     return (band(noise(rng, seconds), centre * 0.6, centre * 2.2) + 0.5 * band(noise(rng, seconds), centre * 3, centre * 6)) * (0.25 + catch)
 
 
-def links(rng, seconds, count, size=1.0, spread=1.0):
-    """A chain moving: many small iron rings knocking together."""
-    track = np.zeros(int(seconds * RATE))
-    for _ in range(count):
-        at = (seconds - 0.12) * rng.random() ** spread
-        pitch = rng.uniform(900, 2300) / size
-        put(track, struck(pitch, 0.14, rng.uniform(26, 60), ANVIL, 0.0006), at, rng.uniform(0.15, 1.0))
-        t = time(0.01)
-        put(track, band(noise(rng, 0.01), 1500, 7000) * np.exp(-t * 400), at, 0.5)
-    return track
-
-
 def voice(rng, seconds, pitch, formants, rough=0.0, breath=0.0, bend=0.0):
     """Something with a throat: a buzz through {formants}, each (pitch, loudness). {rough}: how much it rattles."""
     t = time(seconds)
@@ -101,21 +89,7 @@ def heart(rng, loud=1.0):
 
 # --- the six that borrowed ---
 
-def wraith_a(rng):
-    """Cloth torn slowly, run backwards; nothing for an instant; the same tear closes, and a cold breath."""
-    track = np.zeros(int(1.25 * RATE))
-    rip = tear(rng, 0.34, 900, 6200)
-    put(track, (rip * np.linspace(1, 0.15, len(rip)))[::-1], 0.0, 1.0)
-    put(track, glide(0.34, 95, 260, 1.6) * np.linspace(0, 1, int(0.34 * RATE)) ** 2, 0.0, 0.45)
-    shut = tear(rng, 0.20, 5200, 1400, 90)
-    put(track, shut * np.linspace(1, 0, len(shut)) ** 0.8, 0.42, 0.95)
-    put(track, thump(0.22, 150, 58, 15), 0.42, 0.8)
-    cold = band(noise(rng, 0.62), 1700, 4200) * swell(0.62, 0.18, 1.5, 2.2) + 0.7 * band(noise(rng, 0.62), 600, 1000) * swell(0.62, 0.25, 1.5, 2.4)
-    put(track, cold, 0.56, 0.55)
-    return hall(rng, track, 0.7, 0.22)
-
-
-def wraith_b(rng):
+def wraith(rng):
     """A blade heard through a wall: a voice in the steel is drawn in, and the ring comes out of nowhere where you arrive."""
     track = np.zeros(int(1.4 * RATE))
     t = time(0.36)
@@ -236,26 +210,12 @@ def gargoyle_b(rng):
     return hall(rng, track, 0.5, 0.12, 2500)
 
 
-def despair_a(rng):
-    """A slow heave of cold chain across a floor, and a sigh as it gives back the life it took. Heard every two seconds, so it keeps its voice down."""
-    track = np.zeros(int(1.45 * RATE))
-    put(track, links(rng, 0.62, 34, 1.5, 0.9) * swell(0.62, 0.45, 0.8, 0.9), 0.0, 0.55)
-    put(track, scrape(rng, 0.62, 700, 70) * swell(0.62, 0.5, 1.2, 1.2), 0.0, 0.35)
-    put(track, thump(0.3, 95, 45, 11), 0.05, 0.6)
+def despair(rng):
+    """A sigh, as it gives back the life it took. Heard every two seconds, so it keeps its voice down. The chain before it went at Sanchit's word."""
+    track = np.zeros(int(0.95 * RATE))
     sigh = voice(rng, 0.8, 120, ((560, 1.0), (980, 0.7), (2400, 0.3)), 0.0, 3.2, -0.35)
-    put(track, sigh * swell(0.8, 0.22, 1.4, 1.8), 0.55, 0.75)
+    put(track, sigh * swell(0.8, 0.22, 1.4, 1.8), 0.0, 0.75)
     return hall(rng, track, 1.0, 0.28, 3500)
-
-
-def despair_b(rng):
-    """The chain is pulled tight once, and something at the other end of it groans."""
-    track = np.zeros(int(1.4 * RATE))
-    put(track, links(rng, 0.20, 16, 1.7, 1.6), 0.0, 0.6)
-    put(track, struck(174, 0.5, 11, ANVIL), 0.17, 0.7)
-    put(track, thump(0.25, 120, 50, 13), 0.17, 0.9)
-    groan = voice(rng, 0.95, 78, ((330, 1.0), (640, 0.7), (1150, 0.25)), 0.35, 0.5, -0.22)
-    put(track, groan * swell(0.95, 0.25, 1.2, 1.6), 0.22, 1.1)
-    return hall(rng, track, 1.1, 0.3, 3000)
 
 
 def wolf_a(rng):
@@ -301,21 +261,6 @@ def night_saved(rng):
     put(track, low(noise(rng, 0.3), 480) * np.exp(-time(0.3) * 14), 0.0, 1.0)
     put(track, thump(0.3, 105, 40, 11), 0.0, 0.8)
     put(track, band(noise(rng, 0.45), 300, 1300) * swell(0.45, 0.15, 1.0, 2.2), 0.28, 0.35)
-    return track
-
-
-def collector(rng):
-    """One heavy coin turning on a table, faster as it falls, and a hand laid flat on it."""
-    track = np.zeros(int(1.25 * RATE))
-    at, gap = 0.0, 0.120
-    while at < 0.80:
-        put(track, struck(2350 * rng.uniform(0.985, 1.015), 0.22, 22, ((1.0, 1.0, 1.0), (1.63, 0.7, 1.3), (2.41, 0.45, 1.9), (3.6, 0.2, 3.0)), 0.0006), at, 0.42 + 0.35 * (0.8 - at))
-        put(track, thump(0.05, 420, 260, 70), at, 0.25)
-        at += gap
-        gap *= 0.86
-    t = time(0.10)
-    put(track, low(noise(rng, 0.10), 1400) * np.exp(-t * 48), 0.86, 1.6)
-    put(track, thump(0.18, 150, 70, 20), 0.86, 1.3)
     return track
 
 
@@ -410,27 +355,26 @@ def hunger(rng):
 
 # item: {sound: (maker, or two of them to pick from, how many takes, heard how far, peak)}
 SOUNDS = {
-    "wraithblade": {"blink": ((wraith_a, wraith_b), 1, 32, 0.80)},
+    "wraithblade": {"blink": ((wraith,), 1, 32, 0.80)},
     "darken_blade": {"burst": ((darken_a, darken_b), 2, 32, 0.90)},
     "divine_sunderer": {"prime": ((judge_prime_a, judge_prime_b), 1, 24, 0.60), "hit": ((judge_hit_a, judge_hit_b), 1, 40, 0.95)},
     "gargoyle_stoneplate": {"shield": ((gargoyle_a, gargoyle_b), 1, 32, 0.92)},
-    "unending_despair": {"pulse": ((despair_a, despair_b), 3, 20, 0.55)},
+    "unending_despair": {"pulse": ((despair,), 3, 20, 0.55)},
     "steraks_harness": {"trigger": ((wolf_a, wolf_b), 1, 24, 0.92)},
     "edge_of_night": {"armed": ((night_armed,), 1, 8, 0.40), "saved": ((night_saved,), 1, 24, 0.90)},
-    "collectors_pants": {"execute": ((collector,), 1, 24, 0.80)},
     "spear_of_shojin": {"one": ((shojin(1),), 1, 16, 0.38), "two": ((shojin(2),), 1, 16, 0.45), "three": ((shojin(3),), 1, 32, 0.80)},
     "protean_mask": {"full": ((mask_full,), 1, 16, 0.65), "backfire": ((mask_backfire,), 1, 24, 0.90)},
     "darius_axe": {"dent": ((axe_dent,), 2, 24, 0.65), "last": ((axe_last,), 1, 32, 0.92)},
     "endless_hunger": {"drink": ((hunger,), 3, 12, 0.60)},
 }
 
-# Which of the two is in the game. All A until he has picked.
-PICKED = {"wraithblade": "A", "darken_blade": "A", "divine_sunderer": "A", "gargoyle_stoneplate": "A", "unending_despair": "A", "steraks_harness": "A"}
+# Which of the two is in the game. The Wraithblade is his pick, of which only that one is left here: the letter is still part of what its noise is drawn from.
+PICKED = {"wraithblade": "B"}
 
 
 def maker(item, sound, letter=None):
     makers = SOUNDS[item][sound][0]
-    return makers["AB".index(letter or PICKED.get(item, "A"))]
+    return makers["AB".index(letter or PICKED.get(item, "A"))] if len(makers) > 1 else makers[0]
 
 
 def made(item, sound, version=1, letter=None):
@@ -447,7 +391,7 @@ def main():
     args = parser.parse_args()
     for item, sounds in SOUNDS.items():
         for sound, (makers, *_) in sounds.items():
-            for letter in "AB"[:len(makers)]:
+            for letter in "AB" if len(makers) > 1 else PICKED.get(item, "A"):
                 track = made(item, sound, 1, letter)
                 base.describe(f"{item} {sound} {letter}", track)
                 if args.listen:
