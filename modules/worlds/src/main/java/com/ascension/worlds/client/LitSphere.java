@@ -8,34 +8,35 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.function.DoubleBinaryOperator;
+import java.util.Optional;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 /**
- * A planet drawn as a sphere seen from outside, the one way this module draws one: hanging in a
- * world's sky ({@link SkyBodyRenderer}) or sitting in space ({@link SpaceSkyRenderer}).
+ * Draws a planet or a moon as a lit sphere on a flat disc: in a world's sky ({@link SkyBodyRenderer}) and in space
+ * ({@link SpaceSkyRenderer}).
  *
- * <p>A ring mesh facing the viewer (rings by segments, so a round silhouette with no corners to
- * show through), textured with the body's face, every vertex shaded by
- * {@link SkyBodyGeometry#brightness}: the sphere's normal at that point against the light. That
- * puts the terminator where the light says, so the body goes through phases with no phase textures.
- * An atmosphere's halo is a thin ring outside the disc, brightest on the lit limb.
+ * <p>A round fan facing the viewer, textured with the body's face with the light already on it ({@link LitTextures},
+ * {@link FaceLight}: the sphere's normal at each texel against the light). That puts the terminator where the light says,
+ * so the body goes through phases with no phase textures. An atmosphere's halo is a thin ring outside the disc, brightest
+ * on the lit limb.
+ *
+ * <p><strong>The light is in the texture, never in the vertex colours.</strong> Every corner of a draw has the same colour
+ * and every texel that shows has an alpha of one, because a shader pack may use one corner's colour for a whole triangle
+ * and drop faint texels: Complementary does both, and the spheres had toothed edges and pinwheel faces under it until
+ * 2026-12-22 (docs/technical/shaders.md).
  *
  * <p>Callers set depth writes, culling and blending around a batch of bodies; this sets the shader,
  * texture, colour and blend function each draw needs.
  */
 final class LitSphere {
 
-    private static final int RINGS = 12;
-    private static final int SEGMENTS = 48;
+    private static final int SEGMENTS = 96;
     /** Halo width, as a fraction of the body's radius. */
     private static final float GLOW_WIDTH = 0.08F;
-    private static final float GLOW_ALPHA = 0.6F;
+    private static final float GLOW_STRENGTH = 0.6F;
     private static final double RIM_SAMPLE = 0.9;
-    /** How much daylight drowns an emissive layer: on the full-lit face it keeps 15 %. */
-    private static final double EMISSIVE_DAY_DIMMING = 0.85;
 
     private LitSphere() {
     }
@@ -56,57 +57,42 @@ final class LitSphere {
                     centre[2] + (float) (right[2] * u + up[2] * v) * halfSize);
         }
 
-        double brightness(double u, double v) {
-            return SkyBodyGeometry.brightness(u, v, direction, right, up, light);
-        }
-
         double daylight(double u, double v) {
             return SkyBodyGeometry.daylight(u, v, direction, right, up, light);
         }
     }
 
     /**
-     * The face: {@code texture}'s inscribed circle on the disc, shaded into a phase when
-     * {@code lit}. {@code additive} adds its light to what is behind it, the way vanilla draws its
-     * sun and moon; otherwise it covers what is behind it.
+     * The face: {@code texture}'s inscribed circle on the disc, shaded into a phase when {@code lit}, with the body's own
+     * light {@code emissive} (a burning world's lava seas) showing where the sun is not. {@code additive} adds its light
+     * to what is behind it, the way vanilla draws its sun and moon; otherwise it covers what is behind it.
      */
-    static void drawFace(Disc disc, ResourceLocation texture, boolean lit, boolean additive, float alpha) {
+    static void drawFace(Disc disc, ResourceLocation texture, Optional<ResourceLocation> emissive, boolean lit,
+                         boolean additive, float visibility) {
+        ResourceLocation face = lit
+                ? LitTextures.face(texture, emissive, FaceLight.DiscLight.of(disc.direction, disc.right, disc.up, disc.light))
+                : texture;
         if (additive) {
-            additiveBlend();
+            additiveBlend(visibility);
         } else {
             RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, visibility);
         }
-        drawTextured(disc, texture, alpha, (u, v) -> lit ? disc.brightness(u, v) : 1.0);
+        fan(disc, face);
+        if (!lit && emissive.isPresent()) {
+            additiveBlend(visibility);
+            fan(disc, LitTextures.glow(emissive.get()));
+        }
     }
 
-    /**
-     * A body's own light, added unshaded over its face and weighted to its night side: a burning
-     * world's lava seas glowing where the sun is not (the Nether, from space). Mostly transparent,
-     * so only what glows adds anything.
-     */
-    static void drawEmissive(Disc disc, ResourceLocation texture, boolean lit, float alpha) {
-        additiveBlend();
-        drawTextured(disc, texture, alpha,
-                (u, v) -> lit ? 1.0 - EMISSIVE_DAY_DIMMING * disc.daylight(u, v) : 1.0);
-    }
-
-    /** The disc's rings and segments, textured, each vertex shaded by {@code shade}. */
-    private static void drawTextured(Disc disc, ResourceLocation texture, float alpha, DoubleBinaryOperator shade) {
+    /** The disc as a triangle fan, showing {@code texture} as it is. */
+    private static void fan(Disc disc, ResourceLocation texture) {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-        BufferBuilder face = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        for (int ring = 0; ring < RINGS; ring++) {
-            float inner = (float) ring / RINGS;
-            float outer = (float) (ring + 1) / RINGS;
-            for (int segment = 0; segment < SEGMENTS; segment++) {
-                double a0 = angle(segment);
-                double a1 = angle(segment + 1);
-                facePoint(face, disc, shade, inner, a0);
-                facePoint(face, disc, shade, outer, a0);
-                facePoint(face, disc, shade, outer, a1);
-                facePoint(face, disc, shade, inner, a1);
-            }
+        BufferBuilder face = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_TEX_COLOR);
+        facePoint(face, disc, 0.0F, 0.0F);
+        for (int segment = 0; segment <= SEGMENTS; segment++) {
+            facePoint(face, disc, (float) Math.cos(angle(segment)), (float) Math.sin(angle(segment)));
         }
         BufferUploader.drawWithShader(face.buildOrThrow());
     }
@@ -116,37 +102,39 @@ final class LitSphere {
      * one: the atmosphere catching sunlight. Its strength at each point is the daylight just inside
      * the rim, so the halo follows the phase.
      */
-    static void drawGlow(Disc disc, boolean lit, int colour, float alpha) {
+    static void drawGlow(Disc disc, boolean lit, int colour, float visibility) {
         float[] rgb = SkyBodyGeometry.rgb(colour);
-        float red = rgb[0];
-        float green = rgb[1];
-        float blue = rgb[2];
+        float red = rgb[0] * GLOW_STRENGTH;
+        float green = rgb[1] * GLOW_STRENGTH;
+        float blue = rgb[2] * GLOW_STRENGTH;
 
-        additiveBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-        BufferBuilder ring = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        additiveBlend(visibility);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, LitTextures.halo());
+        BufferBuilder ring = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_TEX_COLOR);
         float outer = 1.0F + GLOW_WIDTH;
-        for (int segment = 0; segment < SEGMENTS; segment++) {
-            double a0 = angle(segment);
-            double a1 = angle(segment + 1);
-            float cos0 = (float) Math.cos(a0);
-            float sin0 = (float) Math.sin(a0);
-            float cos1 = (float) Math.cos(a1);
-            float sin1 = (float) Math.sin(a1);
-            disc.vertex(ring, cos0, sin0).setColor(red, green, blue, rimAlpha(disc, lit, a0));
-            disc.vertex(ring, outer * cos0, outer * sin0).setColor(red, green, blue, 0.0F);
-            disc.vertex(ring, outer * cos1, outer * sin1).setColor(red, green, blue, 0.0F);
-            disc.vertex(ring, cos1, sin1).setColor(red, green, blue, rimAlpha(disc, lit, a1));
+        float near = LitTextures.haloV(0.0F);
+        float far = LitTextures.haloV(1.0F);
+        for (int segment = 0; segment <= SEGMENTS; segment++) {
+            double a = angle(segment);
+            float cos = (float) Math.cos(a);
+            float sin = (float) Math.sin(a);
+            float daylight = LitTextures.haloU(lit ? rimDaylight(disc, a) : 1.0F);
+            disc.vertex(ring, cos, sin).setUv(daylight, near).setColor(red, green, blue, 1.0F);
+            disc.vertex(ring, outer * cos, outer * sin).setUv(daylight, far).setColor(red, green, blue, 1.0F);
         }
         BufferUploader.drawWithShader(ring.buildOrThrow());
     }
 
-    /** The blend vanilla uses for its sun and moon: light added to the sky, alpha untouched. */
-    static void additiveBlend() {
+    /**
+     * Light added to the sky, alpha untouched: the blend vanilla uses for its sun and moon. How much of it shows goes in
+     * the colour, not the alpha, so that a faint one is dim rather than dropped.
+     */
+    static void additiveBlend(float visibility) {
         RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        RenderSystem.setShaderColor(visibility, visibility, visibility, 1.0F);
     }
 
     /** Ordinary alpha blending. */
@@ -154,24 +142,18 @@ final class LitSphere {
         RenderSystem.defaultBlendFunc();
     }
 
-    private static void facePoint(BufferBuilder buffer, Disc disc, DoubleBinaryOperator shade, float radius, double angle) {
-        float u = (float) Math.cos(angle) * radius;
-        float v = (float) Math.sin(angle) * radius;
-        float light = (float) shade.applyAsDouble(u, v);
+    private static void facePoint(BufferBuilder buffer, Disc disc, float u, float v) {
         disc.vertex(buffer, u, v)
                 .setUv(0.5F + 0.5F * u, 0.5F - 0.5F * v)
-                .setColor(light, light, light, 1.0F);
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /**
      * Sampled just inside the rim, not on it: exactly on the rim the sphere's normal lies in the
      * disc's plane, which would leave a full Earth (sun behind the viewer) with no halo.
      */
-    private static float rimAlpha(Disc disc, boolean lit, double angle) {
-        if (!lit) {
-            return GLOW_ALPHA;
-        }
-        return (float) (GLOW_ALPHA * disc.daylight(RIM_SAMPLE * Math.cos(angle), RIM_SAMPLE * Math.sin(angle)));
+    private static float rimDaylight(Disc disc, double angle) {
+        return (float) disc.daylight(RIM_SAMPLE * Math.cos(angle), RIM_SAMPLE * Math.sin(angle));
     }
 
     private static double angle(int segment) {
