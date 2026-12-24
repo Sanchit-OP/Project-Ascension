@@ -43,6 +43,24 @@ Percent of the mob's own base value, so a Ravager keeps being a Ravager.
 > above it; Easy is as it was. The tier's Armor and Magic Resist (`mob_stats`) are untouched. A zombie (light) now has 25 health and
 > hits 10% harder on Normal. Placeholders, like every number here; the boss rows in section 5 are their own totals and did not move.
 
+**The later worlds hit harder (2026-12-25).** Sanchit: "if late game bosses just do very less damage to our late game setup or mid game setup, then let's upgrade the
+mobs and things, because last time we just added the HP to be a lot more, not to damage." So ordinary hostile mobs have a share by the **world** they fight in, on
+every hit they deal (a fist, an arrow, a fireball), on top of the table above. Earth has none and is exactly as it was.
+
+| World | Every hit | Example: hits to kill a player of that stage (`tools/setups.py --blows`; middle of twelve setups) | The same mob against somebody in diamond with 20 health |
+|---|---|---|---|
+| Earth | none | zombie 10, skeleton 8 (before the first boss) | the same |
+| Moon | +25% | enderman 18 (was 23) | 4 (was 5) |
+| Nether | +50% | wither skeleton 13 (was 20), hoglin 18 (27), blaze's fireball 19 (29); **Piglin Brute 12, unchanged**: it already hit that hard | 3, 4, 4; brute 3 |
+| End | +170% | enderman 13 (was 35), shulker's bullet 25 (67) | 2, 3 |
+
+It is `worlds` in the same `mob_difficulty` files, one line a world, no class. Bosses have their own number instead (section 5), a type with
+`"same_in_every_world": true` is left out (the brute), and so are tamed animals. Walking into the Nether early (ADR-0018) is hard, not hopeless; the End in diamond is
+two blows of an enderman.
+
+**Two dials in the server config** (`ascension_combat-mobs-server.toml`): `bossDamage` and `mobDamage`, 1.0 each, multiply every hit of a boss or of any other mob.
+They are read at each hit: save the file and the next hit counts.
+
 - **On top of vanilla.** Vanilla's Hard already raises mob damage; these stack on it. Armor and Magic Resist
   do not change with difficulty: they are the tier's, so a boss's 100 Armor means the same everywhere.
 - **Data-driven.** A `types` entry in the same file beats the tier for one mob. Another pack's file with the
@@ -342,25 +360,45 @@ Tooltips state each base number and what it scales with.
 
 ## 5. Bosses by progression (Sanchit approved these, 2026-10-19)
 
+> **Bosses hit harder since 2026-12-25** (his words are in section 2). Before, a full set survived about 11 clean blows of Ignis, 38 of the Wither and 36 of the
+> Dragon, because the damage percent sat on the Attack Damage attribute: skulls, breath and blasts never felt it, and the Wither and the Dragon have no such attribute at
+> all. Now each boss has `damage_dealt_percent`, put on **every hit it deals**, before Armor (`MobBlows`), and nothing on the attribute any more, so nothing counts twice.
+
 Each later boss has more of everything, written per boss. HP is the first draft cut by 35% (2026-10-19). These are the **Normal** numbers; Easy is 15% less
-health and 15 points less damage, Hard is 25% more health and 20 points more. Armor and Magic Resist do not
-change with difficulty. Attack Damage is a percent on the boss's own, so x1.2 is +20%.
+health, Hard 25% more. Armor and Magic Resist do not change with difficulty. The damage is a percent on the boss's own hits. The game itself nearly halves a mob's hits on
+Easy and makes them half again as hard on Hard, on top of this; so the Easy numbers are a little larger than the Normal ones and still come out about a third softer.
 
 | Boss | HP (Easy / Normal / Hard) | Armor | Magic Resist | Damage (Easy / Normal / Hard) | Kit time to kill, Normal (s) |
 |---|---|---|---|---|---|
 | The Warden | 829 / 975 / 1219 | 80 | 40 | -15% / 0 / +20% | 19 to 30 |
-| The Ender Golem | 1381 / 1625 / 2031 | 100 | 50 | +5% / +20% / +40% | 32 to 52 |
-| The Ender Guardian | 1768 / 2080 / 2600 | 120 | 60 | +25% / +40% / +60% | 38 to 68 |
-| The Netherite Monstrosity | 2321 / 2730 / 3413 | 140 | 80 | +45% / +60% / +80% | 48 to 93 |
-| Ignis | 2873 / 3380 / 4225 | 160 | 90 | +65% / +80% / +100% | 58 to 127 |
-| The Wither | 3591 / 4225 / 5281 | 180 | 110 | +85% / +100% / +120% | 75 to 182 |
-| The Ender Dragon (5a) | 3868 / 4550 / 5688 | 190 | 90 | none (no attribute) | 78 to 211, up to x3 on her body |
+| The Ender Golem | 1381 / 1625 / 2031 | 100 | 50 | +270% / +220% / +250% | 32 to 52 |
+| The Ender Guardian | 1768 / 2080 / 2600 | 120 | 60 | +75% / +50% / +65% | 38 to 68 |
+| The Netherite Monstrosity | 2321 / 2730 / 3413 | 140 | 80 | +85% / +60% / +75% | 48 to 93 |
+| Ignis | 2873 / 3380 / 4225 | 160 | 90 | +210% / +170% / +200% | 58 to 127 |
+| The Wither | 3591 / 4225 / 5281 | 180 | 110 | +395% / +330% / +375% | 75 to 182 |
+| The Ender Dragon (5a) | 3868 / 4550 / 5688 | 190 | 90 | +590% / +500% / +560% | 78 to 211, up to x3 on her body |
 
 Written into `mob_stats` (Armor, Magic Resist) and `mob_difficulty` (`health_total` and the damage percent, per
 difficulty); the four Cataclysm bosses live in `ascension-compat-cataclysm`'s own files. `health_total` sets
-the boss's maximum health to that number whatever its own base is. The Wither's damage percent has no effect: it
-has no Attack Damage attribute, its skulls do fixed damage. Times use the same weapons and kit as section 3,
+the boss's maximum health to that number whatever its own base is. Times use the same weapons and kit as section 3,
 with no growth points or runes. A later world's boss goes below the Wither.
+
+**What a player survives now** (Normal; clean plain blows from full health without hitting back; lowest, middle and highest of the twelve setups of
+[`setups.md`](setups.md); `tools/setups.py --blows`):
+
+| Boss | After the Nether, before | now | Full set, before | now | A plain blow takes at most | Its hardest |
+|---|---|---|---|---|---|---|
+| Warden | 3 / 5 / 16 | the same | | | 33% of the health | 33% |
+| Ender Golem | 7 / 14 / over 60 | 2 / 5 / 13 | | | 35% | 53% |
+| Ender Guardian | 3 / 6 / 15 | 3 / 5 / 12 | | | 31% | 36% |
+| Netherite Monstrosity | 2 / 4 / 10 | the same | | | 44% | 52% |
+| Ignis | 3 / 5 / 14 | 1 / 3 / 7 | 6 / 11 / over 60 | 4 / 6 / 27 | 50%, full set 32% | 60% (the most) |
+| Wither | 10 / 17 / 47 | 2 / 3 / 9 | 22 / 38 / over 60 | 5 / 9 / 24 | 43%, full set 22% | 60% (the most) |
+| Ender Dragon | | | 17 / 35 / over 60 | 3 / 6 / 15 | full set 37% | 37% |
+
+- **The most of a hit.** Cataclysm's bosses add 5 to 15% of your own health to a blow, and that grows along. So after Armor **one hit of these bosses never takes more than
+  60%** of a player's full health (Easy 40%, Hard 80%): `most_health_percent_a_hit`. From full health nobody dies in one blow. The Warden has no such line; he is as he was.
+- **Not touched:** what has no attacker any more when it hurts: the Wither's decay, fire, lava on the ground.
 
 ### 5a. The Ender Dragon (applied 2026-10-20, Sanchit approved the proposal)
 
@@ -370,8 +408,8 @@ Read from the 1.21.1 source (`EnderDragon`), so the numbers are not guesses:
   so a hit on the body is worth about a quarter. The cut is applied to the raw hit before Armor, and `max health` is the
   Dragon's one pool, so a fight that lands mostly on the body takes up to about three times the table's kill time.
 - **Her attacks are fixed.** Body and wing contact 5, head and neck 10, from `mobAttack`, with no Attack Damage attribute:
-  like the Wither, a damage percent has **no effect**. Her breath (a lingering cloud) is already magic; the contact hits
-  are physical. Crystal beams and the perch are the only things the health number touches.
+  like the Wither, a percent on the attribute has no effect; since 2026-12-25 `damage_dealt_percent` reaches them: **head 60, body and wings 30** on Normal, breath 18 a second
+  while you stand in it, her fireball's cloud 36, all before Armor and Magic Resist. Her breath (a lingering cloud) is magic; the contact hits are physical. Crystal beams and the perch are the only things the health number touches.
 - **Crystal healing is 1 health every 10 ticks (2 a second) from the nearest crystal.** Trivial against 4,000+ health, so
   the crystals matter only for ending the fight, not for undoing damage; the vanilla 10-health crystal hit on her head
   is likewise nothing (about 0.2%). Nothing to change.
@@ -379,7 +417,7 @@ Read from the 1.21.1 source (`EnderDragon`), so the numbers are not guesses:
 
 | | Easy / Normal / Hard | Armor | Magic Resist | Damage percent |
 |---|---|---|---|---|
-| The Ender Dragon | 3,868 / 4,550 / 5,688 | 190 | 90 | none (no attribute) |
+| The Ender Dragon | 3,868 / 4,550 / 5,688 | 190 | 90 | on every hit: +590% / +500% / +560% |
 
 Why: just above the Wither (4,225), as the ladder asks; Armor one step above it (180 to 190); Magic Resist lower than the
 Wither's (110) because the Dragon is a physical fight and the head is the weak point, so a magic-heavy kit is not

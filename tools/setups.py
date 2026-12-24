@@ -591,15 +591,18 @@ def blows_table(data=None):
 
 def markdown():
     """The tables of docs/progression/setups.md."""
-    for stage in STAGES:
+    for stage, title in (('late', 'At the Dragon: the full set, 35 skill points'), ('middle', 'After the Nether: the weapon and one more legendary, 18 points'), ('early', 'Before the Warden: diamond, a plain sword or bow, 4 points')):
         names = ['Warden'] if stage == 'early' else ['Warden', 'Ignis', 'Wither', 'Ender Dragon']
         main = 'Warden' if stage == 'early' else 'Ignis'
-        print('\n| | Damage a second: %s / four | Kills, s: %s | Four %s, s | Health | Behind armour: blows / magic | Heals / takes a second | %s may hit |' % (main, ' / '.join(names), MOBS[stage][0], main))
-        print('|---|---|---|---|---|---|---|---|')
+        rows = ['Warden'] if stage == 'early' else ['Ignis', 'Wither'] + ['Ender Dragon'] * (stage == 'late')
+        print('\n### %s\n' % title)
+        print('| Keystone | Damage a second: one boss / four mobs | Seconds to kill: %s / four %s | Health behind armour: blows / magic | Heals / loses a second | Clean blows in a row: %s |' % (
+            ', '.join(names), MOBS[stage][0], ', '.join(rows)))
+        print('|---|---|---|---|---|---|')
         for s in SETUPS:
             o = figures(s, stage)
-            print('| **%s** | %.0f / %.0f | %s | %.1f | %.0f | %.0f / %.0f | %.0f / %.0f | x%.1f |' % (s['key'].replace('_', ' ').capitalize(), o[main]['dps'], o['four']['dps'],
-                  ' / '.join('%.0f' % o[b]['kill'] for b in names), o['four']['kill'], o['health'], o['against_blows'], o['against_magic'], o[main]['heals'], o[main]['takes'], o['bears'][main]))
+            print('| **%s** | %.0f / %.0f | %s / %.1f | %.0f / %.0f | %.0f / %.0f | %s |' % (s['key'].replace('_', ' ').capitalize().replace('Conquerors', "Conqueror's"), o[main]['dps'], o['four']['dps'],
+                  ', '.join('%.0f' % o[b]['kill'] for b in names), o['four']['kill'], o['against_blows'], o['against_magic'], o[main]['heals'], o[main]['takes'], ', '.join('%d' % o[b]['in_a_row'] if o[b]['in_a_row'] < 60 else 'over 60' for b in rows)))
 
 
 def worth():
