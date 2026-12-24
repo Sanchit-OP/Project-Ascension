@@ -100,7 +100,7 @@ pack; the last column compares the median frame, because a freeze ruins an avera
 - **Ours is faster in all seven scenes, but by 1.06 to 1.65 times, not by up to 3.6.** The table above this one was taken at render distance 16 with Distant Horizons, which our
   pack draws far more cheaply than Complementary does, and before Film with its mirrors in the water was the default.
 - **The freezes** (4.1, 4.1 and 6.1 seconds, in three of our fourteen readings) are not our pack's: the graphics driver stops answering everybody for 3 to 8 seconds, and it did
-  so 14 times in Complementary's 12 minutes too, each time between two scenes. It never happened in 352 readings of the shader lab. See `freezes-not-only-distant-horizons.md`
+  so 14 times in Complementary's 12 minutes too, each time between two scenes. It never happened in 352 readings of the shader lab, which runs another memory collector (ZGC, not G1); whether that is why is not known. See `freezes-not-only-distant-horizons.md`
   in the sessions' notes; the world leak session is looking for the cause.
 - **Against plain Minecraft without shaders** (that session's plain readings): with our pack on, the game is ahead in the Nether (262 and 311 against 241 and 260) and in the forest
   (255 with the freeze left out, against 211), level in the village (187 and 200 against 190 and 195) and in the fight (199 and 187 against 224 and 187), and far behind in

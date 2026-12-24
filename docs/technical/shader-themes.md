@@ -138,8 +138,8 @@ the ground were the game's blue until the second half of the night; they are gre
 
 ![Splashes, before and now](shaders/film-splash.jpg)
 
-**What the rain and sand mending costs: nothing that can be measured** (2026-12-24, 6:15 am, render distance 12, without Distant Horizons, six seconds a reading; the
-first round, taken while the world was still being built, is left out):
+**What the rain and sand mending costs: nothing that can be measured** (2026-12-24, 6:15 am, render distance 12, without Distant Horizons, six seconds a reading, the
+game's window hidden, which makes every number lower than in play, so only the two columns may be compared; the first round, taken while the world was still being built, is left out):
 
 | Scene | Before the mending | Now |
 |---|---|---|
