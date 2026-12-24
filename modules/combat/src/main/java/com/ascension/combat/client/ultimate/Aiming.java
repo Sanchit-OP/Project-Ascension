@@ -13,6 +13,7 @@ import java.util.Optional;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -53,6 +55,7 @@ public final class Aiming {
     private static boolean swallowUse;
     private static int age;
 
+    private static Component how = Component.empty();
     private static UltimateMove move;
     private static Vec3 spot = Vec3.ZERO;
     private static int locked = -1;
@@ -65,6 +68,7 @@ public final class Aiming {
     static void register(IEventBus gameBus) {
         gameBus.addListener(EventPriority.HIGHEST, Aiming::onClick);
         gameBus.addListener(EventPriority.HIGHEST, Aiming::onScreen);
+        gameBus.addListener(Aiming::write);
     }
 
     /** Whether the view is drawn back for it, or still waits for the move to begin. */
@@ -115,11 +119,11 @@ public final class Aiming {
                 on = true;
                 age = 0;
                 move = UltimateMove.of(ClientUltimate.path());
-                player.displayClientMessage(Component.translatable("message.ascension_combat.ultimate.aim", key.getTranslatedKeyMessage(), mc.options.keyUse.getTranslatedKeyMessage()), true);
+                how = Component.translatable("message.ascension_combat.ultimate.aim", key.getTranslatedKeyMessage(), mc.options.keyUse.getTranslatedKeyMessage());
             }
         } else {
             if (!spent) {
-                use(player);
+                use();
             }
             held = -1;
         }
@@ -133,7 +137,7 @@ public final class Aiming {
         }
     }
 
-    private static void use(LocalPlayer player) {
+    private static void use() {
         if (!on || !move.isPlaced()) {
             PacketDistributor.sendToServer(UseUltimatePayload.AT_ONCE);
         } else {
@@ -142,15 +146,18 @@ public final class Aiming {
         waiting = on ? WAITS : 0;
         on = false;
         spent = true;
-        player.displayClientMessage(Component.empty(), true);
     }
 
     private static void letBe() {
         on = false;
         spent = true;
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.displayClientMessage(Component.empty(), true);
+    }
+
+    /** What the keys do now, under the middle of the screen: where the game writes such things our own bars may be. */
+    private static void write(RenderGuiEvent.Post event) {
+        if (on) {
+            GuiGraphics screen = event.getGuiGraphics();
+            screen.drawCenteredString(Minecraft.getInstance().font, how, screen.guiWidth() / 2, Math.round(screen.guiHeight() * 0.70f), 0xFFF2E6CC);
         }
     }
 
@@ -252,6 +259,8 @@ public final class Aiming {
         int colour = any ? RuneKit.ramp(path, 2) & 0xFFFFFF : 0x9AA0AC;
         float reach = (float) move.reach;
         ground.lay(buffers, pose, eye, Lights.RING, reach / 0.95f, 0.0f, Lights.faint(colour, strong));
+        // Tall grass hides what lies on the ground: a low wall of light stands on the edge of it.
+        Lights.curtain(buffers, pose, new Vec3(spot.x - eye.x, spot.y - eye.y, spot.z - eye.z), reach, 1.15f, (age + partial) * 0.006f, Lights.faint(colour, 0.75f * strong));
         if (move.isPlaced()) {
             ground.lay(buffers, pose, eye, move == UltimateMove.LAST_WORD ? Lights.FORGE_MARK : Lights.CHART_MARK, reach, (age + partial) * 0.01f, Lights.faint(colour, 0.45f * strong));
         }

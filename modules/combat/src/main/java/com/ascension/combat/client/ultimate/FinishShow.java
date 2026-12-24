@@ -27,8 +27,8 @@ final class FinishShow extends Show {
     /** By hand: when the edge starts to move, and when it has passed. */
     private static final float SWING = 17.5f;
     private static final float SWUNG = 20.0f;
-    /** The tick in which the blade is shaken off, and it dies. */
-    private static final int FALLS = Finishers.KILL;
+    /** The tick in which the blade is shaken off, and it dies: the server says so a tick later, since a blow is seen as soon as its news is here. */
+    private static final int FALLS = Finishers.KILL - 1;
     private static final int LENGTH = 46;
     private static final int PIECES = 11;
     static final int UNMAKE = 2;
@@ -205,7 +205,7 @@ final class FinishShow extends Show {
         // The edge, and what it leaves in the air.
         if (age > SWING && age < SWUNG + 3.0f) {
             float fade = 1.0f - ramp(age, SWUNG, SWUNG + 3.0f);
-            sweep(f, Math.max(SWING, age - 3.0f), Math.min(age, SWUNG), colour, 1.15f * fade);
+            sweep(f, Math.max(SWING, age - 3.0f), Math.min(age, SWUNG), colour, 1.25f * fade);
         }
         // A thin line across it that it does not know of yet; it opens when the blade is shaken off.
         float line = ramp(age, 18.3f, 19.0f) * (1.0f - ramp(age, FALLS + 2.0f, FALLS + 9.0f));
@@ -241,12 +241,13 @@ final class FinishShow extends Show {
         Vec3 mob = centre;
         boolean past = feet.subtract(mob).dot(way) > 0.4;
         // From below, before them: the blade and the face behind it. The mob is only a shoulder at the edge of the picture.
-        Vec3 pose = feet.add(way.scale(1.55 + 0.02 * now)).add(right.scale(1.75)).add(0.0, 0.70, 0.0);
+        Vec3 pose = feet.add(way.scale(1.35 + 0.015 * now)).add(right.scale(1.50)).add(0.0, 0.62, 0.0);
         Vec3 poseTo = feet.add(0.0, 1.62, 0.0);
         // From the side, for the step and the cut.
         Vec3 mid = feet.lerp(mob, 0.5);
-        Vec3 aside = mid.add(right.scale(3.7)).add(way.scale(0.3)).add(0.0, 1.05, 0.0);
-        Vec3 asideTo = mid.add(0.0, 1.10, 0.0);
+        // High enough to see the cut as a ring and not from its edge.
+        Vec3 aside = mid.add(right.scale(3.3)).add(way.scale(0.4)).add(0.0, 1.95, 0.0);
+        Vec3 asideTo = mid.add(0.0, 0.95, 0.0);
         float t = smooth(ramp(now, 12.5f, 17.0f));
         Vec3 from = pose.lerp(aside, t);
         Vec3 to = poseTo.lerp(asideTo, t);

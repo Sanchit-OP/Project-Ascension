@@ -30,8 +30,8 @@ final class Blood {
 
     static final TagKey<EntityType<?>> BLOODLESS = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "bloodless"));
 
-    private static final int MOST_DROPS = 90;
-    private static final int MOST_STAINS = 40;
+    private static final int MOST_DROPS = 150;
+    private static final int MOST_STAINS = 60;
     private static final int STAIN_LIFE = 120;
     private static final int COLOUR = 0x5E0B0E;
     private static final ResourceLocation PICTURE = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "textures/effect/ultimate/blood.png");
@@ -86,10 +86,10 @@ final class Blood {
 
     /** @param way which way most of it goes, and how fast, in blocks a tick */
     static void spill(Vec3 at, Vec3 way, double spread, int count) {
-        int some = (int) Math.round(count * CombatClientConfig.INSTANCE.blood.get());
+        int some = (int) Math.round(1.7 * count * CombatClientConfig.INSTANCE.blood.get());
         for (int i = 0; i < some && DROPS.size() < MOST_DROPS; i++) {
             Vec3 speed = way.scale(0.35 + 0.9 * RANDOM.nextDouble()).add(RANDOM.nextGaussian() * spread, RANDOM.nextGaussian() * spread * 0.8 + spread, RANDOM.nextGaussian() * spread);
-            DROPS.add(new Drop(at, speed, 0.022f + 0.034f * RANDOM.nextFloat() * RANDOM.nextFloat()));
+            DROPS.add(new Drop(at, speed, 0.010f + 0.022f * RANDOM.nextFloat() * RANDOM.nextFloat()));
         }
     }
 
@@ -108,7 +108,7 @@ final class Blood {
                             STAINS.removeFirst();
                         }
                         Vec3 at = new Vec3(next.x, top + 0.012 + 0.001 * RANDOM.nextInt(8), next.z);
-                        STAINS.add(new Stain(at, drop.size * (4.0f + 4.5f * RANDOM.nextFloat()), RANDOM.nextInt(4), Show.light(level, at.add(0.0, 0.4, 0.0), 0.0f)));
+                        STAINS.add(new Stain(at, drop.size * (6.0f + 8.0f * RANDOM.nextFloat()), RANDOM.nextInt(4), Show.light(level, at.add(0.0, 0.4, 0.0), 0.0f)));
                     }
                     return true;
                 }

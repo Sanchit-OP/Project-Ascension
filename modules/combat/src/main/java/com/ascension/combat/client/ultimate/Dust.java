@@ -9,6 +9,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,10 +52,11 @@ final class Dust {
     static int of(ClientLevel level, Vec3 at) {
         BlockPos under = BlockPos.containing(at.x, at.y - 0.2, at.z);
         BlockState state = level.getBlockState(under);
-        int own = state.isAir() ? 0x8A8478 : state.getMapColor(level, under).col;
-        int red = ((own >> 16 & 255) + 2 * 0xA8) / 3;
-        int green = ((own >> 8 & 255) + 2 * 0xA0) / 3;
-        int blue = ((own & 255) + 2 * 0x94) / 3;
+        // Under grass is earth, and it is the earth that flies.
+        int own = state.isAir() ? 0x8A8478 : state.is(BlockTags.DIRT) ? 0x6B4D33 : state.getMapColor(level, under).col;
+        int red = (3 * (own >> 16 & 255) + 2 * 0xA0) / 5;
+        int green = (3 * (own >> 8 & 255) + 2 * 0x94) / 5;
+        int blue = (3 * (own & 255) + 2 * 0x84) / 5;
         return red << 16 | green << 8 | blue;
     }
 
@@ -92,7 +94,7 @@ final class Dust {
         for (Puff puff : puffs) {
             float t = (puff.age + f.partial()) / puff.life;
             float size = Mth.lerp(1.0f - (1.0f - t) * (1.0f - t), puff.small, puff.large);
-            float thick = Mth.clamp(t * 8.0f, 0.0f, 1.0f) * (1.0f - t) * (1.0f - t * 0.3f) * 0.62f;
+            float thick = Mth.clamp(t * 8.0f, 0.0f, 1.0f) * (1.0f - t) * (1.0f - t * 0.3f) * 0.78f;
             Vec3 at = puff.at.add(puff.speed.scale(f.partial())).subtract(f.eye());
             // Never a wall of grey before the eyes of whoever stands in it.
             thick *= Mth.clamp((float) at.length() / (1.2f * size) - 0.5f, 0.0f, 1.0f);

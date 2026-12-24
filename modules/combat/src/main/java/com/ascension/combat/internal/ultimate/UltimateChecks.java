@@ -147,6 +147,10 @@ public final class UltimateChecks {
         husk.setPos(there);
         expect.accept("aimed at a place with a foe on it: it starts, there", Ultimates.begin(player, UltimateMove.LAST_WORD, at(-1, there.add(1.5, 0.0, 0.0)))
                 && near((float) state.cast.centre.x, (float) there.x + 1.5f));
+        husk.setPos(there.add(0.0, 0.0, 2.0));
+        tick(player, 1);
+        expect.accept("and goes along with that one when it walks", near((float) state.cast.centre.x, (float) there.x + 1.5f) && near((float) (state.cast.centre.z - there.z), 2.0f));
+        husk.setPos(there);
         Ultimates.drop(player, state);
         expect.accept("aimed at a foe: it follows that one", Ultimates.begin(player, UltimateMove.LAST_WORD, at(husk.getId(), there)) && state.cast.target == husk.getId());
         Ultimates.drop(player, state);
@@ -184,7 +188,7 @@ public final class UltimateChecks {
         husk.setDeltaMovement(0.4, 0.4, 0.4);
         tick(player, 1);
         expect.accept("what stands on the mark is held there", husk.getDeltaMovement().length() < 0.001);
-        tick(player, 8);
+        tick(player, 9);
         expect.accept("nothing is hurt a tick before it lands", husk.getHealth() == husk.getMaxHealth());
         tick(player, 1);
         expect.accept("and then it is", husk.getHealth() < husk.getMaxHealth() && husk.getDeltaMovement().length() < 0.001);

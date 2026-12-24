@@ -62,8 +62,8 @@ public final class Finishers {
     /** By hand: a pose, one step through it with the cut, and only when they have straightened up again does it fall. In ticks from the key press. */
     public static final int STEP = 17;
     public static final int CUT = 19;
-    public static final int KILL = 32;
-    public static final int LENGTH = 38;
+    public static final int KILL = 33;
+    public static final int LENGTH = 39;
     /** From afar. */
     public static final int UNMADE = 16;
     public static final int UNMAKE_LENGTH = 24;

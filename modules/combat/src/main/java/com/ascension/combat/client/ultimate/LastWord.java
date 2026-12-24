@@ -338,6 +338,8 @@ final class LastWord extends Show {
             ground.lay(f.buffers(), f.pose(), eye, Lights.FORGE_MARK, REACH, 0.0f, Lights.faint(HOT, seen * (0.40f + 0.60f * ramp(age, 20, STRIKE))));
             float shut = 1.0f - ramp(age, 2, STRIKE);
             ground.lay(f.buffers(), f.pose(), eye, Lights.RING, 0.4f + (REACH + 1.6f) * shut, 0.0f, Lights.faint(GOLD, seen * 0.9f));
+            Lights.curtain(f.buffers(), f.pose(), new Vec3(middle.x - eye.x, floor() - eye.y, middle.z - eye.z), REACH, 0.9f + 0.5f * ramp(age, 18, STRIKE), age * 0.01f,
+                    Lights.faint(HOT, seen * (0.35f + 0.45f * ramp(age, 18, STRIKE))));
         } else {
             float left = 1.0f - ramp(age, BURN, LENGTH - 6);
             float shining = 1.0f - 0.45f * ramp(after, 0, 12);
@@ -371,7 +373,7 @@ final class LastWord extends Show {
         }
         Vec3 mouth = mouth(middle).subtract(f.eye());
         boolean low = roof - floor() < HIGH - 0.5;
-        float wide = low ? 4.2f : 9.5f;
+        float wide = low ? 4.2f : 13.0f;
         for (int layer = 0; layer < 4; layer++) {
             float size = wide * (0.62f + 0.16f * layer) * (0.55f + 0.45f * open);
             float turn = (layer % 2 == 0 ? 0.010f : -0.007f) * age + layer * 1.7f;
@@ -379,7 +381,7 @@ final class LastWord extends Show {
             Vec3 over = new Vec3(-Mth.sin(turn) * size, 0.0, Mth.cos(turn) * size);
             Lights.shade(f.buffers(), f.pose(), Lights.CLOUD, mouth.add(0.0, low ? 0.0 : 0.45 * (3 - layer), 0.0), right, over, 0x14121C, 0.80f * open);
         }
-        float hole = (low ? 2.4f : 3.3f) * open;
+        float hole = (low ? 2.4f : 3.7f) * open;
         float breath = 0.92f + 0.08f * Mth.sin(age * 0.9f);
         Lights.sheet(f.buffers(), f.pose(), Lights.HOLE, mouth.add(0.0, 0.05, 0.0), new Vec3(hole * 1.9, 0.0, 0.0), new Vec3(0.0, 0.0, hole * 1.9), Lights.faint(0xFFC070, open * breath));
         // The shaft, turned to the viewer as a pillar is, and dimmer once the weapon has filled the hole.
@@ -501,9 +503,11 @@ final class LastWord extends Show {
         // Low behind them while they raise it; then back and up, so that they, the enemy and the sky are in one picture.
         Vec3 near = feet.add(way.scale(-2.5 - 0.35 * ramp(now, 0, 14))).add(right.scale(1.9)).add(0.0, 0.85, 0.0);
         Vec3 nearTo = feet.add(way.scale(1.4)).add(0.0, 1.75, 0.0);
-        Vec3 wide = feet.add(way.scale(-4.6 - 0.05 * far)).add(right.scale(2.5)).add(0.0, 1.55 + 0.5 * smooth(ramp(now, LOOSE, DONE)), 0.0);
+        // Low and near, so that it stands over them; and slowly nearer still until it falls.
+        double creep = 0.9 * smooth(ramp(now, 18, STRIKE));
+        Vec3 wide = feet.add(way.scale(-3.5 + creep)).add(right.scale(2.0 - 0.2 * creep)).add(0.0, 0.95 + 0.9 * smooth(ramp(now, LOOSE, DONE)), 0.0);
         double height = Mth.lerp(0.7, feet.y, floor());
-        Vec3 wideTo = feet.add(way.scale(Math.max(4.5, far))).multiply(1.0, 0.0, 1.0).add(0.0, height + 4.6 + 0.10 * far - 2.4 * smooth(ramp(now, LOOSE + 2, DONE - 6)), 0.0);
+        Vec3 wideTo = feet.add(way.scale(Math.max(4.5, far))).multiply(1.0, 0.0, 1.0).add(0.0, height + 4.0 + 0.16 * far - 2.4 * smooth(ramp(now, LOOSE + 2, DONE - 6)), 0.0);
         float t = smooth(ramp(now, 13.5f, 21.0f));
         return new UltimateCamera.Shot(near.lerp(wide, t), nearTo.lerp(wideTo, t));
     }

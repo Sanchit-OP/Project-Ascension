@@ -68,10 +68,13 @@ public final class Ultimates {
     private static final int CUT_LEAD = 4;
     private static final int LIGHTS = 8;
     private static final double RING = UltimateMove.HOLD_HERE.reach;
-    /** Last Word: from when the ground holds whoever stands on the mark, when the great weapon lands, and when they are thrown. */
+    /**
+     * Last Word: from when the ground holds whoever stands on the mark, when the great weapon lands, and when they are thrown. The last two are a tick later than
+     * they are seen: whoever is hit turns red as soon as the news is there, and that was before the weapon was.
+     */
     private static final int PRESS = 16;
-    private static final int LAND = 30;
-    private static final int THROW = 33;
+    private static final int LAND = 31;
+    private static final int THROW = 34;
     private static final ResourceLocation ROOTED = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "last_word_stance");
     /** How long the client counts by itself at most, in ticks. */
     private static final int AGAIN = 200;
@@ -278,7 +281,12 @@ public final class Ultimates {
                     cast.target = target.get().getId();
                     cast.centre = target.get().position();
                 } else if (aim.spot().isPresent() && canLayOn(player, aim.spot().get()) && !foes(player, aim.spot().get(), move.reach).isEmpty()) {
-                    cast.centre = aim.spot().get();
+                    // Laid on the ground among them: it goes along with the nearest one, or whoever walks would have left it before it lands.
+                    Vec3 spot = aim.spot().get();
+                    LivingEntity nearest = Collections.min(foes(player, spot, move.reach), Comparator.comparingDouble(foe -> foe.distanceToSqr(spot)));
+                    cast.target = nearest.getId();
+                    cast.beside = spot.subtract(nearest.position());
+                    cast.centre = spot;
                 } else {
                     return false;
                 }
@@ -341,7 +349,7 @@ public final class Ultimates {
         }
         cast.age++;
         if (cast.target >= 0 && player.level().getEntity(cast.target) instanceof LivingEntity target && target.isAlive()) {
-            cast.centre = target.position();
+            cast.centre = target.position().add(cast.beside);
         }
         switch (cast.move) {
             case LAST_WORD -> {

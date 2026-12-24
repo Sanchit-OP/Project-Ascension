@@ -44,6 +44,8 @@ public final class UltimateState {
         /** Where it happens: the place of the target, as long as there is one. */
         Vec3 centre;
         int target = -1;
+        /** How far from that target it was laid, so that it goes along with it as it was aimed. */
+        Vec3 beside = Vec3.ZERO;
         /** Who the Reaver goes to, in order. */
         final List<Integer> path = new ArrayList<>();
         /** How much of it each boss gets, decided at its first blow: {number, share}. */

@@ -44,6 +44,8 @@ abstract class Show {
     /** Where it strikes: the target's place for as long as it follows it. */
     Vec3 centre;
     Vec3 before;
+    /** How far from its target it was laid, once that is known. */
+    private Vec3 beside;
     int age;
     /** From the hand to the point of what the caster holds, in blocks. */
     float grip = 0.8f;
@@ -145,39 +147,53 @@ abstract class Show {
         return held == null ? null : new Bodies.Held(held.grip().add(feet), held.point().add(feet));
     }
 
-    /** What an edge leaves in the air: a band of light from where the weapon was up to where it is, brightest at its newest. */
+    /** What an edge leaves in the air: a band of light from where the weapon was up to where it is, brightest at its newest, upon a darker one that is seen against the day. */
     void sweep(Frame f, float from, float to, int colour, float strength) {
         if (to <= from || strength <= 0.02f) {
             return;
         }
         int bits = 14;
-        VertexConsumer out = null;
-        Bodies.Held last = null;
+        Bodies.Held[] arc = new Bodies.Held[bits + 1];
         for (int i = 0; i <= bits; i++) {
-            Bodies.Held next = held(Mth.lerp((float) i / bits, from, to));
-            if (next != null && last != null) {
-                if (out == null) {
-                    out = f.buffers().getBuffer(AddedLight.of(WHITE));
-                }
-                int then = WeaponShape.hot(colour, strength * (float) Math.pow((i - 1.0) / bits, 1.6));
-                int now = WeaponShape.hot(colour, strength * (float) Math.pow((double) i / bits, 1.6));
-                Vec3 a = last.grip().lerp(last.point(), 0.3).subtract(f.eye());
-                Vec3 b = last.point().subtract(f.eye());
-                Vec3 c = next.point().subtract(f.eye());
-                Vec3 d = next.grip().lerp(next.point(), 0.3).subtract(f.eye());
-                for (int face = 0; face < 2; face++) {
-                    Vec3 one = face == 0 ? a : d;
-                    Vec3 two = face == 0 ? b : c;
-                    Vec3 three = face == 0 ? c : b;
-                    Vec3 four = face == 0 ? d : a;
-                    Radiance.vertex(out, f.pose(), (float) one.x, (float) one.y, (float) one.z, 0.5f, 0.5f, 0xFF000000);
-                    Radiance.vertex(out, f.pose(), (float) two.x, (float) two.y, (float) two.z, 0.5f, 0.5f, face == 0 ? then : now);
-                    Radiance.vertex(out, f.pose(), (float) three.x, (float) three.y, (float) three.z, 0.5f, 0.5f, face == 0 ? now : then);
-                    Radiance.vertex(out, f.pose(), (float) four.x, (float) four.y, (float) four.z, 0.5f, 0.5f, 0xFF000000);
-                }
+            arc[i] = held(Mth.lerp((float) i / bits, from, to));
+            if (arc[i] == null) {
+                return;
             }
-            last = next;
         }
+        VertexConsumer dark = f.buffers().getBuffer(AddedLight.shade(WHITE));
+        for (int i = 0; i < bits; i++) {
+            band(dark, f, arc[i], arc[i + 1], 0.45, 1.16, shade(strength, i, bits), shade(strength, i + 1, bits), colour & 0xFFFFFF);
+        }
+        if (f.buffers() instanceof MultiBufferSource.BufferSource kept) {
+            kept.endBatch(); // as Lights.shade does, and for the same reason
+        }
+        VertexConsumer light = f.buffers().getBuffer(AddedLight.of(WHITE));
+        for (int i = 0; i < bits; i++) {
+            band(light, f, arc[i], arc[i + 1], 0.35, 1.08, WeaponShape.hot(colour, strength * (float) Math.pow((double) i / bits, 1.5)),
+                    WeaponShape.hot(colour, strength * (float) Math.pow((i + 1.0) / bits, 1.5)), 0xFF000000);
+        }
+    }
+
+    private static int shade(float strength, int i, int bits) {
+        return Math.round(Mth.clamp(0.75f * strength * (float) i / bits, 0.0f, 0.8f) * 255.0f) << 24 | 0x08060A;
+    }
+
+    /** One piece of it, between two moments: nothing at the inner end, full at the outer. */
+    private static void band(VertexConsumer out, Frame f, Bodies.Held then, Bodies.Held now, double inner, double outer, int thenColour, int nowColour, int nothing) {
+        Vec3 a = then.grip().lerp(then.point(), inner).subtract(f.eye());
+        Vec3 b = then.grip().lerp(then.point(), outer).subtract(f.eye());
+        Vec3 c = now.grip().lerp(now.point(), outer).subtract(f.eye());
+        Vec3 d = now.grip().lerp(now.point(), inner).subtract(f.eye());
+        for (int face = 0; face < 2; face++) {
+            vertex(out, f, face == 0 ? a : d, nothing);
+            vertex(out, f, face == 0 ? b : c, face == 0 ? thenColour : nowColour);
+            vertex(out, f, face == 0 ? c : b, face == 0 ? nowColour : thenColour);
+            vertex(out, f, face == 0 ? d : a, nothing);
+        }
+    }
+
+    private static void vertex(VertexConsumer out, Frame f, Vec3 at, int colour) {
+        Radiance.vertex(out, f.pose(), (float) at.x, (float) at.y, (float) at.z, 0.5f, 0.5f, colour);
     }
 
     /** The world grows darker, so that light upon it is seen: a dark sheet before the eyes, over everything drawn so far. */
@@ -198,7 +214,11 @@ abstract class Show {
         before = centre;
         Entity entity = target < 0 ? null : level.getEntity(target);
         if (entity != null) {
-            centre = entity.position();
+            if (beside == null) {
+                Vec3 off = centre.subtract(entity.position());
+                beside = off.horizontalDistance() < 0.8 ? Vec3.ZERO : off; // less is only what this client has not heard of yet
+            }
+            centre = entity.position().add(beside);
         }
     }
 

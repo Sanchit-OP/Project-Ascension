@@ -118,7 +118,8 @@ public final class UltimateView {
         ItemStack held = caster instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY;
         WeaponShape shape = WeaponShape.of(held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held, move == UltimateMove.NOBODY_SAW || move == UltimateMove.HOLD_HERE);
         boolean mine = caster == mc.player;
-        float amount = mine ? 1.0f : CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue();
+        // An ultimate is rare, and whoever stands near is to feel it: more of it than of anything else others do.
+        float amount = mine ? 1.0f : Math.min(1.0f, 1.5f * CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue());
         add(switch (move) {
             case LAST_WORD -> new LastWord(cue.subjectId(), cue.otherId(), mine, amount, shape, caster.position(), cue.position(), cue.direction());
             case NOBODY_SAW -> new NobodySaw(cue.subjectId(), cue.otherId(), mine, amount, shape, caster.position(), cue.position(), cue.direction());

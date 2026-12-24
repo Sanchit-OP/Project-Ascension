@@ -61,7 +61,7 @@ final class ActFilm {
             commands("fill -16 180 -14 16 196 16 minecraft:air", "gamemode spectator", "weather clear 100000", "gamerule sendCommandFeedback false", "gamerule doMobSpawning false",
                     "gamerule doDaylightCycle false", "gamerule doImmediateRespawn true", "clear @s", "effect give @s minecraft:resistance 1200 4 true", "time set 3200");
             onServer(player -> {
-                var plains = player.serverLevel().findClosestBiome3d(biome -> biome.is(Biomes.PLAINS), player.blockPosition(), 6400, 32, 64);
+                var plains = player.serverLevel().findClosestBiome3d(biome -> biome.is(Biomes.PLAINS), player.blockPosition().offset(1400, 0, 1400), 6400, 32, 64);
                 BlockPos there = plains == null ? player.blockPosition() : plains.getFirst();
                 player.teleportTo(player.serverLevel(), there.getX() + 0.5, 110.0, there.getZ() + 0.5, 0.0f, 30.0f);
                 moved = true;
@@ -90,7 +90,7 @@ final class ActFilm {
             if (part[1].equals("lastword")) {
                 lastWord(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
             } else {
-                finisher(word.substring(4), own, part[4].equals("dusk"));
+                finisher(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
             }
         }
         into.add(10, () -> onServer(player -> StandIn.leave()));
@@ -216,7 +216,7 @@ final class ActFilm {
             } else {
                 double[][] spots = {{0.2, 0.0}, {-1.6, 0.9}, {1.8, 0.7}, {-0.6, 2.1}, {1.1, 2.6}, {-2.4, 2.8}, {2.9, 2.4}};
                 for (double[] spot : spots) {
-                    summon(spot == spots[3] ? "minecraft:husk" : "minecraft:zombie", spot[0], far + spot[1], 38.0f, false);
+                    summon(spot == spots[3] ? "minecraft:husk" : "minecraft:zombie", spot[0], far + spot[1], spot == spots[1] || spot == spots[4] ? 260.0f : 38.0f, false);
                 }
             }
             if (own) {
@@ -224,7 +224,7 @@ final class ActFilm {
                 RadianceShots.yaw = 24.0f;
                 RadianceShots.pitch = 6.0f;
             } else {
-                watch(place(-7.5, 1.5), place(0.0, far * 0.62).add(0.0, 3.4, 0.0));
+                watch(place(-9.0, 0.5), place(0.0, far * 0.66).add(0.0, 4.6, 0.0));
                 onServer(player -> {
                     if (player == StandIn.player()) {
                         StandIn.put(stage, 0.0f);
@@ -243,7 +243,7 @@ final class ActFilm {
                 float t = (i + 1) / 16.0f;
                 script.add(1, () -> {
                     RadianceShots.yaw = 24.0f * (1.0f - t * t * (3.0f - 2.0f * t));
-                    RadianceShots.pitch = 6.0f + 4.0f * t;
+                    RadianceShots.pitch = 6.0f + 7.0f * t;
                 });
             }
             script.add(10, () -> script.log("    aiming, camera " + Minecraft.getInstance().options.getCameraType()));
@@ -261,12 +261,12 @@ final class ActFilm {
         });
     }
 
-    private static void finisher(String name, boolean own, boolean dusk) {
+    private static void finisher(String name, boolean own, boolean big, boolean dusk) {
         String weapon = own ? "minecraft:netherite_sword" : "ascension_combat:veigos_blade";
         RunePath path = own ? RunePath.REAVER : RunePath.VANGUARD;
         script.add(30, () -> clear(own, dusk, weapon, path));
         script.add(30, () -> {
-            summon("minecraft:zombie", 0.0, 2.2, 30.0f, true);
+            summon(big ? "minecraft:ravager" : "minecraft:zombie", 0.0, big ? 3.2 : 2.2, 30.0f, true);
             summon("minecraft:zombie", 2.6, 7.5, 30.0f, true);
             if (own) {
                 commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 6");
