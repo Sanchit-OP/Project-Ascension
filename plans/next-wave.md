@@ -184,10 +184,20 @@ Everything rests from here until the limit resets at 10:40 am.
 - **The ship in the film jitters,** and the thrusters' smoke goes up and down. Two suspects: the lab's camera follows a rider's place once a tick (`ShaderLab.chase`) while the ship is drawn between ticks; and the smoke, which stands
   above the tail of a ship that should be climbing away from it. If the ship itself does it, it is to be made smooth.
 
+- **Space is too bright, and the planets get lost in it** (7:50 am): "stars are not interactive. Our planets are going to be interactive, so they should be visible", and the planets' pictures should be better.
+  What is there now: `SpaceStarField` keeps about 3,100 of 6,000 tries (vanilla about 780 of 1,500), all pure white at full brightness (vanilla at most half), each about 4 pixels wide at 1080p. From Earth, Planet 3 is 2.0 degrees
+  wide (about 30 pixels) and Planet 4 is 1.1 (about 18). The planets' pictures are 64 x 64. To build:
+  1. a calm star field: far fewer, most of them faint and small, a handful bright, and none right around a planet;
+  2. planets that can always be found: a smallest size in the sky, a soft rim of light in the planet's own colour, and perhaps its name when looked at. Growing while you fly closer must stay, because it is how players find
+     their way (`worlds-api.md` section 3, ADR-0010);
+  3. planets in high quality: at least 512 pixels, original, by our own scripts, with Earth in the manner of First Light's, which he likes; a smaller copy far away, so that it costs nothing;
+  4. pictures of the same places old and new, with and without Film, and what it costs a frame. Two branches already change this code (`LitSphere` in the world leak branch; `LitTextures`, `SkyBodyRenderer` and `SpaceSkyRenderer` in
+     the shaders branch), so build on both together.
+
 **From 10:41 am, one game at a time:**
 
 1. Combat: the first-person films of the dash.
-2. Shaders: the ship's jitter (is it the camera, the ship or the smoke), then Colorwheel.
+2. Shaders: the ship's jitter (is it the camera, the ship or the smoke), then space (stars and planets, above), then Colorwheel.
 3. Mobs, on the web only, so it may run beside a game: mods for 1.21.1 NeoForge with real predators, with pictures, licence and what each brings. No download before he has seen them.
 4. MixAuth on the local server (main session).
 5. World leak, when he has left the PC: Distant Horizons 2.4.5 against the newest release (3.4.1 of 2026-12-09; the 3.0.3 downloaded in the morning is an old beta), each measured while it loads and again after it has finished, how
