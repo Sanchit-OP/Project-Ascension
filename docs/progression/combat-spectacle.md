@@ -660,6 +660,21 @@ You stop, bring the blade up before your face, and light runs along its edge. On
 - The game shows another player's steps a few ticks late, so for a bystander the cut is drawn two ticks later than for the one who makes it.
 - The cut leaves its light where the real blade passes, so without the library that moves the body there is a line of light and no arc.
 
+### What has been seen, and what it costs
+
+Films in the notes folder `combat-window-8/` (night of 2026-12-24 to 25), taken in a running client on a meadow made level, with a stand-in as the second player.
+
+| | |
+|---|---|
+| **Seen in a client** | Both moves on the player's own screen and from a bystander's eyes, by day and at dusk with Film on, against seven mobs, the Netherite Monstrosity and a Ravager; Last Word on the deck of a ship that lies on the ground and under a roof three blocks high |
+| **Tried in a client** | The key, 11 checks: nothing is spent on nobody, by a right-click or by Escape; the view goes back to what it was; a short tap |
+| **Tried on a dedicated server** | Where one may aim, the stance (rooted, half damage, no push), nothing hurt before the blow lands, the throw, bosses not thrown, the cut that nothing saves from |
+| **Not seen yet** | Two real clients; a ship in motion; a left-handed player; the game without the library that moves bodies; other shader packs |
+
+Cost of a frame while it is on the screen (`Meter`, the dev machine): Last Word 0.15 to 0.22 ms of the processor and at most 0.02 ms of the card, with Film up to 0.66 ms and 0.10 ms; the finisher 0.04 to 0.06 ms and 0.001 ms, with Film up to 0.16 ms and 0.02 ms.
+
+Two rules for whoever draws the next one: a dark shape goes through `AddedLight.shade` (Iris turns whatever is drawn as eyes into light), and a picture of light has alpha 0 where it is black (Film lays haze on it).
+
 ### Ideas for the others, to choose from
 
 **Swords**
