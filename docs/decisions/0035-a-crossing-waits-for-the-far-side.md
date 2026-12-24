@@ -83,8 +83,20 @@ which a crossing keeps; a rider is recognised by the `create:seat` entity they r
 teleport by the same right-click (`ShipTransfer.sitAgain`; a seat entity that crossed with the ship and is empty is cleared first, or the seat counts as taken; nothing
 happens if the block there is no longer a Create seat). The pilot was counted as crew, came out in space 0.7 blocks from their seat, was riding a seat there, and the same on the Moon.
 
-Not seen: a real Aeronautics ship with a crew, over a connection with latency, in a client (the stand-in's right-click is the server's half of a real one; the
-client's own view of sitting down again is not covered). Likely to matter with several real players:
+**The same with a real client (2026-12-24, `SeatChecks`).** Sanchit reported that everyone is out of their seat after a change of worlds. That is what beta.1 does (13:06 on 2026-12-15); the repair above came
+three hours later and is in beta.2. A real client and a stand-in in fixed Create seats went Earth, space, Moon, space, Earth: after each of the four crossings both sat in their own seat on the server and in the client's own view, and
+the client could pull the lever before its seat. Between leaving the old world and sitting again pass ten ticks on the server, as designed. The client's log has "Received passengers for unknown entity" at some crossings: a passenger
+packet does come too early now and then, but the game sends the passengers again together with the seat itself, so nothing is lost. A client that stands still for five seconds in every new world, on a line
+with 150 to 250 ms delay each way, kept its seat too.
+
+What was missing: a seat on a turning Create part (a bearing, a pulley), where the rider rides the part and not a seat, and the seat at login. Both are remembered now (`Seat`), and one class sits riders down (`Seating`), which tries
+until their client has answered from the new world. It links Create's seat classes (compile-only, used only when Create is loaded) in place of the imitated right-click, because a right-click seats a leashed animal instead of its owner.
+With it, on the slow client and line: 44 checks, 0 failures, the client and two stand-ins, one of them on a turning bearing, through the four crossings and a logout and login; `CrossingChecks` still 19 checks, 0 failures.
+
+**Which seats there are.** Of all the mods in the pack only Create has seats for players: the sixteen coloured seat blocks, fixed to the ship or on a turning part. Aeronautics, Simulated, Offroad, Aeroworks and Create Propulsion bring none.
+A boat, a minecart or an animal that merely stands on the deck is not part of the ship, so it stays behind and its rider arrives standing (read from the code, not tried).
+
+Not seen: a real Aeronautics ship with a crew of several people (the others were stand-ins), and a turning seat after a server restart. Likely to matter with several real players:
 who counts as aboard is the ship's **axis-aligned bounding box** plus a block and a half, so on a rotated ship a player standing clear of the hull in a corner
 of the box is carried along. With nobody near it
 a ship parks again once the tickets end (30 seconds), which is Sable's ordinary behaviour for an unattended ship.

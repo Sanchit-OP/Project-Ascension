@@ -1,6 +1,6 @@
 """Starts a dev client or server without Gradle beside it, and waits for it to end.
 
-    python tools/framerate/play.py <log file> <host> <client|server> <game folder> [--limit SECONDS] [java options ...]
+    python tools/framerate/play.py <log file> <host> <client|server> <game folder> [--limit SECONDS] [java options ...] [-- options for the game ...]
 
 host is the module whose launch files are used: tools/framerate for plain NeoForge with nothing but the measuring tool (or with
 whatever jars lie in <game folder>/mods), modules/compat/chunky for the whole pack from this checkout. Make the files once with
@@ -82,6 +82,7 @@ def watch(run, path, over):
 def main():
     log, host, side, game, *java = sys.argv[1:]
     limit = 1500
+    java, said = (java[:java.index('--')], java[java.index('--') + 1:]) if '--' in java else (java, [])
     if java[:1] == ['--limit']:
         limit = int(java[1])
         java = java[2:]
@@ -95,7 +96,7 @@ def main():
         f.write('\n'.join(lines))
     game = os.path.join(ROOT, game)
     command = [JAVA, '@' + os.path.join(built, side + 'RunClasspath.txt'), '@' + args, folders, *java,
-               'net.neoforged.devlaunch.Main', '@' + os.path.join(built, side + 'RunProgramArgs.txt')]
+               'net.neoforged.devlaunch.Main', '@' + os.path.join(built, side + 'RunProgramArgs.txt'), *said]
     with open(os.path.join(ROOT, log), 'wb') as out:
         run = subprocess.Popen(command, cwd=game, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
         print('pid', run.pid, flush=True)
