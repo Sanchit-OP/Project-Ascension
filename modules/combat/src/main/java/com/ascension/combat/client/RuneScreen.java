@@ -20,6 +20,9 @@ import com.ascension.combat.client.rune.RuneCards;
 import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.combat.client.rune.RunePageEdit;
 import com.ascension.combat.client.rune.RuneSounds;
+import com.ascension.combat.client.smooth.SmoothFrame;
+import com.ascension.combat.client.smooth.SmoothFrame.Card;
+import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.internal.net.SetRunePagePayload;
 import com.ascension.combat.internal.rune.RuneContent;
 import com.ascension.combat.internal.rune.RuneDefinition;
@@ -31,12 +34,10 @@ import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -75,13 +76,13 @@ public final class RuneScreen extends Screen {
     private static final long STATUS_MS = 4500L;
     private static final long LONG_AGO = Long.MIN_VALUE / 4;
 
-    private enum Kind { PRIMARY_TAB, SECONDARY_TAB, KEYSTONE, MINOR, SHARD }
+    enum Kind { PRIMARY_TAB, SECONDARY_TAB, KEYSTONE, MINOR, SHARD }
 
     /** Chosen: in the unsaved page. Open: can be chosen. Barred: not allowed. Locked: not opened yet. */
-    private enum State { CHOSEN, OPEN, BARRED, LOCKED }
+    enum State { CHOSEN, OPEN, BARRED, LOCKED }
 
     /** One round socket on the panel: where, what, and what it says when hovered. */
-    private record Node(Kind kind, int cx, int cy, State state, RunePath path, ResourceLocation id, RuneDefinition rune,
+    record Node(Kind kind, int cx, int cy, State state, RunePath path, ResourceLocation id, RuneDefinition rune,
             boolean primarySide, int shardRow, Component hint) {
 
         int size() {
@@ -101,7 +102,7 @@ public final class RuneScreen extends Screen {
         }
     }
 
-    private record Rect(int x, int y, int w, int h) {
+    record Rect(int x, int y, int w, int h) {
         boolean contains(double px, double py) {
             return px >= x && px < x + w && py >= y && py < y + h;
         }
@@ -111,31 +112,33 @@ public final class RuneScreen extends Screen {
     private record Entry(ResourceLocation id, RuneDefinition rune) {
     }
 
-    private final RunePageEdit edit;
+    final RunePageEdit edit;
+    /** Draws all this in the smooth style, unless that is switched off or has failed ({@link SmoothPages}). */
+    private final SmoothRunePage smooth = new SmoothRunePage(this);
 
-    private double scale = 1.0;
-    private int originX;
-    private int originY;
+    double scale = 1.0;
+    int originX;
+    int originY;
 
     private long turnStartedAt = LONG_AGO;
     private double turnFrom;
     private final Map<ResourceLocation, Long> chosenAt = new HashMap<>();
 
-    private Node hovered;
+    Node hovered;
     /** Where the screenshot harness pretends the pointer is, in panel pixels; null in play. */
     private double[] forcedMouse;
     private Node tickedFor;
-    private Rect saveRect = new Rect(0, 0, 0, 0);
-    private Rect resetRect = new Rect(0, 0, 0, 0);
-    private Rect yesRect = new Rect(0, 0, 0, 0);
-    private Rect noRect = new Rect(0, 0, 0, 0);
+    Rect saveRect = new Rect(0, 0, 0, 0);
+    Rect resetRect = new Rect(0, 0, 0, 0);
+    Rect yesRect = new Rect(0, 0, 0, 0);
+    Rect noRect = new Rect(0, 0, 0, 0);
 
-    private Component status = Component.empty();
-    private boolean statusBad;
-    private long statusUntil;
+    Component status = Component.empty();
+    boolean statusBad;
+    long statusUntil;
 
     /** Set while the player is asked whether to throw away a growing rune's growth. */
-    private List<Component> confirm;
+    List<Component> confirm;
 
     public RuneScreen() {
         super(Component.translatable("screen.ascension_combat.rune_page"));
@@ -194,7 +197,7 @@ public final class RuneScreen extends Screen {
         return rune.slot() == slot && rune.path().orElse(null) == path;
     }
 
-    private Component milestone(int number) {
+    Component milestone(int number) {
         return Component.translatable("gui.ascension_combat.opens_at", Component.translatable("gui.ascension_combat.ordinal." + number));
     }
 
@@ -286,7 +289,7 @@ public final class RuneScreen extends Screen {
         return null;
     }
 
-    private boolean dirty() {
+    boolean dirty() {
         return !edit.toPage().sameAs(ClientRunePageCache.page());
     }
 
@@ -306,7 +309,10 @@ public final class RuneScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        boolean isSmooth = SmoothPages.smooth(SmoothPages.Page.RUNES);
+        if (!isSmooth) {
+            this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        }
         Registry<RuneDefinition> runes = runes();
         long now = Util.getMillis();
         double turn = turnNow(now);
@@ -318,6 +324,15 @@ public final class RuneScreen extends Screen {
             RuneSounds.hover();
         }
         tickedFor = hovered;
+        if (isSmooth) {
+            try {
+                SmoothFrame.behind(this, graphics);
+                smooth.render(graphics, runes, nodes, now, turn, lx, ly);
+                return;
+            } catch (RuntimeException e) {
+                SmoothPages.failed(SmoothPages.Page.RUNES, e);
+            }
+        }
 
         graphics.pose().pushPose();
         graphics.pose().translate(originX, originY, 0);
@@ -342,8 +357,8 @@ public final class RuneScreen extends Screen {
         }
     }
 
-    private static boolean sameNode(Node a, Node b) {
-        return b != null && a.kind() == b.kind() && a.cx() == b.cx() && a.cy() == b.cy() && java.util.Objects.equals(a.id(), b.id());
+    static boolean sameNode(Node a, Node b) {
+        return a != null && b != null && a.kind() == b.kind() && a.cx() == b.cx() && a.cy() == b.cy() && java.util.Objects.equals(a.id(), b.id());
     }
 
     private void drawTitleBar(GuiGraphics g, double lx, double ly) {
@@ -530,22 +545,36 @@ public final class RuneScreen extends Screen {
     }
 
     private void drawSpokes(GuiGraphics g, List<Node> nodes, long now, int hubX, int hubY, boolean primarySide, RunePath path) {
-        Set<ResourceLocation> live = new HashSet<>();
+        Map<ResourceLocation, Float> reached = spokes(nodes, now, primarySide);
         for (Node node : nodes) {
-            if (node.chosen() && node.id() != null && node.primarySide() == primarySide
-                    && (node.kind() == Kind.KEYSTONE || node.kind() == Kind.MINOR)) {
-                live.add(node.id());
-                long since = chosenAt.computeIfAbsent(node.id(), k -> now);
-                double reach = Math.min(1.0, (now - since) / (double) SPOKE_MS);
-                int tx = hubX + (int) Math.round((node.cx() - hubX) * reach);
-                int ty = hubY + (int) Math.round((node.cy() - hubY) * reach);
+            if (spoked(node, primarySide)) {
+                float reach = reached.get(node.id());
+                int tx = hubX + Math.round((node.cx() - hubX) * reach);
+                int ty = hubY + Math.round((node.cy() - hubY) * reach);
                 PixelDraw.line(g, hubX, hubY, tx, ty, RuneKit.withAlpha(RuneKit.ramp(path, 3), 200));
                 PixelDraw.line(g, hubX + 1, hubY, tx + 1, ty, RuneKit.withAlpha(RuneKit.ramp(path, 2), 90));
             }
         }
-        if (primarySide) {
-            chosenAt.keySet().removeIf(id -> !live.contains(id) && !chosenElsewhere(nodes, id));
+    }
+
+    private static boolean spoked(Node node, boolean primarySide) {
+        return node.chosen() && node.id() != null && node.primarySide() == primarySide
+                && (node.kind() == Kind.KEYSTONE || node.kind() == Kind.MINOR);
+    }
+
+    /** How far the light from a dial's hub has reached to each chosen rune, 0 to 1. */
+    Map<ResourceLocation, Float> spokes(List<Node> nodes, long now, boolean primarySide) {
+        Map<ResourceLocation, Float> reached = new HashMap<>();
+        for (Node node : nodes) {
+            if (spoked(node, primarySide)) {
+                long since = chosenAt.computeIfAbsent(node.id(), k -> now);
+                reached.put(node.id(), (float) Math.min(1.0, (now - since) / (double) SPOKE_MS));
+            }
         }
+        if (primarySide) {
+            chosenAt.keySet().removeIf(id -> !reached.containsKey(id) && !chosenElsewhere(nodes, id));
+        }
+        return reached;
     }
 
     private static boolean chosenElsewhere(List<Node> nodes, ResourceLocation id) {
@@ -632,40 +661,45 @@ public final class RuneScreen extends Screen {
     // ---------------------------------------------------------------------------------------------
 
     private void drawCard(GuiGraphics g, Registry<RuneDefinition> runes, Node node) {
+        Card card = cardFor(runes, node);
         List<List<FormattedCharSequence>> blocks = new ArrayList<>();
-        Component title;
-        Component tag = Component.empty();
-        RunePath path = node.path();
-        int inner = RuneCardPainter.TEXT_WIDTH;
-        if (node.rune() == null && node.kind() != Kind.PRIMARY_TAB && node.kind() != Kind.SECONDARY_TAB) {
-            title = Component.translatable("gui.ascension_combat.locked");
-            blocks.add(this.font.split(node.hint() == null ? Component.empty() : node.hint(), inner));
-        } else if (node.kind() == Kind.PRIMARY_TAB || node.kind() == Kind.SECONDARY_TAB) {
+        for (List<Component> block : card.blocks()) {
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            block.forEach(words -> lines.addAll(this.font.split(words, RuneCardPainter.TEXT_WIDTH)));
+            blocks.add(lines);
+        }
+        RuneCardPainter.paint(g, this.font, this.width, this.height, originX + node.cx() * scale, originY + node.cy() * scale,
+                scale, node.path(), card.title(), card.tag(), blocks);
+    }
+
+    /** What the card beside a hovered socket says. */
+    Card cardFor(Registry<RuneDefinition> runes, Node node) {
+        List<List<Component>> blocks = new ArrayList<>();
+        int colour = RuneKit.ramp(node.path(), 3);
+        if (node.kind() == Kind.PRIMARY_TAB || node.kind() == Kind.SECONDARY_TAB) {
             String key = "rune_path.ascension_combat." + node.path().getSerializedName();
-            title = Component.translatable(key);
-            tag = Component.translatable(node.kind() == Kind.PRIMARY_TAB
-                    ? "gui.ascension_combat.primary_path" : "gui.ascension_combat.secondary_path");
-            blocks.add(this.font.split(Component.translatable(key + ".promise"), inner));
+            blocks.add(List.of(Component.translatable(key + ".promise")));
             if (node.hint() != null) {
-                blocks.add(this.font.split(node.hint(), inner));
+                blocks.add(List.of(node.hint()));
             }
-        } else {
-            RuneCards.Card card = RuneCards.of(node.id(), node.rune(), ClientRunePageCache.page(), node.primarySide(),
-                    ClientRunePageCache.growth(node.id()), ClientRunePageCache.chalk(), ClientRunePageCache.levels(), runes::get);
-            title = card.title();
-            tag = card.tag();
-            blocks.add(this.font.split(card.body(), inner));
-            List<FormattedCharSequence> numbers = new ArrayList<>();
-            card.numbers().forEach(n -> numbers.addAll(this.font.split(n, inner)));
-            card.growth().ifPresent(n -> numbers.addAll(this.font.split(n, inner)));
-            if (!numbers.isEmpty()) {
-                blocks.add(numbers);
-            }
-            card.fine().ifPresent(n -> blocks.add(this.font.split(n, inner)));
+            return new Card(Component.translatable(key), Component.translatable(node.kind() == Kind.PRIMARY_TAB
+                    ? "gui.ascension_combat.primary_path" : "gui.ascension_combat.secondary_path"), colour, blocks);
+        }
+        if (node.rune() == null) {
+            blocks.add(List.of(node.hint() == null ? Component.empty() : node.hint()));
+            return new Card(Component.translatable("gui.ascension_combat.locked"), Component.empty(), colour, blocks);
         }
 
-        RuneCardPainter.paint(g, this.font, this.width, this.height, originX + node.cx() * scale, originY + node.cy() * scale,
-                scale, path, title, tag, blocks);
+        RuneCards.Card card = RuneCards.of(node.id(), node.rune(), ClientRunePageCache.page(), node.primarySide(),
+                ClientRunePageCache.growth(node.id()), ClientRunePageCache.chalk(), ClientRunePageCache.levels(), runes::get);
+        blocks.add(List.of(card.body()));
+        List<Component> numbers = new ArrayList<>(card.numbers());
+        card.growth().ifPresent(numbers::add);
+        if (!numbers.isEmpty()) {
+            blocks.add(numbers);
+        }
+        card.fine().ifPresent(words -> blocks.add(List.of(words)));
+        return new Card(card.title(), card.tag(), colour, blocks);
     }
 
     private void drawConfirm(GuiGraphics g, double lx, double ly) {

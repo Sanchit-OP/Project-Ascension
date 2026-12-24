@@ -4,6 +4,8 @@ import com.ascension.combat.api.stat.CombatStat;
 import com.ascension.combat.api.stat.CombatStats;
 import com.ascension.combat.api.stat.StatBreakdown;
 import com.ascension.combat.api.stat.StatReader;
+import com.ascension.combat.client.smooth.SmoothFrame;
+import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.internal.stat.StatText;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,10 +53,10 @@ public final class CharacterSheetScreen extends Screen {
     private static final int HINT_COLOR = 0x707070;
 
     /** One line on the sheet: a label, how its value reads, and the stats its hover breaks down. */
-    private record Row(String labelKey, Function<Player, String> value, List<CombatStat> stats, boolean gapBefore) {
+    record Row(String labelKey, Function<Player, String> value, List<CombatStat> stats, boolean gapBefore) {
     }
 
-    private static final List<Row> ROWS = List.of(
+    static final List<Row> ROWS = List.of(
             new Row("gui.ascension_combat.stat_health",
                     player -> Math.round(player.getHealth()) + " / " + Math.round(player.getMaxHealth()),
                     List.of(CombatStats.HEALTH), false),
@@ -70,6 +72,9 @@ public final class CharacterSheetScreen extends Screen {
                     List.of(CombatStats.LETHALITY, CombatStats.ARMOR_PENETRATION), false),
             single("gui.ascension_combat.stat_magic_penetration", CombatStats.MAGIC_PENETRATION, false));
 
+    private final SmoothStatPage smooth = new SmoothStatPage(this);
+    Button close;
+
     public CharacterSheetScreen() {
         super(Component.translatable("screen.ascension_combat.character_sheet"));
     }
@@ -80,9 +85,24 @@ public final class CharacterSheetScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.ascension_combat.close"), btn -> this.onClose())
-                .bounds(this.width / 2 - 50, this.height - 30, 100, 20)
-                .build());
+        Button.Builder button = Button.builder(Component.translatable("gui.ascension_combat.close"), btn -> this.onClose());
+        if (isSmooth()) {
+            button.bounds(smooth.left() + SmoothStatPage.WIDTH - 66, smooth.top() + 4, 52, 13);
+        } else {
+            button.bounds(this.width / 2 - 50, this.height - 30, 100, 20);
+        }
+        close = this.addRenderableWidget(new Button(button) {
+            @Override
+            protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                if (!isSmooth()) {                       // the smooth page draws it with everything else
+                    super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+                }
+            }
+        });
+    }
+
+    private static boolean isSmooth() {
+        return SmoothPages.smooth(SmoothPages.Page.SHEET);
     }
 
     @Override
@@ -96,6 +116,16 @@ public final class CharacterSheetScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        if (isSmooth()) {
+            try {
+                SmoothFrame.behind(this, guiGraphics);
+                smooth.render(guiGraphics, mouseX, mouseY);
+                return;
+            } catch (RuntimeException e) {
+                SmoothPages.failed(SmoothPages.Page.SHEET, e);
+                rebuildWidgets();                        // Close has another place on the old page
+            }
+        }
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         int centerX = this.width / 2;
