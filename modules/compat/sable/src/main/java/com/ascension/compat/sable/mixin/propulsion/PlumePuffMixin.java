@@ -27,17 +27,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = {
         "dev.propulsionteam.propulsionsimulated.particles.plume.PlumeParticle",
         "dev.propulsionteam.propulsionsimulated.particles.ion.IonParticle",
-        "dev.propulsionteam.propulsionsimulated.particles.plasma.PlasmaParticle"})
+        "dev.propulsionteam.propulsionsimulated.particles.plasma.PlasmaParticle"}, remap = false)
 public abstract class PlumePuffMixin extends Particle implements ParticleSubLevelKickable {
 
-    @Shadow
+    @Shadow(remap = false)
     double dx;
-    @Shadow
+    @Shadow(remap = false)
     double dy;
-    @Shadow
+    @Shadow(remap = false)
     double dz;
     @Mutable
-    @Shadow
+    @Shadow(remap = false)
     @Final
     private Vec3 inheritedVelocity;
 
