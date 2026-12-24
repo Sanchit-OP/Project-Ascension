@@ -462,7 +462,7 @@ In every reading all the land the server owed the player had come (1,021, 609 an
 
 - **The farther you see, the more the pack wins:** up to 1.4 times plain at 8, about 1.8 to 2.2 at 12, 2.7 to 3.7 at 16. The pack at 16 is faster than plain at 12.
 - **The Nether at 8 is a tie.** An hour earlier the same two gave 501 and 488. There is little land to draw at 8, which is where the pack gains; what it adds to every frame (our HUD's 0.05 ms there, the maps) stays.
-- An hour earlier 8 and 12 gave the same within 5% in every scene, once with FTB Chunks and once without: it costs no frames that this can see.
+- An hour earlier 8 and 12 gave the same within 6% in every scene, once with FTB Chunks and once without: it costs no frames that this can see.
 - The pack's second Nether reading at 16 is thrown out (another program was busy); the number is its first.
 - **A trap:** `options.renderDistance().set(16)` alone draws at 16 but the game's own server goes on sending land for 12. The first readings at 16 were wrong for that reason. Every reading now says how
   much land had come (`land 1021 of 1021`).
