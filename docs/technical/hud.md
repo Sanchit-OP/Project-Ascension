@@ -152,8 +152,9 @@ two scripts should be armed at a time.
 
 Sanchit: the bars look "like a 1900s game" beside the new pages and weapons. So everything a player sees while playing is drawn again as one
 piece, for the pixels of the screen it is on. Two looks are built, **forged** (steel, worn brass, a little light in it) and **clean** (thin lines, dark
-glass, much air). **Players choose with `look` in `config/ascension_hud-client.toml`; what they get without choosing is one line, `HudLook.DEFAULT`**
-(forged for now, our own choice: Sanchit has not picked yet). Both sheets together are 7 MB in the jar, clean alone 3 MB; only the sheet of the look and GUI
+glass, much air). **Players choose on the mod's settings page (Mods, Ascension HUD, Config) or with
+`look` in `config/ascension_hud-client.toml`; what they get without choosing is one line, `HudLook.DEFAULT`** (forged for now, our own choice: Sanchit has not
+picked yet). The first start writes it into the file, so a pick made after a release reaches only new players. Both sheets together are 7 MB in the jar, clean alone 3 MB; only the sheet of the look and GUI
 scale in use is in memory. The old drawing is still there as the **plain** one, for a sheet that cannot be read. In a dev client `/hudlab forged`,
 `clean` and `plain` try a look on, and `/hudstate` puts runes, an owed blow, resting actives and so on the screen without a fight.
 
