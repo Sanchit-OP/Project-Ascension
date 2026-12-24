@@ -132,6 +132,8 @@ A job that ends early takes the next one in its row at once. What is not reached
   (`rune-system.md` section 10, `claude/hd-screens`).
 - *Hunters* (`docs/progression/hunters-fight.md`, on paper only): a team may also spare Pip at the end of the fight; if everybody dies the fight starts from the beginning; it happens where Pip finds
   you, not in a fixed arena. The mobs session and the main session both recommend these three.
+- *Drops of the hunters* (end of `mobs.md`, on paper only): every drop is a second way to something that can be made today, nothing gets dearer; Pip's heart finishes one item, the Protean Mask, and does
+  not stand in for other bosses' hearts; sparing him gives his lead, which does the same.
 - *Shaders:* rain is clear and takes the light round it, snow is white (`shader-themes.md`).
 
 **Morning list: only he can say yes**
@@ -143,6 +145,8 @@ A job that ends early takes the next one in its row at once. What is not reached
   the story: Pip was left holding the leads, the four come from his line, and each wears a bell, ribbons, a red rag or a glass.
 - **A possible fault in today's bosses** (read in the code by the mobs session, not tried in a game): a boss may come back with too little health after its chunk unloads or the server restarts. The
   session put up a card to check and fix it; he starts it, or says to do it here.
+- **New at 6:55 am, about the freezes:** the shaders session had them without Distant Horizons too, with shaders on, and never in its own lab. The mod may only set them off. The world leak session looks for the
+  cause now; until then the averages stand, and what to do with the mod waits.
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
