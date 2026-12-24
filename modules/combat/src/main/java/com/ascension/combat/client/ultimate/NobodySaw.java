@@ -99,7 +99,7 @@ final class NobodySaw extends Show {
         private @Nullable Bodies.Held blade(float moment) {
             Bodies.Held held = Bodies.held(swing(moment), dir.scale(-1.0), leftHanded);
             Vec3 at = stands();
-            return held == null ? null : new Bodies.Held(held.grip().add(at), held.point().add(at));
+            return held == null ? null : held.from(at);
         }
     }
 

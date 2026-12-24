@@ -49,6 +49,10 @@ final class Skeleton {
     /** The grip and the way the blade points, right, up, forward, before the body's own {@link #around}. */
     final Vector3f grip = new Vector3f();
     final Vector3f blade = new Vector3f();
+    /** The way its edge faces, the same. */
+    final Vector3f edge = new Vector3f();
+    /** Whether it is in the hand at all. */
+    final boolean holds;
 
     /** How deep a planted weapon goes in, and how low and high the hand on it may be. */
     private static final float DEEP = 6.0f;
@@ -71,7 +75,8 @@ final class Skeleton {
         float pitch = rad(s.get(Channel.BLADE, 0));
         float yaw = rad(s.get(Channel.BLADE, 1));
         blade.set(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));
-        Vector3f edge = new Vector3f(sin(yaw) * sin(pitch), -cos(pitch), cos(yaw) * sin(pitch));
+        holds = s.get(Channel.HELD, 0) > 0.5f;
+        edge.set(sin(yaw) * sin(pitch), -cos(pitch), cos(yaw) * sin(pitch));
         edge.rotateAxis(-rad(s.get(Channel.BLADE, 2)), blade.x, blade.y, blade.z);
 
         float strain = s.get(Channel.STRAIN, 0);

@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "#minecraft:axes",
-    "minecraft:mace",
-    "ascension_combat:darius_axe",
-    "ascension_combat:veigos_blade"
-  ]
-}

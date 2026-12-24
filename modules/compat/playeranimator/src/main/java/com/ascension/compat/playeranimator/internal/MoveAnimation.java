@@ -19,6 +19,8 @@ import org.joml.Vector3f;
  */
 public final class MoveAnimation implements IAnimation {
 
+    private static final Vec3f NOWHERE = new Vec3f(0.0f, -1.0E6f, 0.0f);
+
     private final AbstractClientPlayer player;
     private BodyMotions.Pose pose;
 
@@ -51,7 +53,8 @@ public final class MoveAnimation implements IAnimation {
         }
         if (model.equals(player.getMainArm() == HumanoidArm.LEFT ? "leftItem" : "rightItem")) {
             if (type == TransformType.POSITION) {
-                return Vec3f.ZERO; // whatever another animation did to it belongs to that one's pose
+                // Whatever another animation did to it belongs to that one's pose. What the hand has let go of is put where nobody sees it.
+                return pose.hasLetGo() ? NOWHERE : Vec3f.ZERO;
             }
             Vector3f turn = new Vector3f(now.getX(), now.getY(), now.getZ());
             pose.mainItem(turn);

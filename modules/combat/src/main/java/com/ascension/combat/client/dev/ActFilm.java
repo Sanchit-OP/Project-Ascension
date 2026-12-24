@@ -118,7 +118,7 @@ final class ActFilm {
                     });
                 }
             } else {
-                finisher(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
+                finisher(word.substring(4), part[1], own, part[3].equals("big"), part[4].equals("dusk"));
             }
         }
         into.add(10, () -> {
@@ -435,12 +435,20 @@ final class ActFilm {
         });
     }
 
-    private static void finisher(String name, boolean own, boolean big, boolean dusk) {
-        String weapon = own ? "minecraft:netherite_sword" : "ascension_combat:veigos_blade";
+    private static void finisher(String name, String kind, boolean own, boolean big, boolean dusk) {
+        String weapon = switch (kind) {
+            case "axe" -> "ascension_combat:darius_axe";
+            case "mace" -> "minecraft:mace";
+            case "bow" -> "ascension_combat:mortal_reminder";
+            case "spear" -> "ascension_combat:spear_of_shojin";
+            case "sickle" -> "ascension_combat:endless_hunger";
+            default -> own ? "minecraft:netherite_sword" : "ascension_combat:veigos_blade";
+        };
+        double away = kind.equals("bow") ? 4.6 : big ? 3.2 : 2.2;
         RunePath path = own ? RunePath.REAVER : RunePath.VANGUARD;
         script.add(30, () -> clear(own, dusk, weapon, path));
         script.add(30, () -> {
-            summon(big ? "minecraft:ravager" : "minecraft:zombie", 0.0, big ? 3.2 : 2.2, 30.0f, true);
+            summon(big ? "minecraft:ravager" : "minecraft:zombie", 0.0, away, 30.0f, true);
             summon("minecraft:zombie", 2.6, 7.5, 30.0f, true);
             if (own) {
                 commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 6");
@@ -459,7 +467,7 @@ final class ActFilm {
         script.add(4, () -> roll(name));
         script.add(14, () -> onServer(player -> {
             if (own || player == StandIn.player()) {
-                nearest(player, 4.0).ifPresent(mob -> {
+                nearest(player, 6.0).ifPresent(mob -> {
                     mob.setHealth(3.0f);
                     mob.invulnerableTime = 0;
                     mob.hurt(player.damageSources().generic(), 1.0f);
@@ -475,7 +483,7 @@ final class ActFilm {
             } else {
                 onServer(player -> {
                     if (player == StandIn.player()) {
-                        nearest(player, 4.0).ifPresent(mob -> script.log("    finishing: " + Finishers.tryFinish(player, mob.getId())));
+                        nearest(player, 6.0).ifPresent(mob -> script.log("    finishing: " + Finishers.tryFinish(player, mob.getId())));
                     }
                 });
             }

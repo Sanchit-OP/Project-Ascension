@@ -114,8 +114,12 @@ public final class Bodies {
         return new Skeleton(motion.at(act.time), act.time, act.reach / SIXTEENTH);
     }
 
-    /** Where the weapon in the main hand is: its grip and its point, from the player's feet, in the world's own directions. */
-    public record Held(Vec3 grip, Vec3 point) {
+    /** Where the weapon in the main hand is: its grip and its point, from the player's feet, in the world's own directions; and the way its edge faces, one long. */
+    public record Held(Vec3 grip, Vec3 point, Vec3 edge) {
+
+        public Held from(Vec3 feet) {
+            return new Held(grip.add(feet), point.add(feet), edge);
+        }
     }
 
     /** @param facing level and one long, the way the motion plays. Null when there is no such motion */
@@ -126,7 +130,9 @@ public final class Bodies {
         }
         Skeleton s = skeleton(motion, act);
         Vector3f point = new Vector3f(s.blade).mul(act.reach / SIXTEENTH).add(s.grip);
-        return new Held(world(s, s.grip, facing, leftHanded), world(s, point, facing, leftHanded));
+        Vec3 grip = world(s, s.grip, facing, leftHanded);
+        Vec3 edge = world(s, new Vector3f(s.edge).mul(16.0f).add(s.grip), facing, leftHanded).subtract(grip).normalize();
+        return new Held(grip, world(s, point, facing, leftHanded), edge);
     }
 
     private static Vec3 world(Skeleton s, Vector3f at, Vec3 facing, boolean leftHanded) {
@@ -180,6 +186,11 @@ public final class Bodies {
         @Override
         public void mainItem(Vector3f turn) {
             mix(turn, skeleton.item);
+        }
+
+        @Override
+        public boolean hasLetGo() {
+            return !skeleton.holds;
         }
 
         private void mix(Vector3f turn, Matrix3f to) {

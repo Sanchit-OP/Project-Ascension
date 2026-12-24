@@ -122,6 +122,11 @@ abstract class Show {
         }
     }
 
+    /** Whether the game's own picture of this mob is not to be drawn now. */
+    boolean hides(int entity, float partial) {
+        return false;
+    }
+
     /** Whether it has a view of its own to show the caster now. */
     boolean hasShot() {
         return false;
@@ -161,7 +166,7 @@ abstract class Show {
     @Nullable Bodies.Held held(float then) {
         Vec3 feet = Bodies.areMoved() && motion() != null ? stood(then) : null;
         Bodies.Held held = feet == null ? null : Bodies.held(act(then, 0.0f), facing(), leftHanded);
-        return held == null ? null : new Bodies.Held(held.grip().add(feet), held.point().add(feet));
+        return held == null ? null : held.from(feet);
     }
 
     /**

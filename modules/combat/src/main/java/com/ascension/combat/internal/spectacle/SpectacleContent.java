@@ -94,6 +94,15 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> FINISH_GRAB = sound("ultimate.finisher.grab");
     public static final Supplier<SoundEvent> FINISH_THRUST = sound("ultimate.finisher.thrust");
     public static final Supplier<SoundEvent> FINISH_SPLIT = sound("ultimate.finisher.split");
+    public static final Supplier<SoundEvent> FINISH_TRIP = sound("ultimate.finisher.trip");
+    public static final Supplier<SoundEvent> FINISH_CHOP = sound("ultimate.finisher.chop");
+    public static final Supplier<SoundEvent> FINISH_NAIL = sound("ultimate.finisher.nail");
+    public static final Supplier<SoundEvent> FINISH_LOOSE = sound("ultimate.finisher.loose");
+    public static final Supplier<SoundEvent> FINISH_PIERCE = sound("ultimate.finisher.pierce");
+    public static final Supplier<SoundEvent> FINISH_THROW = sound("ultimate.finisher.throw");
+    public static final Supplier<SoundEvent> FINISH_PULL = sound("ultimate.finisher.pull");
+    public static final Supplier<SoundEvent> FINISH_LOW_CUT = sound("ultimate.finisher.low_cut");
+    public static final Supplier<SoundEvent> FINISH_HALVES = sound("ultimate.finisher.halves");
     public static final Supplier<SoundEvent> UNMAKE_LIFT = sound("ultimate.finisher.lift");
     public static final Supplier<SoundEvent> UNMAKE_APART = sound("ultimate.finisher.apart");
 

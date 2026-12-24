@@ -349,6 +349,155 @@ def finish_split(rng):
     return track
 
 
+def carried(track, less=0.62):
+    """The deepest of it held back, so that a small loudspeaker carries what is left."""
+    return track - less * low(track, 190)
+
+
+def body_down(rng, weight=1.0):
+    """A body meets the ground: cloth and weight, nothing hard."""
+    track = np.zeros(int(0.5 * RATE))
+    put(track, thump(0.30, 125, 48, 15), 0.0, 1.5 * weight)
+    t = time(0.20)
+    put(track, band(noise(rng, 0.20), 160, 1300) * np.exp(-t * 24), 0.0, 2.0 * weight)
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 1300, 5200) * np.exp(-t * 60), 0.004, 0.7 * weight)
+    put(track, low(noise(rng, 0.25), 700) * np.exp(-time(0.25) * 16), 0.06, 0.8 * weight)
+    return track
+
+
+def wet(rng, seconds=0.16, weight=1.0):
+    """What a blade goes into."""
+    t = time(seconds)
+    track = band(noise(rng, seconds), 350, 2600) * (0.45 + 0.55 * np.abs(np.sin(2 * np.pi * (38 + 60 * t) * t))) * np.exp(-t * 5.0 / seconds)
+    return track * 1.9 * weight
+
+
+def rush(rng, seconds, low_end, high_end, loudest):
+    """Something quick goes through the air; {loudest}: where in it, 0 to 1."""
+    t = time(seconds)
+    shape = np.where(t < loudest * seconds, (t / max(1e-3, loudest * seconds)) ** 2, np.exp(-(t - loudest * seconds) * 6 / seconds))
+    return band(noise(rng, seconds), low_end, high_end) * shape
+
+
+def finish_trip(rng):
+    """A leg is taken away (tick 3), and all of it lies there (tick 6)."""
+    track = np.zeros(int(0.95 * RATE))
+    put(track, rush(rng, 0.20, 350, 2600, 0.6), 0.0, 1.0)
+    t = time(0.09)
+    put(track, band(noise(rng, 0.09), 260, 1800) * np.exp(-t * 48), 0.12, 2.0)
+    put(track, thump(0.12, 210, 95, 28), 0.12, 0.8)
+    put(track, body_down(rng), 0.30, 1.0)
+    return carried(track)
+
+
+def finish_chop(rng):
+    """An axe, all the way down: through it, and into the ground."""
+    track = np.zeros(int(1.1 * RATE))
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 900, 6500) * np.exp(-t * 75), 0.0, 2.6)
+    put(track, wet(rng, 0.14), 0.005, 1.1)
+    put(track, thump(0.40, 135, 38, 10), 0.012, 1.9)
+    t = time(0.24)
+    put(track, band(noise(rng, 0.24), 180, 1500) * np.exp(-t * 19), 0.015, 2.2)
+    put(track, rubble(rng, 0.6, 16, 0.04), 0.05, 0.5)
+    put(track, body_down(rng, 0.45), 0.24, 0.6)                             # its head, a little way off
+    return carried(track)
+
+
+def finish_nail(rng):
+    """A great weight let fall."""
+    track = np.zeros(int(1.6 * RATE))
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 700, 6000) * np.exp(-t * 70), 0.0, 3.0)
+    put(track, thump(0.70, 128, 30, 5.6), 0.0, 2.6)
+    t = time(0.30)
+    put(track, low(noise(rng, 0.30), 1500) * np.exp(-t * 14), 0.004, 2.8)
+    put(track, wet(rng, 0.12, 0.8), 0.01, 0.8)
+    t = time(0.22)
+    put(track, np.sin(2 * np.pi * 196 * t) * np.exp(-t * 26), 0.0, 0.7)      # iron, dead at once
+    put(track, rubble(rng, 1.1, 46, 0.05), 0.06, 1.2)
+    return hall(rng, carried(track, 0.5), 0.9, 0.16, 3000)
+
+
+def finish_loose(rng):
+    """A string, and an arrow that goes a long way up."""
+    track = np.zeros(int(1.0 * RATE))
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 900, 6000) * np.exp(-t * 80), 0.0, 1.7)
+    t = time(0.16)
+    put(track, np.sin(2 * np.pi * (150 - 160 * t) * t) * np.exp(-t * 26), 0.0, 1.2)
+    t = time(0.80)
+    air = band(noise(rng, 0.80), 900, 3600)
+    put(track, air * np.exp(-t * 5.2) * np.clip(t / 0.02, 0, 1), 0.01, 0.9)
+    return carried(track)
+
+
+def finish_pierce(rng):
+    """It comes back: from very high, nearer and nearer, and there (tick 4)."""
+    track = np.zeros(int(1.0 * RATE))
+    t = time(0.20)
+    put(track, band(noise(rng, 0.20), 1100, 5200) * (t / 0.20) ** 3, 0.0, 1.5)
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 1000, 7000) * np.exp(-t * 75), 0.20, 2.6)
+    put(track, wet(rng, 0.13), 0.202, 1.1)
+    put(track, thump(0.26, 165, 55, 16), 0.205, 1.6)
+    t = time(0.16)
+    put(track, band(noise(rng, 0.16), 220, 1400) * np.exp(-t * 26), 0.21, 1.8)
+    t = time(0.30)
+    put(track, np.sin(2 * np.pi * 88 * t) * np.sin(2 * np.pi * 23 * t) * np.exp(-t * 12), 0.22, 0.7)   # the shaft trembles
+    return carried(track)
+
+
+def finish_throw(rng):
+    """Thrown; it is hit (tick 2), and the point is in the ground behind it (tick 4)."""
+    track = np.zeros(int(1.0 * RATE))
+    put(track, rush(rng, 0.16, 400, 4200, 0.45), 0.0, 1.6)
+    put(track, wet(rng, 0.15), 0.10, 1.3)
+    put(track, thump(0.20, 175, 62, 18), 0.10, 1.5)
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 900, 6500) * np.exp(-t * 80), 0.10, 1.8)
+    put(track, thump(0.32, 120, 42, 12), 0.20, 1.6)
+    t = time(0.18)
+    put(track, band(noise(rng, 0.18), 200, 1500) * np.exp(-t * 24), 0.20, 2.2)
+    t = time(0.40)
+    put(track, np.sin(2 * np.pi * 74 * t) * np.sin(2 * np.pi * 19 * t) * np.exp(-t * 9), 0.21, 0.9)    # the shaft trembles
+    put(track, rubble(rng, 0.5, 12, 0.04), 0.24, 0.4)
+    return carried(track)
+
+
+def finish_pull(rng):
+    """Out of it, and there is nothing left that holds it up (tick 5)."""
+    track = np.zeros(int(0.9 * RATE))
+    t = time(0.17)
+    put(track, band(noise(rng, 0.17), 420, 3200) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 46 * t))) * np.sin(np.pi * t / 0.17) ** 0.7, 0.0, 1.6)
+    t = time(0.12)
+    put(track, band(noise(rng, 0.12), 2600, 8000) * np.exp(-t * 26), 0.05, 0.7)
+    put(track, thump(0.10, 150, 85, 30), 0.0, 0.8)
+    put(track, body_down(rng), 0.26, 1.0)
+    return carried(track)
+
+
+def finish_low_cut(rng):
+    """Past it, once. Hardly anything."""
+    track = np.zeros(int(0.5 * RATE))
+    put(track, rush(rng, 0.17, 1300, 7500, 0.35), 0.0, 1.5)
+    put(track, wet(rng, 0.10, 0.8), 0.03, 0.8)
+    put(track, thump(0.10, 200, 90, 30), 0.03, 0.5)
+    return carried(track)
+
+
+def finish_halves(rng):
+    """It comes apart: the one half (tick 8), and the other (tick 12)."""
+    track = np.zeros(int(1.2 * RATE))
+    put(track, wet(rng, 0.34, 1.1), 0.0, 1.2)
+    t = time(0.30)
+    put(track, low(noise(rng, 0.30), 900) * np.sin(np.pi * t / 0.30), 0.0, 0.9)
+    put(track, body_down(rng, 0.8), 0.40, 1.0)
+    put(track, body_down(rng, 0.7), 0.61, 0.9)
+    return carried(track)
+
+
 def unmake_lift(rng):
     """Glass that is bent and does not break yet: ends as it does, 15 ticks after it starts."""
     track = np.zeros(int(0.80 * RATE))
@@ -395,6 +544,15 @@ SOUNDS = {
     "finisher.grab": (finish_grab, 1, 16, 0.60),
     "finisher.thrust": (finish_thrust, 2, 24, 0.90),
     "finisher.split": (finish_split, 2, 24, 0.92),
+    "finisher.trip": (finish_trip, 2, 20, 0.85),
+    "finisher.chop": (finish_chop, 1, 28, 0.94),
+    "finisher.nail": (finish_nail, 1, 32, 0.95),
+    "finisher.loose": (finish_loose, 1, 24, 0.75),
+    "finisher.pierce": (finish_pierce, 1, 28, 0.92),
+    "finisher.throw": (finish_throw, 1, 28, 0.92),
+    "finisher.pull": (finish_pull, 1, 24, 0.85),
+    "finisher.low_cut": (finish_low_cut, 1, 20, 0.75),
+    "finisher.halves": (finish_halves, 1, 24, 0.88),
     "finisher.lift": (unmake_lift, 1, 24, 0.55),
     "finisher.apart": (unmake_apart, 2, 32, 0.80),
 }

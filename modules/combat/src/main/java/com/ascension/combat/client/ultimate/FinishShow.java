@@ -5,7 +5,7 @@ import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.client.weapon.WeaponShape;
-import com.ascension.combat.internal.finisher.Finishers;
+import com.ascension.combat.internal.finisher.FinishStyle;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Somebody finishes a mob (docs/progression/combat-spectacle.md section 5). By hand: they straighten up with the blade before their face, light runs along it,
+ * Somebody finishes a mob (docs/progression/combat-spectacle.md section 5), with a sword or from afar; the others are {@link ByHand}. By hand: they straighten up with the blade before their face, light runs along it,
  * then one step through the mob with the cut; a thin line of light stays on it, and only when they have stood up again and shaken off the blade, without
  * looking round, does it fall. From afar it is unmade: lifted, light opening along its joints, and then in pieces that go out one at a time.
  */
@@ -23,18 +23,17 @@ final class FinishShow extends Show {
 
     private static final ResourceLocation SWORD = Bodies.Act.named("finish_sword");
     /** When it comes apart, unmade from afar. */
-    private static final int KILL = Finishers.UNMADE;
+    private static final int KILL = FinishStyle.UNMAKE.kill;
     /** The tick in which the blade is shaken off, and it dies: the server says so a tick later, since a blow is seen as soon as its news is here. */
-    private static final int FALLS = Finishers.KILL - 1;
+    private static final int FALLS = FinishStyle.SWORD.kill - 1;
     private static final int LENGTH = 46;
     private static final int PIECES = 11;
-    static final int UNMAKE = 2;
 
     /** One piece of an unmade mob. */
     private record Piece(Vec3 from, Vec3 speed, float size, float turn, float goes) {
     }
 
-    private final int style;
+    private final FinishStyle style;
     private final int colour;
     private final float wide;
     private final float tall;
@@ -49,7 +48,7 @@ final class FinishShow extends Show {
     private final float swung;
     private boolean dead;
 
-    FinishShow(int caster, Entity mob, boolean mine, float amount, WeaponShape shape, Vec3 from, Vec3 look, int style, int path) {
+    FinishShow(int caster, Entity mob, boolean mine, float amount, WeaponShape shape, Vec3 from, Vec3 look, FinishStyle style, int path) {
         super(caster, mob.getId(), mine, amount, shape, from, mob.position(), look);
         this.style = style;
         this.colour = path < 0 || path >= RunePath.values().length ? 0xDCE4F0 : RuneKit.ramp(RunePath.values()[path], 2) & 0xFFFFFF;
@@ -76,12 +75,12 @@ final class FinishShow extends Show {
     /** As the server has it. */
     @Override
     boolean holds() {
-        return age < (style == UNMAKE ? Finishers.UNMAKE_LENGTH : Finishers.LENGTH);
+        return age < style.length;
     }
 
     @Override
     ResourceLocation motion() {
-        return style == UNMAKE ? null : SWORD;
+        return style == FinishStyle.UNMAKE ? null : SWORD;
     }
 
     @Override
@@ -95,16 +94,17 @@ final class FinishShow extends Show {
 
     @Override
     boolean hasShot() {
-        return style != UNMAKE && age < Finishers.LENGTH - 2;
+        return style != FinishStyle.UNMAKE && age < style.length - 2;
     }
 
     boolean lifts(int entity) {
-        return style == UNMAKE && entity == target && age < KILL + 1;
+        return style == FinishStyle.UNMAKE && entity == target && age < KILL + 1;
     }
 
     /** Once it has come apart there is no body left to fall over. */
-    boolean hides(int entity) {
-        return style == UNMAKE && entity == target && dead;
+    @Override
+    boolean hides(int entity, float partial) {
+        return style == FinishStyle.UNMAKE && entity == target && dead;
     }
 
     float lift(float partial) {
@@ -113,7 +113,7 @@ final class FinishShow extends Show {
 
     @Override
     void tick(ClientLevel level) {
-        if (style == UNMAKE) {
+        if (style == FinishStyle.UNMAKE) {
             tickUnmake(level);
         } else {
             tickCut(level);
@@ -195,7 +195,7 @@ final class FinishShow extends Show {
     void draw(Frame f) {
         float age = f.age();
         Vec3 middle = centre(f.partial());
-        if (style == UNMAKE) {
+        if (style == FinishStyle.UNMAKE) {
             unmake(f, middle, age);
         } else {
             cut(f, age);

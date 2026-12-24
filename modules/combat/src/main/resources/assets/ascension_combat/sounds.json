@@ -554,6 +554,91 @@
       }
     ]
   },
+  "ultimate.finisher.trip": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.trip",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_trip1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "ascension_combat:ultimate/finisher_trip2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "ultimate.finisher.chop": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.chop",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_chop1",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "ultimate.finisher.nail": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.nail",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_nail1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ultimate.finisher.loose": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.loose",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_loose1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ultimate.finisher.pierce": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.pierce",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_pierce1",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "ultimate.finisher.throw": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.throw",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_throw1",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "ultimate.finisher.pull": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.pull",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_pull1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ultimate.finisher.low_cut": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.low_cut",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_low_cut1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "ultimate.finisher.halves": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.halves",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_halves1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "ultimate.finisher.lift": {
     "subtitle": "subtitles.ascension_combat.ultimate.finisher.lift",
     "sounds": [
