@@ -74,6 +74,7 @@ public final class AscensionCombat {
         com.ascension.combat.internal.BuildPathContent.register(modBus);
         CombatAttachments.register(modBus);
         com.ascension.combat.internal.ultimate.UltimateContent.register(modBus);
+        com.ascension.combat.internal.finisher.FinisherContent.register(modBus);
         CombatAttributes.register(modBus);
         // Vanilla clamps Max Health at 1,024; the bosses need more (ADR-0027).
         com.ascension.combat.internal.mobs.HealthCeiling.register(modBus);
@@ -145,6 +146,7 @@ public final class AscensionCombat {
         ZoniasHourglassEffects.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.mechanics.Stasis.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.ultimate.Ultimates.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.finisher.Finishers.register(NeoForge.EVENT_BUS);
         SterakHarnessEffects.register(NeoForge.EVENT_BUS);
         TestMagicBladeEffects.register(NeoForge.EVENT_BUS);
 

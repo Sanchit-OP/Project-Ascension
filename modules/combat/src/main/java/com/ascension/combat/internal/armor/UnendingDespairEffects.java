@@ -4,11 +4,11 @@ import com.ascension.combat.internal.mechanics.AbilityScaling;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.core.api.CombatStateRegistry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -85,7 +85,7 @@ public final class UnendingDespairEffects {
         }
 
         level.playSound(
-                null, player.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.8f, 1.2f);
+                null, player.blockPosition(), SpectacleContent.DESPAIR_PULSE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
         level.sendParticles(
                 ParticleTypes.WITCH,
                 player.getX(),

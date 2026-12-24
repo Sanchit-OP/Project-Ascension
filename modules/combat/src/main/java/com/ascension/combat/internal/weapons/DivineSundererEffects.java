@@ -1,13 +1,15 @@
 package com.ascension.combat.internal.weapons;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -71,13 +73,13 @@ public final class DivineSundererEffects {
             return;
         }
 
-        Presence.burst(player, SoundEvents.BEACON_ACTIVATE, 0.8f, 1.8f, ParticleTypes.END_ROD, 14, 0.5);
+        Presence.burst(player, SpectacleContent.SUNDERER_PRIME.get(), 0.8f, 1.0f, ParticleTypes.END_ROD, 14, 0.5);
         player.getData(CombatAttachments.DIVINE_SUNDERER_PRIMED).arm();
         player.getCooldowns().addCooldown(stack.getItem(), ItemAbilities.cooldown(player, COOLDOWN_TICKS));
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getAmount() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
             return;
         }
 
@@ -92,7 +94,7 @@ public final class DivineSundererEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (event.getNewDamage() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
             return;
         }
 
@@ -111,6 +113,7 @@ public final class DivineSundererEffects {
         float rawMagicBonus = target.getMaxHealth() * (MAGIC_MAX_HP_PERCENT + perAttackDamage);
         float magicDelivered = MagicDamage.apply(event, rawMagicBonus);
 
+        attacker.level().playSound(null, target.getX(), target.getY(), target.getZ(), SpectacleContent.SUNDERER_HIT.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         attacker.heal(physicalBonus + magicDelivered);
     }
 

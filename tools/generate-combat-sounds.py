@@ -279,6 +279,26 @@ def main():
                 if args.report:
                     describe(f"{item} {name}{version}", track)
             events[f"item.{item}.{name}"] = {"subtitle": f"subtitles.ascension_combat.{item}.{name}", "sounds": entries}
+    persona = beside("persona-sounds")
+    for item, sounds in persona.SOUNDS.items():
+        (OUT / item).mkdir(parents=True, exist_ok=True)
+        for name, (_, versions, distance, _) in sounds.items():
+            entries = []
+            for version in range(1, versions + 1):
+                write(persona.made(item, name, version), OUT / item / f"{name}{version}.ogg", "-c:a", "libvorbis", "-q:a", "4")
+                entries.append({"name": f"ascension_combat:item/{item}/{name}{version}", "attenuation_distance": distance})
+                count += 1
+            events[f"item.{item}.{name}"] = {"subtitle": f"subtitles.ascension_combat.{item}.{name}", "sounds": entries}
+    ultimates = beside("ultimate-sounds").SOUNDS
+    (ASSETS / "sounds/ultimate").mkdir(parents=True, exist_ok=True)
+    for name, (maker, versions, distance, peak) in ultimates.items():
+        entries = []
+        for version in range(1, versions + 1):
+            file = f"ultimate/{name.replace('.', '_')}{version}"
+            write(made(name, maker, version, peak), ASSETS / f"sounds/{file}.ogg", "-c:a", "libvorbis", "-q:a", "4")
+            entries.append({"name": f"ascension_combat:{file}", "attenuation_distance": distance})
+            count += 1
+        events[f"ultimate.{name}"] = {"subtitle": f"subtitles.ascension_combat.ultimate.{name}", "sounds": entries}
     (ASSETS / "sounds.json").write_text(json.dumps(events, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{count} sounds for {len(events)} events")
     if args.listen:

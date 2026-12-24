@@ -31,5 +31,23 @@ public enum SpectacleCue {
     STASIS_END,
 
     /** Sterak's Harness put up its shield. Subject: the wearer. Count: the most ticks it can last. */
-    LIFELINE
+    LIFELINE,
+
+    /** Somebody used their ultimate. Subject: who. Other: whom it is aimed at, or -1. Position: where it will strike. Direction: where they look. Count: the move. */
+    ULTIMATE,
+
+    /** Nobody Saw is about to cut one of its enemies. Subject: the enemy. Other: who used it. Count: which cut this is, from 1. */
+    ULTIMATE_CUT,
+
+    /** An ultimate ended before its time: its player died or left. Subject: who. */
+    ULTIMATE_END,
+
+    /** To one player only: this mob can be finished. Subject: the mob. Strength: from how many blocks. Count: the player's own rune path from 1, or 0. */
+    FINISHABLE,
+
+    /** Somebody finishes a mob. Subject: the mob. Other: who. Strength: their rune path, or -1. Count: 0 run through, 1 split, 2 unmade from afar. */
+    FINISHER,
+
+    /** A finisher was broken off and the mob is free. Subject: the mob. Other: who had it. */
+    FINISHER_END
 }

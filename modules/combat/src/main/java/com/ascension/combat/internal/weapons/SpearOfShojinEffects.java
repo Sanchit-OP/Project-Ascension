@@ -4,7 +4,10 @@ import com.ascension.combat.internal.mechanics.AbilityScaling;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +57,7 @@ public final class SpearOfShojinEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (event.getNewDamage() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
             return;
         }
 
@@ -80,10 +83,13 @@ public final class SpearOfShojinEffects {
         state.refresh(STACKS_TO_RESOLVE, now + COMBO_WINDOW_TICKS);
 
         if (state.stacks() < STACKS_TO_RESOLVE) {
+            var tap = state.stacks() == 1 ? SpectacleContent.SHOJIN_ONE : SpectacleContent.SHOJIN_TWO;
+            serverLevel.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), tap.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
             return;
         }
 
         state.clear();
+        serverLevel.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SpectacleContent.SHOJIN_THREE.get(), SoundSource.PLAYERS, 0.9f, 1.0f);
         float trueDamage = event.getEntity().getMaxHealth()
                 * (TRUE_DAMAGE_MAX_HP_PERCENT + AbilityScaling.SHOJIN_MAX_HP_PER_AD * AbilityScaling.attackDamage(attacker));
         event.setNewDamage(event.getNewDamage() + trueDamage);

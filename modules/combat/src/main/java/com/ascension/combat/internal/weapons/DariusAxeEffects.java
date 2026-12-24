@@ -5,6 +5,8 @@ import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -12,6 +14,7 @@ import java.util.UUID;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -68,7 +71,7 @@ public final class DariusAxeEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getAmount() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
             return;
         }
 
@@ -92,10 +95,22 @@ public final class DariusAxeEffects {
         if (state.expiresAtGameTime() <= now) {
             state.clear();
         }
+        int before = state.stacks();
         state.refresh(MAX_STACKS, now + DECAY_TICKS);
+        plate(serverLevel, target, before, state.stacks());
         applyModifier(target, state.stacks());
 
         WATCHED.put(target.getUUID(), serverLevel.dimension());
+    }
+
+    /** A plate gives way at a third and at two thirds of the way, a step lower each time, and the last with all its rivets. Every blow would be a rattle. */
+    private static void plate(ServerLevel level, LivingEntity target, int before, int stacks) {
+        if (stacks == before || stacks % (MAX_STACKS / 3) != 0) {
+            return;
+        }
+        boolean last = stacks == MAX_STACKS;
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), (last ? SpectacleContent.AXE_LAST : SpectacleContent.AXE_DENT).get(), SoundSource.PLAYERS,
+                last ? 1.0f : 0.8f, last ? 1.0f : 1.1f - 0.12f * stacks / (MAX_STACKS / 3.0f));
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {

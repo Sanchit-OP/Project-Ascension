@@ -2,6 +2,7 @@ package com.ascension.combat.client;
 
 import com.ascension.combat.internal.net.AbilitySlot;
 import com.ascension.combat.internal.net.ActivateAbilityPayload;
+import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.EnumMap;
 import java.util.Map;
@@ -69,6 +70,9 @@ public final class CombatKeybinds {
             InputConstants.KEY_V,
             CATEGORY);
 
+    /** The ultimate of the player's rune path. Without a key in code, as the ability keys are; the pack gives it G. */
+    private static final KeyMapping ULTIMATE = new KeyMapping("key.ascension_combat.ultimate", InputConstants.UNKNOWN.getValue(), CATEGORY);
+
     private CombatKeybinds() {
     }
 
@@ -84,9 +88,14 @@ public final class CombatKeybinds {
         return "[" + key.getTranslatedKeyMessage().getString() + "]";
     }
 
+    /** The ultimate's key as the player has it bound, or null while it has none. */
+    public static net.minecraft.network.chat.Component ultimateKeyName() {
+        return ULTIMATE.isUnbound() ? null : ULTIMATE.getTranslatedKeyMessage();
+    }
+
     /** The keys that set off an ability, to be let go while the player can do nothing. */
     public static KeyMapping[] abilityKeys() {
-        return ABILITY_KEYS.values().toArray(KeyMapping[]::new);
+        return java.util.stream.Stream.concat(ABILITY_KEYS.values().stream(), java.util.stream.Stream.of(ULTIMATE)).toArray(KeyMapping[]::new);
     }
 
     /** Whether a key press is the Open Rune Page key, so the rune screen can close on the key that opened it. */
@@ -120,6 +129,7 @@ public final class CombatKeybinds {
 
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         ABILITY_KEYS.values().forEach(event::register);
+        event.register(ULTIMATE);
         event.register(OPEN_RUNE_PAGE);
         event.register(OPEN_CHARACTER_SHEET);
     }
@@ -130,6 +140,9 @@ public final class CombatKeybinds {
                 PacketDistributor.sendToServer(new ActivateAbilityPayload(slot));
             }
         });
+        while (ULTIMATE.consumeClick()) {
+            PacketDistributor.sendToServer(new UseUltimatePayload());
+        }
         while (OPEN_RUNE_PAGE.consumeClick()) {
             Minecraft.getInstance().setScreen(new RuneScreen());
         }

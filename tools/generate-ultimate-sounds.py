@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""The sounds of the four ultimates, made here from noise, sines and struck metal (docs/progression/combat-spectacle.md section 4). Each path sounds like its own
+thing: Vanguard a hammer on an anvil, Reaver a blade drawn and then silence, Aetherwright struck glass, Bulwark a low bell.
+
+    python tools/generate-ultimate-sounds.py --listen FOLDER     to hear them
+    python tools/generate-combat-sounds.py                       puts them into the mod with all the others
+"""
+import argparse
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+
+spec = importlib.util.spec_from_file_location("combat_sounds", Path(__file__).resolve().parent / "generate-combat-sounds.py")
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
+RATE, time, noise, band, low, put, glide, hall, chime = base.RATE, base.time, base.noise, base.band, base.low, base.put, base.glide, base.hall, base.chime
+
+# How an anvil rings: not in tune with itself. (times the pitch, loudness, how fast it dies)
+ANVIL = ((1.0, 1.0, 1.0), (1.51, 0.55, 1.3), (2.32, 0.6, 1.8), (2.94, 0.35, 2.4), (4.12, 0.30, 3.2), (5.43, 0.22, 4.5), (6.79, 0.14, 6.0))
+GLASS = ((1.0, 1.0, 1.0), (2.76, 0.42, 1.9), (5.40, 0.22, 3.4), (8.93, 0.12, 5.5))
+
+
+def struck(pitch, seconds, decay, parts, start=0.001):
+    t = time(seconds)
+    track = np.zeros_like(t)
+    for ratio, loud, dies in parts:
+        if pitch * ratio < 16000:
+            track += loud * np.exp(-t * decay * dies) * (np.sin(2 * np.pi * pitch * ratio * t) + 0.6 * np.sin(2 * np.pi * pitch * ratio * 1.004 * t + ratio)) / 1.6
+    return track * np.minimum(1, t / start)
+
+
+def hammer(rng, pitch, seconds=0.9, decay=6.0):
+    """Hammer on hot iron: a dull knock and the ring after it."""
+    track = struck(pitch, seconds, decay, ANVIL) * 0.8
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 900, 7000) * np.exp(-t * 90), 0.0, 1.1)
+    t = time(0.12)
+    put(track, np.sin(2 * np.pi * 120 * t) * np.exp(-t * 38), 0.0, 0.7)
+    return track
+
+
+def thump(seconds, start, end, decay):
+    return glide(seconds, start, end, 0.45) * np.exp(-time(seconds) * decay)
+
+
+def rubble(rng, seconds, count, first=0.0):
+    """Broken stone coming down: many small knocks, thinning out."""
+    track = np.zeros(int(seconds * RATE))
+    for _ in range(count):
+        at = first + (seconds - first - 0.08) * rng.random() ** 1.9
+        t = time(0.06)
+        centre = rng.uniform(350, 2200)
+        put(track, band(noise(rng, 0.06), centre * 0.7, centre * 1.5) * np.exp(-t * rng.uniform(60, 140)), at, rng.uniform(0.2, 1.0) * (1 - at / seconds))
+    return track
+
+
+def ready(rng):
+    track = np.zeros(int(1.1 * RATE))
+    put(track, chime(659.3, 1.0, 5.0), 0.0, 0.7)
+    put(track, chime(987.8, 1.0, 4.4), 0.10, 1.0)
+    return hall(rng, track, 0.8, 0.25)
+
+
+def last_word_rise(rng):
+    """Ends as the blade comes down: 29 ticks after it starts."""
+    track = np.zeros(int(1.62 * RATE))
+    t = time(1.45)
+    roar = low(noise(rng, 1.45), 420) * (0.35 + 0.65 * (t / 1.45) ** 1.5) * np.minimum(1, t / 0.2)
+    put(track, roar, 0.0, 1.5)
+    for at, pitch, gain in ((0.12, 392, 0.65), (0.38, 440, 0.75), (0.64, 523, 0.9)):
+        put(track, hammer(rng, pitch), at, gain)
+    t = time(0.42)
+    fall = band(noise(rng, 0.42), 250, 2600) * (t / 0.42) ** 2.4
+    put(track, fall, 1.06, 1.7)
+    put(track, glide(0.42, 340, 90, 1.4) * (t / 0.42) ** 2, 1.06, 0.5)
+    t = time(0.12)
+    put(track, band(noise(rng, 0.12), 400, 3000) * np.exp(-t * 40), 1.48, 0.5)
+    return track
+
+
+def last_word_land(rng):
+    track = np.zeros(int(3.0 * RATE))
+    put(track, thump(0.9, 105, 34, 5.0), 0.0, 1.15)
+    t = time(0.35)
+    put(track, low(noise(rng, 0.35), 2600) * np.exp(-t * 13), 0.0, 1.5)
+    put(track, struck(196.0, 2.9, 1.5, ANVIL), 0.004, 1.15)
+    put(track, struck(523.3, 2.2, 2.6, ANVIL), 0.004, 0.75)
+    put(track, rubble(rng, 1.5, 70, 0.08), 0.0, 0.5)
+    t = time(2.4)
+    put(track, band(noise(rng, 2.4), 4500, 12000) * np.exp(-t * 1.6) * (0.6 + 0.4 * np.sin(t * 31) * np.sin(t * 7)), 0.15, 0.09)
+    return hall(rng, track, 1.6, 0.30, 5000)
+
+
+def nobody_saw_gone(rng):
+    """A blade out of its sheath, and then nothing at all."""
+    track = np.zeros(int(0.50 * RATE))
+    t = time(0.26)
+    sweep = noise(rng, 0.26)
+    for lo, hi, start in ((1500, 3200, 0.0), (2600, 5200, 0.35), (4200, 9000, 0.7)):
+        put(track, band(sweep, lo, hi) * np.exp(-((t / 0.26 - start - 0.1) / 0.32) ** 2), 0.0, 0.9)
+    ring = struck(1865, 0.30, 9, ANVIL)
+    put(track, ring * np.clip((0.22 - time(0.30)) / 0.02, 0, 1), 0.14, 0.32)
+    put(track, thump(0.18, 120, 50, 18), 0.0, 0.5)
+    return track
+
+
+def nobody_saw_cut(rng):
+    """Heard four ticks before the blow, which falls at its peak."""
+    track = np.zeros(int(0.52 * RATE))
+    t = time(0.19)
+    put(track, band(noise(rng, 0.19), 900, 5200) * (t / 0.19) ** 3, 0.0, 0.9)
+    t = time(0.07)
+    put(track, band(noise(rng, 0.07), 2600, 11000) * np.exp(-t * 46), 0.185, 1.5)
+    put(track, thump(0.14, 210, 70, 26), 0.185, 0.9)
+    put(track, struck(1318, 0.32, 13, ANVIL), 0.19, 0.28)
+    return track
+
+
+def nobody_saw_back(rng):
+    """The blade goes home: a scrape downwards and the click of the guard."""
+    track = np.zeros(int(0.55 * RATE))
+    t = time(0.24)
+    sweep = noise(rng, 0.24)
+    for lo, hi, start in ((4200, 8600, 0.0), (2400, 4800, 0.35), (1300, 2600, 0.7)):
+        put(track, band(sweep, lo, hi) * np.exp(-((t / 0.24 - start - 0.1) / 0.32) ** 2), 0.0, 0.6)
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 1200, 6000) * np.exp(-t * 110), 0.25, 1.5)
+    put(track, thump(0.10, 260, 120, 32), 0.25, 0.7)
+    return track
+
+
+def falling_sky_join(rng):
+    """Points of light, one after another, each its own small glass, climbing as the figure closes."""
+    track = np.zeros(int(1.7 * RATE))
+    scale = [1046.5, 1174.7, 1396.9, 1568.0, 1864.7, 2093.0, 2349.3, 2793.8]
+    for i in range(13):
+        at = 0.03 + 0.055 * i
+        put(track, struck(scale[min(7, i * 8 // 13)] * (1 if i % 3 else 0.5), 0.8, 7, GLASS), at, 0.35 + 0.03 * i)
+    t = time(1.0)
+    put(track, (np.sin(2 * np.pi * 261.6 * t) + 0.7 * np.sin(2 * np.pi * 392 * t)) * (t / 1.0) ** 1.5 * np.clip((1.0 - t) / 0.25, 0, 1), 0.0, 0.35)
+    return hall(rng, track, 1.3, 0.45)
+
+
+def falling_sky_star(rng):
+    """Struck glass and what it does to the ground."""
+    track = np.zeros(int(1.0 * RATE))
+    put(track, struck(1174.7, 0.95, 5.0, GLASS), 0.0, 0.9)
+    put(track, struck(783.99, 0.95, 4.2, GLASS), 0.0, 0.6)
+    put(track, thump(0.30, 130, 45, 11), 0.0, 1.2)
+    t = time(0.10)
+    put(track, band(noise(rng, 0.10), 3000, 12000) * np.exp(-t * 42), 0.0, 0.8)
+    for _ in range(9):
+        put(track, struck(rng.uniform(2600, 6200), 0.16, 26, GLASS), 0.03 + 0.28 * rng.random(), rng.uniform(0.05, 0.16))
+    return hall(rng, track, 0.8, 0.3)
+
+
+def hold_here_rise(rng):
+    """Eight blades into the ground, one after another round you, and the bell that says the ring holds."""
+    track = np.zeros(int(2.6 * RATE))
+    for i in range(8):
+        at = 0.15 + 0.075 * i
+        put(track, thump(0.16, 150 + 6 * i, 62, 20), at, 0.9)
+        t = time(0.05)
+        put(track, band(noise(rng, 0.05), 700, 5000) * np.exp(-t * 80), at, 0.7)
+        put(track, struck(520 + 23 * i, 0.4, 13, ANVIL), at, 0.22)
+    put(track, struck(130.8, 1.8, 1.9, ((1.0, 0.7, 1.0), (2.0, 1.0, 1.4), (2.4, 0.7, 1.7), (3.0, 0.6, 2.2), (4.5, 0.4, 3.4)), 0.008), 0.74, 1.2)
+    return hall(rng, track, 1.5, 0.3, 4000)
+
+
+def hold_here_close(rng):
+    """The ring drawn in over the ground for twelve ticks, then the blow."""
+    track = np.zeros(int(3.0 * RATE))
+    t = time(0.6)
+    put(track, low(noise(rng, 0.6), 900) * (t / 0.6) ** 1.8 * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * t)), 0.0, 1.5)
+    put(track, band(noise(rng, 0.6), 1800, 5200) * (t / 0.6) ** 2.5, 0.0, 0.35)
+    put(track, thump(0.8, 110, 36, 5.5), 0.6, 1.2)
+    t = time(0.3)
+    put(track, low(noise(rng, 0.3), 3200) * np.exp(-t * 16), 0.6, 1.2)
+    put(track, struck(98.0, 2.4, 1.5, ((1.0, 0.7, 1.0), (2.0, 1.0, 1.3), (2.4, 0.8, 1.6), (3.0, 0.7, 2.0), (4.5, 0.5, 3.0), (6.0, 0.3, 4.0)), 0.004), 0.6, 1.4)
+    put(track, rubble(rng, 1.1, 45), 0.68, 0.4)
+    return hall(rng, track, 1.6, 0.3, 4500)
+
+
+def finish_grab(rng):
+    """A hand on a collar, and a weapon drawn back."""
+    track = np.zeros(int(0.7 * RATE))
+    t = time(0.06)
+    put(track, band(noise(rng, 0.06), 400, 3200) * np.exp(-t * 60), 0.0, 1.2)
+    put(track, thump(0.14, 170, 80, 24), 0.0, 0.9)
+    t = time(0.40)
+    put(track, band(noise(rng, 0.40), 1400, 5200) * np.sin(np.pi * t / 0.40) ** 2, 0.16, 0.35)
+    put(track, struck(1180, 0.4, 9, ANVIL, 0.05), 0.22, 0.16)
+    return track
+
+
+def finish_thrust(rng):
+    """Straight through: steel, what it meets, and steel again on the other side."""
+    track = np.zeros(int(0.75 * RATE))
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 2600, 11000) * np.exp(-t * 70), 0.0, 1.2)
+    put(track, thump(0.22, 190, 62, 17), 0.015, 1.2)
+    t = time(0.13)
+    put(track, low(noise(rng, 0.13), 1500) * np.exp(-t * 30), 0.02, 1.2)
+    put(track, struck(1046, 0.6, 7.5, ANVIL), 0.05, 0.35)
+    return track
+
+
+def finish_split(rng):
+    """Down through all of it and into the ground."""
+    track = np.zeros(int(1.0 * RATE))
+    t = time(0.07)
+    put(track, band(noise(rng, 0.07), 1200, 8000) * np.exp(-t * 50), 0.0, 1.2)
+    put(track, thump(0.35, 150, 44, 11), 0.03, 1.3)
+    t = time(0.22)
+    put(track, low(noise(rng, 0.22), 1900) * np.exp(-t * 20), 0.03, 1.3)
+    put(track, struck(262, 0.8, 7, ANVIL), 0.05, 0.6)
+    put(track, rubble(rng, 0.5, 14, 0.05), 0.05, 0.35)
+    return track
+
+
+def unmake_lift(rng):
+    """Glass that is bent and does not break yet: ends as it does, 15 ticks after it starts."""
+    track = np.zeros(int(0.80 * RATE))
+    t = time(0.75)
+    for pitch, gain in ((523.3, 0.7), (784.0, 0.6), (1174.7, 0.45), (1760.0, 0.25)):
+        slide = 1 + 0.12 * (t / 0.75) ** 2
+        put(track, np.sin(2 * np.pi * np.cumsum(pitch * slide) / RATE) * (t / 0.75) ** 1.7, 0.0, gain)
+    for i in range(6):
+        put(track, struck(rng.uniform(2400, 5200), 0.12, 34, GLASS), 0.18 + 0.09 * i, 0.12 + 0.05 * i)
+    track[int(0.75 * RATE):] = 0
+    return track
+
+
+def unmake_apart(rng):
+    """It gives, and the pieces go out one at a time."""
+    track = np.zeros(int(1.5 * RATE))
+    t = time(0.05)
+    put(track, band(noise(rng, 0.05), 2400, 12000) * np.exp(-t * 60), 0.0, 1.0)
+    put(track, struck(659.3, 0.9, 5.5, GLASS), 0.0, 0.8)
+    put(track, thump(0.25, 140, 50, 13), 0.0, 0.9)
+    for i in range(11):
+        put(track, struck(2093.0 * 0.93 ** i, 0.30, 15, GLASS), 0.15 + 0.085 * i, 0.30 - 0.018 * i)
+    return hall(rng, track, 0.9, 0.35)
+
+
+# name: (maker, versions, how far it is heard in blocks, peak)
+SOUNDS = {
+    "ready": (ready, 1, 16, 0.45),
+    "last_word.rise": (last_word_rise, 1, 48, 0.72),
+    "last_word.land": (last_word_land, 2, 64, 0.97),
+    "nobody_saw.gone": (nobody_saw_gone, 1, 32, 0.75),
+    "nobody_saw.cut": (nobody_saw_cut, 3, 32, 0.85),
+    "nobody_saw.back": (nobody_saw_back, 1, 32, 0.65),
+    "falling_sky.join": (falling_sky_join, 1, 48, 0.62),
+    "falling_sky.star": (falling_sky_star, 3, 48, 0.88),
+    "hold_here.rise": (hold_here_rise, 1, 48, 0.80),
+    "hold_here.close": (hold_here_close, 1, 64, 0.95),
+    "finisher.grab": (finish_grab, 1, 16, 0.60),
+    "finisher.thrust": (finish_thrust, 2, 24, 0.90),
+    "finisher.split": (finish_split, 2, 24, 0.92),
+    "finisher.lift": (unmake_lift, 1, 24, 0.55),
+    "finisher.apart": (unmake_apart, 2, 32, 0.80),
+}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--listen", type=Path)
+    args = parser.parse_args()
+    for name, (maker, versions, _, peak) in SOUNDS.items():
+        track = base.made(name, maker, 1, peak)
+        base.describe(name, track)
+        if args.listen:
+            args.listen.mkdir(parents=True, exist_ok=True)
+            base.write(track, args.listen / f"{name}.mp3", "-c:a", "libmp3lame", "-b:a", "192k")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,5 @@
 package com.ascension.combat.internal.weapons;
 
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.AscensionCombat;
@@ -10,6 +9,7 @@ import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.Blink;
 import com.ascension.combat.internal.mechanics.DurationState;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -77,7 +77,8 @@ public final class WraithbladeEffects {
             return;
         }
 
-        Presence.burst(player, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.4f, ParticleTypes.PORTAL, 30, 0.5);
+        Presence.burst(player, ParticleTypes.PORTAL, 30, 0.5);
+        Presence.carried(player, SpectacleContent.WRAITHBLADE_BLINK.get());
         Blink.forward(player, BLINK_DISTANCE);
 
         long now = player.level().getGameTime();

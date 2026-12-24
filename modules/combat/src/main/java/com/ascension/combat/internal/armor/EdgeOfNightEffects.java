@@ -6,9 +6,12 @@ import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.DurationState;
+import com.ascension.combat.internal.mechanics.Presence;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.core.api.CombatStateRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -66,6 +69,7 @@ public final class EdgeOfNightEffects {
         ArmedState immunity = player.getData(CombatAttachments.EDGE_OF_NIGHT_IMMUNITY);
         if (wearing && !CombatStateRegistry.isInCombat(player) && !immunity.isArmed()) {
             immunity.arm();
+            Presence.whisper(player, SpectacleContent.NIGHT_ARMED.get(), 0.7f, 1.0f);
         }
 
         DurationState burst = player.getData(CombatAttachments.EDGE_OF_NIGHT_BURST);
@@ -95,6 +99,7 @@ public final class EdgeOfNightEffects {
         }
 
         event.setAmount(0.0f);
+        player.level().playSound(null, player, SpectacleContent.NIGHT_SAVED.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         player.getData(CombatAttachments.EDGE_OF_NIGHT_BURST)
                 .activateUntil(player.level().getGameTime() + BURST_DURATION_TICKS);
     }

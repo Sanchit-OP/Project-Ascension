@@ -1,15 +1,21 @@
 package com.ascension.combat.internal.weapons;
 
 import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
+import com.ascension.combat.internal.mechanics.DurationState;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -55,6 +61,22 @@ public final class EndlessHungerEffects {
 
     public static void register(IEventBus bus) {
         bus.addListener(EndlessHungerEffects::onPlayerTick);
+        bus.addListener(EndlessHungerEffects::onDamagePost);
+    }
+
+    /** Below half health it is heard drinking, lower the weaker its wielder is, and never twice within a second. */
+    private static void onDamagePost(LivingDamageEvent.Post event) {
+        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer player) || !player.getMainHandItem().is(CombatContent.ENDLESS_HUNGER.get())) {
+            return;
+        }
+        float health = clamp01(player.getHealth() / player.getMaxHealth());
+        DurationState drinking = player.getData(CombatAttachments.HUNGER_DRINKS);
+        long now = player.level().getGameTime();
+        if (health >= 0.5f || drinking.isActive(now)) {
+            return;
+        }
+        drinking.activateUntil(now + 22L);
+        player.level().playSound(null, player, SpectacleContent.HUNGER_DRINK.get(), SoundSource.PLAYERS, 0.8f, 0.78f + 0.5f * health);
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
