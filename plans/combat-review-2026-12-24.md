@@ -18,11 +18,11 @@ Dictated after seeing and hearing the four films of the afternoon. Garbled names
 | Spear of Shojin | Rejected | The third strike sounds like a "kindergarten toy" |
 | Darius's Axe | Rejected | Armour breaking must be what one expects of a huge axe |
 | Endless Hunger | Rejected | No drinking. It slashes |
-| Collector's Pants | Heard as "the diamond sword", because that was in the hand in the film. Unclear whether he liked it | Asked; until he answers it counts as rejected |
+| Collector's Pants | **No sound at all**, like the boots: "these are not the things which needs to make sounds" (10:15 pm) | Take the sound out, do not redo it |
 | Edge of Night, Protean Mask | Not mentioned | Stay for now, but have to hold beside the new ones |
 
-Why ours sound thin: every one of them is pure synthesis, one layer each. A heavy hit is four at once: a low thump, the material's crack, the rush before it, the tail of the place. **Asked: may we use recordings that are in the public domain?**
-Nothing is downloaded before a yes.
+Why ours sound thin: every one of them is pure synthesis, one layer each. A heavy hit is four at once: a low thump, the material's crack, the rush before it, the tail of the place. **Recordings in the public domain may be used**
+("you can use public domain or if not then make yourself", 10:20 pm); he sees the list of them before anything is downloaded.
 
 ## Ultimates
 
@@ -48,6 +48,11 @@ For all four:
 - **Style:** "some swag like aura farming type poses", then the kill. Calm, sure of himself, a held pose.
 - **Different for each kind of weapon:** swords one thing, axes another, bows another. "Explore some more concept."
 - When a mob can be finished, the crack of light, the immune mobs and the reward stay as they are.
+
+## What comes first (Sanchit, 10:05 pm)
+
+1. The ultimates and finishers, and the sounds. 2. The runes, magic and the burn. 3. The Gravity Sensor's look. Everything else after these; the server pack comes last, right before the release. He does not want to fly the starter ship himself:
+the main session flies it by commands while he sits in it, and checks.
 
 ## How it is made
 
