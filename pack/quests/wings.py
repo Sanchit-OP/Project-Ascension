@@ -272,6 +272,20 @@ CHAPTER = Chapter(
             rewards=[give('minecraft:repeater', 2)],
         ),
         Quest(
+            slug='gravity_sensor', optional=True,
+            title='One lever for every sky',
+            subtitle='A gravity sensor and a gyroscope',
+            icon=item_icon('ascension_compat_sable:gravity_sensor'), shape=GOAL,
+            deps=['gyroscope', 'thrusters'],
+            text=[
+                'Iron nuggets, a chain, redstone, a compass and stone. Click it once and it passes on the signal behind it: all of it on Earth, a fifth on the Moon.',
+                'Lay it like a repeater between your lift lever and the thrusters that carry you. In space it lets nothing through; sneak and click to set a least.',
+                'Put the gyroscope anywhere on the same ship and keep its shaft turning, best at 256 rpm. If it says Underpowered, turn it faster or add a second one.',
+            ],
+            tasks=[item('ascension_compat_sable:gravity_sensor', 1)],
+            rewards=[give('minecraft:redstone', 8)],
+        ),
+        Quest(
             slug='thrusters', legacy='ship_fly',
             title='Thrusters',
             subtitle='A block that pushes',
@@ -344,7 +358,7 @@ CHAPTER = Chapter(
             icon=item_icon('create:schematic'), shape=GOAL,
             deps=['thruster', 'gyroscope', 'engine'],
             text=[
-                'A ship has been drawn for you: a glass cockpit, delta wings, four legs, twelve lift thrusters, three main engines, two nose jets and a gyroscope.',
+                'A ship has been drawn for you: a glass cockpit, delta wings, four legs, seventeen thrusters, a gyroscope and two gravity sensors.',
                 'Claim it and a Create schematic goes in your pack. Hold it to see the ship, or load it into a Schematicannon with a Super Glue: the glue holds it as one.',
                 'Fill each thruster with a bucket of kerosene and the portable engine with coal, then pull the Physics Assembler lever.',
                 'The first lever is the lift: about 9 of 15 climbs gently, 15 climbs hard. The second is the main engines. Build it on level ground.',
