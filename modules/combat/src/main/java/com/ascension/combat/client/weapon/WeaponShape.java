@@ -364,9 +364,22 @@ public final class WeaponShape {
                 continue;
             }
             for (int o = i; o < i + QUAD; o += CORNER) {
-                put(out, at, q, o, m, hot(look.colour, heat(look, q[o + 1])), LightTexture.FULL_BRIGHT, up, holes ? q[o + 3] : 0.5f, holes ? q[o + 4] : 0.5f);
+                put(out, at, q, o, m, holes ? spare(hot(look.colour, heat(look, q[o + 1]))) : hot(look.colour, heat(look, q[o + 1])), LightTexture.FULL_BRIGHT, up, holes ? q[o + 3] : 0.5f, holes ? q[o + 4] : 0.5f);
             }
         }
+    }
+
+    /** The same faint light, but as a brighter one that is more see-through: a shader pack's haze, which comes on top, is then as faint as it is. */
+    private static int spare(int colour) {
+        int red = colour >> 16 & 255;
+        int green = colour >> 8 & 255;
+        int blue = colour & 255;
+        float solid = Math.max(red, Math.max(green, blue)) / 85.0f;
+        if (solid >= 1.0f) {
+            return colour;
+        }
+        float more = 1.0f / Math.max(solid, 0.02f);
+        return Math.round(255.0f * solid) << 24 | Math.round(Math.min(255.0f, red * more)) << 16 | Math.round(Math.min(255.0f, green * more)) << 8 | Math.round(Math.min(255.0f, blue * more));
     }
 
     /** How hot it is at this share of its length. */

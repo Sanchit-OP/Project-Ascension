@@ -45,10 +45,13 @@ final class Lights {
         return ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "textures/effect/ultimate/" + name + ".png");
     }
 
-    /** A colour at this strength. Added light has no other way of being faint. */
+    /**
+     * A colour at this strength. Added light has no other way of being faint. The game does not look at its alpha, but shader packs do, and those that lay haze
+     * upon everything would leave some even where the light has gone out: so the last of it goes out in the alpha too.
+     */
     static int faint(int colour, float strength) {
         float s = Math.max(0.0f, Math.min(1.0f, strength));
-        return 0xFF000000 | Math.round((colour >> 16 & 255) * s) << 16 | Math.round((colour >> 8 & 255) * s) << 8 | Math.round((colour & 255) * s);
+        return Math.round(255.0f * Math.min(1.0f, 4.0f * s)) << 24 | Math.round((colour >> 16 & 255) * s) << 16 | Math.round((colour >> 8 & 255) * s) << 8 | Math.round((colour & 255) * s);
     }
 
     static boolean isDark(int colour) {

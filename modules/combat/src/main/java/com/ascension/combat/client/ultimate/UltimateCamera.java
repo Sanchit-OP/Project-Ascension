@@ -86,6 +86,11 @@ public final class UltimateCamera {
                 wanted = Aiming.class;
             }
         }
+        if (wanted == null && subject == null && before != null && ticks > startedAt + GLIDE) {
+            // Between two frames, never within one: the frame that was begun as a view from outside would still draw the hand.
+            mc.options.setCameraType(before);
+            before = null;
+        }
         if (wanted == subject || before == null && wanted == null) {
             return;
         }
@@ -165,10 +170,6 @@ public final class UltimateCamera {
         pitch = Mth.lerp(t, fromPitch, toPitch);
         event.setYaw(yaw);
         event.setPitch(pitch);
-        if (subject == null && t >= 1.0f) {
-            mc.options.setCameraType(before); // from the next frame on, which looks the same
-            before = null;
-        }
         lastNow = now;
     }
 

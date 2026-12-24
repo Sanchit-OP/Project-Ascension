@@ -77,8 +77,11 @@ final class ActFilm {
         into.add(100, () -> {
             into.log("the stage is at " + stage);
             commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 5", "gamemode survival", "kill @e[type=!player,distance=..160]");
-            // Grass as high as a player is mown, the rest stays.
-            commands("execute at @s run fill ~-13 ~-4 ~-7 ~13 ~6 ~20 minecraft:air replace minecraft:tall_grass");
+            // The meadow is made level, or half of what lies on the ground would be behind its next step.
+            commands(box("fill", -12, 0, -8, 12, 10, 22) + " minecraft:air", box("fill", -12, -4, -8, 12, -2, 22) + " minecraft:dirt", box("fill", -12, -1, -8, 12, -1, 22) + " minecraft:grass_block");
+            for (int[] tuft : new int[][] {{-3, 3}, {4, 2}, {-5, 8}, {5, 7}, {-7, 12}, {7, 13}, {-4, 17}, {3, 19}, {8, 4}, {-9, 5}, {-10, 15}, {10, 10}, {-2, -4}, {5, -5}}) {
+                commands(box("setblock", tuft[0], 0, tuft[1], 0, 0, 0).replaceAll("( -?\\d+){3}$", "") + " minecraft:short_grass");
+            }
         });
         if (words.contains("aimchecks")) {
             aimChecks();

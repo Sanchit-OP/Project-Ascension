@@ -189,18 +189,17 @@ def shade(light, thick=1.0):
 
 def rift():
     """One thin crack of light, standing upright, wide in its middle and jagged."""
-    rng = np.random.default_rng(3)
     im, d = canvas(128)
-    s, points = SS, []
+    s = SS
     ys = np.linspace(8, 120, 12)
-    xs = 64 + np.array([0, 4, -3, 5, -6, 2, 6, -2, -5, 3, -1, 0]) * 0.95
+    xs = 64 + np.array([0, 6.56, -9.19, 8.75, -6.75, 10.62, -8.56, 6.5, -10.38, 5.31, -3.94, 0])
     left, right = [], []
     for i, (x, y) in enumerate(zip(xs, ys)):
-        w = 0.4 + 4.6 * math.sin(math.pi * i / 11) ** 1.4
+        w = 0.29 + 7.62 * math.sin(math.pi * i / 11) ** 1.4
         left.append(((x - w) * s, y * s))
         right.append(((x + w) * s, y * s))
     d.polygon(left + right[::-1], fill=255)
-    for i, way in ((3, 1), (6, -1), (8, 1)):
+    for i, way in ((3, 1), (6, -1)):
         x, y = xs[i], ys[i]
         d.polygon([(x * s, (y - 3) * s), ((x + way * 17) * s, (y - 12) * s), ((x + way * 2) * s, (y + 2) * s)], fill=235)
     return glow(im, 128, 2.0, 0.8)
@@ -401,7 +400,8 @@ def main():
     made = {}
     for name, draw in LIGHTS.items():
         a = (np.clip(draw(), 0, 1) * 255).round().astype("uint8")
-        made[name] = Image.fromarray(np.dstack([a, a, a, np.full_like(a, 255)]), "RGBA")
+        # The game adds the colour and asks nothing of the alpha. A shader pack may lay haze upon it first, the black round a light too: it has to be nothing there.
+        made[name] = Image.fromarray(np.dstack([a, a, a, np.clip(a.astype(int) * 8, 0, 255).astype("uint8")]), "RGBA")
         save(made[name], EFFECT / f"{name}.png")
     save(Image.new("RGBA", (8, 8), (255, 255, 255, 255)), EFFECT / "white.png")
     save(Image.fromarray(star_stone(), "RGBA"), EFFECT / "star_stone.png")

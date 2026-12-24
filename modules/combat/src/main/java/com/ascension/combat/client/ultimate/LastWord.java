@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class LastWord extends Show {
 
+    /** The great one is of darker metal than what they hold, so that its heat is seen by day too. */
+    private static final int IRON = 0xFFA39C98;
     private static final ResourceLocation MOTION = Bodies.Act.named("last_word");
     /** Their own weapon goes into the ground. */
     private static final int PLANT = 14;
@@ -450,10 +452,10 @@ final class LastWord extends Show {
             return;
         }
         float cool = ramp(after, 2, 18);
-        float butt = after < 0.0f ? 0.05f : Mth.lerp(cool, 0.34f, 0.0f);
-        float hot = after < 0.0f ? 0.24f + 0.45f * ramp(age, FALL, STRIKE) : Mth.lerp(cool, 0.95f, 0.16f);
+        float butt = after < 0.0f ? 0.05f : Mth.lerp(cool, 0.50f, 0.0f);
+        float hot = after < 0.0f ? 0.32f + 0.40f * ramp(age, FALL, STRIKE) : Mth.lerp(cool, 0.95f, 0.16f);
         float edge = after < 0.0f ? Math.min(1.0f, hidden * 10.0f) : Math.max(gone > 0.0f ? Math.min(1.0f, gone * 12.0f) : 0.0f, hidden > 0.0f ? 0.5f * (1.0f - cool) : 0.0f);
-        WeaponShape.Look look = new WeaponShape.Look(light(f.level(), tip.add(0.0, 2.0, 0.0), 0.5f), from, -1, HOT, butt, hot, edge);
+        WeaponShape.Look look = new WeaponShape.Look(light(f.level(), tip.add(0.0, 2.0, 0.0), after < 0.0f ? 0.1f : 0.5f), from, IRON, HOT, butt, hot, edge);
         shape.draw(f.buffers(), f.pose(), tip.subtract(f.eye()), along, across, great, look);
         if (age > FALL + 0.6f && after < 1.0f) {
             // Where it was a moment ago, still glowing in the air.
