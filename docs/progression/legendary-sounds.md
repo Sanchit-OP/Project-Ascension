@@ -1,29 +1,33 @@
 # The legendaries' sounds: who each one is, what it plays today, what it should play
 
-Written 2026-12-24 for Sanchit to decide from. **Nothing in the "should" column is built**, except where it says so. He rejected the two dash sounds that day because
+Written 2026-12-24 for Sanchit to decide from. **He said yes to it the same day** ("i like the persona we will do it"). The eight and six of the nine are made and in the game
+since that evening (`tools/generate-persona-sounds.py`); **nobody has listened to them yet**, and the six marked "A or B" wait for his pick. He rejected the two dash sounds that day because
 they were the game's own fireworks, and asked for sounds that come from who the weapon is. This table asks the same question of all 26.
 
 | | How many | Which |
 |---|---|---|
-| Our own sounds already | 3 | Heartwood of Pallas, Zonia's Hourglass, Guardian's Wing |
-| An ordinary Minecraft sound for what they do | 8 | Galeforce, Rocketbelt, Wraithblade, Darken Blade, Divine Sunderer, Gargoyle Stoneplate, Unending Despair, Sterak's Harness |
-| They do something and it is silent | 9 | Veigo's Blade, Darius's Axe, Spear of Shojin, Ragefang, Endless Hunger, Mortal Reminder, Protean Mask, Edge of Night, Collector's Pants |
+| Our own sounds from the start | 3 | Heartwood of Pallas, Zonia's Hourglass, Guardian's Wing |
+| Our own instead of an ordinary Minecraft sound | 8 | Galeforce, Rocketbelt, Wraithblade, Darken Blade, Divine Sunderer, Gargoyle Stoneplate, Unending Despair, Sterak's Harness |
+| Our own where it was silent | 6 | Darius's Axe, Spear of Shojin, Endless Hunger, Protean Mask, Edge of Night, Collector's Pants |
+| They do something and it is silent | 3 | Veigo's Blade, Ragefang, Mortal Reminder |
 | Nothing to hear: boots that only carry stats | 6 | Ninja Tabi, Mercury Treads, Swifty, Berserker's Greaves, Wizard's Agony, Tasted Blood |
 
 ## The eight that play an ordinary Minecraft sound
 
-| Item | Who it is | Plays today | Should sound like |
+| Item | Who it is | Played before | Sounds like |
 |---|---|---|---|
 | **Galeforce** | A storm somebody caught and strung into a bow; restless, not angry | Firework launch | Air and cord. **In the game: the gust, Sanchit's pick of three** (2026-12-24, `tools/generate-dash-sounds.py`) |
 | **Rocketbelt** | An old machine by a careful maker, proud of being on time | Firework blast | A catch, pressure, thrust, shut. **In the game: the turbine, Sanchit's pick of three**, with a vent for the burst half a second later |
-| **Wraithblade** | A blade that is only half here, and drags you across with it | Enderman teleport | Cloth torn slowly, run backwards, then nothing for an instant; where you arrive the same tear closes, and a cold breath |
-| **Darken Blade** | Black iron with a fire shut inside that wants out | Wither's shot | The iron creaks as it heats, then one deep crack and a short roar of furnace air; the shield closes with a hot hiss |
-| **Divine Sunderer** | A judge's hammer: slow to speak, and final | Beacon switched on | Primed: one low choir-like note that waits under everything. The hit: a great bell struck with the hand on it, cut off short |
-| **Gargoyle Stoneplate** | A guardian from a roof who has decided to stand here instead | Iron golem repaired | Stone sliding on stone from the feet up, each plate a step lower, then one settled thump; no ring at all |
-| **Unending Despair** | Chains that remember everyone who ever wore them | Evoker casting | A slow heave of cold chain drawn across a floor, and a sigh as it gives you back the life it took |
-| **Sterak's Harness** | An old wolf who gets up again | Shield block | Two heavy heartbeats, then a growl under the breath; the heart goes on, softly, while the shell holds |
+| **Wraithblade** | A blade that is only half here, and drags you across with it | Enderman teleport | Cloth torn slowly, run backwards, then nothing for an instant; where you arrive the same tear closes, and a cold breath. **B:** a blade heard through a wall; a voice in the steel is drawn in, and it rings where you arrive |
+| **Darken Blade** | Black iron with a fire shut inside that wants out | Wither's shot | The iron creaks as it heats, then one deep crack and a short roar of furnace air; the shield closes with a hot hiss. **B:** the creak is part of the crack, and the iron rings like a struck stove |
+| **Divine Sunderer** | A judge's hammer: slow to speak, and final | Beacon switched on | Primed: one low choir-like note that waits under everything. The hit: a great bell struck with the hand on it, cut off short. **B:** the hammer is lifted and hums in the hand; then a gavel on a stone block, with the bell as its shadow |
+| **Gargoyle Stoneplate** | A guardian from a roof who has decided to stand here instead | Iron golem repaired | Stone sliding on stone from the feet up, each plate a step lower, then one settled thump; no ring at all. **B:** heavier and shorter, three great slabs shut round him like doors |
+| **Unending Despair** | Chains that remember everyone who ever wore them | Evoker casting | A slow heave of cold chain drawn across a floor, and a sigh as it gives you back the life it took. **B:** the chain is pulled tight once, and something at its other end groans |
+| **Sterak's Harness** | An old wolf who gets up again | Shield block | Two heavy heartbeats, then a growl under the breath; the heart goes on, softly, while the shell holds. **B:** the growl first, close and short, turning into a bark of breath over the heart |
 
-## The nine that act in silence
+## The nine that acted in silence
+
+**Made:** Darius's Axe, Spear of Shojin, Endless Hunger, Protean Mask, Edge of Night, Collector's Pants. **Still silent:** Veigo's Blade, Ragefang, Mortal Reminder.
 
 One sound each, for the moment that matters. What happens on every hit stays silent or very quiet, or a fight becomes a rattle.
 
@@ -63,10 +67,13 @@ grindstone, a bell and the button click; the library a page and the enchanting t
 
 ## A way through it
 
-1. **The eight**, because there a player hears something that belongs to another thing: a firework, an enderman, a beacon. The two dashes are first and already waiting.
-2. **Six of the nine silent ones**, where the sound tells a player something they need to know: Edge of Night, Collector's Pants, Spear of Shojin, Protean Mask, Darius's Axe,
+1. **The eight** (made), because there a player hears something that belongs to another thing: a firework, an enderman, a beacon. The two dashes have his pick; the other six are offered as A and B.
+2. **Six of the nine silent ones** (made), where the sound tells a player something they need to know: Edge of Night, Collector's Pants, Spear of Shojin, Protean Mask, Darius's Axe,
    Endless Hunger.
 3. **The other three, then swings**, one for each melee weapon.
 4. **Runes**, in the four voices the design already gives the paths (section 3 of `combat-spectacle.md`): hammer on anvil, a blade drawn, struck glass, a low bell.
+
+**What was decided while making them:** the strike before a sound that counts stays quiet (the spear's first two taps, the axe's plates at four and eight of twelve). Endless Hunger is
+heard at most about once a second and only below half health. Edge of Night's "armed" is heard by its wearer alone. A blow that primes Divine Sunderer and one that lands it are two sounds.
 
 Every one is made by our own scripts from nothing, as the yew bow was, and offered as a film with choices where the item is one he uses often.

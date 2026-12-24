@@ -157,5 +157,358 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "item.wraithblade.blink": {
+    "subtitle": "subtitles.ascension_combat.wraithblade.blink",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/wraithblade/blink1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.darken_blade.burst": {
+    "subtitle": "subtitles.ascension_combat.darken_blade.burst",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/darken_blade/burst1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ascension_combat:item/darken_blade/burst2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.divine_sunderer.prime": {
+    "subtitle": "subtitles.ascension_combat.divine_sunderer.prime",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/divine_sunderer/prime1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.divine_sunderer.hit": {
+    "subtitle": "subtitles.ascension_combat.divine_sunderer.hit",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/divine_sunderer/hit1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "item.gargoyle_stoneplate.shield": {
+    "subtitle": "subtitles.ascension_combat.gargoyle_stoneplate.shield",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/gargoyle_stoneplate/shield1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.unending_despair.pulse": {
+    "subtitle": "subtitles.ascension_combat.unending_despair.pulse",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/unending_despair/pulse1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "ascension_combat:item/unending_despair/pulse2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "ascension_combat:item/unending_despair/pulse3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "item.steraks_harness.trigger": {
+    "subtitle": "subtitles.ascension_combat.steraks_harness.trigger",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/steraks_harness/trigger1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.edge_of_night.armed": {
+    "subtitle": "subtitles.ascension_combat.edge_of_night.armed",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/edge_of_night/armed1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "item.edge_of_night.saved": {
+    "subtitle": "subtitles.ascension_combat.edge_of_night.saved",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/edge_of_night/saved1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.collectors_pants.execute": {
+    "subtitle": "subtitles.ascension_combat.collectors_pants.execute",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/collectors_pants/execute1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.spear_of_shojin.one": {
+    "subtitle": "subtitles.ascension_combat.spear_of_shojin.one",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/spear_of_shojin/one1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "item.spear_of_shojin.two": {
+    "subtitle": "subtitles.ascension_combat.spear_of_shojin.two",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/spear_of_shojin/two1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "item.spear_of_shojin.three": {
+    "subtitle": "subtitles.ascension_combat.spear_of_shojin.three",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/spear_of_shojin/three1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.protean_mask.full": {
+    "subtitle": "subtitles.ascension_combat.protean_mask.full",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/protean_mask/full1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "item.protean_mask.backfire": {
+    "subtitle": "subtitles.ascension_combat.protean_mask.backfire",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/protean_mask/backfire1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.darius_axe.dent": {
+    "subtitle": "subtitles.ascension_combat.darius_axe.dent",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/darius_axe/dent1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:item/darius_axe/dent2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.darius_axe.last": {
+    "subtitle": "subtitles.ascension_combat.darius_axe.last",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/darius_axe/last1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.endless_hunger.drink": {
+    "subtitle": "subtitles.ascension_combat.endless_hunger.drink",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/endless_hunger/drink1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "ascension_combat:item/endless_hunger/drink2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "ascension_combat:item/endless_hunger/drink3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "ultimate.ready": {
+    "subtitle": "subtitles.ascension_combat.ultimate.ready",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/ready1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ultimate.last_word.rise": {
+    "subtitle": "subtitles.ascension_combat.ultimate.last_word.rise",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/last_word_rise1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ultimate.last_word.land": {
+    "subtitle": "subtitles.ascension_combat.ultimate.last_word.land",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/last_word_land1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ascension_combat:ultimate/last_word_land2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ultimate.nobody_saw.gone": {
+    "subtitle": "subtitles.ascension_combat.ultimate.nobody_saw.gone",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_gone1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ultimate.nobody_saw.cut": {
+    "subtitle": "subtitles.ascension_combat.ultimate.nobody_saw.cut",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_cut1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_cut2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_cut3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ultimate.nobody_saw.back": {
+    "subtitle": "subtitles.ascension_combat.ultimate.nobody_saw.back",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_back1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ultimate.falling_sky.join": {
+    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.join",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/falling_sky_join1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ultimate.falling_sky.star": {
+    "subtitle": "subtitles.ascension_combat.ultimate.falling_sky.star",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/falling_sky_star1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ascension_combat:ultimate/falling_sky_star2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ascension_combat:ultimate/falling_sky_star3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ultimate.hold_here.rise": {
+    "subtitle": "subtitles.ascension_combat.ultimate.hold_here.rise",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/hold_here_rise1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ultimate.hold_here.close": {
+    "subtitle": "subtitles.ascension_combat.ultimate.hold_here.close",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/hold_here_close1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ultimate.finisher.grab": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.grab",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_grab1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ultimate.finisher.thrust": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.thrust",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_thrust1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:ultimate/finisher_thrust2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ultimate.finisher.split": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.split",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_split1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:ultimate/finisher_split2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ultimate.finisher.lift": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.lift",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_lift1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ultimate.finisher.apart": {
+    "subtitle": "subtitles.ascension_combat.ultimate.finisher.apart",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/finisher_apart1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ascension_combat:ultimate/finisher_apart2",
+        "attenuation_distance": 32
+      }
+    ]
   }
 }

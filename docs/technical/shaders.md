@@ -113,9 +113,17 @@ pack; the last column compares the median frame, because a freeze ruins an avera
   'flywheel:off'`, and the lab read its state in each mode. Create then draws moving parts one by one, the slow way. They look right
   and still turn, but 1,140 turning shafts, cogs and motors take our pack from 240 to 79 frames.
   **Colorwheel**, a separate mod, gives Flywheel a way to draw under Iris; it exists for 1.21.1 NeoForge and for the Flywheel we run
-  (1.0.6), and a pack supports it by adding `clrwl_*` programs, which Complementary has. Not tried: it would be a new download.
+  (1.0.6), and a pack supports it by adding `clrwl_*` programs, which Complementary has.
+- **Colorwheel tried under Film (2026-12-24, 1.3.3, in a test copy of the pack only).** Create's machinery looks as it does today, by day and at dusk, and
+  throws shadows, which it does not today. 1,140 turning parts: 114 and 125 frames a second against 72 and 72; a floor of 800 cogwheels: 94 and 144 against 70 and 71
+  (1920 x 1080, render distance 12, no Distant Horizons, each measured twice in turn). It needs sixteen small files and one guard in `lib/light.glsl`
+  (`#if defined FRAGMENT && defined HAS_SHADOWS`): Colorwheel compiles functions a program never calls, Iris drops them. **Without them, whoever adds Colorwheel to our pack sees no
+  moving machinery at all, only its shadows.** Looked at the same day on
+  the Moon, in space, in the Nether, in the End and on the deck of a Sable ship, at rest and tumbling through the air: the wheels stay on the deck, and it looks as today everywhere, with shadows wherever our pack throws them (not in the Nether or the
+  End). One small machine gains no frames (129 against 133). A hall of cogwheels about 100 blocks away was drawn too, which it is not today. Not tried: a second graphics card. Not in any pack until Sanchit has seen it.
 - **Distant Horizons works with ours.** The pack has its own `dh_terrain` and `dh_water`, so the far land has the same light and haze as
-  the near land and no seam showed. With it off and on:
+  the near land and no seam showed on land. The sea had one: near a ship high up the near water was bluer, with a jagged edge, because the far water was one flat colour. Since 2026-12-24
+  it is as clear as the near water, by the depth of its own bottom, at no cost that could be measured (135 frames a second against 137). With it off and on:
   ours 286 and 240 frames, Complementary 148 and 113, shaders off 721 and 341.
 - **Ships.** The starter ship (4,275 blocks) was built, assembled by Sable and sent to the Moon and to space by our own crossing. It is lit
   with the world and casts a shadow on Earth and the Moon, under both packs. No fault of its own was found. It was standing still
@@ -167,4 +175,5 @@ everything in section 3 was timed again with the window showing.
 3. **How far from vanilla should the look go?** This version keeps the blocks' own colours and adds light, shadow and air. Recommended:
    stay there and spend the effort on what makes each world itself, instead of glow and lens effects.
 4. **May we add Colorwheel?** It is a small third-party mod that gives Create its fast drawing back while a pack is on (section 4). It
-   would be a download and a new mod, so it waits for you. Our pack works without it; big factories run slower.
+   would be a download and a new mod, so it waits for you. Our pack works without it; big factories run slower. Tried on 2026-12-24 (section 4): it looks right and big
+   factories run 1.3 to 2 times as fast.

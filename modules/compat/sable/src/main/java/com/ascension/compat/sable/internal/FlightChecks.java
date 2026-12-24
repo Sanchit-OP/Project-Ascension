@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluid;
@@ -74,9 +75,16 @@ import org.joml.Vector3d;
  * default 150). Run it on a throwaway world: it leaves a ledger file and player files. The stand-in pilot has no client: what a
  * real one sees and feels is not covered.
  *
+ * <p><b>The whole trip</b> ({@code trip=true}): Earth, space, the Moon and back, with a landing on both ({@link FlightTrip}); {@code throttle} is the
+ * lever it climbs with. With {@code careless=true} the pilot leaves the lift on all the way to the Moon, to see what that does, and the flight ends
+ * there; with {@code thrifty=true} it flies as a player with buckets has to: no waiting, no hover, the main engines run dry, and on the Moon only whole
+ * buckets into empty tanks; {@code floor} (0 to 3) sets the ship's gravity sensors to another floor than the schematic's.
+ *
  * <p><b>Lab mode</b> ({@code lab=true} in the file): the same site, fuel and assembly, then the server is left running instead of
  * flying the ship and stopping. Someone who joins can fly it; and an operator (or RCON) gets {@code /ascension lab status},
  * {@code /ascension lab lever <0 lift | 1 main engines> <0-15>} (the stand-in pilot's right-clicks until the lever reads that),
+ * {@code /ascension lab jet <0 | 1>} (the nose jets' levers, on or off), {@code /ascension lab sit} (whoever asks, in the pilot's seat),
+ * {@code /ascension lab pace <sable | held>} (the clock ships are drawn by, ADR-0041),
  * {@code /ascension lab puffs <server | client>} (who makes the flames and smoke, ADR-0039) and
  * {@code /ascension lab fuel <mB>} (each tank emptied and filled to that). In a client, {@code ShipProbe} also logs how smoothly it flies. The command is registered only in lab mode, so no
  * ordinary game has it.
@@ -106,6 +114,8 @@ public final class FlightChecks {
     private static Vec3 pilotSpot;
     private static final List<BlockPos> thrusters = new ArrayList<>();
     private static final List<BlockPos> analogLevers = new ArrayList<>();
+    private static final List<BlockPos> jetLevers = new ArrayList<>();
+    private static BlockPos pilotSeat;
     private static BlockPos gyroscope;
     private static BlockPos engine;
     private static int fuelAtStart;
@@ -201,10 +211,16 @@ public final class FlightChecks {
                 if (--wait > 0) {
                     return;
                 }
-                startFlight();
+                if ("true".equals(settings.get("trip"))) {
+                    phase = 7;
+                    FlightTrip.start(locate(), intSetting("throttle", 9), "true".equals(settings.get("careless")), "true".equals(settings.get("thrifty")), intSetting("floor", -1));
+                } else {
+                    startFlight();
+                }
             }
             case 4 -> pullLevers();
             case 5 -> fly();
+            case 7 -> FlightTrip.step();
             default -> {
             }
         }
@@ -332,7 +348,7 @@ public final class FlightChecks {
         return BlockPos.betweenClosed(from, from.offset(by.getX() - 1, by.getY() - 1, by.getZ() - 1));
     }
 
-    private static boolean isBlock(BlockState state, String id) {
+    static boolean isBlock(BlockState state, String id) {
         return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(id);
     }
 
@@ -408,9 +424,11 @@ public final class FlightChecks {
     }
 
     /** Lists the ship's thrusters, analog levers (the nearer the nose first), gyroscope and engine from its storage, and counts its blocks. */
-    private static int scanPlot(ServerSubLevel found) {
+    static int scanPlot(ServerSubLevel found) {
         thrusters.clear();
         analogLevers.clear();
+        jetLevers.clear();
+        pilotSeat = null;
         gyroscope = null;
         engine = null;
         BoundingBox3ic plot = found.getPlot().getBoundingBox();
@@ -428,6 +446,10 @@ public final class FlightChecks {
                         thrusters.add(pos);
                     } else if (isBlock(state, "create:analog_lever")) {
                         analogLevers.add(pos);
+                    } else if (isBlock(state, "minecraft:lever")) {
+                        jetLevers.add(pos);
+                    } else if (isBlock(state, "create:white_seat")) {
+                        pilotSeat = pilotSeat == null || pos.getX() > pilotSeat.getX() ? pos : pilotSeat;
                     } else if (isBlock(state, "aeroworks:gyroscope")) {
                         gyroscope = pos;
                     } else if (isBlock(state, "simulated:red_portable_engine")) {
@@ -437,6 +459,7 @@ public final class FlightChecks {
             }
         }
         analogLevers.sort((a, b) -> Integer.compare(b.getX(), a.getX()));
+        jetLevers.sort((a, b) -> Integer.compare(a.getZ(), b.getZ()));
         return blocks;
     }
 
@@ -461,9 +484,16 @@ public final class FlightChecks {
                                         .then(Commands.argument("level", IntegerArgumentType.integer(0, 15))
                                                 .executes(context -> reply(context, labLever(IntegerArgumentType.getInteger(context, "lever"),
                                                         IntegerArgumentType.getInteger(context, "level")))))))
+                        .then(Commands.literal("jet")
+                                .then(Commands.argument("jet", IntegerArgumentType.integer(0, 1))
+                                        .executes(context -> reply(context, labJet(IntegerArgumentType.getInteger(context, "jet"))))))
+                        .then(Commands.literal("sit").executes(context -> reply(context, labSit(context.getSource().getPlayer()))))
                         .then(Commands.literal("puffs")
                                 .then(Commands.literal("server").executes(context -> reply(context, labPuffs(false))))
                                 .then(Commands.literal("client").executes(context -> reply(context, labPuffs(true)))))
+                        .then(Commands.literal("pace")
+                                .then(Commands.literal("sable").executes(context -> reply(context, labPace(false))))
+                                .then(Commands.literal("held").executes(context -> reply(context, labPace(true)))))
                         .then(Commands.literal("fuel")
                                 .then(Commands.argument("mB", IntegerArgumentType.integer(0, 10000))
                                         .executes(context -> reply(context, labFuel(IntegerArgumentType.getInteger(context, "mB"))))))));
@@ -485,6 +515,33 @@ public final class FlightChecks {
         return entity == null ? -1 : entity.saveWithoutMetadata(level.registryAccess()).getInt("State");
     }
 
+    static int lever(ServerLevel level, int which) {
+        return leverLevel(level, analogLevers.get(which));
+    }
+
+    static ServerPlayer pilot() {
+        return server.getPlayerList().getPlayer(pilotId);
+    }
+
+    static List<BlockPos> thrusters() {
+        return thrusters;
+    }
+
+    static int blocksPlaced() {
+        return blocksPlaced;
+    }
+
+    /** What the gyroscope tells whoever looks at it: how level the ship is, how much of it one can hold, and how many it would take. */
+    static String gyroscopeShows(ServerSubLevel found) {
+        BlockEntity entity = gyroscope == null ? null : found.getLevel().getBlockEntity(gyroscope);
+        if (entity == null) {
+            return "no gyroscope";
+        }
+        CompoundTag tag = entity.getUpdateTag(found.getLevel().registryAccess());
+        return "level " + tag.getByte("StabilizedPercent") + " %, strength " + tag.getByte("CapacityPercent") + " %, " + tag.getInt("GyrosNeeded")
+                + " needed for all of it, " + rpm(found.getLevel(), gyroscope) + " rpm";
+    }
+
     /** Where the ship is, how it moves, what it holds, and what its levers read. */
     private static String labStatus() {
         ServerSubLevel found = locate();
@@ -504,7 +561,7 @@ public final class FlightChecks {
     }
 
     /** The stand-in pilot's right-clicks (shift to step down) until lever {@code which} reads {@code want}. */
-    private static String labLever(int which, int want) {
+    static String labLever(int which, int want) {
         ServerSubLevel found = locate();
         ServerPlayer pilot = pilotId == null ? null : server.getPlayerList().getPlayer(pilotId);
         if (found == null || pilot == null || analogLevers.size() <= which) {
@@ -521,8 +578,36 @@ public final class FlightChecks {
         return (which == 0 ? "lift" : "main engines") + " lever now reads " + leverLevel(level, pos);
     }
 
+    /** Ships drawn by Sable's own clock, or by the one ADR-0041 holds back. */
+    private static String labPace(boolean held) {
+        ShipPace.setHeld(held);
+        return "ships are drawn by " + (held ? "the held clock" : "Sable's own clock");
+    }
+
+    /** The stand-in pilot's right-click on a nose jet's lever: on, or off again. */
+    private static String labJet(int which) {
+        ServerSubLevel found = locate();
+        ServerPlayer pilot = pilotId == null ? null : server.getPlayerList().getPlayer(pilotId);
+        if (found == null || pilot == null || jetLevers.size() <= which) {
+            return "cannot: no ship, stand-in pilot or jet " + which;
+        }
+        click(found, pilot, jetLevers.get(which));
+        return "jet " + which + ": " + found.getLevel().getBlockState(jetLevers.get(which));
+    }
+
+    /** Whoever asks sits down in the pilot's seat, by a right-click on it. */
+    private static String labSit(ServerPlayer player) {
+        ServerSubLevel found = locate();
+        if (found == null || player == null || pilotSeat == null) {
+            return "cannot: no ship, player or seat";
+        }
+        player.gameMode.useItemOn(player, found.getLevel(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pilotSeat), Direction.UP, pilotSeat, false));
+        return "in the seat at " + pilotSeat.toShortString() + ", riding " + player.getVehicle();
+    }
+
     /** Each thruster's tank emptied and filled to {@code mB}. */
-    private static String labFuel(int mB) {
+    static String labFuel(int mB) {
         ServerSubLevel found = locate();
         if (found == null) {
             return "no ship";
@@ -540,10 +625,34 @@ public final class FlightChecks {
         return "every tank now holds up to " + mB + " mB; " + fuelLeft(found) + " mB in all";
     }
 
+    /**
+     * Pours fuel into every tank until it is full, and says how much went into the main engines, the jets and the lift. With {@code buckets} only
+     * where a whole one fits: a thruster refuses a bucket as long as its tank (1,000 mB) holds anything.
+     */
+    static String topUp(ServerSubLevel found, boolean buckets) {
+        Fluid fuel = BuiltInRegistries.FLUID.get(ResourceLocation.parse(settings.getOrDefault("fuel", FUEL_DEFAULT)));
+        int lift = 0;
+        StringBuilder level = new StringBuilder();
+        for (BlockPos pos : thrusters) {
+            IFluidHandler tank = found.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+            if (tank == null) {
+                continue;
+            }
+            int before = tank.getFluidInTank(0).getAmount();
+            int poured = buckets && tank.getTankCapacity(0) - before < 1000 ? 0 : tank.fill(new FluidStack(fuel, tank.getTankCapacity(0)), IFluidHandler.FluidAction.EXECUTE);
+            if (found.getLevel().getBlockState(pos).getValue(BlockStateProperties.FACING).getAxis().isVertical()) {
+                lift += poured;
+            } else {
+                level.append(String.format(" %d of %d left, %d poured;", before, tank.getTankCapacity(0), poured));
+            }
+        }
+        return "main engines and jets:" + level + " into the lift thrusters " + lift + " mB";
+    }
+
     // ------------------------------------------------------------------------------------------ flying
 
     /** Keeps the pilot on the deck wherever the ship has got to, as a real player's chunks would follow them. */
-    private static void follow() {
+    static void follow() {
         ServerPlayer pilot = server.getPlayerList().getPlayer(pilotId);
         ServerSubLevel found = locate();
         if (pilot != null && found != null && pilot.level() == found.getLevel()) {
@@ -552,7 +661,7 @@ public final class FlightChecks {
         }
     }
 
-    private static ServerSubLevel locate() {
+    static ServerSubLevel locate() {
         if (ship == null) {
             return null;
         }
@@ -645,7 +754,7 @@ public final class FlightChecks {
         }
     }
 
-    private static void click(ServerSubLevel found, ServerPlayer pilot, BlockPos pos) {
+    static void click(ServerSubLevel found, ServerPlayer pilot, BlockPos pos) {
         ServerLevel level = found.getLevel();
         BlockState state = level.getBlockState(pos);
         state.useWithoutItem(level, pilot, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
@@ -692,7 +801,7 @@ public final class FlightChecks {
         }
     }
 
-    private static int fuelLeft(ServerSubLevel found) {
+    static int fuelLeft(ServerSubLevel found) {
         int total = 0;
         for (BlockPos pos : thrusters) {
             IFluidHandler tank = found.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
@@ -703,7 +812,7 @@ public final class FlightChecks {
         return total;
     }
 
-    private static double tiltDegrees(ServerSubLevel found) {
+    static double tiltDegrees(ServerSubLevel found) {
         Vector3d up = new Quaterniond(found.logicalPose().orientation()).transform(new Vector3d(0, 1, 0));
         return Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, up.y))));
     }
@@ -729,13 +838,13 @@ public final class FlightChecks {
         return Math.round(v * 10.0) / 10.0;
     }
 
-    private static void finish() {
+    static void finish() {
         armed = false;
         log("RESULT: " + checks + " checks, " + failures + " failures");
         server.halt(false);
     }
 
-    private static void expect(String what, boolean ok) {
+    static void expect(String what, boolean ok) {
         checks++;
         if (ok) {
             log("PASS " + what);
@@ -751,7 +860,7 @@ public final class FlightChecks {
         log("FAIL " + message);
     }
 
-    private static void log(String message) {
+    static void log(String message) {
         System.out.println("[flight-checks] " + message);
     }
 }

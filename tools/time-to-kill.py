@@ -303,66 +303,116 @@ MAGIC_NEW = {'early': dict(ad=6, speed=1.6, mp=3, kinds=5), 'middle': dict(weapo
 NEW = dict(attune=0.40, kind=0.6, star=(10.0, 1.60), arc=(0.8, 0.055), rage=(4.0, 0.14))
 
 
-def duel(p, target, runes, new=False):
+# The burn, "Wax and Wane": a share of the enemy's full health as magic over three seconds, one burn on an enemy whoever set it; and the setter's damage growing
+# by the second. (burn at no Magic Power, more for each point of it, most), and the growth a second with its top.
+WANE = dict(burn=(0.01, 0.0002, 0.02), over=3.0, wax=(0.02, 0.10), wax_magic_only=True)
+
+
+def duel(p, target, runes, new=False, wane=None):
     """Seconds for a whole player to kill one target that stands still. `runes`: what is on the page. `new`: Magic Power as proposed."""
+    return team([(p, runes, new)], target, wane)
+
+
+def team(party, target, wane=None):
+    """The same for several players at once on one target: `party` is a list of (player, runes, new)."""
     _, hp, armor, mr = target
-    boss = Boss(float(hp), armor, mr * (1 - p.get('mpen', 0.0)))
-    boss.armor = armor * (1 - p.get('pen', 0.0))
-    ad0, speed, leth, weapon = p['ad'], p['speed'], p.get('leth', 0.0), p.get('weapon')
-    bow = 'deadeye' in runes
-    t, nxt, hits, star_at, star_ready, arc_at, stars = 0.0, 0.0, 0, None, 0.0, 0.0, 0
-    magic_gate, dealt_magic = 0.0, 0.0
-    while boss.hp > 0 and t < MAX_SECONDS:
-        ad = ad0 * (1 + 0.02 * min(10, int(t))) if 'resolve' in runes else ad0
-        if new:
-            power = p.get('mp', 0.0) + NEW['kind'] * p.get('kinds', 0) + NEW['attune'] * ad
-            boost = 1.0
-        else:
-            power, boost = 0.0, (1.15 if 'attunement' in runes else 1.0) * (1 + 0.0125 * p.get('kinds', 0) if 'gathering' in runes else 1.0)
+    wane = wane or WANE
+    each = [dict(p=p, runes=runes, new=new, bow='deadeye' in runes, speed=p['speed'], nxt=0.0, hits=0, star_at=None, star_ready=0.0, arc_at=0.0, gate=0.0) for p, runes, new in party]
+    left, t, dealt_magic = float(hp), 0.0, 0.0
+    burn_until, burn_share, burn_by = -1.0, 0.0, None
 
-        def cast(raw):
-            done = boss.magic(raw * boost)
-            boss.hp -= done
-            return done
-
-        struck = 0.0
-        if star_at is not None and t >= star_at:
-            star_at = None
-            struck += cast(NEW['star'][0] + NEW['star'][1] * power if new else 1.5 * ad)
-        if t >= nxt:
-            hits += 1
-            raw, true_bonus, on_hit = ad, 0.0, 0.0
-            if weapon == 'spear' and hits % 3 == 0:
-                true_bonus = boss.max_hp * (SPEAR_PCT + SPEAR_PER_AD * ad)
-            if weapon == 'ragefang':
-                on_hit = (NEW['rage'][0] + NEW['rage'][1] * power if new else RAGE_MAGIC + RAGE_SCALE * ad) * (2 if hits % 3 == 0 else 1)
-                speed = min(p['speed'] * (1 + RAGE_PER_HIT * hits), RAGE_LIMIT)
-            if 'slayer' in runes:
-                raw *= 1.2 if boss.max_hp >= 200 else 1.0
-            if 'relentless' in runes:
-                raw *= 1 + 0.04 * min(4, hits - 1)
-            if 'finish' in runes and boss.hp < 0.4 * boss.max_hp:
-                raw *= 1.2
-            if bow:
-                raw *= 1.2 * (1 + 0.5 / 3)      # from twenty blocks off, one arrow in three to the head
-            if weapon == 'mortal':
-                boss.hp -= boss.physical(raw, leth, 0.6)
+    while left > 0 and t < MAX_SECONDS:
+        for m in each:
+            p, runes, new, weapon = m['p'], m['runes'], m['new'], m['p'].get('weapon')
+            boss = Boss(left, armor * (1 - p.get('pen', 0.0)), mr * (1 - p.get('mpen', 0.0)))
+            boss.max_hp = float(hp)
+            leth = p.get('leth', 0.0)
+            ad = p['ad'] * (1 + 0.02 * min(10, int(t))) if 'resolve' in runes else p['ad']
+            wax = 1 + min(wane['wax'][1], wane['wax'][0] * int(t)) if 'wane' in runes else 1.0
+            if new:
+                power = p.get('mp', 0.0) + NEW['kind'] * p.get('kinds', 0) + NEW['attune'] * ad
+                boost = wax
             else:
-                boss.hp -= boss.physical(raw, leth) + true_bonus
-            if on_hit:
-                struck += cast(on_hit)
-            if 'starfall' in runes and star_at is None and t >= star_ready:
-                star_at, star_ready = t + 1.0, t + 8.0
-            if 'arc' in runes and hits > 3 and t >= arc_at:
-                arc_at = t + 0.3
-                struck += cast((NEW['arc'][0] + NEW['arc'][1] * power if new else 0.05 * ad) * 2.533)
-            nxt = t + 1.0 / min(speed, MAX_SWINGS_PER_SECOND)
-        if struck:
-            dealt_magic += struck
-            if 'starfall' in runes and t >= magic_gate:      # a magic hit shortens the wait, at most once a second
-                magic_gate, star_ready = t + 1.0, star_ready - 1.0
+                power = 0.0
+                boost = wax * (1.15 if 'attunement' in runes else 1.0) * (1 + 0.0125 * p.get('kinds', 0) if 'gathering' in runes else 1.0)
+
+            def cast(raw):
+                done = boss.magic(raw * boost)
+                boss.hp -= done
+                return done
+
+            struck = 0.0
+            if m['star_at'] is not None and t >= m['star_at']:
+                m['star_at'] = None
+                struck += cast(NEW['star'][0] + NEW['star'][1] * power if new else 1.5 * ad)
+            if burn_by is m and t < burn_until:          # its ticks set nothing else off
+                dealt_magic += cast(burn_share * hp / wane['over'] * STEP)
+            if t >= m['nxt']:
+                m['hits'] += 1
+                hits = m['hits']
+                raw, true_bonus, on_hit = ad, 0.0, 0.0
+                if weapon == 'spear' and hits % 3 == 0:
+                    true_bonus = boss.max_hp * (SPEAR_PCT + SPEAR_PER_AD * ad)
+                if weapon == 'ragefang':
+                    on_hit = (NEW['rage'][0] + NEW['rage'][1] * power if new else RAGE_MAGIC + RAGE_SCALE * ad) * (2 if hits % 3 == 0 else 1)
+                    m['speed'] = min(p['speed'] * (1 + RAGE_PER_HIT * hits), RAGE_LIMIT)
+                if 'slayer' in runes:
+                    raw *= 1.2 if boss.max_hp >= 200 else 1.0
+                if 'relentless' in runes:
+                    raw *= 1 + 0.04 * min(4, hits - 1)
+                if 'finish' in runes and boss.hp < 0.4 * boss.max_hp:
+                    raw *= 1.2
+                if m['bow']:
+                    raw *= 1.2 * (1 + 0.5 / 3)      # from twenty blocks off, one arrow in three to the head
+                if not wane['wax_magic_only']:
+                    raw *= wax
+                if p.get('pure'):                       # a weapon whose own blow is magic too
+                    struck += cast(raw)
+                elif weapon == 'mortal':
+                    boss.hp -= boss.physical(raw, leth, 0.6)
+                else:
+                    boss.hp -= boss.physical(raw, leth) + true_bonus
+                if on_hit:
+                    struck += cast(on_hit)
+                if 'starfall' in runes and m['star_at'] is None and t >= m['star_ready']:
+                    m['star_at'], m['star_ready'] = t + 1.0, t + 8.0
+                if 'arc' in runes and hits > 3 and t >= m['arc_at']:
+                    m['arc_at'] = t + 0.3
+                    struck += cast((NEW['arc'][0] + NEW['arc'][1] * power if new else 0.05 * ad) * 2.533)
+                if 'wane' in runes and wane['burn'][2]:
+                    share = min(wane['burn'][2], wane['burn'][0] + wane['burn'][1] * power)
+                    if t >= burn_until or share >= burn_share:
+                        burn_until, burn_share, burn_by = t + wane['over'], share, m
+                m['nxt'] = t + 1.0 / min(m['speed'], MAX_SWINGS_PER_SECOND)
+            if struck:
+                dealt_magic += struck
+                if 'starfall' in runes and t >= m['gate']:      # a magic hit shortens the wait, at most once a second
+                    m['gate'], m['star_ready'] = t + 1.0, m['star_ready'] - 1.0
+            left = boss.hp
         t += STEP
-    return (t if boss.hp <= 0 else float('inf')), dealt_magic / boss.max_hp
+    return (t if left <= 0 else float('inf')), dealt_magic / hp
+
+
+def burning():
+    """The burn against the other two magic keystones, alone and with four players: docs/progression/power-rework.md, second round."""
+    ways = [('no keystone', (), None), ('Starfall', ('starfall',), None), ('Arc', ('arc',), None),
+            ('burn of 2% alone', ('wane',), dict(WANE, burn=(0.02, 0.0, 0.02), wax=(0.0, 0.0))),
+            ('growth of 10% alone, all', ('wane',), dict(WANE, burn=(0.0, 0.0, 0.0), wax_magic_only=False)),
+            ('both, as Sanchit said it', ('wane',), dict(WANE, burn=(0.02, 0.0, 0.02), wax_magic_only=False)),
+            ('both, as proposed', ('wane',), WANE)]
+    small = {'early': ('attunement', 'gathering'), 'middle': ('attunement', 'gathering', 'slayer'), 'late': ('attunement', 'gathering', 'slayer')}
+    names = [t[0].split()[-1] for t in TARGETS if t[1] > 500]
+    for stage in STAGES:
+        targets = [t for t in TARGETS if t[1] > 500 and (stage != 'early' or t[1] <= 1000)]
+        others = [(SWORD[stage], ('resolve', 'slayer') if stage != 'early' else ('resolve', 'relentless'), False), (BOW[stage], ('deadeye', 'finish'), False)]
+        for size in (1, 4):
+            print('%s, %s' % (stage, 'one magic player' if size == 1 else 'four players: a sword, a bow, two of magic'))
+            print('%-26s' % '' + ' '.join('%9s' % n for n in names[:len(targets)]))
+            for label, stone, wane in ways:
+                me = (MAGIC_NEW[stage], small[stage] + stone, True)
+                party = [me] if size == 1 else others + [me, me]
+                print('%-26s' % label + ' '.join('%9.1f' % team(party, t, wane)[0] for t in targets))
+            print()
 
 
 def players():
@@ -393,6 +443,9 @@ def players():
 def main():
     if '--ultimates' in sys.argv:
         ultimates()
+        return
+    if '--burn' in sys.argv:
+        burning()
         return
     if '--players' in sys.argv:
         players()

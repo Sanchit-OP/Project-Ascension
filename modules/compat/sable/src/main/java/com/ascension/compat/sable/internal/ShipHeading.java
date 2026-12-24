@@ -8,9 +8,10 @@ final class ShipHeading {
 
     /**
      * Below this speed across the ground, in blocks per second, a ship is climbing more than going
-     * anywhere, and its drift says nothing about where it was meant to go.
+     * anywhere, and its drift says nothing about where it was meant to go. The starter ship on its lift alone drifts
+     * backwards with 2.3, and at 1.0 that brought it out behind Earth, which it then flew back into (2026-12-24).
      */
-    static final double MIN_SPEED = 1.0;
+    static final double MIN_SPEED = 4.0;
 
     private ShipHeading() {
     }

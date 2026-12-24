@@ -1,6 +1,7 @@
 package com.ascension.compat.sable.internal.client.dev;
 
 import com.ascension.worlds.client.dev.ShaderLab;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -46,32 +47,37 @@ public final class ShipProbe {
         NeoForge.EVENT_BUS.addListener(ShipProbe::onFrame);
     }
 
-    private static Vec3 drawnAt(float partialTick) {
+    private static Pose3dc drawn(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         ClientSubLevelContainer ships = mc.level == null ? null : (ClientSubLevelContainer) SubLevelContainer.getContainer(mc.level);
-        if (ships == null || ships.getAllSubLevels().isEmpty()) {
-            return null;
-        }
-        Vector3dc at = ((ClientSubLevel) ships.getAllSubLevels().getFirst()).renderPose(partialTick).position();
-        return new Vec3(at.x(), at.y(), at.z());
+        return ships == null || ships.getAllSubLevels().isEmpty() ? null : ((ClientSubLevel) ships.getAllSubLevels().getFirst()).renderPose(partialTick);
+    }
+
+    private static Vec3 drawnAt(float partialTick) {
+        Pose3dc ship = drawn(partialTick);
+        return ship == null ? null : new Vec3(ship.position().x(), ship.position().y(), ship.position().z());
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             for (Object ship : SubLevelContainer.getContainer(level).getAllSubLevels()) {
                 Vector3dc at = ((ServerSubLevel) ship).logicalPose().position();
-                write(server, "%d\t%d\t%.4f\t%.4f\t%.4f", System.nanoTime(), level.getGameTime(), at.x(), at.y(), at.z());
+                var turn = ((ServerSubLevel) ship).logicalPose().orientation();
+                write(server, "%d\t%d\t%.4f\t%.4f\t%.4f\t%.5f\t%.5f\t%.5f\t%.5f", System.nanoTime(), level.getGameTime(), at.x(), at.y(), at.z(),
+                        turn.x(), turn.y(), turn.z(), turn.w());
             }
         }
     }
 
     private static void onFrame(RenderFrameEvent.Post event) {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        Pose3dc pose = drawn(partial);
         Vec3 ship = drawnAt(partial);
         if (ship != null) {
             Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-            write(client, "%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f", System.nanoTime(), Minecraft.getInstance().level.getGameTime(), partial,
-                    ship.x, ship.y, ship.z, eye.x, eye.y, eye.z);
+            write(client, "%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.4f\t%.5f\t%.5f\t%.5f\t%.5f", System.nanoTime(), Minecraft.getInstance().level.getGameTime(), partial,
+                    ship.x, ship.y, ship.z, eye.x, eye.y, eye.z,
+                    pose.orientation().x(), pose.orientation().y(), pose.orientation().z(), pose.orientation().w());
         }
     }
 

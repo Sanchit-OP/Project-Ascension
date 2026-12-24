@@ -61,7 +61,8 @@ import org.lwjgl.glfw.GLFW;
  *   <li>{@code chase NAME TICKS WHO DX DY DZ [PER_TICK]}: beside something on the move and looking at it, for so many ticks, with so
  *       many pictures in each (3 make a clip of 60 a second, 0 only rides along). {@code WHO} is a player's or a mob's name, or {@code ship}, the lab
  *       ship. The camera goes along in every frame, not in every tick. The game cannot store 60 pictures a second in real time:
- *       slow it down first ({@code cmd tick rate 5});</li>
+ *       slow it down first ({@code cmd tick rate 5}). {@code WHO} may be {@code -}: the camera is left to the player, who sits in a seat;</li>
+ *   <li>{@code look YAW PITCH}: let go of the camera and turn the player's head;</li>
  *   <li>{@code await WHO TICKS}: until the subject {@code WHO} is there, and so many ticks more;</li>
  *   <li>{@code probe NAME}: log what the graphics card is set to as space is drawn, and how many pixels that lit;</li>
  *   <li>{@code cost NAME}: over 400 frames, what drawing them costs by itself, on the processor and on the graphics card;</li>
@@ -279,6 +280,11 @@ public final class ShaderLab {
             case "shot" -> add(4, () -> shoot(t[1]));
             case "film" -> film(t);
             case "chase" -> chase(t);
+            case "look" -> add(4, () -> {
+                stand = null;
+                mc.player.setYRot(Float.parseFloat(t[1]));
+                mc.player.setXRot(Float.parseFloat(t[2]));
+            });
             case "await" -> add(0, () -> await(t[1], Integer.parseInt(t[2]), 0));
             case "probe" -> add(4, () -> DrawProbe.next(t[1]));
             case "cost" -> add(1, () -> DrawProbe.time(t[1]));
@@ -409,7 +415,7 @@ public final class ShaderLab {
         int perTick = t.length > 7 ? Integer.parseInt(t[7]) : 1;
         float yaw = (float) (Mth.atan2(dx, -dz) * Mth.RAD_TO_DEG);
         float pitch = (float) (Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
-        Subject who = SUBJECTS.getOrDefault(t[3], partial -> StreamSupport.stream(Minecraft.getInstance().level.entitiesForRendering().spliterator(), false)
+        Subject who = t[3].equals("-") ? null : SUBJECTS.getOrDefault(t[3], partial -> StreamSupport.stream(Minecraft.getInstance().level.entitiesForRendering().spliterator(), false)
                 .filter(e -> e.getName().getString().equals(t[3])).findFirst().map(e -> e.getPosition(partial)).orElse(null));
         add(0, () -> {
             chaseShot = 0;
@@ -422,7 +428,7 @@ public final class ShaderLab {
     @SubscribeEvent
     public static void onFrameStart(RenderFrameEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (chase == null || mc.level == null || mc.player == null) {
+        if (chase == null || chase.subject() == null || mc.level == null || mc.player == null) {
             return;
         }
         Vec3 at = chase.subject().drawnAt(event.getPartialTick().getGameTimeDeltaPartialTick(true));

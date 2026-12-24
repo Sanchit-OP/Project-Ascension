@@ -6,9 +6,12 @@ import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.CombatStackState;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.mechanics.Presence;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.core.api.CombatStateRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -69,7 +72,9 @@ public final class ProteanMaskEffects {
         if (state.tryGainStack(now, MAX_STACKS, STACK_INTERVAL_TICKS)) {
             applyModifiers(player, state.stacks());
             if (state.stacks() == MAX_STACKS) {
-                maybeBackfire(player);
+                if (!maybeBackfire(player)) {
+                    Presence.whisper(player, SpectacleContent.MASK_FULL.get(), 0.8f, 1.0f);
+                }
             }
         }
     }
@@ -114,13 +119,15 @@ public final class ProteanMaskEffects {
         }
     }
 
-    private static void maybeBackfire(ServerPlayer player) {
+    private static boolean maybeBackfire(ServerPlayer player) {
         if (player.getRandom().nextFloat() >= FULL_STACK_BACKFIRE_CHANCE) {
-            return;
+            return false;
         }
 
         // A price the mask charges, not an attack: Magic Resist does not soften it (it is magic-typed, so
         // the shared defence would otherwise cut it).
+        player.level().playSound(null, player, SpectacleContent.MASK_BACKFIRE.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         MagicDamage.hurtSettled(player, player.damageSources().magic(), player.getMaxHealth() * BACKFIRE_MAX_HEALTH_PERCENT);
+        return true;
     }
 }

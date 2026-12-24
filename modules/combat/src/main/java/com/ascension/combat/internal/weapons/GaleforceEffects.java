@@ -13,6 +13,7 @@ import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.DashPayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -189,7 +190,7 @@ public final class GaleforceEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getAmount() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
             return;
         }
 
@@ -217,7 +218,7 @@ public final class GaleforceEffects {
     }
 
     private static void onDamagePost(LivingDamageEvent.Post event) {
-        if (event.getNewDamage() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

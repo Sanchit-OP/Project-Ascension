@@ -20,7 +20,7 @@ import org.joml.Vector3f;
  * <p>A shader pack may give a whole triangle one corner's colour and throws away faint texels (docs/technical/shaders.md), so the fading is all in
  * the pictures and every quad here has one shade. {@code eyes} is the game's own way to draw light, and every pack knows it.
  */
-final class Radiance {
+public final class Radiance {
 
     static final ResourceLocation HALO = texture("halo");
     static final ResourceLocation RAYS = texture("rays");
@@ -146,7 +146,7 @@ final class Radiance {
         }
     }
 
-    static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v, int colour) {
+    public static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v, int colour) {
         buffer.addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
                 .setNormal(pose, 0.0f, 1.0f, 0.0f);
     }

@@ -25,7 +25,7 @@ The 2026-12-15 audit of every Curios slot in the pack, what is wasted, and what 
 
 ## Client checklist (one batched run)
 
-1. Both slots appear on the Curios screen (G) with their icons; the tank slot refuses a sword, the relic slot refuses a tank.
+1. Both slots appear on the Curios screen (its button in the inventory; the G key until 2026-12-24) with their icons; the tank slot refuses a sword, the relic slot refuses a tank.
 2. Wear a filled tank in the tank slot on the Moon: the air bar drains from it with no valve opened; unequip it and it stops.
 3. A helium tank in the slot lasts twice as long. Two tanks: one worn, one in the inventory both drain (expected).
 4. Zonia's in the relic slot: the off-hand and relic ability key starts stasis; the tooltip and stat sheet list its stats, labelled "Relic slot".

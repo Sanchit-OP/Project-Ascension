@@ -18,6 +18,7 @@ public final class NozzleStep {
 
     private final Vec3 nozzle;
     private int tick = -1;
+    private double moment;
     private Vec3 step = Vec3.ZERO;
 
     public NozzleStep(Vec3 nozzle) {
@@ -41,6 +42,15 @@ public final class NozzleStep {
 
     public boolean isAt(Vec3 place) {
         return nozzle.equals(place);
+    }
+
+    /**
+     * How long before the end of the tick the next puff came out, 0 to 1. A tick's puffs all made at its end hang together, and behind a
+     * fast ship each tick's bunch showed as a bead on a string. Steps of the golden section spread any number of them evenly.
+     */
+    public double nextMoment() {
+        moment = (moment + 0.6180339887498949) % 1.0;
+        return moment;
     }
 
     public Vec3 now(Level level) {

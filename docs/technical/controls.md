@@ -29,6 +29,10 @@ that a player binds in Controls.
 defaults file and out of `tools/sync-pack-config.py`. Its seven bindings go with it, so **=** and **-** are free in play. **M** is
 Xaero's World Map. A line for it left in a player's `options.txt` does nothing. Not in the audit TSV until it is rerun.
 
+**G is the ultimate from 2026-12-24, and Curios has none.** The defaults file only reaches a key a player has never had saved, so somebody
+who played a beta keeps Curios on G as well, and both answer to it: they clear Curios' key in Controls, once. `tools/sync-pack-config.py`
+does that for the test game. Finishers have no key: sneak and the use button, on a mob that shows its crack of light.
+
 **What is left on a default key, on purpose:** Create's three Left Alt keys (modifier, tool belt,
 tool menu), Cataclysm's own weapon-ability and boots-ability pair on V, Create's Ponder key on W (it
 only acts over an item in a screen), and Tab, which is both the player list and Create Simulated's
@@ -78,6 +82,7 @@ the average player never touches are unbound, and a player can bind them back in
 | Chest ability (Gargoyle Stoneplate) | **X** | X was freed on purpose for this (creative hotbar load) |
 | Off-hand and relic ability (Zonia's Hourglass) | **mouse button 4** (side) | the panic button, on the thumb; the left hand has no key left |
 | Held item ability (Galeforce) | **mouse button 5** (side) | the other thumb button; rebind it if the mouse has none |
+| Ultimate (your rune path's move) | **G** (2026-12-24) | the free finger beside movement; it was Curios' key, and the inventory has a button for that |
 | Quest book (FTB Quests) | **J** (was unbound) | the journal |
 | Keybind Atlas | **B** (its own default is K) | K is the skill tree |
 
@@ -85,6 +90,7 @@ the average player never touches are unbound, and a player can bind them back in
 
 | Binding | Was | Why |
 |---|---|---|
+| Curios: open its slots | G | the ultimate needs a key under the left hand; the button in the inventory opens the same screen |
 | Save hotbar, Load hotbar (creative) | C, X | creative-only; frees C for zoom and X for later |
 | Social interactions | P | the player list on Tab covers co-op |
 | Iris: reload shaders | R | clashes with runes; a developer's key |
@@ -97,7 +103,7 @@ toggle, JEI's cheat and edit modes, the FTB team screen (settled with the team d
 
 **Left as they are,** because they are the keys a player expects: movement, jump, sneak, sprint,
 inventory (E), drop (Q), swap hands (F), hotbar 1 to 9, chat (T), command (/), player list (Tab),
-advancements (L), screenshot (F2), perspective (F5), fullscreen (F11), Curios (G), Jade's keypad keys
+advancements (L), screenshot (F2), perspective (F5), fullscreen (F11), Jade's keypad keys
 (a laptop has none).
 
 ## The tools

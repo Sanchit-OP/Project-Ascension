@@ -11,15 +11,15 @@ Writes:
     design/starter-spaceship/build-commands.txt   setblock/fill lines, bottom layer first, at --origin
     design/starter-spaceship/*.png             previews (no game needed)
 
-Status (2026-12-15): designed and checked on paper here; **not yet flown in a client** (two test runs stopped on
-harness faults, not the ship's). docs/progression/starter-spaceship.md, the pilot guide, comes once it has flown.
+Status: flown on a dedicated server (`FlightChecks`), not by a person. The pilot guide is docs/progression/starter-spaceship.md.
 
 The design: a white hull with a glass cockpit at the nose,
 swept wings and four landing legs. Twelve liquid Thrusters (Create Propulsion, ADR-0030) under the belly face up and
 lift it; two at the stern push it forward; two small ones in the nose walls swing the nose left and right. Each
 burns kerosene from its own 1,000 mB tank, filled by right-clicking it with a bucket. One analog lever is the
-throttle, a second the main engines, two plain levers the nose jets. Comparators under the floor carry the
-throttle's level to every lift thruster without losing strength. An Aeroworks gyroscope, turned by a Portable Engine,
+throttle, a second the main engines, two plain levers the nose jets. Two Gravity Sensors beside the throttle pass its
+level on in the measure of the world's gravity, one to each row of lift thrusters, and comparators under the floor carry
+it along the row without losing strength. An Aeroworks gyroscope, turned by a Portable Engine,
 keeps it level.
 
 Why it is shaped the way it is, all read from the mods' code (the guide repeats it for players):
@@ -112,6 +112,17 @@ def comparator(facing):
     # `facing` is the way the comparator points (its output); vanilla's property names the opposite side
     opposite = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}[facing]
     return B('minecraft:comparator', facing=opposite, mode='compare', powered='false')
+
+
+def gravity_sensor(facing):
+    """A Gravity Sensor that passes the signal behind it on, scaled by the gravity. It is laid like a repeater, so `facing` is
+    turned round as a comparator's is. Its floor is a setting, not part of the state: `data/create/tags/block/safe_nbt.json`
+    in ascension-compat-sable lets a Schematicannon print it."""
+    opposite = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}[facing]
+    return B('ascension_compat_sable:gravity_sensor', facing=opposite, mode='scale', powered='false', weight='3')
+
+
+SPACE_LIFT = 1               # the least a sensor passes on while the throttle is on: a slow way up where nothing pulls
 
 
 # --- the hull ------------------------------------------------------------------------------------
@@ -238,14 +249,15 @@ X_NOSE_JETS = 17
 
 
 def build_machinery(s):
-    # The throttle: an analog lever on a block in the floor at the helm. Comparators out to either side carry its
-    # level to the two lift rows (z = +-2); along each row a comparator every other block passes it on aft, and
+    # The throttle: an analog lever on a block in the floor at the helm. A Gravity Sensor on either side passes its level
+    # to one of the two lift rows (z = +-2), all of it on Earth and less where less pulls; along each row a comparator every other block passes it on aft, and
     # each powered block has a thruster under it, facing up.
     s.put((X_HELM, Y_FLOOR, 0), CONDUCTOR)
     s.put((X_HELM, Y_CABIN, 0), B('create:analog_lever', face='floor', facing='east'), {'State': 0})
     s.notes['throttle'] = (X_HELM, Y_CABIN, 0)
     for side in (1, -1):
-        s.put((X_HELM, Y_FLOOR, side), comparator('south' if side > 0 else 'north'))
+        s.put((X_HELM, Y_FLOOR, side), gravity_sensor('south' if side > 0 else 'north'), {'floor': SPACE_LIFT})
+        s.notes['gravity_sensor_port' if side < 0 else 'gravity_sensor_starboard'] = (X_HELM, Y_FLOOR, side)
         for k in range(LIFT_ROWS):
             x = X_HELM - 2 * k
             s.put((x, Y_FLOOR, 2 * side), CONDUCTOR)
@@ -304,15 +316,16 @@ def build_machinery(s):
 
 
 SUPPORT = 'minecraft:light_gray_concrete'
+LAID = ('minecraft:comparator', 'ascension_compat_sable:gravity_sensor')     # what lies on a floor and drops off without one
 
 
 def support_comparators(s):
     """A comparator, like a lever, drops off unless the block under it is a full one, and a ship built block by block (a
     Schematicannon prints it in order, a player places it) loses every one that floats: the first client-less flight test
     (2026-12-15) found 18 comparators and the assembler gone from the printed ship, so the lift rows had no signal.
-    Wherever a comparator has air under it, a block of the hull's grey goes there (the belly layer, between the thrusters)."""
+    A Gravity Sensor needs the same. Wherever one of them has air under it, a block of the hull's grey goes there (the belly layer, between the thrusters)."""
     for (x, y, z), st in list(s.blocks.items()):
-        if st.startswith('minecraft:comparator') and (x, y - 1, z) not in s.blocks:
+        if st.startswith(LAID) and (x, y - 1, z) not in s.blocks:
             s.put((x, y - 1, z), SUPPORT)
 
 
@@ -393,7 +406,7 @@ def check(s):
             assert n not in powered, 'a powered block beside the comparator at %s' % (p,)
     # what hangs on a floor block must have one: vanilla (and so a Schematicannon, and a player) drops it otherwise
     for p, st in s.blocks.items():
-        needs = st.startswith('minecraft:comparator') or (st.split('[')[0] in (
+        needs = st.startswith(LAID) or (st.split('[')[0] in (
             'minecraft:lever', 'create:analog_lever', 'simulated:physics_assembler') and 'face=floor' in st)
         if needs:
             under = s.blocks.get((p[0], p[1] - 1, p[2]))
@@ -566,7 +579,8 @@ COLOURS = {
     'minecraft:quartz_stairs': (236, 230, 222), 'minecraft:smooth_quartz_slab': (236, 230, 222),
     'minecraft:birch_slab': (216, 200, 150), 'minecraft:light_blue_stained_glass': (110, 160, 220),
     'minecraft:light_blue_stained_glass_pane': (110, 160, 220), 'minecraft:iron_bars': (150, 150, 150),
-    'minecraft:ladder': (125, 96, 56), 'minecraft:comparator': (160, 150, 150), 'minecraft:lever': (110, 100, 90),
+    'minecraft:ladder': (125, 96, 56), 'minecraft:comparator': (160, 150, 150),
+    'ascension_compat_sable:gravity_sensor': (170, 160, 130), 'minecraft:lever': (110, 100, 90),
     'createpropulsion:thruster': (180, 140, 70), 'create:analog_lever': (150, 140, 120),
     'simulated:red_portable_engine': (160, 40, 36), 'create:gearbox': (150, 140, 120),
     'aeroworks:gyroscope': (190, 150, 80), 'create:white_seat': (230, 230, 230),

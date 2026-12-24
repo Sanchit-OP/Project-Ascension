@@ -1,9 +1,10 @@
 // What the player chooses in Iris's menu (Video Settings, Shader Packs, Shader Pack Settings). A theme is a whole look; the
-// three settings below it work the same in every theme.
+// settings below it work the same in every theme.
 #define THEME 2 // [1 2 3 4 5]
 #define SHADOWS 2 // [1 2 3]
 #define GLOW 2 // [0 1 2 3]
 #define HAZE 2 // [0 1 2 3]
+#define MOON_NIGHT 500 // [0 500 850]
 
 #define THEME_CLEAR 1
 #define THEME_FILM 2
