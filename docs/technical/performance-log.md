@@ -448,3 +448,21 @@ scene after a warm-up round. **One round each, so a few percent either way mean 
 - **The world leak fix still holds:** 3 worlds alive before ten trips past the starter ship and 3 after; with the fix off, six more trips left 3 more. The ship was there and drawn at the end.
 - **Looked at:** forest, village, Moon, space, and Earth, the Moon and the Nether from close by, with and without Film. All draw as they should.
 - **Thrown out:** a first run's fight, space and planet scenes, because another program was using 6 to 18% of the processor.
+
+### 2026-12-24, noon: render distances 8, 12 and 16, without Distant Horizons
+
+Plain Minecraft and the pack one after the other in one turn, the same save, 12 seconds a scene, no shaders. FTB Chunks is out of the pack here, as in the next version. Average fps / average of the slowest 1%.
+In every reading all the land the server owed the player had come (1,021, 609 and 313 chunks).
+
+| Scene | Plain, 8 | Pack, 8 | Plain, 12 | Pack, 12 | Plain, 16 | Pack, 16 |
+|---|---|---|---|---|---|---|
+| Forest | 386/166 | **533/235** | 213/98 | **467/202** | 111/52 | **406/190** |
+| Village | 331/148 | **409/196** | 181/95 | **350/164** | 110/60 | **299/149** |
+| Nether | 479/188 | 472/187 | 234/109 | **425/171** | 133/72 | **421/162** |
+
+- **The farther you see, the more the pack wins:** up to 1.4 times plain at 8, about 1.8 to 2.2 at 12, 2.7 to 3.7 at 16. The pack at 16 is faster than plain at 12.
+- **The Nether at 8 is a tie.** An hour earlier the same two gave 501 and 488. There is little land to draw at 8, which is where the pack gains; what it adds to every frame (our HUD's 0.05 ms there, the maps) stays.
+- An hour earlier 8 and 12 gave the same within 5% in every scene, once with FTB Chunks and once without: it costs no frames that this can see.
+- The pack's second Nether reading at 16 is thrown out (another program was busy); the number is its first.
+- **A trap:** `options.renderDistance().set(16)` alone draws at 16 but the game's own server goes on sending land for 12. The first readings at 16 were wrong for that reason. Every reading now says how
+  much land had come (`land 1021 of 1021`).
