@@ -1,7 +1,7 @@
 """Plays the smooth pages in a dev client, photographs them beside the old ones and times both (client/dev/PageChecks).
 --old only names the library's pictures: they show whatever is built.
 
-    python tools/smooth_screens/check.py runes|skills|sheet|library|block|times|items|sizes|broken|server ... [--old] [--pack] [--stay]
+    python tools/smooth_screens/check.py runes|skills|sheet|library|block|times|items|sizes|portraits|broken|server ... [--old] [--pack] [--stay]
                                          [--wait minutes] [--limit seconds] [--jfr]
 
 "server" starts a dedicated server without other mods, joins it and does everything as a player would, by clicks. --pack plays in the
@@ -77,6 +77,11 @@ STEPS = {
               'cmd item replace entity @s weapon.mainhand with diamond_sword', 'wait 10', 'old sheet', 'open sheet', 'shot sheet-old', 'time sheet-old 60',
               'new sheet', 'open sheet', 'wait 8', 'shot sheet', 'time sheet-new 60', 'point 900 460', 'wait 4', 'shot sheet-card', 'point off', 'close',
               'cmd gamemode creative'],
+    # the pictures for compare.py: each page in use, the pointer out of the way
+    'portraits': ['size 1920 1080', 'gui 4', 'close', 'point 5 5', 'cmd gamemode survival', 'cmd item replace entity @s armor.chest with diamond_chestplate',
+                  'cmd item replace entity @s weapon.mainhand with diamond_sword'] + GRANTS + [VANGUARD, 'open runes', 'wait 8', 'shot portrait-runes', 'open skills']
+                 + ['click %d %d' % at for at in ((150, 136), (156, 121), (150, 106), (165, 91), (181, 75), (178, 121))] + ['click 372 9', 'wait 30', 'shot portrait-skills',
+                 'open sheet', 'wait 8', 'shot portrait-sheet', 'close', 'point off', 'cmd gamemode creative'],
     'broken': ['size 1920 1080', 'gui 4', 'close', VANGUARD, 'break', 'open runes', 'wait 5', 'shot broken-runes', 'open skills', 'wait 5', 'shot broken-skills',
                'open sheet', 'wait 5', 'shot broken-sheet', 'close', 'library 4 150 1', 'wait 5', 'shot broken-library', 'close'],
     # every page at every size once more, for a look at the letters

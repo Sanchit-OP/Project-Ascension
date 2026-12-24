@@ -13,12 +13,12 @@ SHOTS = os.path.join(ROOT, 'run', 'client', 'screenshots')
 OUT = os.path.join(ROOT, 'design', 'smooth-screens')
 FONTS = os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'assets', 'ascension_combat', 'font', 'smooth')
 # title, old, new, the part of a 1920 x 1080 picture to show
-ROWS = [('Rune page', 'runes-old', 'runes', (152, 84, 1768, 992)), ('Skill page', 'skills-old', 'skills', (152, 84, 1768, 992)),
+ROWS = [('Rune page', 'runes-old', 'portrait-runes', (152, 84, 1768, 992)), ('Skill page', 'skills-old', 'portrait-skills', (152, 84, 1768, 992)),
         ('Enchantment Library, its page', 'library-old-picked', 'library-new-picked', (152, 0, 1768, 1080)),
         ('Enchantment Library, its block', 'block-old-near', 'block-new-near', (152, 84, 1768, 992)),
-        ('Stats', 'sheet-old', 'sheet', (152, 84, 1768, 992))]
-ALONE = ['runes', 'runes-card', 'runes-changed', 'skills', 'skills-card', 'library-new-picked', 'block-new-near', 'block-new-row', 'block-new-above',
-         'block-new-night', 'sheet']
+        ('Stats', 'sheet-old', 'portrait-sheet', (152, 84, 1768, 992))]
+ALONE = ['portrait-runes', 'runes-card', 'runes-changed', 'portrait-skills', 'skills-card', 'library-new-picked', 'block-new-near', 'block-new-row', 'block-new-above',
+         'block-new-night', 'portrait-sheet']
 
 
 def shot(name):
@@ -43,7 +43,7 @@ def main():
         y += high + 74
     sheet.save(os.path.join(OUT, 'old-and-new.png'), optimize=True)
     for name in ALONE:
-        shot(name).save(os.path.join(OUT, 'in-game', name.replace('-new', '') + '.jpg'), quality=90)
+        shot(name).save(os.path.join(OUT, 'in-game', name.replace('-new', '').replace('portrait-', '') + '.jpg'), quality=90)
 
 
 if __name__ == '__main__':
