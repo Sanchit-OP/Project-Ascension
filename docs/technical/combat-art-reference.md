@@ -165,7 +165,8 @@ it, just over the grip, and beats. The guard is his helmet's horns. Long, heavy,
 
 **What follows for ours:**
 
-- **Two materials that never mix:** black plate, cool and hard, and red flesh, warm and wet, lower than the plates. The present blade is one iron slab with a red stripe.
+- **Two materials:** black plate, cool and hard, and red flesh, warm and wet, that lies lower than the plates and creeps over their rims. The present blade is one
+  iron slab with a red stripe.
 - **The heart is the brightest spot,** by the hand, where the wielder sees it all the time. From there the light runs down the blade and grows weaker. It is a body's
   light, dark red to amber, not a lamp's.
 - **It is shut in.** Something holds the heart and the flesh down: claws, plates, ribs. That is the prison.
