@@ -169,7 +169,7 @@ what regeneration will bring, red is what a blow took, and it flashes as it land
 - **A mount** (`ascension_hud:mount`, `MountElement`): its health in a slim copper bar over the health row, with its number, and under it the thread that
   fills while the jump key is held, white at its best. Vanilla's hearts and jump bar are gone while it draws, so the level and the hotbar stay in sight.
 - **The world you look at in space** (`ascension_worlds:space_names`): name and distance beside it, in the HUD's own letters. It belongs to the view and
-  not to a row (`HudAnchor.SCREEN`), takes no room, and keeps clear of the crosshair and of what stands over the hotbar.
+  not to a row (`HudAnchor.SCREEN`) and takes no room: it stands under the world, over it where the HUD is in the way, never on the crosshair (`SpaceView.nameTop`).
 - **The actives of what you wear** (`ascension_combat:abilities`): Gargoyle Stoneplate, Rocketbelt and Zonia's Hourglass, a ring each, with the key while
   it is ready and the seconds while it rests. Nothing showed that before. Signs by `tools/hud_looks/abilities.py`. The bow's stays on its slot.
 - **Runes** stand in two rows where one would run off the screen.

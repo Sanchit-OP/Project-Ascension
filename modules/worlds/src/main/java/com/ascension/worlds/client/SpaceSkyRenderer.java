@@ -227,7 +227,7 @@ public final class SpaceSkyRenderer {
         return at / SpaceStarField.SPOT;
     }
 
-    /** Tells {@link SpaceNames} which of {@link #findWorlds}' worlds is in the middle of the view, if one is, and where its lower edge is on the screen. */
+    /** Tells {@link SpaceNames} which of {@link #findWorlds}' worlds is in the middle of the view, if one is, and where its edges are on the screen. */
     private static void nameWhatIsLookedAt(Registry<Planet> planets, Vec3 cameraPos, Vector3f look, Matrix4f view, Matrix4f projection) {
         int at = 0;
         float best = 0.0F;
@@ -246,9 +246,11 @@ public final class SpaceSkyRenderer {
             float height = body == null ? 1.0F : body.belt().map(SpaceBody.Belt::thickness).orElse(1.0F);
             Vector3f seen = view.transformDirection(direction);
             // Straight down from the middle by the angle to the lower edge; what is behind the eye can only be a world one stands in.
-            Vector4f edge = projection.transform(new Vector4f(seen.x, seen.y - (float) Math.tan(Math.min(1.2F, halfAngle * height)), seen.z, 0.0F));
+            float half = (float) Math.tan(Math.min(1.2F, halfAngle * height));
+            Vector4f edge = projection.transform(new Vector4f(seen.x, seen.y - half, seen.z, 0.0F));
             float ahead = Math.max(0.05F, edge.w);
-            SpaceNames.look(entry.getKey().location(), shell, edge.x / ahead, edge.y / ahead, strength);
+            Vector4f top = projection.transform(new Vector4f(seen.x, seen.y + half, seen.z, 0.0F));
+            SpaceNames.look(entry.getKey().location(), shell, edge.x / ahead, edge.y / ahead, top.y / Math.max(0.05F, top.w), strength);
         }
         if (best <= 0.0F) {
             SpaceNames.lookAway();

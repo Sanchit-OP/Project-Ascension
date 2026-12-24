@@ -107,9 +107,9 @@ public final class HealthBarModel {
         return current / max;
     }
 
-    /** How near to death: 0 from {@link #LOW} of the bar on, 1 at half of that and below. What is owed counts as gone. */
+    /** How near to death: 0 from {@link #LOW} of the bar on, 1 at two thirds of that and below. What is owed counts as gone. */
     public float danger() {
-        return Math.max(0.0f, Math.min(1.0f, (LOW - paidEnd()) / (LOW / 2)));
+        return Math.max(0.0f, Math.min(1.0f, (LOW - paidEnd()) / (LOW / 3)));
     }
 
     /** Where the part that is truly yours ends: {@link #greenEnd} unless something is owed. */

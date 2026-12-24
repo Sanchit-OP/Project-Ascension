@@ -125,7 +125,7 @@ class HealthBarModelTest {
         m.owe(210);
         assertEquals(1, m.danger(), 1e-4f);
         m.owe(0);
-        m.update(135, 600, 0, 0, 1);
+        m.update(150, 600, 0, 0, 1);
         assertEquals(0.5f, m.danger(), 1e-3f);
     }
 

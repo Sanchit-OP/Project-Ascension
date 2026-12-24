@@ -65,6 +65,15 @@ class SpaceViewTest {
     }
 
     @Test
+    void aNameStandsUnderItsWorldOrOverItWhenTheHudIsThere() {
+        assertEquals(225, SpaceView.nameTop(220, 120, 18, 260, 180, 9));
+        assertEquals(77, SpaceView.nameTop(250, 100, 18, 260, 180, 9));
+        assertEquals(153, SpaceView.nameTop(300, 178, 18, 260, 180, 9), "over the crosshair, not on it");
+        assertEquals(155, SpaceView.nameTop(300, 178, 18, 260, 180, -1), "beside it there is nothing to keep clear of");
+        assertEquals(242, SpaceView.nameTop(400, -50, 18, 260, 180, 9), "a world that fills the view");
+    }
+
+    @Test
     void aRimKeepsItsHueAtFullLight() {
         assertEquals(0xFF0000, SpaceView.bright(0x400000));
         assertEquals(0xFFFFFF, SpaceView.bright(0x808080));

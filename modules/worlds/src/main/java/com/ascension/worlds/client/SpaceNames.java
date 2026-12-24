@@ -10,6 +10,7 @@ import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +28,7 @@ final class SpaceNames implements HudElement {
     /** Nobody has said where to look for this long: space is no longer the sky, whatever was last said. */
     private static final long FORGOTTEN_MILLIS = 250;
     private static final int NAME = 0xFFFFFF;
-    private static final int DISTANCE = 0xB4BCCB;
+    private static final int DISTANCE = 0xD2DAE6;
     /** How high the two lines are together, and how far they stay from the crosshair. */
     private static final int HIGH = 18;
     private static final int CLEAR = 9;
@@ -40,7 +41,8 @@ final class SpaceNames implements HudElement {
     private static String distanceWords = "";
     private static long shownDistance = -1;
     private static float x;
-    private static float y;
+    private static float lower;
+    private static float upper;
     private static float wanted;
     private static float shown;
     private static long last;
@@ -56,9 +58,10 @@ final class SpaceNames implements HudElement {
      * @param blocks   how far its approach shell is
      * @param right    where its middle is on the screen, -1 to 1
      * @param below    where its lower edge is, -1 (bottom) to 1
+     * @param above    and its upper one
      * @param strength 0 to 1
      */
-    static void look(ResourceLocation planet, double blocks, float right, float below, float strength) {
+    static void look(ResourceLocation planet, double blocks, float right, float below, float above, float strength) {
         if (!planet.equals(world)) {
             world = planet;
             name = Component.translatable("planet." + planet.getNamespace() + "." + planet.getPath());
@@ -73,7 +76,8 @@ final class SpaceNames implements HudElement {
             distanceWords = distance.getString();
         }
         x = right;
-        y = below;
+        lower = below;
+        upper = above;
         wanted = strength;
         told = Util.getMillis();
     }
@@ -138,15 +142,12 @@ final class SpaceNames implements HudElement {
         return Math.round((x * 0.5F + 0.5F) * graphics.guiWidth());
     }
 
-    /**
-     * Just under the world. Near, a world reaches down to the HUD and past it: then as low as the HUD leaves room for, and where that is
-     * the middle of the screen, over the crosshair and not on it.
-     */
+    /** Which of the places {@link SpaceView#nameTop} knows; the HUD's height is what is stacked over the hotbar by now, ours or vanilla's. */
     private static int top(GuiGraphics graphics, int middle, int wide) {
-        int eye = graphics.guiHeight() / 2;
-        int top = Mth.clamp(Math.round((0.5F - y * 0.5F) * graphics.guiHeight()) + 5, 4, graphics.guiHeight() - Minecraft.getInstance().gui.leftHeight - HIGH);
-        boolean onCrosshair = Math.abs(middle - graphics.guiWidth() / 2) < wide / 2 + CLEAR && top < eye + CLEAR && top + HIGH > eye - CLEAR;
-        return onCrosshair ? eye - CLEAR - HIGH : top;
+        int high = graphics.guiHeight();
+        Gui gui = Minecraft.getInstance().gui;
+        return SpaceView.nameTop(Math.round((0.5F - lower * 0.5F) * high), Math.round((0.5F - upper * 0.5F) * high), HIGH, high - Math.max(gui.leftHeight, gui.rightHeight),
+                high / 2, Math.abs(middle - graphics.guiWidth() / 2) < wide / 2 + CLEAR ? CLEAR : -1);
     }
 
     private static void plain(GuiGraphics graphics, float opacity) {
