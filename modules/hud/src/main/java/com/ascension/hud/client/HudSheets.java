@@ -15,7 +15,8 @@ import org.slf4j.Logger;
 
 /**
  * Holds the one {@link HudSheet} that is in use and changes it when the GUI scale does. A new one is read in the background and
- * the old one goes on until it is there. If one cannot be read, vanilla's HUD comes back and the log says why.
+ * the old one goes on until it is there. If one cannot be read, vanilla has its hotbar back, the rest is drawn plainly
+ * ({@link DefaultTheme}) and the log says why.
  *
  * <p>Render thread only, apart from the reading.
  */
@@ -66,20 +67,21 @@ final class HudSheets {
             Minecraft.getInstance().getTextureManager().register(TEXTURE, new HudSheet.Texture(read));
             sheet = read;
         } catch (RuntimeException e) {
-            LOG.error("The HUD's pictures cannot be read; vanilla's HUD is used until the resources are loaded again.", e);
+            LOG.error("The HUD's pictures cannot be read; it is drawn plainly until the resources are loaded again.", e);
             fail();
         }
         reading = null;
     }
 
-    /** Vanilla's HUD from here on, until the resources are loaded again. */
+    /** Without pictures from here on, until the resources are loaded again. */
     static void fail() {
         broken = true;
         sheet = null;
     }
 
-    static boolean ready() {
-        return sheet != null;
+    /** Whether the first one is on its way. */
+    static boolean waiting() {
+        return sheet == null && reading != null;
     }
 
     /** The resource packs were loaded again: the pictures may be others now. */

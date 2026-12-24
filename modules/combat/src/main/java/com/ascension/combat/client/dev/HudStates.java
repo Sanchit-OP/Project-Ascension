@@ -53,7 +53,7 @@ final class HudStates {
                 .then(Commands.literal("owed").then(Commands.argument("health", IntegerArgumentType.integer(1, 60)).executes(context -> {
                     long now = Minecraft.getInstance().level.getGameTime();
                     ClientRuneHud.clear();
-                    ClientRuneHud.update(List.of(rune("not_yet", RuneHudEntry.NO_PATH, Kind.WINDOW, IntegerArgumentType.getInteger(context, "health"), 0, now + 80)), now);
+                    ClientRuneHud.update(List.of(rune("not_yet", 0, Kind.STACKS, IntegerArgumentType.getInteger(context, "health"), 60, 0)), now);
                     return 1;
                 })))
                 .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0, 41)).executes(context -> {

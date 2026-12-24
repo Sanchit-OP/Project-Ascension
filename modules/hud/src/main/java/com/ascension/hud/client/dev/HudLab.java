@@ -2,7 +2,7 @@ package com.ascension.hud.client.dev;
 
 import com.ascension.hud.AscensionHud;
 import com.ascension.hud.client.HudFrameCost;
-import com.ascension.hud.client.HudLook;
+import com.ascension.hud.client.HudClient;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.client.Minecraft;
@@ -14,7 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
-/** For pictures of the HUD: in a dev client {@code /hudlab forged}, {@code clean} and {@code old} choose the look, {@code /hudlab scale 3} sets the GUI scale, {@code /hudlab cost} starts and stops a measurement. */
+/** For pictures of the HUD: in a dev client {@code /hudlab forged}, {@code clean} and {@code plain} choose the look, {@code /hudlab scale 3} sets the GUI scale, {@code /hudlab cost} starts and stops a measurement. */
 @EventBusSubscriber(modid = AscensionHud.MOD_ID, value = Dist.CLIENT)
 final class HudLab {
 
@@ -35,7 +35,7 @@ final class HudLab {
                     minecraft.resizeDisplay();
                     return 1;
                 })))
-                .then(look("old")).then(look("forged")).then(look("clean"))
+                .then(look("plain")).then(look("forged")).then(look("clean"))
                 .then(Commands.literal("cost").executes(context -> {
                     if (measuring) {
                         System.out.println("[hud-cost] " + HudFrameCost.stop());
@@ -49,7 +49,7 @@ final class HudLab {
 
     private static LiteralArgumentBuilder<CommandSourceStack> look(String name) {
         return Commands.literal(name).executes(context -> {
-            HudLook.choose(name);
+            HudClient.tryOn(name);
             return 1;
         });
     }

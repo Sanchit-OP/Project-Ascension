@@ -1,8 +1,12 @@
 package com.ascension.hud.internal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ascension.core.api.client.HudAnchor;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class HudLayoutTest {
@@ -85,6 +89,100 @@ class HudLayoutTest {
         int first = y[1];
         place(a, new int[] {10, 10}, new int[] {10, 10}, 480, 270);
         assertEquals(first, y[1]);
+    }
+
+    @Test
+    void whatDoesNotFitBesideTheHotbarGoesOverIt() {
+        // 149 units are free: the ultimate, three worn actives and six runes take 24, 68 and 140.
+        place(new HudAnchor[] {HudAnchor.HOTBAR_RIGHT, HudAnchor.HOTBAR_RIGHT, HudAnchor.HOTBAR_RIGHT},
+                new int[] {24, 68, 140}, new int[] {24, 20, 20}, 480, 270);
+        assertEquals(331 + HudLayout.GAP + 24 + HudLayout.GAP, x[1]);
+        assertEquals(270 - 20, y[1]);
+        assertEquals(331 + HudLayout.GAP, x[2]);
+        assertEquals(270 - 24 - HudLayout.GAP - 20, y[2]);
+    }
+
+    @Test
+    void aThingInTheViewTakesNoRoom() {
+        place(new HudAnchor[] {HudAnchor.SCREEN, HudAnchor.ABOVE_HOTBAR}, new int[] {0, 182}, new int[] {0, 26}, 480, 270);
+        assertEquals(0, x[0]);
+        assertEquals(0, y[0]);
+        assertEquals(30, layout.aboveHotbar());
+        assertEquals(52, layout.reach());
+    }
+
+    private record Box(String name, int left, int top, int right, int bottom) {
+        boolean meets(Box o) {
+            return left < o.right && o.left < right && top < o.bottom && o.top < bottom;
+        }
+    }
+
+    /** Everything at once, at the sizes people play at: nothing lies on another thing, on the crosshair, or off the screen. */
+    @Test
+    void nothingLiesOnAnythingElseAtAnyOrdinarySize() {
+        for (int[] window : new int[][] {{1920, 1080}, {2560, 1440}}) {
+            for (int gui = 2; gui <= 4; gui++) {
+                for (int offhand = 0; offhand < 3; offhand++) {
+                    for (int middle = 0; middle < 3; middle++) {
+                        everything(window[0] / gui, window[1] / gui, offhand == 1 ? 29 : 0, offhand == 2 ? 29 : 0, middle);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void want(List<Box> wanted, List<HudAnchor> places, String name, HudAnchor anchor, int w, int h) {
+        wanted.add(new Box(name, 0, 0, w, h));
+        places.add(anchor);
+    }
+
+    private void everything(int w, int h, int roomLeft, int roomRight, int middle) {
+        List<Box> wanted = new ArrayList<>();
+        List<HudAnchor> places = new ArrayList<>();
+        // Two of the three that stack in the middle: on an animal with skill points left over there is no air ring.
+        if (middle != 0) {
+            want(wanted, places, "air", HudAnchor.CENTER_ABOVE_HOTBAR, 48, 56);
+        }
+        want(wanted, places, "stats", HudAnchor.HOTBAR_LEFT, 76, 36);
+        want(wanted, places, "ultimate", HudAnchor.HOTBAR_RIGHT, 24, 24);
+        want(wanted, places, "worn actives", HudAnchor.HOTBAR_RIGHT, 68, 20);
+        // Six runes in a row are the most at the smallest of these sizes.
+        want(wanted, places, "runes", HudAnchor.HOTBAR_RIGHT, roomRight > 0 ? 116 : 140, 20);
+        want(wanted, places, "health", HudAnchor.ABOVE_HOTBAR, 182, 26);
+        if (middle != 2) {
+            want(wanted, places, "mount", HudAnchor.ABOVE_HOTBAR, 182, 12);
+        }
+        if (middle != 1) {
+            want(wanted, places, "skill points", HudAnchor.ABOVE_HOTBAR, 40, 12);
+        }
+        want(wanted, places, "chart", HudAnchor.TOP_RIGHT, 104, 54 + 118);
+        int count = wanted.size();
+        int[] wide = wanted.stream().mapToInt(Box::right).toArray();
+        int[] high = wanted.stream().mapToInt(Box::bottom).toArray();
+        int[] px = new int[count];
+        int[] py = new int[count];
+        layout.compute(count, places.toArray(HudAnchor[]::new), wide, high, w, h, roomLeft, roomRight, px, py);
+        List<Box> boxes = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            boxes.add(new Box(wanted.get(i).name, px[i], py[i], px[i] + wide[i], py[i] + high[i]));
+        }
+        int left = (w - HudLayout.HOTBAR_WIDTH) / 2;
+        boxes.add(new Box("hotbar", left - roomLeft, h - 22, left + 182 + roomRight, h));
+        boxes.add(new Box("crosshair", w / 2 - 5, h / 2 - 5, w / 2 + 5, h / 2 + 5));
+        boxes.add(new Box("three bosses", (w - 200) / 2, 4, (w + 200) / 2, 12 + 2 * 23 + 6));
+        String where = w + " by " + h + ", " + middle + ", off hand " + roomLeft + "/" + roomRight + ": ";
+        for (Box a : boxes) {
+            assertTrue(a.left >= 0 && a.top >= 0 && a.right <= w && a.bottom <= h, where + a + " leaves the screen");
+            for (Box b : boxes) {
+                assertFalse(a != b && a.meets(b), where + a + " lies on " + b);
+            }
+        }
+        // The item's name goes between the stack over the hotbar and the air; its letters are six units high.
+        int name = h - HudLayout.HOTBAR_HEIGHT - layout.aboveHotbar() - 9;
+        for (Box a : boxes) {
+            // The air's own box is empty at its foot (OxygenElement keeps clear of the name there).
+            assertFalse(!a.name.equals("air") && a.meets(new Box("item name", w / 2 - 60, name, w / 2 + 60, name + 6)), where + a + " lies on the item's name");
+        }
     }
 
     @Test

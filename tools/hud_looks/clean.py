@@ -20,6 +20,7 @@ SPOTS = {
     'vitals.bar': (22, 15, 138, 5), 'vitals.edge': (2.5,), 'vitals.health': (23, 7.5), 'vitals.right': (159, 7.5),
     'vitals.level': (9, 17.5, 18), 'vitals.food': (173, 17.5, 18), 'vitals.figure': (9,),
     'stats': (76, 36, 38, 11), 'ring.end': (1,), 'boss': (200, 4), 'effect': (20,),
+    'mount.bar': (54, 4, 74, 3), 'mount.jump': (54, 9.5, 74, 1), 'mount.sign': (41, 1.2, 9), 'mount.number': (142, 5.8),
 }
 
 
@@ -86,9 +87,8 @@ def lane(c, grow=0.0):
 
 def vitals_under(s):
     c = Canvas(-8, -6, 198, 40, s)
-    d = box(c.X, c.Y, 91, 14, 88, 9, 8)
+    d = box(c.X, c.Y, 91, 17, 88, 6, 6)
     c.paint(c.blur(c.cover(d), 4), NIGHT, .38)
-    c.paint(c.blur(c.cover(box(c.X, c.Y, 91, 8, 73, 5.5, 5)), 3.2), NIGHT, .30)
     c.paint(c.cover(lane(c, 1)), NIGHT, .66)
     line = c.cover(lane(c, 1)) * (1 - c.cover(lane(c, 1) + c.hair(.25)))
     c.light(line * .30, ICE)
@@ -215,6 +215,41 @@ def boss_fill(s):
     return c.piece()
 
 
+def mount_lane(c, name, grow=0.0):
+    x, y, w, h = SPOTS[name]
+    return box(c.X, c.Y, x + w / 2, y + h / 2, w / 2 + grow, h / 2 + grow, h / 2 + grow)
+
+
+def mount_under(s):
+    c = Canvas(26, -10, 130, 32, s)
+    c.paint(c.blur(c.cover(box(c.X, c.Y, 91, 6, 53, 5.5, 5)), 3.2), NIGHT, .52)
+    for name, lit in (('mount.bar', .30), ('mount.jump', .18)):
+        d = mount_lane(c, name, c.hair(.7))
+        c.paint(c.cover(d), NIGHT, .60)
+        c.light(c.cover(d) * (1 - c.cover(d + c.hair(.25))) * lit, ICE)
+    return c.piece()
+
+
+def mount_fill(s, name):
+    x, y, w, h = SPOTS[name]
+    h = max(1, round(h * s)) / s
+    c = Canvas(x, y, w, h, s)
+    down = (c.Y - y) / h
+    c.paint(c.cover(mount_lane(c, name)), np.stack([1 - .36 * np.clip(down * 1.2 - .2, 0, 1)] * 3, -1))
+    return c.piece()
+
+
+def mount_sign(s):
+    size = SPOTS['mount.sign'][2]
+    c = Canvas(-2, -2, size + 4, size + 4, s)
+    k = size / 100
+    x, y, r = shapes.HORSE_EYE
+    d = np.maximum(polygon(c.X, c.Y, [(px * k, py * k) for px, py in shapes.HORSE]), -circle(c.X, c.Y, x * k, y * k, r * k * 1.5))
+    c.paint(c.blur(c.cover(d - .25), .5), NIGHT, .55)
+    c.paint(c.cover(d), mix(rgb('#ffe9d2'), rgb('#f0bd8c'), np.clip(c.Y / size, 0, 1)))
+    return c.piece()
+
+
 def glow(s, size=48):
     c = Canvas(-size / 2, -size / 2, size, size, s)
     r = np.hypot(c.X, c.Y) / (size / 2)
@@ -250,6 +285,7 @@ def heading(s, size=8):
 
 
 def pieces(s):
+    yield 'vitals/breath', shapes.breath(s, NIGHT, .56)
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
     yield 'vitals/shield', fill(s, WHITE)
@@ -276,6 +312,10 @@ def pieces(s):
     yield 'wear/fill', wear(s, 'fill')
     yield 'boss/under', boss_under(s)
     yield 'boss/fill', boss_fill(s)
+    yield 'mount/under', mount_under(s)
+    yield 'mount/fill', mount_fill(s, 'mount.bar')
+    yield 'mount/jump', mount_fill(s, 'mount.jump')
+    yield 'mount/sign', mount_sign(s)
     yield 'glow', glow(min(s, 3))
     for name, colour in shapes.STAT_COLOURS.items():
         yield 'icon/' + name, icon(s, name, 8, colour)

@@ -48,6 +48,7 @@ SPOTS = {
     'vitals.bar': (20, 14, 142, 8), 'vitals.edge': (4,), 'vitals.health': (24, 6.5), 'vitals.right': (158, 6.5),
     'vitals.level': (10, 17, 20), 'vitals.food': (172, 17, 20), 'vitals.figure': (10,),
     'stats': (76, 36, 39, 12), 'ring.end': (1,), 'boss': (182, 5), 'effect': (22,),
+    'mount.bar': (54, 3, 74, 4), 'mount.jump': (54, 9, 74, 1.5), 'mount.sign': (39, 1.2, 10), 'mount.number': (145, 5.6),
 }
 
 
@@ -178,8 +179,7 @@ def plate(s, w, h, split=None):
 
 
 def vitals_under(s):
-    c = Canvas(-6, -6, 194, 38, s)
-    c.paint(c.blur(c.cover(box(c.X, c.Y, 91, 8, 73, 5.5, 5)), 3.2), '#04060a', .52)      # the figures stand in this, over snow
+    c = Canvas(-6, 4, 194, 28, s)
     bx, by, bw, bh = SPOTS['vitals.bar']
     lx, ly, ls = SPOTS['vitals.level']
     fx = SPOTS['vitals.food'][0]
@@ -326,6 +326,31 @@ def boss_fill(s):
     return enamel(c, np.full_like(c.X, -9), ('#4c4c4c', '#a8a8a8', '#ececec', '#ffffff'), 0, 0, w, h).piece()
 
 
+def mount_under(s):
+    """The animal one rides: a smaller plate over one's own, a lane for its health and under it a thread for the charge of its jump."""
+    c = Canvas(28, -4, 126, 21, s)
+    body = box(c.X, c.Y, 91, 6.2, 53, 6.4, 2.0)
+    wings = np.minimum(polygon(c.X, c.Y, [(39, -.2), (32, 6.2), (39, 12.6)]), polygon(c.X, c.Y, [(143, -.2), (150, 6.2), (143, 12.6)]))
+    frame(c, np.minimum(body, wings), .85, .45)
+    for name, room in (('mount.bar', .5), ('mount.jump', .3)):
+        x, y, w, h = SPOTS[name]
+        well(c, box(c.X, c.Y, x + w / 2, y + h / 2, w / 2 + room, h / 2 + room, .7), rgb('#050608'), 1, 1)
+    return c.piece()
+
+
+def mount_fill(s, name):
+    x, y, w, h = SPOTS[name]
+    h = max(1, round(h * s)) / s
+    c = Canvas(x, y, w, h, s)
+    return enamel(c, np.full_like(c.X, -9), ('#565656', '#b0b0b0', '#eeeeee', '#ffffff'), x, y, w, h).piece()
+
+
+def horse_icon(i):
+    i.piece(.62, 14, 8).poly(shapes.HORSE)
+    x, y, r = shapes.HORSE_EYE
+    i.piece(.05, 1, shadow=0).oval(x, y, r)
+
+
 def glow(s, size=48):
     c = Canvas(-size / 2, -size / 2, size, size, s)
     r = np.hypot(c.X, c.Y) / (size / 2)
@@ -349,6 +374,7 @@ def food_icon(i):
 
 
 def pieces(s):
+    yield 'vitals/breath', shapes.breath(s, '#04060a', .60)
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
     yield 'vitals/shield', fill(s, WHITE)
@@ -375,6 +401,10 @@ def pieces(s):
     yield 'wear/fill', wear(s, 'fill')
     yield 'boss/under', boss_under(s)
     yield 'boss/fill', boss_fill(s)
+    yield 'mount/under', mount_under(s)
+    yield 'mount/fill', mount_fill(s, 'mount.bar')
+    yield 'mount/jump', mount_fill(s, 'mount.jump')
+    yield 'mount/sign', from_icon(*GLYPHS.drawn(horse_icon, GLYPHS.BRASS), SPOTS['mount.sign'][2], s)
     yield 'glow', glow(min(s, 3))
     for name, draw in ICON.items():
         yield 'icon/' + name, from_icon(*GLYPHS.drawn(draw, GLYPHS.shades(shapes.STAT_COLOURS[name])), 8, s)

@@ -1,6 +1,7 @@
 package com.ascension.hud.client;
 
 import com.ascension.hud.internal.HudConfig;
+import com.ascension.hud.internal.HudLook;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,15 +29,39 @@ final class SmoothHud {
     static final EffectRings EFFECTS = new EffectRings();
     static final BossBars BOSSES = new BossBars();
 
+    /** A look that a dev client tries on, over what the config says; and whether it wants the plain drawing that is there for need. */
+    private static HudLook tried;
+    private static boolean plain;
+
     private SmoothHud() {
     }
 
-    /** What to draw from in this frame, or null for vanilla's HUD and the old look. */
+    /** What to draw from in this frame, or null for vanilla's hotbar and the plain drawing. */
     static HudSheet sheet() {
-        if (!HudConfig.INSTANCE.enabled.getAsBoolean() || HudLook.current() == HudLook.OLD || !HudPen.usable()) {
-            return null;
+        return HudConfig.INSTANCE.enabled.getAsBoolean() && !plain && HudPen.usable() ? read() : null;
+    }
+
+    private static HudSheet read() {
+        HudLook look = tried == null ? HudConfig.INSTANCE.look.get() : tried;
+        return HudSheets.current(look.sheet(), Minecraft.getInstance().getWindow().getGuiScale() * HudConfig.INSTANCE.scale.get());
+    }
+
+    /** The resource packs were loaded: begins to read the pictures at once, so that they are there when a world is. */
+    static void reload() {
+        HudSheets.forget();
+        if (HudConfig.SPEC.isLoaded() && HudConfig.INSTANCE.enabled.getAsBoolean()) {
+            read();
         }
-        return HudSheets.current(HudLook.current().sheet, Minecraft.getInstance().getWindow().getGuiScale() * HudConfig.INSTANCE.scale.get());
+    }
+
+    /** Whether the first pictures are still being read. Then there is nothing to draw with, and in a moment there will be. */
+    static boolean waiting() {
+        return !plain && HudSheets.waiting();
+    }
+
+    static void tryOn(String name) {
+        plain = "plain".equals(name);
+        tried = plain ? null : HudLook.valueOf(name.toUpperCase(java.util.Locale.ROOT));
     }
 
     static float opacity() {

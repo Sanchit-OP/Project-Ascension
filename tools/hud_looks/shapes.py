@@ -37,6 +37,30 @@ def common(s, high, thread):
     yield 'divider', c.light(c.cover(c.X - c.hair(.3)) * fade * .5, thread).piece()
 
 
+def smooth(points, steps=6):
+    """A closed outline through these points, rounded (Catmull-Rom); a point given twice stays a corner."""
+    p, out = np.array(points, float), []
+    n = len(p)
+    for i in range(n):
+        a, b, c, d = p[i - 1], p[i], p[(i + 1) % n], p[(i + 2) % n]
+        for t in np.arange(steps) / steps:
+            q = .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            if not out or np.hypot(*(q - out[-1])) > 1e-6:
+                out.append(tuple(q))
+    return out[:-1] if np.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) < 1e-6 else out
+
+
+# A horse's head and neck, looking to the right; and what is cut out of it: the eye and the line of the cheek.
+HORSE = smooth([(41, 2), (41, 2), (51, 15), (62, 23), (76, 41), (91, 59), (95, 68), (90, 78), (80, 80), (71, 73), (58, 69), (52, 74), (54, 85), (62, 98), (62, 98),
+                (10, 98), (10, 98), (9, 72), (14, 45), (25, 23), (35, 12)])
+HORSE_EYE = (58, 38, 4.2)
+
+def breath(s, colour, strength):
+    """The dark that a group of figures stands in, so that they read over snow. Counted from the middle of the figures, 44 wide."""
+    c = Canvas(-34, -15, 68, 30, s)
+    return c.paint(c.blur(c.cover(box(c.X, c.Y, 0, 0, 17, 3.6, 3.5)), 4.6), colour, strength).piece()
+
+
 HEADING = [(50, 12), (82, 84), (50, 66), (18, 84)]
 
 

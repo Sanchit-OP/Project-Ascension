@@ -61,7 +61,7 @@ final class SpaceClientSetup {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(AscensionWorlds.MOD_ID, "space_names"), SpaceNames::render);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(AscensionWorlds.MOD_ID, "space_names"), SpaceNames::layer);
     }
 
     @SubscribeEvent

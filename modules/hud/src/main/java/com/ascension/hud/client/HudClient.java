@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +41,10 @@ public final class HudClient {
     static final ResourceLocation VITALS_ID =
             ResourceLocation.fromNamespaceAndPath(AscensionHud.MOD_ID, "vitals");
 
+    /** The mount's id, which the config can hide. */
+    static final ResourceLocation MOUNT_ID =
+            ResourceLocation.fromNamespaceAndPath(AscensionHud.MOD_ID, "mount");
+
     /** Holds only health numbers; never a player (ADR-0007). */
     private static final VitalsElement VITALS = new VitalsElement();
 
@@ -53,6 +58,7 @@ public final class HudClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         HudRegistry.declareHost(HOST_ID);
         HudRegistry.register(VITALS_ID, VITALS);
+        HudRegistry.register(MOUNT_ID, new MountElement());
         // Dormant unless its trigger file is in the game directory.
         com.ascension.hud.client.dev.HudScreenshots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }
@@ -85,12 +91,18 @@ public final class HudClient {
     }
 
     /**
-     * The hotbar, the item's name and the status effects in our own look, each in vanilla's place in the order of things. Last
+     * The hotbar, the item's name, the status effects and the animal one rides in our own look, each in vanilla's place in the order of things. Last
      * of all listeners, so that whoever hides one of them hides ours with it.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onVanillaLayer(RenderGuiLayerEvent.Pre event) {
         ResourceLocation name = event.getName();
+        if (VanillaGuiLayers.HOTBAR.equals(name) && HudConfig.INSTANCE.enabled.getAsBoolean()) {
+            // What vanilla and other mods stack over the hotbar after this, its messages and the like, goes over ours too.
+            Gui gui = Minecraft.getInstance().gui;
+            gui.leftHeight = Math.max(gui.leftHeight, HudLayer.reach);
+            gui.rightHeight = Math.max(gui.rightHeight, HudLayer.reach);
+        }
         if (VanillaGuiLayers.HOTBAR.equals(name)) {
             long started = HudFrameCost.begin();
             if (SmoothHud.hotbar(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false))) {
@@ -99,6 +111,10 @@ public final class HudClient {
                 return;
             }
         } else if ((VanillaGuiLayers.SELECTED_ITEM_NAME.equals(name) || VanillaGuiLayers.EFFECTS.equals(name)) && SmoothHud.sheet() != null) {
+            event.setCanceled(true);
+            return;
+        } else if ((VanillaGuiLayers.VEHICLE_HEALTH.equals(name) || VanillaGuiLayers.JUMP_METER.equals(name)) && !HudLayer.mountHidden
+                && SmoothHud.sheet() != null) {
             event.setCanceled(true);
             return;
         }
@@ -140,13 +156,18 @@ public final class HudClient {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AscensionHud.MOD_ID, "hud_sheet"),
                     DefaultVertexFormat.POSITION_TEX_COLOR), HudPen::shader);
         } catch (IOException e) {
-            LogUtils.getLogger().error("The HUD's shader cannot be read; vanilla's HUD is used.", e);
+            LogUtils.getLogger().error("The HUD's shader cannot be read; it is drawn plainly.", e);
         }
     }
 
     @SubscribeEvent
     public static void onReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) resources -> HudSheets.forget());
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> SmoothHud.reload());
+    }
+
+    /** For a dev client's pictures: {@code forged}, {@code clean}, or {@code plain} as it is when the pictures cannot be read. */
+    public static void tryOn(String look) {
+        SmoothHud.tryOn(look);
     }
 
     /** Drop the remembered red part of the health bar, the last item and the effects when leaving a world. */

@@ -20,5 +20,12 @@ public enum HudAnchor {
     /** Top-left corner. Stacks downward. */
     TOP_LEFT,
     /** Top-right corner. Stacks downward. */
-    TOP_RIGHT
+    TOP_RIGHT,
+
+    /**
+     * No place of its own: (0, 0) is the corner of the screen and the element draws where it must, such as beside a thing in the
+     * view. It takes no room, and the host's own size setting does not change it. How high the HUD reaches in the middle of the
+     * screen's foot is in {@code Gui.leftHeight}, as for anything else that draws over the hotbar.
+     */
+    SCREEN
 }

@@ -3,6 +3,7 @@ package com.ascension.combat.client.ultimate;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.client.CombatKeybinds;
+import com.ascension.combat.client.hud.KeyLabel;
 import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.core.api.client.HudAnchor;
 import com.ascension.core.api.client.HudElement;
@@ -113,7 +114,7 @@ public final class UltimateRing implements HudElement {
             shown = now;
             askedAt = tick;
             Component key = CombatKeybinds.ultimateKeyName();
-            plain = ready ? key == null ? "?" : key.getString() : now > 1000 ? now - 1000 + "m" : now > 0 ? Integer.toString(now) : null;
+            plain = ready ? key == null ? "?" : KeyLabel.brief(key.getString()) : now > 1000 ? now - 1000 + "m" : now > 0 ? Integer.toString(now) : null;
             text = plain == null ? null : theme.bold(plain);
         }
         return text;

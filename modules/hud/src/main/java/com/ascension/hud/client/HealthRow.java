@@ -38,7 +38,16 @@ final class HealthRow {
         float shield = from + wide * model.whiteEnd();
         float due = from + wide * model.greyEnd();
         float lost = Math.max(due, from + wide * model.redEnd(partialTick));
+        float[] at = sheet.spot("vitals.health");
+        float[] right = sheet.spot("vitals.right");
+        int coming = Math.round(model.regen());
+        int extra = Math.round(model.shield());
+        HudSheet.Piece breath = sheet.piece("vitals/breath");
         pen.lower();
+        pen.put(breath, at[0] + 18, at[1]);
+        if (coming > 0 || extra > 0) {
+            pen.put(breath, right[0] - 14, right[1]);
+        }
         pen.put(sheet.piece("vitals/under"), 0, 0);
         pen.crop(sheet.piece("vitals/spill"), 0, 0, from, paid, GREEN_LIGHT, 1, 0);
         pen.crop(sheet.piece("vitals/lost"), 0, 0, due, lost, HudPen.WHITE, 1, 1);
@@ -66,7 +75,6 @@ final class HealthRow {
         float figure = sheet.spot("vitals.figure")[0];
         pen.put(sheet.piece("food"), food[0] - figure / 2, food[1] - figure / 2);
 
-        float[] at = sheet.spot("vitals.health");
         String health = HudNumbers.of((int) Math.ceil(model.current()));
         int max = Math.round(model.max());
         if (max != maxShown) {
@@ -75,15 +83,12 @@ final class HealthRow {
         }
         pen.write(sheet.big, health, at[0], at[1] - 0.7f, HudPen.WHITE, 1, 0);
         pen.write(sheet.light, maxWords, at[0] + pen.width(sheet.big, health) + 2, at[1] + 0.6f, QUIET, 1, 0);
-        float[] right = sheet.spot("vitals.right");
         float x = right[0];
-        int coming = Math.round(model.regen());
         if (coming > 0) {
             String words = HudNumbers.more(coming);
             pen.write(sheet.mid, words, x, right[1], DUE, 1, 1);
             x -= pen.width(sheet.mid, words) + 4;
         }
-        int extra = Math.round(model.shield());
         if (extra > 0) {
             pen.write(sheet.mid, HudNumbers.more(extra), x, right[1], HudPen.WHITE, 1, 1);
         }

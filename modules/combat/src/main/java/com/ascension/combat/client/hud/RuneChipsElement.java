@@ -59,13 +59,19 @@ public final class RuneChipsElement implements HudElement {
 
     @Override
     public int width() {
-        int n = Math.min(MAX_CHIPS, ClientRuneHud.size());
+        int n = Math.min(perRow(), ClientRuneHud.size());
         return n == 0 ? 0 : n * CHIP + (n - 1) * GAP;
     }
 
     @Override
     public int height() {
-        return CHIP;
+        int rows = RuneChipMath.rows(Math.min(MAX_CHIPS, ClientRuneHud.size()), perRow());
+        return rows * CHIP + (rows - 1) * GAP;
+    }
+
+    /** As many as there is room for beside the hotbar; with more runes than that they stand in two rows. */
+    private static int perRow() {
+        return RuneChipMath.perRow(Minecraft.getInstance().getWindow().getGuiScaledWidth(), CHIP, GAP);
     }
 
     @Override
@@ -84,7 +90,8 @@ public final class RuneChipsElement implements HudElement {
         long now = player.level().getGameTime();
         int alpha = Math.max(4, Math.min(255, Math.round(opacity * 255.0f)));
         int n = Math.min(MAX_CHIPS, ClientRuneHud.size());
-
+        int perRow = perRow();
+        int foot = height() - CHIP;
         for (int i = 0; i < n; i++) {
             RuneHudEntry entry = ClientRuneHud.entry(i);
             long total = ClientRuneHud.total(i);
@@ -94,9 +101,10 @@ public final class RuneChipsElement implements HudElement {
             float ring = RuneChipMath.fraction(entry.kind(), entry.value(), entry.max(), entry.endTick(), now, total);
             int number = RuneChipMath.number(entry.kind(), entry.value(), entry.endTick(), now);
 
-            int x = i * (CHIP + GAP);
+            int x = i % perRow * (CHIP + GAP);
+            int y = foot - i / perRow * (CHIP + GAP);
             int cx = x + CHIP / 2;
-            int cy = CHIP / 2;
+            int cy = y + CHIP / 2;
             int tone = live ? 3 : 2;
             int colour = (entry.path() >= RuneHudEntry.NO_PATH ? RuneKit.world(tone) : RuneKit.ramp(RunePath.values()[entry.path()], tone)) & 0xFFFFFF;
 
@@ -108,14 +116,14 @@ public final class RuneChipsElement implements HudElement {
                 theme.glow(g, cx, cy, CHIP + 10, colour, 0.2f * opacity);
             }
 
-            theme.ringBadge(g, x, 0, CHIP, ring, colour, live ? opacity : opacity * 0.7f);
+            theme.ringBadge(g, x, y, CHIP, ring, colour, live ? opacity : opacity * 0.7f);
 
             // The rune's own glyph, dimmed when idle.
             int glyph = ClientRuneHud.glyph(i);
             if (theme.smooth()) {
                 RuneGlyphs.put(g, theme, glyph, ClientRuneHud.sprite(i), cx - GLYPH / 2, cy - GLYPH / 2, GLYPH, colour, (live ? 1.0f : 0.55f) * opacity);
                 if (number >= 0) {
-                    theme.write(g, words(i, number), x + CHIP + 1, CHIP - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
+                    theme.write(g, words(i, number), x + CHIP + 1, y + CHIP - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
                 }
                 continue;
             }
@@ -131,7 +139,7 @@ public final class RuneChipsElement implements HudElement {
             if (number >= 0) {
                 Component text = numberText(theme, i, number);
                 int tx = x + CHIP - font.width(text) - 1;
-                g.drawString(font, text, tx, CHIP - font.lineHeight + 1, (alpha << 24) | 0xFFFFFF, true);
+                g.drawString(font, text, tx, y + CHIP - font.lineHeight + 1, (alpha << 24) | 0xFFFFFF, true);
             }
         }
     }

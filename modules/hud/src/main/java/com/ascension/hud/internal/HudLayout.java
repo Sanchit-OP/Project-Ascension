@@ -30,8 +30,25 @@ public final class HudLayout {
 
     private static final int ANCHORS = HudAnchor.values().length;
 
-    /** How far each anchor's stack has grown. */
+    /** How far each anchor's stack has grown; beside the hotbar, how far its present row has. */
     private final int[] used = new int[ANCHORS];
+
+    /** Beside the hotbar: how high the rows below the present one reach, and how high the present one is. */
+    private final int[] below = new int[ANCHORS];
+    private final int[] tallest = new int[ANCHORS];
+
+    private int above;
+    private int reach;
+
+    /** How high the stack over the hotbar is, from the hotbar's top edge to its own, the gap under it with it; 0 with nothing there. */
+    public int aboveHotbar() {
+        return above;
+    }
+
+    /** How far the HUD reaches up from the foot of the screen in its middle, where vanilla puts its messages. */
+    public int reach() {
+        return reach;
+    }
 
     /**
      * Places {@code count} visible elements, in the order given (the stacking order).
@@ -56,6 +73,8 @@ public final class HudLayout {
     public void compute(int count, HudAnchor[] anchors, int[] widths, int[] heights,
                         int screenW, int screenH, int roomLeft, int roomRight, int[] outX, int[] outY) {
         Arrays.fill(used, 0);
+        Arrays.fill(below, 0);
+        Arrays.fill(tallest, 0);
         int left = (screenW - HOTBAR_WIDTH) / 2;
         int right = left + HOTBAR_WIDTH;
 
@@ -71,6 +90,8 @@ public final class HudLayout {
         if (stacked > 0) {
             aboveStack = stacked - GAP;
         }
+        above = stacked;
+        reach = HOTBAR_HEIGHT + stacked;
         for (int i = 0; i < count; i++) {
             HudAnchor anchor = anchors[i];
             int w = widths[i];
@@ -81,14 +102,14 @@ public final class HudLayout {
             int y;
             switch (anchor) {
                 case HOTBAR_LEFT -> {
+                    offset = beside(slot, w, h, left - roomLeft);
                     x = left - roomLeft - GAP - w - offset;
-                    y = screenH - h;
-                    used[slot] += w + GAP;
+                    y = screenH - h - below[slot];
                 }
                 case HOTBAR_RIGHT -> {
+                    offset = beside(slot, w, h, screenW - right - roomRight);
                     x = right + roomRight + GAP + offset;
-                    y = screenH - h;
-                    used[slot] += w + GAP;
+                    y = screenH - h - below[slot];
                 }
                 case ABOVE_HOTBAR -> {
                     x = left;
@@ -99,6 +120,7 @@ public final class HudLayout {
                     x = (screenW - w) / 2;
                     y = screenH - HOTBAR_HEIGHT - GAP - aboveStack - GAP - h - offset;
                     used[slot] += h + GAP;
+                    reach = Math.max(reach, screenH - y);
                 }
                 case TOP_LEFT -> {
                     x = MARGIN;
@@ -110,10 +132,27 @@ public final class HudLayout {
                     y = MARGIN + offset;
                     used[slot] += h + GAP;
                 }
+                case SCREEN -> {
+                    x = 0;
+                    y = 0;
+                }
                 default -> throw new IllegalStateException("Unhandled anchor " + anchor);
             }
             outX[i] = Math.max(0, x);
             outY[i] = Math.max(0, y);
         }
+    }
+
+    /** Where along the row beside the hotbar the next one goes; over the row, if there is no more room in it up to the screen's edge. */
+    private int beside(int slot, int w, int h, int room) {
+        if (used[slot] > 0 && GAP + used[slot] + w > room) {
+            below[slot] += tallest[slot] + GAP;
+            tallest[slot] = 0;
+            used[slot] = 0;
+        }
+        int offset = used[slot];
+        used[slot] += w + GAP;
+        tallest[slot] = Math.max(tallest[slot], h);
+        return offset;
     }
 }
