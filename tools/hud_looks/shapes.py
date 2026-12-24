@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from kit import arc, box, circle, polygon, stroke
+from kit import Canvas, arc, box, circle, polygon, stroke
 
 STATS = ('attack_damage', 'attack_speed', 'armor', 'magic_resist', 'move_speed', 'omnivamp', 'skill_point')   # core's HudIcon, in its order
 STAT_COLOURS = {'attack_damage': '#f0903c', 'attack_speed': '#f0d850', 'armor': '#d8b070', 'magic_resist': '#9c90f8', 'move_speed': '#dce4ec',
@@ -13,6 +13,31 @@ STAT_COLOURS = {'attack_damage': '#f0903c', 'attack_speed': '#f0d850', 'armor': 
 def ring(c, cx, cy, inner, outer):
     r = np.hypot(c.X - cx, c.Y - cy)
     return np.maximum(inner - r, r - outer)
+
+
+def common(s, high, thread):
+    """What both looks draw alike, to be tinted: a circle's line, a dot, the light at the screen's edge, a bar's notch, a rule between two columns.
+
+    `high` is the height of a boss's bar, `thread` the colour of a rule."""
+    c = Canvas(-1.5, 0, 3, 1, s)
+    half = max(1.0, .42 * s) / s / 2
+    yield 'line', c.paint(np.clip((half + .5 / s - np.abs(c.X)) * s, 0, 1), '#ffffff').piece()
+    c = Canvas(-5, -5, 10, 10, s)
+    d = circle(c.X, c.Y, 0, 0, 3)
+    c.shadow(d, .7, .6)
+    yield 'dot', c.paint(c.cover(d), '#ffffff').light(c.cover(d + 1.2) * 0, '#ffffff').piece()
+    c = Canvas(0, 0, 64, 36, 2)
+    off = np.maximum(np.abs(c.X / 64 - .5), np.abs(c.Y / 36 - .5)) * 2
+    round_ = np.hypot((c.X / 64 - .5) * 2, (c.Y / 36 - .5) * 2) / 1.41
+    yield 'edge', c.paint(np.clip((.55 * off + .45 * round_ - .62) / .38, 0, 1) ** 2.2, '#ffffff').piece()
+    c = Canvas(-1, 0, 2, high, s)
+    yield 'boss/notch', c.paint(c.cover(np.abs(c.X) - c.hair(.3) / 2), '#04060a', .7).piece()
+    c = Canvas(0, 0, 1, 20, s)
+    fade = np.clip(1 - (np.abs(c.Y - 10) / 10) ** 3, 0, 1)
+    yield 'divider', c.light(c.cover(c.X - c.hair(.3)) * fade * .5, thread).piece()
+
+
+HEADING = [(50, 12), (82, 84), (50, 66), (18, 84)]
 
 
 def spin(points, deg, cx=50, cy=50):

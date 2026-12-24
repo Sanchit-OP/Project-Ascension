@@ -27,6 +27,7 @@ public final class UltimateRing implements HudElement {
     private static final int GREY = 0x8A93A3;
 
     private Component text = Component.empty();
+    private String plain;
     private int shown = Integer.MIN_VALUE;
     private int askedAt;
 
@@ -57,6 +58,11 @@ public final class UltimateRing implements HudElement {
     }
 
     @Override
+    public boolean themed(HudTheme theme) {
+        return theme.smooth();
+    }
+
+    @Override
     public void render(GuiGraphics g, HudTheme theme, float partialTick, float opacity) {
         RunePath path = ClientUltimate.path();
         Minecraft mc = Minecraft.getInstance();
@@ -77,8 +83,18 @@ public final class UltimateRing implements HudElement {
             }
         }
         theme.ringBadge(g, 0, 0, SIZE, rest > 0 ? (float) rest / ClientUltimate.REST : ClientUltimate.charge(partialTick), colour, (ready ? 1.0f : 0.85f) * opacity);
-        RenderSystem.enableBlend();
         int tint = ready ? RuneKit.ramp(path, 4) : colour;
+        if (theme.smooth()) {
+            float cells = RunePath.values().length;
+            theme.sign(g, SIGNS, path.ordinal() / cells, 0, (path.ordinal() + 1) / cells, 1, middle - SIGN / 2, middle - SIGN / 2, SIGN, tint & 0xFFFFFF,
+                    (ready ? 1.0f : rest > 0 ? 0.45f : 0.75f) * opacity);
+            words(theme, ready, rest, mc.player.tickCount);
+            if (plain != null) {
+                theme.write(g, plain, SIZE + 1, SIZE - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
+            }
+            return;
+        }
+        RenderSystem.enableBlend();
         g.setColor((tint >> 16 & 255) / 255.0f, (tint >> 8 & 255) / 255.0f, (tint & 255) / 255.0f, (ready ? 1.0f : rest > 0 ? 0.45f : 0.75f) * opacity);
         g.blit(SIGNS, middle - SIGN / 2, middle - SIGN / 2, SIGN, SIGN, path.ordinal() * CELL, 0, CELL, CELL, CELL * RunePath.values().length, CELL);
         g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -97,7 +113,8 @@ public final class UltimateRing implements HudElement {
             shown = now;
             askedAt = tick;
             Component key = CombatKeybinds.ultimateKeyName();
-            text = ready ? theme.bold(key == null ? "?" : key.getString()) : now > 1000 ? theme.bold(now - 1000 + "m") : now > 0 ? theme.bold(Integer.toString(now)) : null;
+            plain = ready ? key == null ? "?" : key.getString() : now > 1000 ? now - 1000 + "m" : now > 0 ? Integer.toString(now) : null;
+            text = plain == null ? null : theme.bold(plain);
         }
         return text;
     }

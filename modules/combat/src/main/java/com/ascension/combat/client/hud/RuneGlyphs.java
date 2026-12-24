@@ -3,7 +3,10 @@ package com.ascension.combat.client.hud;
 import com.ascension.combat.AscensionCombat;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
+import com.ascension.core.api.client.HudTheme;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -31,6 +34,16 @@ final class RuneGlyphs {
     /** The cell of the rune's glyph, or -1 if it has none on the sheet. */
     static int indexOf(String runeName) {
         return NAMES.indexOf(runeName);
+    }
+
+    /** The same through a HUD that draws pictures itself; a rune without a cell shows the orrery's own glyph, in its own colours. */
+    static void put(GuiGraphics g, HudTheme theme, int index, ResourceLocation orrery, int x, int y, int size, int rgb, float alpha) {
+        if (index >= 0) {
+            theme.sign(g, SHEET, (float) index / NAMES.size(), 0, (index + 1f) / NAMES.size(), 1, x, y, size, rgb, alpha);
+        } else {
+            TextureAtlasSprite sprite = Minecraft.getInstance().getGuiSprites().getSprite(orrery);
+            theme.sign(g, sprite.atlasLocation(), sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1(), x, y, size, 0xFFFFFF, alpha);
+        }
     }
 
     /** Draws cell {@code index} in a box of {@code size} units, tinted {@code rgb} at {@code alpha} (0 to 1). */

@@ -3,12 +3,24 @@ package com.ascension.hud.client;
 import com.ascension.core.api.client.HudRegistry;
 import com.ascension.hud.AscensionHud;
 import com.ascension.hud.internal.HudConfig;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -30,6 +42,8 @@ public final class HudClient {
 
     /** Holds only health numbers; never a player (ADR-0007). */
     private static final VitalsElement VITALS = new VitalsElement();
+
+    private static long vanillaStarted;
 
     private HudClient() {
     }
@@ -70,9 +84,75 @@ public final class HudClient {
         }
     }
 
-    /** Drop the remembered red part of the health bar when leaving a world. */
+    /**
+     * The hotbar, the item's name and the status effects in our own look, each in vanilla's place in the order of things. Last
+     * of all listeners, so that whoever hides one of them hides ours with it.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onVanillaLayer(RenderGuiLayerEvent.Pre event) {
+        ResourceLocation name = event.getName();
+        if (VanillaGuiLayers.HOTBAR.equals(name)) {
+            long started = HudFrameCost.begin();
+            if (SmoothHud.hotbar(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false))) {
+                event.setCanceled(true);
+                HudFrameCost.end(started);
+                return;
+            }
+        } else if ((VanillaGuiLayers.SELECTED_ITEM_NAME.equals(name) || VanillaGuiLayers.EFFECTS.equals(name)) && SmoothHud.sheet() != null) {
+            event.setCanceled(true);
+            return;
+        }
+        vanillaStarted = timed(name) ? HudFrameCost.begin() : 0L;
+    }
+
+    @SubscribeEvent
+    public static void afterVanillaLayer(RenderGuiLayerEvent.Post event) {
+        if (timed(event.getName())) {
+            HudFrameCost.end(vanillaStarted);
+        }
+    }
+
+    private static boolean timed(ResourceLocation name) {
+        return VanillaGuiLayers.HOTBAR.equals(name) || VanillaGuiLayers.SELECTED_ITEM_NAME.equals(name) || VanillaGuiLayers.EFFECTS.equals(name)
+                || VanillaGuiLayers.BOSS_OVERLAY.equals(name);
+    }
+
+    /** A boss's bar that no other mod has drawn by itself. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        if (SmoothHud.sheet() != null && SmoothHud.BOSSES.add(event.getBossEvent(), event.getY())) {
+            event.setCanceled(true);
+            event.setIncrement(BossBars.STEP);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && !Minecraft.getInstance().isPaused()) {
+            SmoothHud.tick(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void registerShader(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AscensionHud.MOD_ID, "hud_sheet"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR), HudPen::shader);
+        } catch (IOException e) {
+            LogUtils.getLogger().error("The HUD's shader cannot be read; vanilla's HUD is used.", e);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> HudSheets.forget());
+    }
+
+    /** Drop the remembered red part of the health bar, the last item and the effects when leaving a world. */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         VITALS.reset();
+        SmoothHud.reset();
     }
 }

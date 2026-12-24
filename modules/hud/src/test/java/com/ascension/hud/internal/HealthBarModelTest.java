@@ -92,4 +92,28 @@ class HealthBarModelTest {
         m.update(640, 640, 0, 0, 2);
         assertEquals(0f, m.lost(), EPS);
     }
+
+    @Test
+    void whatWasLostFlashesAndIsQuietAgain() {
+        HealthBarModel model = new HealthBarModel();
+        model.update(20, 20, 0, 0, 100);
+        assertEquals(0.0f, model.flash(100, 0), 1e-4f);
+        model.update(12, 20, 0, 0, 101);
+        assertEquals(1.0f, model.flash(101, 0), 1e-4f);
+        assertTrue(model.flash(103, 0) < 0.5f);
+        assertEquals(0.0f, model.flash(110, 0), 1e-4f);
+    }
+
+    @Test
+    void theRedPartDrainsBetweenTicksWithoutAJump() {
+        HealthBarModel model = new HealthBarModel();
+        model.update(20, 20, 0, 0, 100);
+        model.update(10, 20, 0, 0, 101);
+        assertEquals(model.redEnd(), model.redEnd(0.9f), 1e-4f);                      // it still stands
+        long tick = 101 + HealthBarModel.HOLD_TICKS;
+        model.update(10, 20, 0, 0, tick);
+        float soon = model.redEnd(1);
+        model.update(10, 20, 0, 0, tick + 1);
+        assertEquals(soon, model.redEnd(0), 1e-3f);
+    }
 }

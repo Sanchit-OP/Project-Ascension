@@ -7,7 +7,7 @@ import java.util.Arrays;
  * Turns anchors and sizes into positions. Pure arithmetic, no Minecraft types, so it is checked
  * by unit tests; whether it looks right is checked in a client (ADR-0008).
  *
- * <p>Geometry is vanilla's hotbar, which this HUD does not restyle: 182 by 22 GUI units, centred,
+ * <p>Geometry is vanilla's hotbar, whose place and size ours keeps: 182 by 22 GUI units, centred,
  * flush with the bottom of the screen. Everything is relative to it so the layout holds at any GUI
  * scale and aspect ratio.
  *
@@ -44,6 +44,17 @@ public final class HudLayout {
      */
     public void compute(int count, HudAnchor[] anchors, int[] widths, int[] heights,
                         int screenW, int screenH, int[] outX, int[] outY) {
+        compute(count, anchors, widths, heights, screenW, screenH, 0, 0, outX, outY);
+    }
+
+    /**
+     * The same with something else standing beside the hotbar, such as the off hand's slot.
+     *
+     * @param roomLeft  how much of the space left of the hotbar is taken
+     * @param roomRight how much of the space right of it is taken
+     */
+    public void compute(int count, HudAnchor[] anchors, int[] widths, int[] heights,
+                        int screenW, int screenH, int roomLeft, int roomRight, int[] outX, int[] outY) {
         Arrays.fill(used, 0);
         int left = (screenW - HOTBAR_WIDTH) / 2;
         int right = left + HOTBAR_WIDTH;
@@ -70,12 +81,12 @@ public final class HudLayout {
             int y;
             switch (anchor) {
                 case HOTBAR_LEFT -> {
-                    x = left - GAP - w - offset;
+                    x = left - roomLeft - GAP - w - offset;
                     y = screenH - h;
                     used[slot] += w + GAP;
                 }
                 case HOTBAR_RIGHT -> {
-                    x = right + GAP + offset;
+                    x = right + roomRight + GAP + offset;
                     y = screenH - h;
                     used[slot] += w + GAP;
                 }

@@ -38,6 +38,8 @@ public final class RuneChipsElement implements HudElement {
 
     private final Component[] numberText = new Component[MAX_CHIPS];
     private final int[] numberCached = new int[MAX_CHIPS];
+    private final String[] words = new String[MAX_CHIPS];
+    private final int[] wordsFor = new int[MAX_CHIPS];
 
     public RuneChipsElement() {
         reset();
@@ -110,6 +112,13 @@ public final class RuneChipsElement implements HudElement {
 
             // The rune's own glyph, dimmed when idle.
             int glyph = ClientRuneHud.glyph(i);
+            if (theme.smooth()) {
+                RuneGlyphs.put(g, theme, glyph, ClientRuneHud.sprite(i), cx - GLYPH / 2, cy - GLYPH / 2, GLYPH, colour, (live ? 1.0f : 0.55f) * opacity);
+                if (number >= 0) {
+                    theme.write(g, words(i, number), x + CHIP + 1, CHIP - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
+                }
+                continue;
+            }
             if (glyph >= 0) {
                 RuneGlyphs.draw(g, glyph, cx - GLYPH / 2, cy - GLYPH / 2, GLYPH, colour, (live ? 1.0f : 0.5f) * opacity);
             } else {
@@ -125,6 +134,19 @@ public final class RuneChipsElement implements HudElement {
                 g.drawString(font, text, tx, CHIP - font.lineHeight + 1, (alpha << 24) | 0xFFFFFF, true);
             }
         }
+    }
+
+    @Override
+    public boolean themed(HudTheme theme) {
+        return theme.smooth();
+    }
+
+    private String words(int index, int number) {
+        if (wordsFor[index] != number || words[index] == null) {
+            wordsFor[index] = number;
+            words[index] = Integer.toString(number);
+        }
+        return words[index];
     }
 
     private Component numberText(HudTheme theme, int index, int number) {

@@ -86,4 +86,11 @@ class HudLayoutTest {
         place(a, new int[] {10, 10}, new int[] {10, 10}, 480, 270);
         assertEquals(first, y[1]);
     }
+
+    @Test
+    void whatStandsBesideTheHotbarPushesItsNeighboursAside() {
+        layout.compute(2, new HudAnchor[] {HudAnchor.HOTBAR_LEFT, HudAnchor.HOTBAR_RIGHT}, new int[] {76, 24}, new int[] {36, 24}, 640, 360, 29, 0, x, y);
+        assertEquals(229 - 29 - HudLayout.GAP - 76, x[0]);
+        assertEquals(411 + HudLayout.GAP, x[1]);
+    }
 }

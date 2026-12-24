@@ -376,6 +376,8 @@ def pieces(s):
     for name, draw in ICON.items():
         yield 'icon/' + name, from_icon(*GLYPHS.drawn(draw, GLYPHS.shades(shapes.STAT_COLOURS[name])), 8, s)
     yield 'icon/skill_point', from_icon(*GLYPHS.drawn(star_icon, GLYPHS.BRASS), 8, s)
+    yield 'icon/heading', from_icon(*GLYPHS.drawn(lambda i: i.piece(.7, 18).poly(shapes.HEADING), GLYPHS.BRASS), 8, s)
+    yield from shapes.common(s, SPOTS['boss'][1], '#e0b060')
     yield 'food', from_icon(*GLYPHS.drawn(food_icon, GLYPHS.shades('#c97a3a')), SPOTS['vitals.figure'][0], s)
 
 

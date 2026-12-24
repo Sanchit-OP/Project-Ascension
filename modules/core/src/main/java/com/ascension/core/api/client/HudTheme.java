@@ -2,6 +2,7 @@ package com.ascension.core.api.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * The look of the HUD, handed to every element each frame by the host (ADR-0024): the panel behind
@@ -43,6 +44,43 @@ public interface HudTheme {
      * element's own position, this covers the screen. {@code strength} is 0 to 1.
      */
     void edgeGlow(GuiGraphics graphics, int rgb, float strength);
+
+    /**
+     * Whether {@link #write}, {@link #sign}, {@link #circle} and {@link #dot} draw. A host that cannot answers false, and then
+     * an element draws its words and pictures itself, with Minecraft's font.
+     */
+    default boolean smooth() {
+        return false;
+    }
+
+    /**
+     * Words in the HUD's own face, sharp at every GUI scale, over everything else on the HUD.
+     *
+     * @param y      the middle of the capitals
+     * @param size   the height of the capitals in GUI units; the host takes its nearest
+     * @param strong the strong face, or the light one for what matters less
+     * @param end    which part of the words is at {@code x}: 0 their start, 0.5 their middle, 1 their end
+     */
+    default void write(GuiGraphics graphics, String words, float x, float y, float size, boolean strong, int rgb, float opacity, float end) {
+    }
+
+    /** How wide {@link #write} makes these words, in GUI units. */
+    default float measure(String words, float size, boolean strong) {
+        return 0;
+    }
+
+    /** An element's own picture, or the part of it between these corners (0 to 1), in a box of {@code size} units, tinted {@code rgb}. */
+    default void sign(GuiGraphics graphics, ResourceLocation picture, float u0, float v0, float u1, float v1, float x, float y, float size,
+                      int rgb, float opacity) {
+    }
+
+    /** A thin circle. */
+    default void circle(GuiGraphics graphics, float cx, float cy, float radius, int rgb, float opacity, boolean dotted) {
+    }
+
+    /** A small filled disc. */
+    default void dot(GuiGraphics graphics, float cx, float cy, float radius, int rgb, float opacity) {
+    }
 
     /** Text in the HUD's strong face, for numbers that matter. Cache the result; do not call per frame. */
     Component bold(String text);

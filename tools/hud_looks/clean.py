@@ -18,7 +18,7 @@ RED = ('#b01f30', '#ff4d5c', '#ffc0b8')
 SPOTS = {
     'vitals.bar': (22, 15, 138, 5), 'vitals.edge': (2.5,), 'vitals.health': (23, 7.5), 'vitals.right': (159, 7.5),
     'vitals.level': (9, 17.5, 18), 'vitals.food': (173, 17.5, 18), 'vitals.figure': (9,),
-    'stats': (74, 34, 38, 11), 'ring.end': (1,), 'boss': (200, 4), 'effect': (20,),
+    'stats': (76, 36, 38, 11), 'ring.end': (1,), 'boss': (200, 4), 'effect': (20,),
 }
 
 
@@ -240,6 +240,13 @@ def drumstick(s, size):
     return c.piece()
 
 
+def heading(s, size=8):
+    c = Canvas(-2, -2, size + 4, size + 4, s)
+    d = polygon(c.X, c.Y, [(x * size / 100, y * size / 100) for x, y in shapes.HEADING])
+    c.paint(c.blur(c.cover(d - .25), .5), NIGHT, .55)
+    return c.paint(c.cover(d), '#fff2cc').piece()
+
+
 def pieces(s):
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
@@ -255,7 +262,7 @@ def pieces(s):
         yield 'badge/%d' % size, disc(c, 0, 0, size).piece()
         yield 'ring/%d' % size, light_ring(s, size)
     yield 'ring/end', ring_end(s)
-    for w, h, split in ((74, 34, 37), (92, 12, None), (40, 12, None), (104, 118, None)):
+    for w, h, split in ((76, 36, 38), (92, 12, None), (40, 12, None), (104, 118, None)):
         yield 'panel/%dx%d' % (w, h), plate(s, w, h, split)
     yield 'panel', plate(s, 24, 24)
     yield 'hotbar/bar', hotbar(s)
@@ -270,6 +277,8 @@ def pieces(s):
     for name, colour in shapes.STAT_COLOURS.items():
         yield 'icon/' + name, icon(s, name, 8, colour)
     yield 'food', drumstick(s, SPOTS['vitals.figure'][0])
+    yield 'icon/heading', heading(s)
+    yield from shapes.common(s, SPOTS['boss'][1], ICE)
 
 
 FACES = {'big': ('barlow_semibold', 7.6), 'mid': ('barlow_semibold', 5.6), 'small': ('barlow_semibold', 4.7), 'light': ('barlow_regular', 4.7),

@@ -1,5 +1,6 @@
 package com.ascension.combat.client;
 
+import com.ascension.core.api.client.HudItemRests;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.net.AbilityKey;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,26 @@ public final class AbilityCooldownDecorator implements IItemDecorator {
     private static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
         event.register(CombatContent.HEARTWOOD_OF_PALLAS.get(), new AbilityCooldownDecorator(AbilityKey.HEARTWOOD));
         event.register(CombatContent.GALEFORCE.get(), new AbilityCooldownDecorator(AbilityKey.GALEFORCE));
+    }
+
+    /** For a HUD that draws the hotbar itself, and says the seconds too. */
+    public static final class Rests implements HudItemRests.Source {
+
+        private static AbilityKey key(ItemStack stack) {
+            return stack.is(CombatContent.HEARTWOOD_OF_PALLAS.get()) ? AbilityKey.HEARTWOOD : stack.is(CombatContent.GALEFORCE.get()) ? AbilityKey.GALEFORCE : null;
+        }
+
+        @Override
+        public float remaining(ItemStack stack) {
+            AbilityKey key = key(stack);
+            return key == null || Minecraft.getInstance().level == null ? 0 : ClientAbilityCooldowns.fractionRemaining(key, Minecraft.getInstance().level.getGameTime());
+        }
+
+        @Override
+        public int seconds(ItemStack stack) {
+            AbilityKey key = key(stack);
+            return key == null || Minecraft.getInstance().level == null ? 0 : ClientAbilityCooldowns.secondsRemaining(key, Minecraft.getInstance().level.getGameTime());
+        }
     }
 
     @Override

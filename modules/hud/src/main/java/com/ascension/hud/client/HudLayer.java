@@ -10,6 +10,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -50,6 +51,7 @@ public final class HudLayer implements LayeredDraw.Layer {
             draw(graphics, deltaTracker);
         } finally {
             HudFrameCost.end(started);
+            HudFrameCost.frame();
         }
     }
 
@@ -61,10 +63,8 @@ public final class HudLayer implements LayeredDraw.Layer {
         }
         List<HudElement> elements = HudRegistry.elements();
         int total = elements.size();
-        if (total == 0) {
-            return;
-        }
         ensureCapacity(total);
+        HudSheet sheet = SmoothHud.sheet();
 
         refreshHidden(total);
         float scale = HudConfig.INSTANCE.scale.get().floatValue();
@@ -82,15 +82,16 @@ public final class HudLayer implements LayeredDraw.Layer {
             heights[count] = Math.round(element.height() * scale);
             count++;
         }
-        if (count == 0) {
+        float opacity = SmoothHud.opacity();
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        if (sheet != null) {
+            layout.compute(count, anchors, widths, heights, graphics.guiWidth(), graphics.guiHeight(), Hotbar.beside(minecraft.player, true),
+                    Hotbar.beside(minecraft.player, false), xs, ys);
+            smooth(graphics, minecraft.player, sheet, count, scale, opacity, partialTick);
             return;
         }
-
         layout.compute(count, anchors, widths, heights,
                 graphics.guiWidth(), graphics.guiHeight(), xs, ys);
-
-        float opacity = HudConfig.INSTANCE.opacity.get().floatValue();
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
         for (int i = 0; i < count; i++) {
             graphics.pose().pushPose();
             graphics.pose().translate(xs[i], ys[i], 0);
@@ -99,6 +100,44 @@ public final class HudLayer implements LayeredDraw.Layer {
             shown[i].render(graphics, DefaultTheme.INSTANCE, partialTick, opacity);
             graphics.pose().popPose();
             shown[i] = null;
+        }
+    }
+
+    /** Everything but the hotbar, collected and drawn at once: panels and rings, the pictures on them, then every word. */
+    private void smooth(GuiGraphics graphics, LocalPlayer player, HudSheet sheet, int count, float scale, float opacity, float partialTick) {
+        HudPen pen = SmoothHud.PEN;
+        SmoothTheme theme = SmoothHud.THEME;
+        int w = graphics.guiWidth();
+        int h = graphics.guiHeight();
+        theme.opacity = opacity;
+        pen.begin(sheet, graphics, opacity);
+        try {
+            for (int i = 0; i < count; i++) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(xs[i], ys[i], 0);
+                graphics.pose().scale(scale, scale, 1.0f);
+                theme.atOnce = !shown[i].themed(theme);
+                if (theme.atOnce) {
+                    pen.finish(graphics);
+                    pen.begin(sheet, graphics, opacity);
+                }
+                shown[i].render(graphics, theme, partialTick, opacity);
+                graphics.pose().popPose();
+                shown[i] = null;
+            }
+            theme.atOnce = false;
+            SmoothHud.EFFECTS.draw(pen, w, partialTick);
+            SmoothHud.BOSSES.draw(graphics, theme, w, opacity);
+            boolean row = !player.isCreative() && !player.isSpectator() && !vitalsHidden;
+            if (!player.isSpectator()) {
+                SmoothHud.ITEM_NAME.draw(graphics, theme, w / 2, h - HudLayout.HOTBAR_HEIGHT - 4 - (row ? VitalsElement.HEIGHT * scale : 0) - 5.5f, partialTick, opacity);
+            }
+            pen.drawLower(graphics);
+            SmoothHud.EFFECTS.customPictures(graphics, w);
+            pen.finish(graphics);
+            theme.writeLater(graphics);
+        } catch (IllegalStateException e) {
+            SmoothHud.broken(e);
         }
     }
 

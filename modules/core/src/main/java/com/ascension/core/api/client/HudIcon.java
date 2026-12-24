@@ -12,5 +12,9 @@ public enum HudIcon {
     ARMOR,
     MAGIC_RESIST,
     MOVE_SPEED,
-    OMNIVAMP
+    OMNIVAMP,
+    /** A skill point to spend. */
+    SKILL_POINT,
+    /** The way the player faces, on a chart: an arrowhead that points up. */
+    HEADING
 }

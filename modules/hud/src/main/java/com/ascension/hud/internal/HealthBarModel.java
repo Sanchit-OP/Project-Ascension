@@ -25,7 +25,11 @@ public final class HealthBarModel {
     private float regen;
     private float lostTop;
 
+    /** How long what was lost flashes, in ticks. */
+    static final float FLASH_TICKS = 5.0f;
+
     private float previous = -1.0f;
+    private long hitAt = Long.MIN_VALUE / 2;
     private long holdUntil;
     private long lastTick = Long.MIN_VALUE;
 
@@ -44,6 +48,7 @@ public final class HealthBarModel {
         if (previous >= 0.0f && current < previous - 0.01f) {
             lostTop = Math.max(lostTop, previous);
             holdUntil = gameTick + HOLD_TICKS;
+            hitAt = gameTick;
         }
         if (gameTick != lastTick) {
             lastTick = gameTick;
@@ -62,6 +67,7 @@ public final class HealthBarModel {
         previous = -1.0f;
         lostTop = 0.0f;
         holdUntil = 0L;
+        hitAt = Long.MIN_VALUE / 2;
         lastTick = Long.MIN_VALUE;
     }
 
@@ -102,6 +108,18 @@ public final class HealthBarModel {
 
     public float redEnd() {
         return (current + shield + regen + Math.max(0.0f, lost())) / max;
+    }
+
+    /** The end of the red part between two ticks: once it drains, it does so smoothly. */
+    public float redEnd(float partialTick) {
+        float still = redEnd();
+        return lastTick >= holdUntil ? still - Math.max(0.0f, lost()) * DRAIN_PER_TICK * partialTick / max : still;
+    }
+
+    /** How brightly what was lost flashes: 1 as the hit lands, 0 a quarter of a second later. */
+    public float flash(long gameTick, float partialTick) {
+        float left = 1.0f - (gameTick - hitAt + partialTick) / FLASH_TICKS;
+        return clamp(left, 0.0f, 1.0f) * clamp(left, 0.0f, 1.0f);
     }
 
     private static float clamp(float v, float lo, float hi) {

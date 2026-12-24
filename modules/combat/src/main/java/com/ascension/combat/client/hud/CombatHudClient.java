@@ -1,6 +1,8 @@
 package com.ascension.combat.client.hud;
 
 import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.client.AbilityCooldownDecorator;
+import com.ascension.core.api.client.HudItemRests;
 import com.ascension.core.api.client.HudRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -28,6 +30,7 @@ public final class CombatHudClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "stat_block"), STATS);
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "rune_chips"), RUNES);
+        HudItemRests.register(new AbilityCooldownDecorator.Rests());
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "skill_points"), POINTS);
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "ultimate"), new com.ascension.combat.client.ultimate.UltimateRing());
         // Dormant unless its trigger file is in the game directory.

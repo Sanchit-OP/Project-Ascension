@@ -66,6 +66,7 @@ public final class StatBlockElement implements HudElement {
     private final StatTrend[] trends = new StatTrend[CELLS.length];
     private final double[] shownValue = new double[CELLS.length];
     private final Component[] text = new Component[CELLS.length];
+    private final String[] words = new String[CELLS.length];
 
     public StatBlockElement() {
         for (int i = 0; i < CELLS.length; i++) {
@@ -80,6 +81,7 @@ public final class StatBlockElement implements HudElement {
             trends[i].reset();
             shownValue[i] = Double.NaN;
             text[i] = null;
+            words[i] = null;
         }
     }
 
@@ -107,10 +109,45 @@ public final class StatBlockElement implements HudElement {
     @Override
     public void render(GuiGraphics g, HudTheme theme, float partialTick, float opacity) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null) {
+        if (player != null && theme.smooth()) {
+            smooth(g, theme, player, opacity);
+        } else if (player != null) {
             // The divider and the six numbers go to the graphics card together, over the panel and the icons.
             g.drawManaged(() -> draw(g, theme, player, opacity));
         }
+    }
+
+    @Override
+    public boolean themed(HudTheme theme) {
+        return theme.smooth();
+    }
+
+    /** The same block with the host's own letters. */
+    private void smooth(GuiGraphics g, HudTheme theme, LocalPlayer player, float opacity) {
+        long tick = player.level().getGameTime();
+        theme.panel(g, 0, 0, WIDTH, HEIGHT, opacity);
+        for (int i = 0; i < CELLS.length; i++) {
+            Cell cell = CELLS[i];
+            double value = value(player, cell);
+            trends[i].update(value, tick);
+            if (words[i] == null || value != shownValue[i]) {
+                shownValue[i] = value;
+                words[i] = format(cell.format(), value);
+            }
+            int left = i / 3 * COLUMN_WIDTH;
+            float middle = HEIGHT / 2f + (i % 3 - 1) * (ROW_HEIGHT + 0.4f);
+            theme.icon(g, cell.icon(), left + 4, Math.round(middle - ICON / 2f), ICON, cell.stat().color(), opacity);
+            theme.write(g, words[i], left + COLUMN_WIDTH - 4, middle, 5.6f, true, colour(trends[i].direction(tick)), opacity, 1);
+        }
+    }
+
+    private static double value(LocalPlayer player, Cell cell) {
+        double value = StatReader.value(player, cell.stat());
+        return cell.stat() == CombatStats.MOVE_SPEED ? StatFormat.withoutSprint(value, sprintAmount(player)) : value;
+    }
+
+    private static int colour(int direction) {
+        return direction > 0 ? UP : direction < 0 ? DOWN : TEXT;
     }
 
     private void draw(GuiGraphics g, HudTheme theme, LocalPlayer player, float opacity) {
@@ -123,10 +160,7 @@ public final class StatBlockElement implements HudElement {
         int alpha = Math.max(4, Math.min(255, Math.round(opacity * 255.0f)));
         for (int i = 0; i < CELLS.length; i++) {
             Cell cell = CELLS[i];
-            double value = StatReader.value(player, cell.stat());
-            if (cell.stat() == CombatStats.MOVE_SPEED) {
-                value = StatFormat.withoutSprint(value, sprintAmount(player));
-            }
+            double value = value(player, cell);
             trends[i].update(value, tick);
             if (text[i] == null || value != shownValue[i]) {
                 shownValue[i] = value;
@@ -138,8 +172,7 @@ public final class StatBlockElement implements HudElement {
 
             theme.icon(g, cell.icon(), cellX + 4, y, ICON, cell.stat().color(), opacity);
 
-            int direction = trends[i].direction(tick);
-            int colour = direction > 0 ? UP : direction < 0 ? DOWN : TEXT;
+            int colour = colour(trends[i].direction(tick));
             int right = cellX + COLUMN_WIDTH - 4;
             g.drawString(font, text[i], right - font.width(text[i]), y + (ICON - font.lineHeight) / 2 + 1,
                     (alpha << 24) | colour, true);
