@@ -549,7 +549,9 @@ Nearly all of it is the processor's work and not the graphics card's (0.03 ms fo
 **Open:**
 
 - Sanchit has not heard any of our sounds in the game, nor said yes to the four choices under "Sound".
-- The two dash sounds are the game's own fireworks; Sanchit wants new ones made for each item (2026-12-24). That a dash goes through mobs has his yes.
+- The two dash sounds are the game's own fireworks; Sanchit rejected both (2026-12-24). Three versions of each are made (`tools/generate-dash-sounds.py`) and wait for his pick; the picked ones go in
+  attached to the player, so that a dash does not run away from its own sound, and Rocketbelt's burst gets its breath as a sound of its own. What the other legendaries play is in `legendary-sounds.md`.
+- That a dash goes through mobs has his yes.
 - A dash on a moving ship's deck, and one seen by a second real player.
 - The pale column in our test world, which we had put down as unknown, is FTB Chunks' marker in the world, not ours: it was gone with that mod's `in_world_waypoints` off, and the mod itself has left the pack since.
 
