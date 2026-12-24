@@ -23,8 +23,13 @@ smoother". Two things trembled, and only one of them was the film's.
 1. **`ThrusterPlumeMixin`**: the server no longer calls `emitResolvedParticles`; the client calls it in the thruster's own client tick, for a
    nozzle within the range the mod itself uses. Everything a puff needs (power, fuel, the kind of thruster, what blocks the nozzle) is on the
    client already.
-2. **`PlumePuffMixin`**: a puff is on its way from its first frame, and loses a tenth of the ship's speed each tick where there is air. In
-   space it keeps it, as before.
+2. **The ship's speed, steadied** (`SteadySpeed`): a client knows it only from the last tick's movement, which is nothing in one tick and
+   double in the next when a packet is late. A puff takes the middle one of the last five values.
+3. **`PlumePuffMixin`**: a puff is on its way from its first frame, and loses a tenth of the ship's speed each tick where there is air. In
+   space it keeps it, as before. **And ships leave it alone**, by Sable's own switch (`ParticleSubLevelKickable`): Sable carries every
+   particle that touches a hull along with it, once for each time the particle moves, and Create Propulsion moves a puff in up to a dozen
+   small steps a tick. A puff that brushed the hull shot past a climbing ship, several times as fast. The first try, without this, looked
+   worse than what it replaced.
 
 Per ADR-0003 rule 2: Tier 2 only, and this ADR is the justification. The mixins have their own file,
 `sable_compat_propulsion.mixins.json`, applied only when Create Propulsion is installed; Sable ships fly without it. If a later version of
@@ -39,6 +44,7 @@ the mod changes these methods, the file is not required: the log says so and the
 
 ## Consequences
 
+- Puffs pass through ships instead of stopping at them. The heat and damage of a flame are the mod's own and do not depend on puffs.
 - One packet for every puff and every player near it is gone from the server: with the mod's limit of four puffs a tick for each thruster, up to 1,360 a second for each
   player near the starter ship and its seventeen.
 - A client without this jar sees no flames from a server that has it. Our pack always ships both sides together.

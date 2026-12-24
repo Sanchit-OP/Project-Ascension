@@ -128,6 +128,12 @@ final class LitTextures {
         return face.shown == null ? null : face.shown.id;
     }
 
+    /** Whether this body has a face to show already. */
+    static boolean known(Look look) {
+        Face face = FACES.get(look);
+        return face != null && face.shown != null;
+    }
+
     /** The size to work a face out at: the smallest as large as it looks. */
     static int size(float pixels, int now) {
         if (now >= pixels && pixels > now * KEEP_LARGER) {

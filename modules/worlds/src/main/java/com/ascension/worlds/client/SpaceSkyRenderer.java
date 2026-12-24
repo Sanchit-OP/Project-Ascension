@@ -159,6 +159,9 @@ public final class SpaceSkyRenderer {
         for (Map.Entry<ResourceKey<Planet>, Planet> entry : farthestFirst) {
             SpaceBody look = SpaceBodies.forPlanet(entry.getKey().location());
             Vec3 eye = shownFrom(cameraPos, entry.getValue());
+            if (behind(eye, entry.getValue(), camera.getLookVector(), farProjection) && !needsItsFace(look)) {
+                continue;
+            }
             if (look == null) {
                 renderFlatDisc(eye, entry.getValue());
             } else {
@@ -186,6 +189,24 @@ public final class SpaceSkyRenderer {
         double nearer = SpaceView.shownDistance(planet.space().bodyRadius(), distance) / distance;
         return new Vec3(planet.space().x() + (cameraPos.x - planet.space().x()) * nearer, cameraPos.y * nearer,
                 planet.space().z() + (cameraPos.z - planet.space().z()) * nearer);
+    }
+
+    /** Most worlds are not on the screen, whichever way one looks, and the End's belt alone is fourteen hundred rocks. */
+    private static boolean behind(Vec3 eye, Planet planet, Vector3f look, Matrix4f projection) {
+        double x = planet.space().x() - eye.x;
+        double z = planet.space().z() - eye.z;
+        double distance = Math.sqrt(x * x + eye.y * eye.y + z * z);
+        double radius = planet.space().bodyRadius();
+        if (distance <= radius) {
+            return false;
+        }
+        double angle = Math.acos(Math.clamp((x * look.x - eye.y * look.y + z * look.z) / distance, -1.0, 1.0));
+        return !SpaceView.inView(angle, Math.asin(radius / distance), projection);
+    }
+
+    /** A face takes a moment to work out, so the first one is asked for before anybody looks that way. */
+    private static boolean needsItsFace(SpaceBody look) {
+        return look != null && look.belt().isEmpty() && look.lit() && !LitTextures.known(look.look());
     }
 
     /** Fills {@link #spots} with the direction and the shown half-width of every world. */

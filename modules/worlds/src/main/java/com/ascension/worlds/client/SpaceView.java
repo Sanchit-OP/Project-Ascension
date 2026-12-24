@@ -31,6 +31,14 @@ final class SpaceView {
         return radius / Math.sqrt(real * real + SMALLEST_HALF_ANGLE * SMALLEST_HALF_ANGLE);
     }
 
+    /**
+     * Whether any of a world can be on the screen: its middle at most half the screen's diagonal and its own half-width away from where one
+     * looks. A little generous, for its rim and for the view's bob.
+     */
+    static boolean inView(double angle, double halfAngle, Matrix4f projection) {
+        return angle < Math.atan(Math.hypot(1.0 / projection.m00(), 1.0 / projection.m11())) + 1.25 * halfAngle + 0.1;
+    }
+
     /** How much of a star's light is left so far from the middle of a world that is so wide, both in radians: none beside it. */
     static float starlight(double angle, double halfAngle) {
         return (float) smooth((angle - halfAngle - CLEAR) / CLEARING);
