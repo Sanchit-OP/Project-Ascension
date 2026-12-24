@@ -1,6 +1,7 @@
 package com.ascension.startscreens.client;
 
 import com.ascension.startscreens.client.screen.FirstLightTitle;
+import com.ascension.startscreens.client.screen.Letters;
 import com.ascension.startscreens.client.screen.PausedScreen;
 import com.ascension.startscreens.client.screen.ScreenParts;
 import com.ascension.startscreens.client.screen.WorldsScreen;
@@ -52,6 +53,7 @@ public final class StartScreens {
         bus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> {
             TheSky.close();                           // nothing of the menus stays in graphics memory while playing
             ScreenParts.release();
+            Letters.forget();
         });
     }
 

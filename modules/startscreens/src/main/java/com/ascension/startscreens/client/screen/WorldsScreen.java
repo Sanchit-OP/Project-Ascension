@@ -86,7 +86,7 @@ public final class WorldsScreen extends SelectWorldScreen implements Menu.TakesO
         searchBox.setWidth(searchWidth);
         searchBox.setHeight(12);
         searchBox.setBordered(false);
-        searchBox.setHint(Ink.set(SEARCH, false));
+        searchBox.setHint(Letters.forMinecraft(SEARCH));
         searchBox.setResponder(worlds::updateFilter);
         own.add(searchBox);
         own.add(addRenderableWidget(worlds));
