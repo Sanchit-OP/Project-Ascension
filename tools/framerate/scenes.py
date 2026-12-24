@@ -1,10 +1,10 @@
 """Writes the script FramerateCheck plays: the same scenes for plain Minecraft and for the pack.
 
-    python tools/framerate/scenes.py <all|shared|pack|name,name...> [--passes 2] [--seconds 20] [--make] [--warm] [--shots] [--before "line; line"]
+    python tools/framerate/scenes.py <all|shared|pack|near|name,name...> [--passes 2] [--seconds 20] [--make] [--warm] [--shots] [--before "line; line"]
 
 Both games open the same save, `bench`, made by plain Minecraft from one seed, so the ground, the village and its people are the same
 blocks. "shared" scenes exist in both; "pack" scenes (a Create workshop, a flying ship, the Moon, the pack's own open Nether) only in the
-pack. --warm visits every place once before measuring, so chunks (and Distant Horizons' far view) are built and not being built.
+pack, "near" is one look at each planet from close by. --warm visits every place once before measuring, so chunks (and Distant Horizons' far view) are built and not being built.
 """
 import argparse
 import math
@@ -19,6 +19,7 @@ NETHER = '20 70 20'
 NETHER_OPEN = '4000 90 4000'             # ground only the pack ever makes: its own open Nether
 SHIP = (600, 220, -600)                      # flight-checks.txt in the game folder builds the starter ship here (lab=true)
 SPACE = '-10945 150 28900'                   # beside the belt, looking at it
+PLANETS = {'earth': (0, 0, 572), 'moon': (4000, 0, 380), 'nether': (10324, 14745, 508)}     # x, z, and how far off a ship is just before it comes down
 
 
 def on_ground(dim, spot):
@@ -63,6 +64,12 @@ def space():
     return ['cmd gamemode spectator', 'cmd execute in ascension_worlds:space run tp @s %s 0 0' % SPACE, 'wait 60']
 
 
+def planet(name):
+    """Straight at one planet from as near as a ship gets, camera still: the same picture every time, so two builds can be compared dot by dot."""
+    x, z, far = PLANETS[name]
+    return ['cmd gamemode spectator', *day(), 'cmd execute in ascension_worlds:space run tp @s %d 20 %d 90 0' % (x + far, z), 'wait 60']
+
+
 def fight():
     """By day, so it can be seen: husks do not burn. They stand all round the player from the start."""
     lines = ['cmd gamemode spectator', *on_ground('minecraft:overworld', '{plains}'), *day(), 'cmd gamemode survival', *SAFE,
@@ -101,7 +108,11 @@ def ship():
 
 
 SCENES = {'forest': (forest, 'shared'), 'village': (village, 'shared'), 'nether': (nether, 'shared'), 'end': (end, 'shared'), 'fight': (fight, 'shared'),
-          'workshop': (workshop, 'pack'), 'moon': (moon, 'pack'), 'space': (space, 'pack'), 'nether_open': (nether_open, 'pack'), 'ship': (ship, 'pack')}
+          'workshop': (workshop, 'pack'), 'moon': (moon, 'pack'), 'space': (space, 'pack'), 'nether_open': (nether_open, 'pack'), 'ship': (ship, 'pack'),
+          **{'near_' + n: (lambda n=n: planet(n), 'near') for n in PLANETS}}
+
+
+WINDOWS = {'shown': [], 'hidden': ['shown off'], 'small': ['window 1600 900'], 'vsync': ['vsync on']}
 
 
 def main():
@@ -114,6 +125,7 @@ def main():
     p.add_argument('--before', default='')
     p.add_argument('--no-quit', action='store_true')
     p.add_argument('--profile', type=float, default=0, help='one more round of this many seconds a scene after a line MARK PROFILE, for a recording')
+    p.add_argument('--windows', default='', help='instead of --passes, one round for each of: shown, hidden, small, vsync, comma between; the scenes get that name added')
     p.add_argument('--make', action='store_true', help='make the save first (plain Minecraft only, once)')
     a = p.parse_args()
     names = [n for n, (_, kind) in SCENES.items() if a.which == 'all' or kind == a.which or n in a.which.split(',')]
@@ -122,22 +134,29 @@ def main():
         for n in names:
             if n != 'ship':
                 out += [*SCENES[n][0](), 'wait 40', 'settle', 'wait 100']
-    def round_of(seconds, shots):
+    def round_of(seconds, shots, tag=''):
         for n in names:
             out.extend([*SCENES[n][0](), 'wait 60', 'settle', 'wait 60'])
             if shots:
                 out.append('shot fr-' + n)
             if n == 'ship':
-                out.extend(['cmd ascension lab lever 0 9', 'cmd ascension lab lever 1 6', 'wait 40', 'still ship %g' % seconds,
+                out.extend(['cmd ascension lab lever 0 9', 'cmd ascension lab lever 1 6', 'wait 40', 'ask ascension lab status', 'still ship %g' % seconds,
+                            'ask ascension lab status', *(['shot fr-ship-after'] if shots else []),
                             'cmd ascension lab lever 1 0', 'cmd ascension lab lever 0 0'])
+            elif n.startswith('near_'):
+                out.append('still %s %g' % (n, seconds))
             else:
-                out.append('scene %s %g 5 %s' % (n, seconds, HIT if n == 'fight' else ''))
+                out.append('scene %s%s %g 5 %s' % (n, tag, seconds, HIT if n == 'fight' else ''))
             if n == 'fight':
                 if shots:
                     out.append('shot fr-fight-after')
                 out.append('cmd kill @e[type=!minecraft:player,distance=..80]')
 
-    for i in range(a.passes):
+    for how in filter(None, a.windows.split(',')):
+        out += ['mark WINDOW ' + how, *WINDOWS[how], 'wait 40']
+        round_of(a.seconds, False, '_' + how)
+        out += ['vsync off', 'shown on', 'window 1920 1080']
+    for i in range(0 if a.windows else a.passes):
         round_of(a.seconds, a.shots and i == 0)
     if a.profile:
         out.extend(['mark PROFILE', 'wait 60'])

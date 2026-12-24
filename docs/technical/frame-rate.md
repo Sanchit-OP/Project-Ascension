@@ -51,6 +51,11 @@ folder. The results are the `[framerate] SCENE` lines of the log.
   `java tools/framerate/Profile.java <file>` says whose code the drawing thread was in. The recording itself costs a few percent, so
   never compare a run that has it with one that has not.
 - **Halves:** move jars out of `mods` and run again. Everything else stays the same by construction.
+- **Freezes:** `[framerate] SILENCE of N s` is one frame that took more than two seconds, in a scene or between two. `--windows shown,hidden,vsync,small`
+  plays one round for each way of showing the game's window, in one game, so that they can be compared.
+- **A planet up close:** `scenes.py near --shots` looks at each from as near as a ship gets, with the camera still, so two builds can be compared dot by dot.
+- **Our HUD's own cost** stands at the end of each `SCENE` line, from the meter it carries (`HudFrameCost`).
+- `ask COMMAND` in a script writes the command's answer and the player's place to the log: the ship scene asks where the ship is before and after.
 
 ## Where this stands (2026-12-24, 03:40) and what comes next
 

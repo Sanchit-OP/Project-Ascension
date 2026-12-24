@@ -21,8 +21,10 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -54,9 +56,11 @@ import org.lwjgl.glfw.GLFW;
  *
  * <p>One command a line, {@code #} starts a comment: {@code window W H}; {@code create SAVE SEED}; {@code open SAVE};
  * {@code place NAME DIMENSION biome|structure ID} (the nearest to 0 0, a structure by its tag; kept in the save, so every game that opens
- * it uses the same spot); {@code cmd TEXT} (full permission, {@code {NAME}} stands for that place as {@code x 0 z}); {@code wait TICKS}; {@code settle} (until the chunks in view are built, 30 seconds at most);
+ * it uses the same spot); {@code cmd TEXT} (full permission, {@code {NAME}} stands for that place as {@code x 0 z}); {@code ask TEXT} (the same,
+ * with the command's answer and the player's place in the log); {@code wait TICKS}; {@code settle} (until the chunks in view are built, 30 seconds at most);
  * {@code scene NAME SECONDS PITCH [every TICKS COMMAND]}; {@code still NAME SECONDS} (camera left alone, for riding or flying);
- * {@code shot NAME}; {@code render CHUNKS}; {@code quit}.
+ * {@code shot NAME}; {@code hide} (no HUD, no hand, for pictures); {@code shown on|off} (the game's own window);
+ * {@code vsync on|off}; {@code render CHUNKS}; {@code quit}.
  */
 @Mod("framerate_check")
 @EventBusSubscriber(modid = "framerate_check", value = Dist.CLIENT)
@@ -83,6 +87,7 @@ public final class FramerateCheck {
     private static String scene;
     private static int frames;
     private static long lastFrame;
+    private static long anyFrame = System.nanoTime();
     private static long sceneStart;
     private static long sceneLength;
     private static float startYaw;
@@ -107,10 +112,14 @@ public final class FramerateCheck {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onFrame(RenderFrameEvent.Pre event) {
+        long now = System.nanoTime();
+        if (Boolean.TRUE.equals(armed) && Minecraft.getInstance().level != null && now - anyFrame > 2_000_000_000L) {
+            log(String.format(Locale.ROOT, "SILENCE of %.1f s, %s", (now - anyFrame) / 1e9, scene == null ? "between scenes" : "in " + scene));
+        }
+        anyFrame = now;
         if (scene == null) {
             return;
         }
-        long now = System.nanoTime();
         if (lastFrame != 0 && frames < MOST_FRAMES) {
             FRAMES[frames++] = now - lastFrame;
         }
@@ -146,6 +155,16 @@ public final class FramerateCheck {
         sceneLength = (long) (seconds * 1e9);
         sceneStart = System.nanoTime();
         scene = name;
+        hudCost("start");
+    }
+
+    /** What our own HUD took, by the meter it carries: nothing in a game without it. */
+    private static String hudCost(String call) {
+        try {
+            return ", HUD " + Class.forName("com.ascension.hud.client.HudFrameCost").getMethod(call).invoke(null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return "";
+        }
     }
 
     private static void finishScene() {
@@ -162,11 +181,11 @@ public final class FramerateCheck {
         }
         Runtime memory = Runtime.getRuntime();
         log(String.format(Locale.ROOT, "SCENE %s: average %.0f fps, slowest 1%% %.0f fps, median %.2f ms, 99th %.2f ms, slowest %.1f ms, %d frames; "
-                        + "heap %d MB, %d collector pauses taking %d ms; server tick %.1f ms; %d entities, %d chunks",
+                        + "heap %d MB, %d collector pauses taking %d ms; server tick %.1f ms; %d entities, %d chunks%s",
                 name, frames * 1e9 / total, slow * 1e9 / slowTotal, sorted[frames / 2] / 1e6, sorted[(int) (frames * 0.99)] / 1e6, sorted[frames - 1] / 1e6, frames,
                 (memory.totalMemory() - memory.freeMemory()) >> 20, gcRuns() - gcRuns, gcMillis() - gcMillis,
                 sceneTicks == 0 ? 0 : tickNanos / 1e6 / sceneTicks, mc.level == null ? 0 : mc.level.getEntityCount(),
-                mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount()));
+                mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount(), hudCost("stop")));
     }
 
     private static long gcMillis() {
@@ -297,6 +316,10 @@ public final class FramerateCheck {
                 command(line.substring(4).trim());
                 wait = 2;
             });
+            case "ask" -> add(() -> {
+                ask(line.substring(4).trim());
+                wait = 2;
+            });
             case "wait" -> anywhere(() -> wait = Integer.parseInt(t[1]));
             case "settle" -> add(() -> {
                 settling = 600;
@@ -308,6 +331,16 @@ public final class FramerateCheck {
             case "still" -> add(() -> startScene(t[1], Double.parseDouble(t[2]), false, 0, 0, null));
             case "shot" -> add(() -> Screenshot.grab(FMLPaths.GAMEDIR.get().toFile(), t[1] + ".png",
                     Minecraft.getInstance().getMainRenderTarget(), message -> log("shot " + message.getString())));
+            case "shown" -> anywhere(() -> {
+                long window = Minecraft.getInstance().getWindow().getWindow();
+                if (t[1].equals("on")) {
+                    GLFW.glfwShowWindow(window);
+                } else {
+                    GLFW.glfwHideWindow(window);
+                }
+            });
+            case "vsync" -> anywhere(() -> Minecraft.getInstance().options.enableVsync().set(t[1].equals("on")));
+            case "hide" -> anywhere(() -> Minecraft.getInstance().options.hideGui = true);
             case "mark" -> anywhere(() -> log("MARK " + line.substring(5)));
             case "quit" -> anywhere(() -> Minecraft.getInstance().stop());
             default -> log("unknown command: " + line);
@@ -381,6 +414,15 @@ public final class FramerateCheck {
     }
 
     private static void command(String written) {
+        run(written, false);
+    }
+
+    private static void ask(String written) {
+        run(written, true);
+    }
+
+    /** The answer goes to the log on the server's thread, so it says what was true when the command ran. */
+    private static void run(String written, boolean answer) {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) {
@@ -395,8 +437,32 @@ public final class FramerateCheck {
         server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player != null) {
-                server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), text);
+                var source = player.createCommandSourceStack().withPermission(4);
+                server.getCommands().performPrefixedCommand(answer ? source.withSource(new Answers(text, player)) : source.withSuppressedOutput(), text);
             }
         });
+    }
+
+    private record Answers(String asked, ServerPlayer player) implements CommandSource {
+
+        @Override
+        public void sendSystemMessage(Component message) {
+            log(String.format(Locale.ROOT, "ANSWER to %s: %s [player at %.1f %.1f %.1f]", asked, message.getString(), player.getX(), player.getY(), player.getZ()));
+        }
+
+        @Override
+        public boolean acceptsSuccess() {
+            return true;
+        }
+
+        @Override
+        public boolean acceptsFailure() {
+            return true;
+        }
+
+        @Override
+        public boolean shouldInformAdmins() {
+            return false;
+        }
     }
 }

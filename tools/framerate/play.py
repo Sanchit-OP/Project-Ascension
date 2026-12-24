@@ -5,7 +5,7 @@
 host is the module whose launch files are used: tools/framerate for plain NeoForge with nothing but the measuring tool (or with
 whatever jars lie in <game folder>/mods), modules/compat/chunky for the whole pack from this checkout. Make the files once with
     ./gradlew :<host>:prepareClientRun :<host>:createClientLaunchScript        (Server likewise)
-Beside the log it writes <log file>.load.csv: once a second the graphics card's load, clock and heat, this game's share of the processor
+Beside the log it writes <log file>.load.csv: once a second the graphics card's load, clock, heat and memory, this game's share of the processor
 and everybody else's, with the busiest other programs, because another game or a build running makes a frame rate worthless.
 It only ever stops the process it started. Take the machine's lock yourself first (docs/technical/frame-rate.md).
 """
@@ -56,9 +56,9 @@ def watch(pid, path, over):
     """One line a second until the game ends. Shares are of the whole processor, all its threads together."""
     before, (busy0, all0) = busy_times()
     with open(path, 'w') as out:
-        out.write('time,gpu %,gpu MHz,gpu C,gpu W,game cpu %,others cpu %,free MB,busiest others\n')
+        out.write('time,gpu %,gpu MHz,gpu C,gpu W,gpu MB,game cpu %,others cpu %,free MB,busiest others\n')
         while not over.wait(1.0):
-            card = subprocess.run(['nvidia-smi', '--query-gpu=utilization.gpu,clocks.sm,temperature.gpu,power.draw', '--format=csv,noheader,nounits'],
+            card = subprocess.run(['nvidia-smi', '--query-gpu=utilization.gpu,clocks.sm,temperature.gpu,power.draw,memory.used', '--format=csv,noheader,nounits'],
                                   capture_output=True, text=True).stdout.strip().replace(' ', '')
             now, (busy1, all1) = busy_times()
             whole = max(1, all1 - all0)
