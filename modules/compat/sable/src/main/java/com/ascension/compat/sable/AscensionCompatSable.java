@@ -2,12 +2,15 @@ package com.ascension.compat.sable;
 
 import com.ascension.compat.sable.internal.CrossingChecks;
 import com.ascension.compat.sable.internal.FlightChecks;
+import com.ascension.compat.sable.internal.GravityChecks;
 import com.ascension.compat.sable.internal.LoginChecks;
 import com.ascension.compat.sable.internal.ShipBerths;
 import com.ascension.compat.sable.internal.SableCommands;
+import com.ascension.compat.sable.internal.SableContent;
 import com.ascension.compat.sable.internal.ShipAir;
 import com.ascension.compat.sable.internal.ShipVoyages;
 import com.ascension.compat.sable.internal.dev.ShipChecks;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -33,7 +36,8 @@ public final class AscensionCompatSable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AscensionCompatSable.class);
 
-    public AscensionCompatSable() {
+    public AscensionCompatSable(IEventBus modBus) {
+        SableContent.register(modBus);
         ShipVoyages.register();
         ShipAir.register();
         SableCommands.register();
@@ -42,6 +46,7 @@ public final class AscensionCompatSable {
         CrossingChecks.register(NeoForge.EVENT_BUS);
         FlightChecks.register(NeoForge.EVENT_BUS);
         LoginChecks.register(NeoForge.EVENT_BUS);
+        GravityChecks.register(NeoForge.EVENT_BUS);
         ShipBerths.register(NeoForge.EVENT_BUS);
         LOGGER.info("Ascension Compat: Sable loaded");
     }
