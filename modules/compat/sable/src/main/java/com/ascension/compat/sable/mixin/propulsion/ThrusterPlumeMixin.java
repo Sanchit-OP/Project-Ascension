@@ -1,8 +1,8 @@
 package com.ascension.compat.sable.mixin.propulsion;
 
-import com.ascension.compat.sable.internal.SteadySpeed;
-import com.ascension.compat.sable.internal.client.PlumeSight;
 import com.ascension.compat.sable.internal.ThrusterPlumes;
+import com.ascension.compat.sable.internal.client.NozzleStep;
+import com.ascension.compat.sable.internal.client.PlumeSight;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.ryanhcode.sable.Sable;
@@ -24,8 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * method does the work in both places; it only runs where the ship is drawn, so the puffs start at the nozzle one sees, and the server
  * no longer sends a packet to every player for every puff.
  *
- * <p>A client knows a ship's speed only from how far it moved in the last tick, and that is nothing in one tick and double in the next
- * whenever a packet comes late, so a puff takes the ship's {@link SteadySpeed}.
+ * <p>The mod also strings a tick's puffs along the way the nozzle came, at the ship's speed. Here they are made as if the ship stood
+ * still, and each puff then follows its ship by itself ({@link NozzleStep}).
  */
 @Mixin(targets = "dev.propulsionteam.propulsionsimulated.content.thruster.AbstractThrusterBlockEntity")
 public abstract class ThrusterPlumeMixin extends BlockEntity {
@@ -40,7 +40,7 @@ public abstract class ThrusterPlumeMixin extends BlockEntity {
     private double particleEmissionCarry;
 
     @Unique
-    private final SteadySpeed ascension$shipSpeed = new SteadySpeed();
+    private NozzleStep ascension$nozzle;
 
     private ThrusterPlumeMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -61,8 +61,8 @@ public abstract class ThrusterPlumeMixin extends BlockEntity {
     }
 
     @ModifyReturnValue(method = "sampleNozzleVelocity", at = @At("RETURN"))
-    private Vec3 ascension$steadyShipSpeed(Vec3 now) {
-        return level != null && level.isClientSide ? ascension$shipSpeed.next(now) : now;
+    private Vec3 ascension$puffsFollowTheShipThemselves(Vec3 speed) {
+        return level != null && level.isClientSide ? Vec3.ZERO : speed;
     }
 
     @WrapWithCondition(method = "tick", at = @At(value = "INVOKE",
@@ -79,16 +79,20 @@ public abstract class ThrusterPlumeMixin extends BlockEntity {
         if (!ThrusterPlumes.onClient()) {
             return;
         }
-        if (shouldEmitParticles()
-                && PlumeSight.within(Sable.HELPER.projectOutOfSubLevel(level, getParticleDebugNozzlePositionLocal()), getParticleBroadcastRange())) {
-            emitResolvedParticles(level, worldPosition, getBlockState());
+        Vec3 aboard = getParticleDebugNozzlePositionLocal();
+        Vec3 nozzle = Sable.HELPER.projectOutOfSubLevel(level, aboard);
+        if (shouldEmitParticles() && PlumeSight.within(nozzle, getParticleBroadcastRange())) {
+            if (ascension$nozzle == null || !ascension$nozzle.isAt(aboard)) {
+                ascension$nozzle = new NozzleStep(aboard);
+            }
+            previousParticleNozzleWorld = nozzle;
+            previousParticleNozzleVelocity = Vec3.ZERO;
+            ascension$nozzle.burn(() -> emitResolvedParticles(level, worldPosition, getBlockState()));
         } else {
-            // Otherwise the next puffs would be strung from where the nozzle was when it last burned.
             previousParticleNozzleWorld = null;
             previousParticleExhaustWorld = null;
             previousParticleNozzleVelocity = Vec3.ZERO;
             particleEmissionCarry = 0.0;
-            ascension$shipSpeed.clear();
         }
     }
 }

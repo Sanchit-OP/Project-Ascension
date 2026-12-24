@@ -23,13 +23,15 @@ smoother". Two things trembled, and only one of them was the film's.
 1. **`ThrusterPlumeMixin`**: the server no longer calls `emitResolvedParticles`; the client calls it in the thruster's own client tick, for a
    nozzle within the range the mod itself uses. Everything a puff needs (power, fuel, the kind of thruster, what blocks the nozzle) is on the
    client already.
-2. **The ship's speed, steadied** (`SteadySpeed`): a client knows it only from the last tick's movement, which is nothing in one tick and
-   double in the next when a packet is late. A puff takes the middle one of the last five values.
-3. **`PlumePuffMixin`**: a puff is on its way from its first frame, and loses a tenth of the ship's speed each tick where there is air. In
-   space it keeps it, as before. **And ships leave it alone**, by Sable's own switch (`ParticleSubLevelKickable`): Sable carries every
-   particle that touches a hull along with it, once for each time the particle moves, and Create Propulsion moves a puff in up to a dozen
-   small steps a tick. A puff that brushed the hull shot past a climbing ship, several times as fast. The first try, without this, looked
-   worse than what it replaced.
+2. **`PlumePuffMixin`**: a puff follows its own ship. Each tick it takes the very step its ship is drawn with (`NozzleStep`), a tenth less of
+   it for every tick it is old, so it stays behind evenly in the air; in space it takes all of it. When a packet is late the ship is drawn
+   standing still for a tick and then jumping, and the puffs now do the same with it. It is also on its way from its first frame.
+3. **Ships leave a puff alone**, by Sable's own switch (`ParticleSubLevelKickable`): Sable carries every particle that touches a hull along
+   with it, once for each time the particle moves, and Create Propulsion moves a puff in up to a dozen small steps a tick. A puff that
+   brushed the hull shot past a climbing ship, several times as fast.
+
+Tried first and thrown out: the ship's speed at the moment the puff is made, even as the middle one of the last five ticks. A client knows
+that speed only from the last tick's movement, so whenever the game stuttered a column of flame climbed past the ship, worse than before.
 
 Per ADR-0003 rule 2: Tier 2 only, and this ADR is the justification. The mixins have their own file,
 `sable_compat_propulsion.mixins.json`, applied only when Create Propulsion is installed; Sable ships fly without it. If a later version of

@@ -1,6 +1,7 @@
 package com.ascension.compat.sable.mixin.propulsion;
 
 import com.ascension.compat.sable.internal.ThrusterPlumes;
+import com.ascension.compat.sable.internal.client.NozzleStep;
 import dev.ryanhcode.sable.api.particle.ParticleSubLevelKickable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -9,18 +10,19 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Three corrections to a puff of flame or smoke (ADR-0039). It comes out of the nozzle already on its way, instead of standing still for
- * the first tick while the ship moves on, which made a fast ship's flames tremble twenty times a second. And it loses the ship's speed in
- * the air, instead of flying along beside the ship for its whole life and overtaking it as soon as the ship slows down.
+ * How a puff of flame or smoke moves that came out of a ship's thruster (ADR-0039). It goes along with every step its ship takes on the
+ * screen, less of each the older it is, so it trails behind evenly even when the ship's own movement stutters; the mod gave it the
+ * ship's speed once and for good, and a puff then flew on past a ship that slowed down or was drawn late. It comes out of the nozzle
+ * already on its way, instead of standing still for the first tick while the ship moves on.
  *
- * <p>The third: ships leave it alone. Sable carries every particle that touches a hull along with the ship, once for each time the
- * particle moves, and this one moves in up to a dozen small steps a tick; on top of that it has the ship's speed already. So a puff
- * that brushed the hull shot up ahead of a climbing ship, several times as fast.
+ * <p>And ships leave it alone. Sable carries every particle that touches a hull along with the ship, once for each time the particle
+ * moves, and this one moves in up to a dozen small steps a tick, so a puff that brushed the hull shot up ahead of a climbing ship.
  */
 @Mixin(targets = {
         "dev.propulsionteam.propulsionsimulated.particles.plume.PlumeParticle",
@@ -39,13 +41,21 @@ public abstract class PlumePuffMixin extends Particle implements ParticleSubLeve
     @Final
     private Vec3 inheritedVelocity;
 
+    @Unique
+    private NozzleStep ascension$nozzle;
+    @Unique
+    private double ascension$withTheShip;
+
     private PlumePuffMixin(ClientLevel level, double x, double y, double z) {
         super(level, x, y, z);
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void ascension$alreadyOnItsWay(CallbackInfo ci) {
-        if (ThrusterPlumes.onClient()) {
+        ascension$nozzle = NozzleStep.burning();
+        ascension$withTheShip = 1.0;
+        if (ascension$nozzle != null) {
+            inheritedVelocity = ascension$nozzle.now(level);
             xo = x - inheritedVelocity.x - dx * ThrusterPlumes.FIRST_STEP;
             yo = y - inheritedVelocity.y - dy * ThrusterPlumes.FIRST_STEP;
             zo = z - inheritedVelocity.z - dz * ThrusterPlumes.FIRST_STEP;
@@ -54,7 +64,7 @@ public abstract class PlumePuffMixin extends Particle implements ParticleSubLeve
 
     @Override
     public boolean sable$shouldCareAboutIntersectingSubLevels() {
-        return !ThrusterPlumes.onClient();
+        return ascension$nozzle == null;
     }
 
     @Override
@@ -64,13 +74,14 @@ public abstract class PlumePuffMixin extends Particle implements ParticleSubLeve
 
     @Override
     public boolean sable$shouldCollideWithTrackingSubLevel() {
-        return !ThrusterPlumes.onClient();
+        return ascension$nozzle == null;
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void ascension$leftBehindInTheAir(CallbackInfo ci) {
-        if (ThrusterPlumes.onClient()) {
-            inheritedVelocity = inheritedVelocity.scale(ThrusterPlumes.speedKept(level));
+        if (ascension$nozzle != null) {
+            ascension$withTheShip *= ThrusterPlumes.speedKept(level);
+            inheritedVelocity = ascension$nozzle.now(level).scale(ascension$withTheShip);
         }
     }
 }
