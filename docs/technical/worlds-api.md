@@ -702,7 +702,8 @@ added over the lit face, full where it is dark and `emissive_by_day` of it (0 to
 **Faces (2026-12-24; Sanchit: "maybe we can actually improve the quality of the planets as well").** `earth`, `moon` and `nether` are 1,024
 pixels square, drawn by `tools/generate-planet-faces.py` with the painter of First Light's planets, `design/sky/planets.png` shows them lit.
 The light is worked out in the picture, not by a shader, so every shader pack shows it the same (`shaders.md`): `FaceLight` adds light up
-as light, with a soft edge between day and night, air that glows along the rim in the `glow` colour and reddens where the sun sets.
+as light, with a wide soft edge between day and night (no red line where the sun sets: Sanchit did not like it) and air that glows along
+the rim in the `glow` colour.
 `LitTextures` works a face out at 128, 256, 512 or 1,024 pixels, the smallest that is as large as the body looks, beside the game on a
 background thread, again when the light has turned by half a degree; the game's own thread only uploads it. A face of 64 pixels from
 another mod still works.
@@ -759,7 +760,9 @@ bodies: `assets/<namespace>/ascension_space/<any>.json`, read by `client/SpaceBo
   same line (`SpaceView`), so belts and spheres both follow and a world still grows all the way in; at the approach shell the
   difference is under half a percent. Every world has a rim of light in its own colour, its `glow` or else its `Planet.color`, on the
   night side too. Its name and the distance to its approach shell stand under it while one looks at it (`SpaceNames`; the name is the
-  translation `planet.<namespace>.<path>`).
+  translation `planet.<namespace>.<path>`), and go with the rest of the screen on F1.
+- **Drawn with the game's own projection,** only its clipping planes moved out (`SpaceView.withFarPlane`), so space sways with the view as
+  everything else does and a name stays under its world. A world of which nothing is on the screen is not drawn (`SpaceView.inView`).
 - **The stars leave it alone.** 1,100 of them over the whole sky, some 180 in view, most faint and small, a handful bright, none within a degree of a world's edge and all of them
   back at full light six degrees out (`SpaceStarField`). They are laid out again when a world has moved a third of a degree.
 - Earth and the Moon reuse their sky textures (Sanchit 2026-10-11: "can we use those models when
