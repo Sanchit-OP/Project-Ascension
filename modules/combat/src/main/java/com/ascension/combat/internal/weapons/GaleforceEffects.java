@@ -2,6 +2,7 @@ package com.ascension.combat.internal.weapons;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
 import net.minecraft.core.particles.ParticleTypes;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.mechanics.Presence;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.mechanics.ItemAbilities;
@@ -13,7 +14,6 @@ import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.DashPayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -190,7 +190,7 @@ public final class GaleforceEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
+        if (NoHit.now() || event.getAmount() <= 0.0f) {
             return;
         }
 
@@ -218,7 +218,7 @@ public final class GaleforceEffects {
     }
 
     private static void onDamagePost(LivingDamageEvent.Post event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

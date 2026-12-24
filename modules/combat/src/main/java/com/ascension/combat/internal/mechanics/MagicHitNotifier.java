@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.mechanics;
 
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.net.MagicHitPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +25,9 @@ public final class MagicHitNotifier {
     }
 
     private static void onDamagePost(LivingDamageEvent.Post event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         // A machine's stand-in player (a deployer, say) has nobody on the other end to show it to.
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) {
             return;

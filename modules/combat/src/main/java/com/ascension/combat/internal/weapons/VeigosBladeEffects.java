@@ -2,7 +2,7 @@ package com.ascension.combat.internal.weapons;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
 import com.ascension.combat.internal.CombatContent;
-import com.ascension.combat.internal.ultimate.Ultimates;
+import com.ascension.combat.internal.mechanics.NoHit;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,7 +41,7 @@ public final class VeigosBladeEffects {
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         // Nothing to add to a hit that would not have landed anyway -- a fully blocked or
         // otherwise negated attack should not still deal bonus damage.
-        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
+        if (NoHit.now() || event.getAmount() <= 0.0f) {
             return;
         }
 

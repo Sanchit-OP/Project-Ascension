@@ -116,6 +116,23 @@ public final class MagicDamage {
     }
 
     /**
+     * One beat of damage over time ({@link com.ascension.combat.internal.lingering.Lingering}): the attacker's magic makes it stronger and the target's
+     * Magic Resist weaker, as with any magic, and it is dealt quietly.
+     */
+    public static float applyBeat(LivingEntity target, DamageSource source, float rawAmount) {
+        float mitigated = mitigate(rawAmount, target, source.getEntity());
+        DamageSource previous = settled;
+        settled = source;
+        try {
+            QuietDamage.hurt(target, source, mitigated);
+        } finally {
+            settled = previous;
+        }
+        notifyDealt(source.getEntity(), target, mitigated);
+        return mitigated;
+    }
+
+    /**
      * The one hit {@link #hurtSettled} is delivering right now, so {@link PhysicalDamage} can leave it
      * alone. Server thread only, set and cleared inside one call, never kept past it.
      */
@@ -141,7 +158,7 @@ public final class MagicDamage {
         DamageSource previous = settled;
         settled = source;
         try {
-            target.hurt(source, amount);
+            QuietDamage.hurtWhole(target, source, amount);
         } finally {
             settled = previous;
         }

@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.rune.vanguard;
 
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.rune.RuneDefinition;
@@ -34,6 +35,9 @@ public final class MomentumEffects {
     }
 
     private static void onDamagePost(LivingDamageEvent.Post event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getNewDamage() <= 0.0f) {
             return;
         }
