@@ -591,6 +591,8 @@
   "message.ascension_combat.finisher.hint": "Hold %1$s, press %2$s",
   "death.attack.ascension_combat.lingering_magic": "%1$s faded away",
   "death.attack.ascension_combat.lingering_magic.player": "%1$s faded away while fighting %2$s",
+  "death.attack.ascension_combat.not_yet": "%1$s could not put it off any longer",
+  "death.attack.ascension_combat.not_yet.player": "%1$s could not put off what %2$s did any longer",
   "death.attack.ascension_combat.lingering": "%1$s died of their wounds",
   "death.attack.ascension_combat.lingering.player": "%1$s died of the wounds %2$s gave them"
 }

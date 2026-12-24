@@ -165,7 +165,8 @@ public final class LingeringChecks {
                 "cataclysm:ignis", "cataclysm:netherite_monstrosity")) {
             ResourceLocation id = ResourceLocation.parse(name);
             if (BuiltInRegistries.ENTITY_TYPE.containsKey(id) && BuiltInRegistries.ENTITY_TYPE.get(id).create(level) instanceof Mob boss) {
-                Watched watched = add(level, boss, came.add(30.0 + 30.0 * BOSSES.size(), 60.0, 60.0));
+                // In a ring close by: Cataclysm's bosses take less from anybody beyond their range, and nothing from half as far again.
+                Watched watched = add(level, boss, player.position().add(new Vec3(12.0, 0.0, 0.0).yRot(BOSSES.size() * 0.9f)));
                 BOSSES.add(watched);
                 Lingering.set(boss, player, SLOW_BURN, 1.0f, 0.0f);
             }

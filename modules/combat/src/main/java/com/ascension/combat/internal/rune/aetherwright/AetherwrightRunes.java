@@ -24,6 +24,7 @@ public final class AetherwrightRunes {
         MagicDamage.addBooster(AttunementEffects::boost);
         MagicDamage.addBooster(GatheringChargeEffects::boost);
         MagicDamage.addObserver(SiphonEffects::onMagicDealt);
+        MagicDamage.addObserver(HeavySkyEffects::onMagicDealt);
         ItemAbilities.addHaste(QuickeningEffects::haste);
 
         RuneModifiers.addRefresher(UnweaveEffects::refresh);

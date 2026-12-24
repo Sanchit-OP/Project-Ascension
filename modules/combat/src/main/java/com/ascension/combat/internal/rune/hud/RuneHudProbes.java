@@ -1,5 +1,7 @@
 package com.ascension.combat.internal.rune.hud;
 
+import com.ascension.combat.api.lingering.LingeringDamage;
+import com.ascension.combat.internal.rune.vanguard.NotYetEffects;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.internal.mechanics.CombatStackState;
 import com.ascension.combat.internal.mechanics.DurationState;
@@ -49,6 +51,11 @@ public final class RuneHudProbes {
                     stacking(p.getData(RuneAttachments.RELENTLESS_STRIKES), r.count("max_stacks", 4), id, path, now)),
             new Registered(Runes.id("momentum"), (p, r, id, path, now) ->
                     stacking(p.getData(RuneAttachments.MOMENTUM), r.count("max_stacks", 5), id, path, now)),
+
+            // What is still owed, in health points; the health bar reads it from here too.
+            new Registered(NotYetEffects.ID, (p, r, id, path, now) ->
+                    new RuneHudEntry(id, path, Kind.STACKS, (int) Math.ceil(LingeringDamage.left(p, NotYetEffects.OWED)),
+                            (int) Math.ceil(p.getMaxHealth()), 0L)),
 
             // Runs toward a payoff.
             new Registered(Runes.id("cadence"), (p, r, id, path, now) -> {

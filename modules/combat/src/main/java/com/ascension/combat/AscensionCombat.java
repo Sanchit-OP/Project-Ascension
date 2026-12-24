@@ -74,6 +74,7 @@ public final class AscensionCombat {
         com.ascension.combat.internal.BuildPathContent.register(modBus);
         CombatAttachments.register(modBus);
         com.ascension.combat.internal.lingering.Lingering.register(modBus, NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.mechanics.TimedModifiers.register(modBus, NeoForge.EVENT_BUS);
         com.ascension.combat.internal.ultimate.UltimateContent.register(modBus);
         com.ascension.combat.internal.finisher.FinisherContent.register(modBus);
         CombatAttributes.register(modBus);

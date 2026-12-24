@@ -137,6 +137,11 @@ public final class RuneAttachments {
             "relentless_strikes_stacks",
             () -> AttachmentType.builder(StackingChargeState::new).build());
 
+    /** Not Yet's last strike at the debt, on the player, so that one swing counts once. */
+    public static final Supplier<AttachmentType<DurationState>> NOT_YET_STRUCK = TYPES.register(
+            "not_yet_struck",
+            () -> AttachmentType.builder(DurationState::new).build());
+
     /** Momentum's chained-hit stack, on the player: the same shape as Relentless Strikes, scaling a heal. */
     public static final Supplier<AttachmentType<StackingChargeState>> MOMENTUM = TYPES.register(
             "momentum_stacks",
