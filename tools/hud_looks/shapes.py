@@ -39,9 +39,6 @@ def line_figure(c, name, x, y, size, width):
         return lines([(50, 4), (24, 44)] + arc(50, 62, 32, 32, 215, -35, 30)[0:] + [(76, 44), (50, 4)], arc(50, 62, 16, 16, 20, 90))
     if name == 'skill_point':                              # a star with four points
         return lines(star(50, 50, 48, 14))
-    if name == 'food':                                     # a drumstick
-        return lines(spin([(50, 4)] + arc(50, 30, 25, 28, -90, 60)[1:] + [(56, 62), (56, 82)] + arc(62, 88, 8, 8, -130, 60, 8) + arc(50, 94, 5, 4, 0, 180, 6)
-                          + arc(38, 88, 8, 8, 120, 310, 8) + [(44, 82), (44, 62)] + arc(50, 30, 25, 28, 120, 270)[:], 45))
     raise KeyError(name)
 
 
@@ -50,7 +47,7 @@ def star(cx, cy, big, small):
     return out + out[:1]
 
 
-def full_figure(c, name, x, y, size):
+def full_figure(c, x, y, size):
     """The drumstick as a solid: (meat, bone)."""
     k = size / 100
     at = lambda points: [(x + px * k, y + py * k) for px, py in points]

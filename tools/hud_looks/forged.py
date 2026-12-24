@@ -30,7 +30,7 @@ def _pages(name):
 
 GLYPHS = _pages('glyphs')
 ramp = lambda *h: np.array([rgb(c) for c in h] + [np.array([1, .985, .95])])
-IRON = ramp('#050608', '#101318', '#20252d', '#3d4551', '#8d98a8')
+IRON = ramp('#07090c', '#1a1e25', '#343b46', '#606b7a', '#b9c4d2')
 EDGE = ramp('#0b0d11', '#262b33', '#4d5663', '#8b95a3', '#e3e9ef')
 BRASS = ramp('#1f1206', '#573816', '#9a7236', '#d3ac62', '#f8e2a8')
 FLOOR = rgb('#07090d')
@@ -39,7 +39,7 @@ WEAR = noise(1024, 9, 23, (1, 1))
 BRUSH = noise(1024, 3, 31, (1, 26))
 
 GREEN = ('#0c4a24', '#23a04c', '#5fe07c', '#c4ffc8')
-WHITE = ('#77808c', '#cfd6de', '#f6f9fc', '#ffffff')
+WHITE = ('#5f6976', '#b4bfcc', '#eef3f8', '#ffffff')
 GREY = ('#23272f', '#4d5562', '#79839a', '#a9b3c6')
 RED = ('#4a0a10', '#b3202e', '#f2505c', '#ffb0a8')
 
@@ -55,7 +55,9 @@ def tex(field, c, per=20):
 
 
 def steel(c, height, cover, bright=1.0, colours=IRON, along=False):
-    grain = .10 * (tex(GRAIN, c) - .5) + (.10 * (tex(BRUSH, c, 14) - .5) if along else 0)
+    grain = .12 * (tex(GRAIN, c) - .5)
+    if along:                                              # drawn out by the file, with a few bright scratches
+        grain = grain + .16 * (tex(BRUSH, c, 14) - .5) + .22 * np.clip(tex(BRUSH, c, 31) - .74, 0, 1) / .26
     return c.solid(height, cover, lambda e, n: through(colours, np.clip((e + grain) * bright, 0, 1.25)))
 
 
@@ -153,7 +155,7 @@ def ring_end(s):
     return c.piece()
 
 
-def plate(s, w, h, split=None, soft_=False):
+def plate(s, w, h, split=None):
     """A thin steel plate with a dark field let into it."""
     c = Canvas(-3, -3, w + 6, h + 6, s)
     d = box(c.X, c.Y, w / 2, h / 2, w / 2, h / 2, 2.0)
@@ -185,9 +187,20 @@ def vitals_under(s):
     body = np.minimum(body, keel)
     frame(c, body, .95, .5)
     well(c, box(c.X, c.Y, bx + bw / 2, by + bh / 2, bw / 2 + 3, bh / 2 + .5, 1.3), rgb('#050608'), 1, 1)
+    for sign in (-1, 1):                                   # two threads of brass that run out from a stone in the keel
+        thread = polygon(c.X, c.Y, [(91 + sign * 3.6, 25.2), (91 + sign * 30, 25.05), (91 + sign * 30, 25.35), (91 + sign * 3.6, 25.8)])
+        c.solid(ridge(thread, .3), c.cover(thread - .05), lambda e, n: through(BRASS, np.clip(e * .9, 0, 1.2)))
+    stone(c, 91, 25.4, 2.1)
     for x in (lx, fx):
         socket(c, x, ly, ls)
     return c.piece()
+
+
+def stone(c, x, y, r):
+    """A small brass lozenge."""
+    d = polygon(c.X, c.Y, [(x, y - r), (x + r, y), (x, y + r), (x - r, y)])
+    c.paint(c.cover(d - c.hair(.4)), '#0b0603', .9)
+    return c.solid(ridge(d, r * .7), c.cover(d), lambda e, n: through(BRASS, np.clip(e * 1.08, 0, 1.25)))
 
 
 def vitals_over(s):
@@ -256,14 +269,13 @@ def select(s):
     outer = box(c.X, c.Y, 11, 11, 12, 12, 2.2)
     inner = box(c.X, c.Y, 11, 11, 9.4, 9.4, 1.3)
     c.light(c.blur(c.cover(outer), 2.2) * .20, rgb('#ffb054'))
-    c.light(c.cover(inner) * (.05 + .34 * np.clip((c.Y - 6) / 15, 0, 1) ** 2 + .10 * np.exp(-((np.hypot(c.X - 11, c.Y - 11) - 11) / 3) ** 2)), rgb('#ff9a3c'))
+    c.light(c.cover(inner) * (.03 + .30 * np.clip((c.Y - 9) / 12, 0, 1) ** 2.2 + .10 * np.clip(1 + inner / 2.2, 0, 1) ** 2), rgb('#ff8f34'))
     band = np.maximum(outer, -inner)
     c.shadow(np.where(inner < 0, 9, outer), .7, .6, .3)
     c.solid(ridge(band, 1.1) * .9, c.cover(band), lambda e, n: through(BRASS, np.clip(e * 1.08 + .10 * (tex(WEAR, c, 9) - .4), 0, 1.3)))
     c.paint(c.cover(band) * (1 - c.cover(band + c.hair(.25))), '#0b0603', .8)
-    for x, sign in ((11, -1),):                            # a point at the top that shows which slot from far off
-        tip = polygon(c.X, c.Y, [(x - 2.6, -.6), (x + 2.6, -.6), (x, -3.3)])
-        c.solid(ridge(tip, .8), c.cover(tip), lambda e, n: through(BRASS, np.clip(e * 1.15, 0, 1.3)))
+    tip = polygon(c.X, c.Y, [(8.4, -.6), (13.6, -.6), (11, -3.3)])         # shows which slot from the corner of the eye
+    c.solid(ridge(tip, .8), c.cover(tip), lambda e, n: through(BRASS, np.clip(e * 1.15, 0, 1.3)))
     return c.piece()
 
 
@@ -283,9 +295,9 @@ def veil(s):
 
 def wear(s, part):
     """The strip under an item that shows what is left of it."""
-    thick = c_thick = max(1, round(1.2 * s)) / s
+    thick = max(1, round(1.2 * s)) / s
     if part == 'fill':
-        c = Canvas(0, 0, 14, c_thick, s)
+        c = Canvas(0, 0, 14, thick, s)
         c.paint(np.ones_like(c.X), np.stack([np.interp(c.Y / thick, [0, .4, 1], [1, .92, .66])] * 3, -1))
         return c.piece()
     edge_ = 1 / s
@@ -301,10 +313,8 @@ def boss_under(s):
                    np.minimum(polygon(c.X, c.Y, [(-1, -2.4), (-10, h / 2), (-1, h + 2.4)]), polygon(c.X, c.Y, [(w + 1, -2.4), (w + 10, h / 2), (w + 1, h + 2.4)])))
     frame(c, d, .9, .5)
     well(c, box(c.X, c.Y, w / 2, h / 2, w / 2 + .3, h / 2 + .3, .6), rgb('#050608'), 1, 1)
-    for x in (-5, w + 5):                                  # a garnet at each end
-        gem = polygon(c.X, c.Y, [(x, h / 2 - 1.9), (x + 1.9, h / 2), (x, h / 2 + 1.9), (x - 1.9, h / 2)])
-        c.paint(c.cover(gem - c.hair(.4)), '#0b0603', .9)
-        c.solid(ridge(gem, 1.2), c.cover(gem), lambda e, n: through(BRASS, np.clip(e, 0, 1.2)))
+    for x in (-5, w + 5):
+        stone(c, x, h / 2, 1.9)
     return c.piece()
 
 

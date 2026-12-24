@@ -230,6 +230,16 @@ def icon(s, name, size, colour):
     return c.piece()
 
 
+def drumstick(s, size):
+    """Too small a thing for a line: a solid, with a gap between meat and bone."""
+    c = Canvas(-2, -2, size + 4, size + 4, s)
+    meat, bone = shapes.full_figure(c, 0, 0, size)
+    whole = np.minimum(meat, np.maximum(bone, .55 - meat))
+    c.paint(c.blur(c.cover(whole - .25), .5), NIGHT, .55)
+    c.paint(c.cover(whole), mix(rgb('#ffe6c8'), rgb('#ffc88a'), np.clip((c.X + c.Y) / (2 * size), 0, 1)))
+    return c.piece()
+
+
 def pieces(s):
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
@@ -259,7 +269,7 @@ def pieces(s):
     yield 'glow', glow(min(s, 3))
     for name, colour in shapes.STAT_COLOURS.items():
         yield 'icon/' + name, icon(s, name, 8, colour)
-    yield 'food', icon(s, 'food', SPOTS['vitals.figure'][0], '#ffd9a8')
+    yield 'food', drumstick(s, SPOTS['vitals.figure'][0])
 
 
 FACES = {'big': ('barlow_semibold', 7.6), 'mid': ('barlow_semibold', 5.6), 'small': ('barlow_semibold', 4.7), 'light': ('barlow_regular', 4.7),
