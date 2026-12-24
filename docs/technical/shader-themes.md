@@ -49,7 +49,7 @@ Four, and they work the same in every theme:
 - **Haze on Earth:** None, Light, The theme's own, Thick. Space and the Moon never have any.
 - **Night on the Moon:** Off, 500 blocks away, 850 blocks away. The Moon's land is not made beyond some distance, and with no air the cut showed as a cliff against the sky. The ground
   now sinks into the dark before that, measured along the ground, so a ship high up still sees what lies under it. 500 is set (2026-12-24, waiting on Sanchit's nod); at 850 some cuts still
-  show. With Distant Horizons off it falls at the render distance instead. It costs no frames that could be measured (209 and 217 a second against 207). It hides the cut under our shaders only; making more land on the server is the full cure.
+  show. With Distant Horizons off it falls at the render distance instead. The dark is black like the sky, not the fog's dark blue; only a dust storm keeps its own colour. It costs no frames that could be measured (209 and 217 a second against 207). It hides the cut under our shaders only; making more land on the server is the full cure.
 
 Each was switched to its ends in a client (Glow and Haze off and at the top, Shadows low and high): no errors, and each does what it says.
 
