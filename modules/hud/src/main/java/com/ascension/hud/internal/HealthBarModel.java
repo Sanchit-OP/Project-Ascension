@@ -19,6 +19,9 @@ public final class HealthBarModel {
     /** Share of the red part that drains per tick once it starts. */
     static final float DRAIN_PER_TICK = 0.12f;
 
+    /** Below this share of the bar it says that little is left. */
+    static final float LOW = 0.3f;
+
     private float max = 20.0f;
     private float current;
     private float shield;
@@ -102,6 +105,11 @@ public final class HealthBarModel {
 
     public float greenEnd() {
         return current / max;
+    }
+
+    /** How near to death: 0 from {@link #LOW} of the bar on, 1 at half of that and below. What is owed counts as gone. */
+    public float danger() {
+        return Math.max(0.0f, Math.min(1.0f, (LOW - paidEnd()) / (LOW / 2)));
     }
 
     /** Where the part that is truly yours ends: {@link #greenEnd} unless something is owed. */

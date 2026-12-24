@@ -118,6 +118,18 @@ class HealthBarModelTest {
     }
 
     @Test
+    void dangerStartsBelowThreeTenthsAndCountsWhatIsOwed() {
+        HealthBarModel m = new HealthBarModel();
+        m.update(300, 600, 0, 0, 0);
+        assertEquals(0, m.danger(), 1e-4f);
+        m.owe(210);
+        assertEquals(1, m.danger(), 1e-4f);
+        m.owe(0);
+        m.update(135, 600, 0, 0, 1);
+        assertEquals(0.5f, m.danger(), 1e-3f);
+    }
+
+    @Test
     void whatIsOwedIsTheEndOfTheGreenPartAndNeverMoreThanIt() {
         HealthBarModel m = new HealthBarModel();
         m.update(300, 600, 0, 0, 0);

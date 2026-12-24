@@ -61,6 +61,16 @@ def breath(s, colour, strength):
     return c.paint(c.blur(c.cover(box(c.X, c.Y, 0, 0, 17, 3.6, 3.5)), 4.6), colour, strength).piece()
 
 
+
+def low(s, bar, corner):
+    """Little health left: a red light round the bar and along the inside of its empty part. It is drawn before what the bar holds, which stays green."""
+    x, y, w, h = bar
+    c = Canvas(x - 9, y - 9, w + 18, h + 18, s)
+    d = box(c.X, c.Y, x + w / 2, y + h / 2, w / 2, h / 2, corner)
+    c.paint(np.where(d > 0, np.exp(-(np.clip(d, 0, None) / 2.6) ** 1.25) * .80, .16 + .62 * np.exp(-(d / 1.5) ** 2)), '#ff2f3c')
+    return c.piece()
+
+
 HEADING = [(50, 12), (82, 84), (50, 66), (18, 84)]
 
 

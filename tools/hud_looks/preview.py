@@ -117,8 +117,10 @@ def vitals(p, v):
     p.at = (left, top)
     p.put('vitals/breath', p.spot('vitals.health')[0] + 18, p.spot('vitals.health')[1])
     if v['shield'] or v['due']:
-        p.put('vitals/breath', p.spot('vitals.right')[0] - 14, p.spot('vitals.right')[1])
+        p.put('vitals/breath', p.spot('vitals.right')[0] - (14 if v['shield'] and v['due'] else 6), p.spot('vitals.right')[1])
     p.put('vitals/under')
+    if v['now'] < .3 * v['max']:
+        p.put('vitals/low', alpha=.85)
     bx, by, bw, bh = p.spot('vitals.bar')
     top_ = v['max']
     now, shield, due, lost = (bx + bw * min(1, q / top_) for q in (v['now'], v['now'] + v['shield'], v['now'] + v['shield'] + v['due'],
@@ -142,11 +144,11 @@ def vitals(p, v):
     f = p.spot('vitals.figure')[0]
     p.put('food', x - f / 2, y - f / 2)
     x, y = p.spot('vitals.health')
-    p.write('big', str(v['now']), x, y - .7, 0xFFFFFF)
-    p.write('light', '/ %d' % v['max'], x + p.width('big', str(v['now'])) + 2, y + .6, 0xB4BECE)
+    p.write('big', str(v['now']), x, y - .7, 0xFF9A94 if v['now'] < .3 * v['max'] else 0xFFFFFF)
+    p.write('light', '/ %d' % v['max'], x + p.width('big', str(v['now'])) + 2, y + .6, 0xD2DAE6)
     x, y = p.spot('vitals.right')
     if v['due']:
-        p.write('mid', '+%d' % v['due'], x, y, 0xA2ADC2, 1, 1)
+        p.write('mid', '+%d' % v['due'], x, y, 0xBCC8DC, 1, 1)
         x -= p.width('mid', '+%d' % v['due']) + 4
     if v['shield']:
         p.write('mid', '+%d' % v['shield'], x, y, 0xFFFFFF, 1, 1)

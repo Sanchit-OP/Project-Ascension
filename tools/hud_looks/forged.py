@@ -374,7 +374,8 @@ def food_icon(i):
 
 
 def pieces(s):
-    yield 'vitals/breath', shapes.breath(s, '#04060a', .60)
+    yield 'vitals/breath', shapes.breath(s, '#04060a', .40)
+    yield 'vitals/low', shapes.low(s, SPOTS['vitals.bar'], .4)
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
     yield 'vitals/shield', fill(s, WHITE)

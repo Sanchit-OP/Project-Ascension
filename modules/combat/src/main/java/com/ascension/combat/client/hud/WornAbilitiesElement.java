@@ -176,7 +176,7 @@ public final class WornAbilitiesElement implements HudElement {
         if (theme.smooth()) {
             theme.sign(g, SIGNS, i / (float) KINDS, 0, (i + 1) / (float) KINDS, 1, x + middle - SIGN / 2f, middle - SIGN / 2f, SIGN, colour, strength);
             if (words != null) {
-                theme.write(g, words, x + CHIP + 1, CHIP - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
+                theme.write(g, words, x + CHIP + 1, CHIP - 3.7f, 4.7f, true, 0xFFFFFF, opacity, 1);
             }
             return;
         }

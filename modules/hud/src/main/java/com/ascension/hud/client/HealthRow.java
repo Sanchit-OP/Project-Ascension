@@ -2,12 +2,15 @@ package com.ascension.hud.client;
 
 import com.ascension.hud.internal.HealthBarModel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * The health row as the sheets draw it: level, health and hunger. Where everything stands is written beside the pictures, so
  * both looks share this. Green is health, always; white is the shield, grey what is about to come back, red what was just lost.
+ *
+ * <p>Below three tenths a red light breathes round the bar and the figure turns to red, so that it is seen without being read.
  *
  * <p>What was lost flashes for a moment before it is red, and drains between ticks as well as at them.
  */
@@ -21,8 +24,11 @@ final class HealthRow {
     private static final int FED = 0x6FE08A;
     private static final int PECKISH = 0xFFB04A;
     private static final int STARVING = 0xFF5A64;
-    private static final int QUIET = 0xB4BECE;
-    private static final int DUE = 0xA2ADC2;
+    private static final int QUIET = 0xD2DAE6;
+    private static final int DUE = 0xBCC8DC;
+    /** What the figure's green and blue lose as death comes near, and how long one breath of the red light takes, in ticks. */
+    private static final int PALE = 0x65;
+    private static final float BREATH = 26;
 
     private int maxShown = -1;
     private String maxWords = "";
@@ -46,9 +52,14 @@ final class HealthRow {
         pen.lower();
         pen.put(breath, at[0] + 18, at[1]);
         if (coming > 0 || extra > 0) {
-            pen.put(breath, right[0] - 14, right[1]);
+            pen.put(breath, right[0] - (coming > 0 && extra > 0 ? 14 : 6), right[1]);
         }
         pen.put(sheet.piece("vitals/under"), 0, 0);
+        float danger = model.danger();
+        if (danger > 0) {                                                              // a slow breath; what is left stays green
+            float swell = 0.7f + 0.3f * Mth.sin((tick % 1300 + partialTick) * Mth.TWO_PI / BREATH);
+            pen.put(sheet.piece("vitals/low"), 0, 0, 1, HudPen.WHITE, danger * swell, 1);
+        }
         pen.crop(sheet.piece("vitals/spill"), 0, 0, from, paid, GREEN_LIGHT, 1, 0);
         pen.crop(sheet.piece("vitals/lost"), 0, 0, due, lost, HudPen.WHITE, 1, 1);
         float flash = model.flash(tick, partialTick);
@@ -81,7 +92,7 @@ final class HealthRow {
             maxShown = max;
             maxWords = "/ " + max;
         }
-        pen.write(sheet.big, health, at[0], at[1] - 0.7f, HudPen.WHITE, 1, 0);
+        pen.write(sheet.big, health, at[0], at[1] - 0.7f, HudPen.WHITE - Math.round(PALE * danger) * 0x101, 1, 0);
         pen.write(sheet.light, maxWords, at[0] + pen.width(sheet.big, health) + 2, at[1] + 0.6f, QUIET, 1, 0);
         float x = right[0];
         if (coming > 0) {

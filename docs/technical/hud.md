@@ -174,6 +174,9 @@ what regeneration will bring, red is what a blow took, and it flashes as it land
   it is ready and the seconds while it rests. Nothing showed that before. Signs by `tools/hud_looks/abilities.py`. The bow's stays on its slot.
 - **Runes** stand in two rows where one would run off the screen.
 
+**Little health left.** Below three tenths of the bar (what Not Yet owes counts as gone) a red light breathes slowly round the bar and in its empty part, and the
+figure turns to red. The bar itself stays green, as decided.
+
 **Nothing lies on anything else.** What stands beside the hotbar goes a row up when it does not fit. `HudLayoutTest` puts everything on the screen at
 once, at 1920x1080 and 2560x1440 with GUI scale 2, 3 and 4 and an off hand on either side, and fails if two things meet, if one leaves the screen or if one
 covers the crosshair. The host tells vanilla how high its stack is (`Gui.leftHeight`), so the line of words over the hotbar goes above it.

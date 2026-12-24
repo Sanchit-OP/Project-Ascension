@@ -285,7 +285,8 @@ def heading(s, size=8):
 
 
 def pieces(s):
-    yield 'vitals/breath', shapes.breath(s, NIGHT, .56)
+    yield 'vitals/breath', shapes.breath(s, NIGHT, .38)
+    yield 'vitals/low', shapes.low(s, SPOTS['vitals.bar'], SPOTS['vitals.bar'][3] / 2)
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
     yield 'vitals/shield', fill(s, WHITE)

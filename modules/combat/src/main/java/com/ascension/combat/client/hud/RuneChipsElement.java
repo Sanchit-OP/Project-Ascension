@@ -123,7 +123,7 @@ public final class RuneChipsElement implements HudElement {
             if (theme.smooth()) {
                 RuneGlyphs.put(g, theme, glyph, ClientRuneHud.sprite(i), cx - GLYPH / 2, cy - GLYPH / 2, GLYPH, colour, (live ? 1.0f : 0.55f) * opacity);
                 if (number >= 0) {
-                    theme.write(g, words(i, number), x + CHIP + 1, y + CHIP - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
+                    theme.write(g, words(i, number), x + CHIP + 1, y + CHIP - 3.7f, 4.7f, true, 0xFFFFFF, opacity, 1);
                 }
                 continue;
             }

@@ -91,7 +91,7 @@ public final class UltimateRing implements HudElement {
                     (ready ? 1.0f : rest > 0 ? 0.45f : 0.75f) * opacity);
             words(theme, ready, rest, mc.player.tickCount);
             if (plain != null) {
-                theme.write(g, plain, SIZE + 1, SIZE - 2.5f, 4.7f, true, 0xFFFFFF, opacity, 1);
+                theme.write(g, plain, SIZE + 1, SIZE - 3.7f, 4.7f, true, 0xFFFFFF, opacity, 1);
             }
             return;
         }
