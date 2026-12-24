@@ -18,7 +18,7 @@
 > the fight ends, four strikes a bolt), **Starfall** (150% of Attack Damage, and its cooldown can no longer empty itself against a fast magic weapon). **Replaced:**
 > **Silent Step** by **Predator** (Lethality is damage) and **Cat's Eye** by **Overheal** (healing becomes a shield); a page saved with either keeps a keystone in
 > that place (Predator, Overheal). Buffed: Vein Breaker, Scholar. **The growing runes cap at 20 kinds** (was 12). **Riposte's parry window is 1 s** (was 0.5).
-> Proved on a dedicated server by `damage-checks.txt` (307 checks); not yet seen in a client.
+> Proved on a dedicated server by `damage-checks.txt` (307 checks; 737 on 2026-12-24, with the World slot, Not Yet, Slow Burn, Heavy Sky and Magic Power); filmed in a client on 2026-12-24.
 >
 > **Second rework, 2026-12-24 (ADR-0044; the plan he said yes to is [`power-rework.md`](../progression/power-rework.md)).** Magic grows with a stat of its own, **Magic Power**. **Vein Breaker, Scholar and Cloudstep**
 > have a **World slot** that everyone has and that costs no fighting rune. New: **Not Yet** (Vanguard), **Slow Burn** (Aetherwright) and **Heavy Sky** (small). Changed: Momentum, Starfall, Arc, Attunement, Unweave, Gathering Charge, Challenge.
@@ -284,6 +284,8 @@ Sanchit called the comet's old look "trash" and likes the drawings in [`power-re
   cracks where more strikes came round.
 - **The server says it once:** `StarCallPayload` (who, where, how wide, in how many ticks) and `ArcPayload` (whom the bolt struck, in turn; or that a weapon is charged, or no longer). The rest runs on each client's
   own clock. A teammate's is fainter, by the setting `otherPlayersEffects`.
+- **What they cost** (film word `runefilm`, shaders off, 1280 x 720): Starfall 0.05 ms of the processor and 0.002 ms of the graphics card a frame at its landing, four players' at once 0.11 ms and
+  0.003 ms (0.27 ms in the first run of the evening; the most we allow is 1 ms); Arc 0.03 to 0.04 ms.
 - **Sounds:** still the game's own. Their places are in `StarfallEffects.call` and its landing, and in `ArcEffects.throwBolt`.
 
 ## 9. How it's built

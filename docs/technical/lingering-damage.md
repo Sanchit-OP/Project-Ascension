@@ -63,5 +63,7 @@ each hit up to `stacks`. `add`: a debt, each hit adds to what is still owed. **I
 - **Server** (`damage-checks.txt`, the part "damage over time"): one hit gives six beats ten ticks apart and 1% of the target's health in all; a weapon that
   sets it every fourth tick never moves a beat; each of the four rules for a second hit; a kill counts as the player's; Magic Resist and Armor meet it; the Warden, the
   Wither, the Ender Dragon and Cataclysm's bosses each lose their 1%; 27 weapons and pieces and 36 runes set nothing off.
-- **Client** (`worn-shots.txt` with the word `lingerfilm`, or `lingerboss` for the boss alone; films `film-linger-*`): 0.05 to 0.08 ms of the processor and
-  0.001 ms of the graphics card a frame, the same for ten burning zombies as for one.
+- **Client** (`worn-shots.txt` with the word `lingerfilm`, or `lingerboss` for the boss alone; films `film-linger-*`), 2026-12-24 at midnight: 0.02 ms of the processor and
+  0.001 ms of the graphics card a frame, the same for ten burning zombies as for one. A zombie and the Netherite Monstrosity both get about 8% brighter at the height of a breath, and are back
+  within 0.3 seconds.
+- **Weak spot:** on the Monstrosity's chest, dark stone and bright lava, the small number is hard to read. Its motes and the breath are seen.
