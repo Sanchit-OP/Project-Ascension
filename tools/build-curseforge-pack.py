@@ -147,8 +147,10 @@ def main():
 
     tracked, shaders = tracked_mods(instance, settings, problems)
     # Mods the launcher's record still tracks but the pack must not carry (pack.json "leave_out_mods": name -> why).
+    left_out = set()
     for name, why in settings.get('leave_out_mods', {}).items():
         if any(m['name'] == name for m in tracked):
+            left_out.update(m['jar'] for m in tracked if m['name'] == name)
             tracked = [m for m in tracked if m['name'] != name]
             notes.append('%s is left out of the manifest: %s' % (name, why))
     apply_pins(tracked, problems, notes)
@@ -177,7 +179,7 @@ def main():
     # Every jar in the instance is accounted for, and every tracked jar is really there.
     mods_dir = os.path.join(instance, 'mods')
     on_disk = {n for n in os.listdir(mods_dir) if n.endswith('.jar')}
-    accounted = {m['jar'] for m in tracked + extras} | set(ours)
+    accounted = {m['jar'] for m in tracked + extras} | set(ours) | left_out
     for name in sorted(on_disk - accounted):
         problems.append('%s is in the instance but in no list: it would be missing from the pack' % name)
     shaders_dir = os.path.join(instance, 'shaderpacks')

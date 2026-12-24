@@ -21,6 +21,12 @@ for the next version (see the pack's description, "What is coming").
 | **A legendary item cannot be made** | Items reward, they do not unlock. Vanilla and netherite gear, growth points and runes still carry you. |
 | **You fall out of the bottom of the End** | You drift down slowly and are carried into space beside the planet. Fly back down. |
 
+## What changed since beta.2, and has not been played
+
+- **FTB Chunks is gone** (there were two minimaps; Xaero's stays). Base claims no longer protect anything, chunks kept loaded with it unload when nobody is near, and waypoints set in its map are not
+  carried over. Parties and quest progress are separate and should be untouched: **not seen yet with a beta.2 world**, so back yours up. Left behind, and safe to delete: `ftbchunks` in the
+  world's folder and in `local/`, and `ftbchunks-client.snbt` and `ftbchunks-world.snbt` in `config/`.
+
 ## What changed since beta.1, and has barely been played
 
 - **The starter ship** (the Wings page's optional quest, or `/ascension starter_ship` for an operator). Flown on a server with a stand-in pilot, and once by a person from Earth into space with the seat and
@@ -65,8 +71,8 @@ The alpha.3 test played the ships, the mobs and the sorting mod, and what it fou
   same under plain Reimagined), and ships under shaders have not been looked at. If anything looks wrong, turn shaders off. Euphoria Patches' own problems go to its authors (euphoriapatches.com), not to Complementary's.
 - **No clouds, on purpose.** The pack turns clouds off everywhere (the game's setting, held off, and Distant Horizons' own clouds). If you
   see one, tell us which mod drew it.
-- **The map is on M and is Xaero's.** FTB Chunks stays for claiming and protecting chunks, but its map is off the M key and its minimap is off: to claim a chunk,
-  bind **Claim Manager** under FTB Chunks in Controls. Xaero's shows players near you, not a whole party at any distance.
+- **The map is on M and is Xaero's.** It shows players near you, not a whole party at any distance.
+- **Nothing protects a base from other players.** The land claims went with FTB Chunks. Play with people you trust.
 - **Ships and air (Air Dispenser aboard a ship): not seen.** It works on the ground and on a ship in a server check. Aboard a moving ship it rests on assumptions about Create Aeronautics that nobody has tested.
 - **Two players at once: not seen.** Parties, sharing air, friendly fire and a late joiner claiming past rewards are all built and
   unproven. A player who joins a party that is ahead gets the worlds but not the gear to survive them. On a ship, everyone standing on the deck (and no one beside it) crosses with it:
