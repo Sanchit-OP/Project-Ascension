@@ -54,5 +54,5 @@ product" are always on the title.
 - Without `ascension_firstwindow` in `mods/` but with our name in `fml.toml`, FML opens Minecraft's plain window, not
   NeoForge's: our guard is in the missing jar. The game still starts.
 - The painter leaves Minecraft's OpenGL state as it found it (`GlState`); a new state it touches must be added there.
-- A server needs neither jar; `tools/build-server-pack.py` leaves both out.
+- A server needs neither jar; `tools/build-server-pack.py` leaves both out, by what the jars themselves say.
 - Graphics memory for the menus is given back when a world opens.
