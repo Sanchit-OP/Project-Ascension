@@ -75,12 +75,12 @@ public final class Lingering {
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || target.isInvulnerable()) {
             return false;
         }
-        Optional<Holder.Reference<LingeringKind>> kind = kind(level, key);
-        if (kind.isEmpty()) {
-            return false;
-        }
-        float whole = times > 0.0f ? (float) (worth(kind.get().value(), target, by) * times) : amount;
-        return level.getData(LEDGER).set(target.getUUID(), kind.get(), by == null ? null : by.getUUID(), whole, level.getGameTime());
+        return kind(level, key).map(kind -> setHeld(level, target, by, kind, times, amount)).orElse(false);
+    }
+
+    static boolean setHeld(ServerLevel level, LivingEntity target, @Nullable LivingEntity by, Holder<LingeringKind> kind, float times, float amount) {
+        float whole = times > 0.0f ? (float) (worth(kind.value(), target, by) * times) : amount;
+        return level.getData(LEDGER).set(target.getUUID(), kind, by == null ? null : by.getUUID(), whole, level.getGameTime());
     }
 
     /** What one hit of this kind deals over its whole length, before the target's defence. */
@@ -146,7 +146,7 @@ public final class Lingering {
         }
     }
 
-    private static void deal(ServerLevel level, LivingEntity target, LingeringLedger.Beat beat) {
+    static void deal(ServerLevel level, LivingEntity target, LingeringLedger.Beat beat) {
         LivingEntity by = entity(level, beat.by());
         // No direct entity: nothing struck, so nothing that asks what struck finds a weapon.
         DamageSource source = new DamageSource(beat.kind().value().damageType(), null, by);

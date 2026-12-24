@@ -79,7 +79,8 @@ public record LingeringKind(Holder<DamageType> damageType, int color, int durati
     private static final Codec<Integer> COLOR = Codec.STRING.comapFlatMap(LingeringKind::readColor, color -> String.format("#%06X", color));
 
     public static final Codec<LingeringKind> CODEC = RecordCodecBuilder.<LingeringKind>create(instance -> instance.group(
-            DamageType.CODEC.fieldOf("damage_type").forGetter(LingeringKind::damageType),
+            // Lazily: loading DamageType loads every sound of the game, and unit tests have no game.
+            Codec.lazyInitialized(() -> DamageType.CODEC).fieldOf("damage_type").forGetter(LingeringKind::damageType),
             COLOR.fieldOf("color").forGetter(LingeringKind::color),
             ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(LingeringKind::duration),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("interval", 10).forGetter(LingeringKind::interval),

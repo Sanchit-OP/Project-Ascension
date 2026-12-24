@@ -1,7 +1,11 @@
 package com.ascension.compat.immersivedamageindicators.internal;
 
+import java.util.function.Function;
 import toni.immersivedamageindicators.api.CreateDamageIndicator;
+import toni.immersivedamageindicators.particle.DamageParticle;
 import toni.immersivemessages.api.OnPoseMessage;
+import toni.lib.animation.Binding;
+import toni.lib.animation.easing.EasingType;
 
 /**
  * Fixes Immersive Damage Indicators' own floating numbers rendering inside a hit target's model
@@ -59,12 +63,24 @@ public final class DamageIndicatorPositioning {
     private static final float Y_OFFSET = 24.0f;
     private static final float SIZE_MULTIPLIER = 1.6f;
 
+    /** A number that is not a hit's: smaller, and in a colour of its own. Set by {@link BeatNumbers}, if there is anybody to tell of such numbers. */
+    record Quiet(int color, float size) {
+    }
+
+    static Function<DamageParticle, Quiet> quiet = particle -> null;
+
     private DamageIndicatorPositioning() {
     }
 
     public static void register() {
         CreateDamageIndicator.EVENT.register((particle, message) -> {
             OnPoseMessage original = message.onPoseMessage;
+            Quiet quietly = quiet.apply(particle);
+            float size = quietly == null ? SIZE_MULTIPLIER : quietly.size();
+            if (quietly != null) {
+                // The colour is read from the timeline again after the pose, so it has to be in there. Of two that run at once the later one counts.
+                message.animation.transition(Binding.Color, 0f, 99f, quietly.color(), quietly.color(), EasingType.EaseOutSine);
+            }
             message.onPoseMessage = (msg, animation, context, bgOffset, anchor, align, objectWidth, objectHeight) -> {
                 var key = original != null
                         ? original.applyPose(msg, animation, context, bgOffset, anchor, align, objectWidth, objectHeight)
@@ -72,7 +88,7 @@ public final class DamageIndicatorPositioning {
 
                 context.pose().translate(0f, -Y_OFFSET, 0f);
                 context.pose().translate(objectWidth / 2f, objectHeight / 2f, 0f);
-                context.pose().scale(SIZE_MULTIPLIER, SIZE_MULTIPLIER, SIZE_MULTIPLIER);
+                context.pose().scale(size, size, size);
                 context.pose().translate(objectWidth / -2f, objectHeight / -2f, 0f);
 
                 return key;
