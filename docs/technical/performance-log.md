@@ -449,6 +449,63 @@ scene after a warm-up round. **One round each, so a few percent either way mean 
 - **Looked at:** forest, village, Moon, space, and Earth, the Moon and the Nether from close by, with and without Film. All draw as they should.
 - **Thrown out:** a first run's fight, space and planet scenes, because another program was using 6 to 18% of the processor.
 
+### 2026-12-24, noon: render distances 8, 12 and 16, without Distant Horizons
+
+Plain Minecraft and the pack one after the other in one turn, the same save, 12 seconds a scene, no shaders. FTB Chunks is out of the pack here, as in the next version. Average fps / average of the slowest 1%.
+In every reading all the land the server owed the player had come (1,021, 609 and 313 chunks).
+
+| Scene | Plain, 8 | Pack, 8 | Plain, 12 | Pack, 12 | Plain, 16 | Pack, 16 |
+|---|---|---|---|---|---|---|
+| Forest | 386/166 | **533/235** | 213/98 | **467/202** | 111/52 | **406/190** |
+| Village | 331/148 | **409/196** | 181/95 | **350/164** | 110/60 | **299/149** |
+| Nether | 479/188 | 472/187 | 234/109 | **425/171** | 133/72 | **421/162** |
+
+- **The farther you see, the more the pack wins:** up to 1.4 times plain at 8, about 1.8 to 2.2 at 12, 2.7 to 3.7 at 16. The pack at 16 is faster than plain at 12.
+- **The Nether at 8 is a tie.** An hour earlier the same two gave 501 and 488. There is little land to draw at 8, which is where the pack gains; what it adds to every frame (our HUD's 0.05 ms there, the maps) stays.
+- An hour earlier 8 and 12 gave the same within 6% in every scene, once with FTB Chunks and once without: it costs no frames that this can see.
+- The pack's second Nether reading at 16 is thrown out (another program was busy); the number is its first.
+- **A trap:** `options.renderDistance().set(16)` alone draws at 16 but the game's own server goes on sending land for 12. The first readings at 16 were wrong for that reason. Every reading now says how
+  much land had come (`land 1021 of 1021`).
+
+### 2026-12-24, 12:30 to 13:05: what a player gets with the settings we ship
+
+**The settings:** render distance 12, Distant Horizons 2.4.5-b as the pack configures it, no FTB Chunks, G1, 6 GB. "New world" is a save Distant Horizons has never seen. "Finished" is read from its own list of land
+to bring in (its lines on the F3 screen): empty, and unchanged for ten seconds. One reading each, average fps / average of the slowest 1%.
+
+| Scene | Plain | New world, loading, Film | Finished, Film | Finished, no shaders | For comparison: without Distant Horizons |
+|---|---|---|---|---|---|
+| Forest | 213/98 | 93/27 | 228/131, 207/80 | 227/105 | 467/202, with Film 255/136 |
+| Village | 181/95 | 84/21 | 171/89 | 176/92 | 350/164 |
+| Nether | 234/109 | 130/23 | 274/146 | 232/69 | 425/171 |
+
+- **Loading a new world takes about seven and a half minutes** at the first place, with the work of about six of the processor's sixteen threads; then its list is empty (25,084 pieces). New land a few hundred blocks on is a
+  shorter load: 40 seconds for the village, 540 blocks away. The Nether loads on its own, once, a minute or more.
+- **It remembers.** The same world started a second time was finished within a minute and a half (3,470 pieces), and gave 150/67 and 139/59 meanwhile.
+- **Finished, the pack is level with plain Minecraft,** with Film or without: between 6% below and 17% above. It still costs half of what the pack gives without it, about 2 ms a frame, and that is work of the
+  processor: Film on top changes little, and the graphics card is at 40 to 56%.
+- **The saves here hold little land** (about 33 by 33 chunks round each scene). More land in sight is more for it to draw, so a well-travelled world may be slower: not measured.
+- The loading readings of forest and village had other programs at 13% of the processor, a little over the limit; some of that may be Windows looking at the files Distant Horizons writes.
+
+**The freezes have not come back since the laptop was restarted at 07:17.** Before it, 41 silences of the graphics driver in the logs of this night's runs, all with Distant Horizons (and 31 more in the shader session's
+two runs without it). Since then none in more than 50 minutes of play, 22 of them with Distant Horizons, 17 with Film. What is different, by the load files and the list of running programs: **Overwolf, Wallpaper Engine,
+Discord and Steam ran before the restart and have not run since.** The NVIDIA overlay runs in both. So the cause may be one of those programs, or a graphics driver that a restart put right; neither is proven. The
+test is to start them again, one at a time, and play the same scenes. Those are the owner's programs, so it is his to do or allow.
+
+### 2026-12-24, 13:25: the far land with Distant Horizons' drawing on and off
+
+The shader lab's world, render distance 12, the same spots a few seconds apart, Distant Horizons finished and only its drawing switched. HUD hidden, the camera turning once. Average fps / slowest 1%:
+
+| View | Drawing on | Drawing off | Film, on | Film, off |
+|---|---|---|---|---|
+| Earth, beside the starter ship | 287/123 | 781/306 | 241/100 | 350/162 |
+| Earth, 260 blocks up | 369/179 | 824/312 | 283/131 | 375/190 |
+| The Moon | 567/209 | 1173/414 | 423/220 | 538/226 |
+
+- **What it gives:** on Earth unbroken land to the horizon from any height. Without it a ship's crew looks at an empty sky all round and a few blocks of sea below.
+- **What the drawing costs:** 0.9 to 2.2 ms a frame, with Film 0.6 to 1.3 ms. It is on in the lab too: `enableRendering = false` in its settings belongs to a debug wireframe.
+- **Two faults in the far view, both seen in the pictures:** with Film the sea of the nearest 12 chunks is a paler patch with a jagged edge inside the far sea, seen from above; and on the Moon the land ends in a
+  cut edge against the black sky, about 900 blocks away, where nobody has made land yet. Earth has haze there, the Moon has none. Neither is damaged land.
+
 ## 2026-12-24, afternoon: calmer stars, new planets, and what space costs now
 
 Two starts one after the other in one turn, 1920 x 1080, same places, Distant Horizons not drawing, the same mods; only `ascension-worlds`' own drawing differs (before: `833fc3df`). "Ours" is the
