@@ -198,9 +198,9 @@ is the story: cutting, crossing, the road. *The Quiet* comes after the orrery, w
 - **Archive Orrery.** A squat drum cut with the gatestone script, on a full-footprint base, with a
   pale rim and a star-map top: a pale sun in concentric rings, two orbits and four worlds. Only the
   top glows. A glowing drum competed with the hologram logic draws above it.
-- **Archive Tablet** (item). A pale stone tablet, the almond eye at its head, three lines of teal
-  script, and an outline tinted toward the stone. The eye was first a three-pixel diamond, which is
-  a plus sign at 16 px.
+- **Archive Tablet** (item). A slab of pale stone with one corner lost, the almond eye at its head and
+  the builders' script below, some of it gone dark (redrawn 2026-12-24 at 32 px,
+  `tools/generate-worlds-item-art.py`).
 
 ![tablet item](../../design/lunar-archive/tablet-item-12x.png)
 

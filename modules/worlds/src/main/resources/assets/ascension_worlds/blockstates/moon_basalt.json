@@ -1,5 +1,18 @@
 {
   "variants": {
-    "": { "model": "ascension_worlds:block/moon_basalt" }
+    "": [
+      {
+        "model": "ascension_worlds:block/moon_basalt"
+      },
+      {
+        "model": "ascension_worlds:block/moon_basalt_1"
+      },
+      {
+        "model": "ascension_worlds:block/moon_basalt_2"
+      },
+      {
+        "model": "ascension_worlds:block/moon_basalt_3"
+      }
+    ]
   }
 }
