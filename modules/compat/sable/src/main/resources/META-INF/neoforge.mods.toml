@@ -7,7 +7,7 @@ issueTrackerURL = "https://github.com/Sanchit-OP/Project-Ascension/issues"
 [[mixins]]
 config = "sable_compat.mixins.json"
 
-# ADR-0038: two mixins into Create Propulsion, only where it is installed: flames and smoke start where the ship is drawn.
+# ADR-0039: two mixins into Create Propulsion, only where it is installed: flames and smoke start where the ship is drawn.
 [[mixins]]
 config = "sable_compat_propulsion.mixins.json"
 

@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -39,6 +40,7 @@ final class DevScript {
     private BooleanSupplier holding;
     private int menuTicks;
     private boolean opening;
+    private boolean cutOff;
 
     DevScript(String tag) {
         this(tag, WORLD);
@@ -112,6 +114,16 @@ final class DevScript {
     /** Call every client tick: opens the world, then runs the next step when the wait is over. */
     void tick(Minecraft mc) {
         if (mc.level == null) {
+            if (mc.screen instanceof DisconnectedScreen) {
+                // Kicked, or the server went away: nobody is there to press the button, and a game left open holds up everyone waiting for the machine.
+                if (!this.cutOff) {
+                    this.cutOff = true;
+                    log("STOPPED: disconnected (" + mc.screen.getTitle().getString() + ") after step " + this.next + " of " + this.steps.size() + "; closing the game");
+                    skipRest();
+                    mc.stop();
+                }
+                return;
+            }
             // Not in a world yet: once the game has settled on a menu, open the test world once.
             this.menuTicks++;
             if (this.menuTicks % 100 == 0) {

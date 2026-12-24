@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "ascension_combat:item/divine_sunderer"
-  }
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_combat:item/divine_sunderer_3d"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/divine_sunderer_flat"
+    },
+    "ground": {
+      "parent": "ascension_combat:item/divine_sunderer_icon"
+    },
+    "fixed": {
+      "parent": "ascension_combat:item/divine_sunderer_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/divine_sunderer_classic"
+    }
+  ]
 }

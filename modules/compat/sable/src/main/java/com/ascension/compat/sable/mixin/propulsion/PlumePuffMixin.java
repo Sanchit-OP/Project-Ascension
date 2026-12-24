@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Two corrections to a puff of flame or smoke (ADR-0038). It comes out of the nozzle already on its way, instead of standing still for
+ * Two corrections to a puff of flame or smoke (ADR-0039). It comes out of the nozzle already on its way, instead of standing still for
  * the first tick while the ship moves on, which made a fast ship's flames tremble twenty times a second. And it loses the ship's speed in
  * the air, instead of flying along beside the ship for its whole life and overtaking it as soon as the ship slows down.
  */

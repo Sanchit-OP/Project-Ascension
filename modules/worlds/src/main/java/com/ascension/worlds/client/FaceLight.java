@@ -5,8 +5,8 @@ package com.ascension.worlds.client;
  * it is unit-tested). {@link LitTextures} turns the result into a texture.
  *
  * <p>Light is added up as light, not as colour values (a picture's 128 is a fifth of its 255 in light, not half), the way First Light's
- * planets are drawn (tools/start_screens/kit.py, {@code planet}): a soft edge between day and night, air that glows along the rim and
- * reddens where the sun sets, and a world's own lamps where it is dark.
+ * planets are drawn (tools/start_screens/kit.py, {@code planet}): a soft edge between day and night, air that glows along the rim, and
+ * a world's own lamps where it is dark.
  */
 final class FaceLight {
 

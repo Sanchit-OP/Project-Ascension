@@ -1,0 +1,39 @@
+package com.ascension.combat.client;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.function.BiFunction;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * How everything of ours that glows is drawn: the game's own type for a spider's eyes, which shader packs know, but for one thing. The game sorts the faces
+ * of that type by distance, every frame. Light that is added to the screen comes out the same in any order, and for a golden statue the sorting was a good
+ * part of what it cost.
+ */
+public final class AddedLight {
+
+    private static final BiFunction<ResourceLocation, RenderStateShard.TransparencyStateShard, RenderType> TYPE = Util.memoize(
+            (picture, blending) -> RenderType.create("combat_eyes", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RenderStateShard.RENDERTYPE_EYES_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(picture, false, false))
+                            .setTransparencyState(blending)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)));
+
+    private AddedLight() {
+    }
+
+    /** A picture that is dark where it gives no light. */
+    public static RenderType of(ResourceLocation picture) {
+        return TYPE.apply(picture, RenderStateShard.ADDITIVE_TRANSPARENCY);
+    }
+
+    /** A picture with holes in it, such as an item's: nothing where it is empty. */
+    public static RenderType withHoles(ResourceLocation picture) {
+        return TYPE.apply(picture, RenderStateShard.LIGHTNING_TRANSPARENCY);
+    }
+}

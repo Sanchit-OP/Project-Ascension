@@ -1,4 +1,4 @@
-# ADR-0038: A thruster's flames are made where the ship is drawn, with two mixins into Create Propulsion
+# ADR-0039: A thruster's flames are made where the ship is drawn, with two mixins into Create Propulsion
 
 - **Status:** Accepted
 - **Date:** 2026-12-24

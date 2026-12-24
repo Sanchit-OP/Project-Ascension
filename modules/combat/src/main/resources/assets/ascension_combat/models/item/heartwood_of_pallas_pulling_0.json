@@ -1,7 +1,17 @@
 {
-  "parent": "ascension_combat:item/heartwood_of_pallas",
+  "parent": "ascension_combat:item/heartwood_of_pallas_classic",
+  "loader": "neoforge:item_layers",
   "textures": {
     "layer0": "ascension_combat:item/heartwood_of_pallas_pulling_0",
     "layer1": "ascension_combat:item/heartwood_of_pallas_pulling_0_glow"
+  },
+  "neoforge_data": {
+    "layers": {
+      "1": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
   }
 }

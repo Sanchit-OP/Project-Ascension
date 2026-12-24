@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -77,20 +78,28 @@ class WeaponModelTest {
     }
 
     @Test
-    void theShippedVeigoModelParses() throws Exception {
-        try (InputStream in = getClass().getResourceAsStream("/assets/ascension_combat/weapon_models/veigos_blade.json")) {
-            assertNotNull(in, "veigos_blade.json is on the classpath");
+    void everyShippedModelParses() throws Exception {
+        for (String name : List.of("heartwood_of_pallas", "galeforce", "mortal_reminder", "divine_sunderer", "darken_blade", "wraithblade",
+                "endless_hunger", "ragefang", "veigos_blade", "darius_axe", "spear_of_shojin",
+                "veigos_blade_classic", "darius_axe_classic", "spear_of_shojin_classic")) {
+            parsesShipped(name);
+        }
+    }
+
+    private void parsesShipped(String name) throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/assets/ascension_combat/weapon_models/" + name + ".json")) {
+            assertNotNull(in, name + ".json is on the classpath");
             JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             WeaponModel model = WeaponModel.parse(json);
-            assertNotNull(model.glowTexture());
+            assertEquals(!name.startsWith("darius_axe"), model.glowTexture() != null, name + " glows, or does not");
             float[] q = model.quads();
-            assertTrue(q.length > 100 * WeaponModel.QUAD_FLOATS, "a real model, not a stub");
+            assertTrue(q.length > 100 * WeaponModel.QUAD_FLOATS, name + " is a real model, not a stub");
             for (int i = 0; i < q.length; i += WeaponModel.QUAD_FLOATS) {
                 float n = q[i + 20] * q[i + 20] + q[i + 21] * q[i + 21] + q[i + 22] * q[i + 22];
-                assertEquals(1, n, 1e-3f, "unit normal");
+                assertEquals(1, n, 1e-3f, name + ": unit normal");
                 for (int v = 0; v < 4; v++) {
                     float u = q[i + v * 5 + 3], w = q[i + v * 5 + 4];
-                    assertTrue(u >= 0 && u <= 1 && w >= 0 && w <= 1, "UV inside the texture");
+                    assertTrue(u >= 0 && u <= 1 && w >= 0 && w <= 1, name + ": UV inside the texture");
                 }
             }
         }

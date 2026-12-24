@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "ascension_combat:item/spear_of_shojin_icon"
+      "parent": "ascension_combat:item/spear_of_shojin_flat"
     },
     "ground": {
       "parent": "ascension_combat:item/spear_of_shojin_icon"
@@ -14,5 +14,13 @@
     "fixed": {
       "parent": "ascension_combat:item/spear_of_shojin_icon"
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/spear_of_shojin_classic"
+    }
+  ]
 }

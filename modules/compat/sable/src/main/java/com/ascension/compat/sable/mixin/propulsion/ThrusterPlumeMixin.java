@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Moves the making of a thruster's flames and smoke from the server to each client ({@link ThrusterPlumes}, ADR-0038). The mod's own
+ * Moves the making of a thruster's flames and smoke from the server to each client ({@link ThrusterPlumes}, ADR-0039). The mod's own
  * method does the work in both places; it only runs where the ship is drawn, so the puffs start at the nozzle one sees, and the server
  * no longer sends a packet to every player for every puff.
  */

@@ -1020,15 +1020,16 @@ def item_model(parent, tex, has_glow, **extra):
 # sprite becomes <id>_icon.json, and <id>.json picks between the two: the 3D model in hand, the
 # icon in the inventory, on the ground and in item frames, where a 3D model reads as a thin line.
 # Model id -> the icon's texture.
-HELD_3D = {'veigos_blade': 'veigos_blade_icon', 'spear_of_shojin': 'spear_of_shojin',
+# They too are smooth now (tools/generate-smooth-weapons.py); what is written here is their <id>_classic, for comparison in a dev client.
+HELD_3D = {'veigos_blade': 'veigos_blade_classic_icon', 'spear_of_shojin': 'spear_of_shojin',
            'darius_axe': 'darius_axe'}
 
 
 def held_3d_model(name):
-    icon = {'parent': 'ascension_combat:item/%s_icon' % name}
+    icon = {'parent': 'ascension_combat:item/%s_classic_icon' % name}
     return {
         'loader': 'neoforge:separate_transforms', 'gui_light': 'front',
-        'base': {'parent': 'ascension_combat:item/%s_3d' % name},
+        'base': {'parent': 'ascension_combat:item/%s_classic_3d' % name},
         'perspectives': {'gui': icon, 'ground': icon, 'fixed': icon},
     }
 
@@ -1062,34 +1063,45 @@ def write():
     for n in SWORDS:
         m = item_model('minecraft:item/handheld', n, save_sprite(n, n))
         if n in HELD_3D:
-            save_model(n + '_icon', m)
-            save_model(n, held_3d_model(n))
+            save_model(n + '_classic_icon', m)
+            save_model(n + '_classic', held_3d_model(n))
+        elif n in SMOOTH:
+            save_model(n + '_classic', m)
         else:
             save_model(n, m)
     for n in FLAT:
-        save_model(n, item_model('minecraft:item/generated', n, save_sprite(n, n)))
+        save_model(n + '_classic' if n in SHARP else n, item_model('minecraft:item/generated', n, save_sprite(n, n)))
     for n in BOWS:
         glow = save_sprite(bow_frame(n, None), n)
         overrides = []
         for st, pull in ((0, None), (1, 0.65), (2, 0.9)):
             tex = '%s_pulling_%d' % (n, st)
             save_sprite(bow_frame(n, st), tex)
-            m = {'parent': 'ascension_combat:item/' + n,
-                 'textures': item_model('minecraft:item/generated', tex, glow)['textures']}
+            # Its own loader and layers, not the parent's: NeoForge's layered loader keeps the first textures it is baked with, so models
+            # that share one by inheritance all show the same picture (every state of the two bows with a glow did, until 2026-12-22).
+            own = item_model('minecraft:item/generated', tex, glow)
+            m = {'parent': 'ascension_combat:item/' + n + ('_classic' if n in BOWS_3D else ''), **{k: own[k] for k in ('loader', 'textures', 'neoforge_data') if k in own}}
             save_model(tex, m)
             pred = {'pulling': 1} if pull is None else {'pulling': 1, 'pull': pull}
             overrides.append({'predicate': pred, 'model': 'ascension_combat:item/' + tex})
+        if n in BOWS_3D:
+            # Kept for comparison in a dev client; the item's own model, and what chooses between them, comes from tools/generate-smooth-weapons.py.
+            save_model(n + '_classic', item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY))
+            continue
         save_model(n, item_model('minecraft:item/generated', n, glow, display=BOW_DISPLAY,
                                  overrides=overrides))
     # Veigo's sprite is drawn as 'veigos_blade' but saved as its icon's texture.
-    save_model('veigos_blade_icon', item_model('minecraft:item/handheld', 'veigos_blade_icon',
-                                               save_sprite('veigos_blade', 'veigos_blade_icon')))
-    save_model('veigos_blade', held_3d_model('veigos_blade'))
+    save_model('veigos_blade_classic_icon', item_model('minecraft:item/handheld', 'veigos_blade_classic_icon',
+                                                       save_sprite('veigos_blade', 'veigos_blade_classic_icon')))
+    save_model('veigos_blade_classic', held_3d_model('veigos_blade'))
     for n in ARMOUR:
         layer, img = armour_layer(n)
         img.save(os.path.join(armour_dir, '%s_layer_%d.png' % (n, layer)))
 
 
+BOWS_3D = ('heartwood_of_pallas', 'galeforce', 'mortal_reminder')
+SHARP = tuple(FLAT)   # icons from tools/generate-sharp-icons.py
+SMOOTH = ('ragefang', 'endless_hunger', 'wraithblade', 'darken_blade', 'divine_sunderer',)      # their models come from tools/generate-smooth-weapons.py; the sprite stays for the old look
 ORDER = (['veigos_blade'] + SWORDS + list(BOWS) + FLAT)
 SLOT_PARTS = {'helmet': ['head', 'hat'], 'chest': ['body', 'arms'], 'legs': ['body', 'legs'], 'feet': ['legs']}
 SLOT = dict([(n, 'helmet') for n in FLAT[:2]] + [(n, 'chest') for n in FLAT[2:4]] +

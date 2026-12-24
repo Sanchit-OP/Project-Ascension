@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.dev;
 
+import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.DamageKinds;
@@ -14,9 +15,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -121,8 +126,15 @@ public final class DamageChecks {
             guarded(() -> checkRunes(server.overworld()));
         } else if (settle == 380) {
             guarded(() -> checkItemAudit(server.overworld()));
+        } else if (settle == 385) {
+            guarded(() -> checkHeartwood(server.overworld()));
+        } else if (settle == 387) {
+            guarded(() -> checkHuntPierces(server.overworld()));
         } else if (settle == 390) {
             guarded(DamageChecks::checkAbilityKeys);
+            guarded(() -> checkStasis(server.overworld()));
+            log("--- ultimates");
+            guarded(() -> com.ascension.combat.internal.ultimate.UltimateChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
             finished = true;
             log("RESULT: " + checks + " checks, " + failures + " failures");
             server.halt(false);
@@ -156,6 +168,7 @@ public final class DamageChecks {
         Arrow arrow = EntityType.ARROW.create(level);
 
         checkBossHealth(level);
+        checkHealthAcrossUnload(level);
 
         log("--- the tags");
         var damageTypes = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
@@ -354,6 +367,11 @@ public final class DamageChecks {
             boolean boots = armour && ((net.minecraft.world.item.ArmorItem) item).getType()
                     == net.minecraft.world.item.ArmorItem.Type.BOOTS;
             boolean relic = !sword && !bow && !armour;
+            ItemStack enchanted = stack.copy();
+            enchanted.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), 1);
+            expect(id + " never shimmers, enchanted or not", enchanted.isEnchanted() && !stack.hasFoil() && !enchanted.hasFoil(), true);
+            var name = enchanted.getHoverName().getStyle().getColor();
+            expect(id + " keeps its gold name when enchanted", name != null && name.getValue() == 0xFFB627, true);
             expect(id + " is enchantable", stack.isEnchantable(), !relic);
             if (relic) {
                 continue;
@@ -1090,6 +1108,210 @@ public final class DamageChecks {
     }
 
     /**
+     * What Heartwood of Pallas tells the clients (docs/progression/combat-spectacle.md section 7), and that its damage is still what the item
+     * says: ordinary arrows add one stack each, a held draw makes the next arrow a Hunt, the Hunt spends the stacks for 2% of the missing
+     * health each, and one that lands in the world says so and spends nothing.
+     */
+    private static void checkHeartwood(ServerLevel level) {
+        log("--- Heartwood of Pallas, as the clients are told it");
+        setPage(null, null); // an earlier part's runes would add their own damage to some of these arrows and not to others
+        ItemStack bow = new ItemStack(CombatContent.HEARTWOOD_OF_PALLAS.get());
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 16));
+        tickStandIn();
+        Zombie target = EntityType.ZOMBIE.create(level);
+        target.setNoAi(true);
+        target.moveTo(standIn.getX() + 3.0, standIn.getY(), standIn.getZ());
+        level.addFreshEntity(target);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        target.setHealth(500.0f);
+        float magic = (float) com.ascension.combat.internal.mechanics.DefenseFormula.multiplier(target.getAttributeValue(CombatAttributes.MAGIC_RESIST));
+
+        connection.forget();
+        for (int i = 0; i < 5; i++) {
+            strike(level, target, loose(level, bow, 20));
+        }
+        // Straight to the listeners that send: a stand-in's connection may not be tracking the target, so the stacks are read from it too.
+        expectCount("five arrows leave five stacks", target.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).stacks(), 5);
+        expectCount("and none of them was a Hunt", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_LOOSE).size(), 0);
+        var stacks = cues(com.ascension.combat.internal.spectacle.SpectacleCue.CORRUPTION);
+        expectCount("each stack is told once", stacks.size(), 5);
+        if (!stacks.isEmpty()) {
+            expectCount("and the last says five", stacks.get(stacks.size() - 1).count(), 5);
+        }
+
+        connection.forget();
+        var hunt = loose(level, bow, 35);
+        expectCount("a draw of 35 ticks looses a Hunt, told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_LOOSE).size(), 1);
+        target.setHealth(500.0f);
+        float ordinary = strikeWithout(level, target, bow);
+        target.setHealth(500.0f);
+        float dealt = strike(level, target, hunt);
+        log("an ordinary arrow took " + ordinary + ", the Hunt " + dealt + "; Magic Resist lets " + magic + " through");
+        // World difficulty changes a mob's Max Health, so what is missing is read, not assumed. The ordinary arrow just above added a sixth stack.
+        float missing = target.getMaxHealth() - 500.0f;
+        expectNear("the Hunt adds 2% of the missing health for each of six stacks, after Magic Resist", dealt - ordinary, missing * 0.12f * magic);
+        expectCount("and spends them all", target.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).stacks(), 0);
+        var hits = cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT);
+        expectCount("the hit is told once", hits.size(), 1);
+        if (!hits.isEmpty()) {
+            expectCount("with the six stacks it spent", hits.get(0).count(), 6);
+            expectNear("and the share of the target's health it took", hits.get(0).strength() * target.getMaxHealth(), missing * 0.12f * magic);
+        }
+
+        connection.forget();
+        loose(level, bow, 35);
+        expectCount("a second held draw inside the rest is an ordinary arrow", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_LOOSE).size(), 0);
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+        var stray = loose(level, bow, 35);
+        net.neoforged.neoforge.event.EventHooks.onProjectileImpact(stray, new net.minecraft.world.phys.BlockHitResult(
+                stray.position(), net.minecraft.core.Direction.UP, stray.blockPosition(), false));
+        expectCount("a Hunt that lands in the world is told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_MISS).size(), 1);
+
+        target.discard();
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        standIn.getInventory().clearContent();
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+    }
+
+    /**
+     * Hunt goes through a line of mobs, each paying for their own stacks once, and is worth no more against one boss than it was. The arrows
+     * here really fly: high in the air, one server tick after another.
+     */
+    private static void checkHuntPierces(ServerLevel level) {
+        log("--- Hunt pierces");
+        setPage(null, null);
+        net.minecraft.world.phys.Vec3 home = standIn.position();
+        standIn.moveTo(home.x, 220.0, home.z, 0.0f, 0.0f);
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+        ItemStack bow = new ItemStack(CombatContent.HEARTWOOD_OF_PALLAS.get());
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 16));
+        tickStandIn();
+
+        int[] stacks = {2, 0, 5};
+        List<LivingEntity> line = new java.util.ArrayList<>();
+        for (int i = 0; i < stacks.length; i++) {
+            line.add(target(level, EntityType.ZOMBIE.create(level), 4.0 + 3.0 * i, stacks[i], 0.5f));
+        }
+        float missing = line.get(0).getMaxHealth() * 0.5f;
+        connection.forget();
+        float[] lost = fly(loose(level, bow, 35), line);
+        log("three zombies in a line lost " + lost[0] + ", " + lost[1] + " and " + lost[2] + " of " + line.get(0).getMaxHealth());
+        expect("a Hunt strikes all three", lost[0] > 0.0f && lost[1] > 0.0f && lost[2] > 0.0f, true);
+        expectNear("the first pays for its own 2 stacks", lost[0] - lost[1], missing * 0.04f);
+        expectNear("the third pays for its own 5", lost[2] - lost[1], missing * 0.10f);
+        expectCount("each hit that spends stacks is told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT).size(), 2);
+        lost = fly(loose(level, bow, 20), line);
+        expect("an ordinary arrow still stops in the first", lost[0] > 0.0f && lost[1] == 0.0f && lost[2] == 0.0f, true);
+        line.forEach(net.minecraft.world.entity.Entity::discard);
+
+        // One boss: the whole flight through its body is one hit, worth the ordinary arrow and its stacks, no more.
+        for (EntityType<? extends LivingEntity> type : List.of(EntityType.WITHER, EntityType.WARDEN)) {
+            String name = type.getDescription().getString();
+            standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+            LivingEntity boss = target(level, type.create(level), 5.0, 0, 0.6f);
+            float ordinary = fly(loose(level, bow, 20), List.of(boss))[0];
+            boss.setHealth(boss.getMaxHealth() * 0.6f);
+            stack(level, boss, 9); // and the ordinary arrow's own: ten
+            float magic = (float) com.ascension.combat.internal.mechanics.DefenseFormula.multiplier(boss.getAttributeValue(CombatAttributes.MAGIC_RESIST));
+            connection.forget();
+            float hunted = fly(loose(level, bow, 35), List.of(boss))[0];
+            log(name + ": an ordinary arrow took " + ordinary + ", a Hunt on ten stacks " + hunted + " of " + boss.getMaxHealth());
+            expectNear("a Hunt through the " + name + " is worth one hit: the arrow and 20% of the missing health after Magic Resist", hunted,
+                    ordinary + boss.getMaxHealth() * 0.4f * 0.2f * magic);
+            expectCount("told once", cues(com.ascension.combat.internal.spectacle.SpectacleCue.HUNT_HIT).size(), 1);
+            if (type == EntityType.WITHER) {
+                boss.setHealth(boss.getMaxHealth() * 0.4f);
+                log("below half its health the Wither loses " + fly(loose(level, bow, 20), List.of(boss))[0] + " to an arrow (the game's own rule)");
+            }
+            boss.discard();
+        }
+
+        // A boss made of parts: the arrow may meet several, and only the first counts.
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+        var dragon = EntityType.ENDER_DRAGON.create(level);
+        var arrow = loose(level, bow, 35);
+        var parts = dragon.getSubEntities();
+        expect("the Dragon's first part is struck", net.neoforged.neoforge.event.EventHooks.onProjectileImpact(arrow,
+                new net.minecraft.world.phys.EntityHitResult(parts[2])), false);
+        expect("and no other part of it by the same arrow", net.neoforged.neoforge.event.EventHooks.onProjectileImpact(arrow,
+                new net.minecraft.world.phys.EntityHitResult(parts[0])), true);
+        arrow.discard();
+
+        standIn.moveTo(home);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        standIn.getInventory().clearContent();
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CHARGE_COOLDOWN);
+    }
+
+    /** A mob that hangs still in front of the stand-in, this far away, with this many stacks and this share of its health left. */
+    private static LivingEntity target(ServerLevel level, LivingEntity mob, double away, int stacks, float healthLeft) {
+        ((net.minecraft.world.entity.Mob) mob).setNoAi(true);
+        mob.setNoGravity(true);
+        mob.moveTo(standIn.getX(), standIn.getY(), standIn.getZ() + away, 180.0f, 0.0f);
+        level.addFreshEntity(mob);
+        if (mob instanceof Zombie) {
+            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        }
+        mob.setHealth(mob.getMaxHealth() * healthLeft);
+        stack(level, mob, stacks);
+        return mob;
+    }
+
+    private static void stack(ServerLevel level, LivingEntity mob, int stacks) {
+        for (int i = 0; i < stacks; i++) {
+            mob.getData(com.ascension.combat.internal.CombatAttachments.HEARTWOOD_CORRUPTION).refresh(Integer.MAX_VALUE, level.getGameTime() + 100L);
+        }
+    }
+
+    /** Lets an arrow fly straight ahead for eight ticks, and says what each of these lost to it. */
+    private static float[] fly(net.minecraft.world.entity.projectile.AbstractArrow arrow, List<LivingEntity> mobs) {
+        float[] lost = new float[mobs.size()];
+        for (int i = 0; i < lost.length; i++) {
+            mobs.get(i).invulnerableTime = 0;
+            lost[i] = mobs.get(i).getHealth();
+        }
+        arrow.setCritArrow(false); // a critical arrow's extra damage is random
+        arrow.setDeltaMovement(0.0, 0.0, 3.0);
+        for (int tick = 0; tick < 8 && !arrow.isRemoved(); tick++) {
+            arrow.tick();
+        }
+        arrow.discard();
+        for (int i = 0; i < lost.length; i++) {
+            lost[i] -= mobs.get(i).getHealth();
+        }
+        return lost;
+    }
+
+    private static List<com.ascension.combat.internal.net.SpectaclePayload> cues(com.ascension.combat.internal.spectacle.SpectacleCue cue) {
+        return connection.sent(com.ascension.combat.internal.net.SpectaclePayload.class).stream().filter(p -> p.cue() == cue).toList();
+    }
+
+    /** Draws the bow for this many ticks through the game's own release, and hands back the arrow it made, stopped where it is. */
+    private static net.minecraft.world.entity.projectile.AbstractArrow loose(ServerLevel level, ItemStack bow, int ticks) {
+        bow.getItem().releaseUsing(bow, level, standIn, bow.getUseDuration(standIn) - ticks);
+        var arrows = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, standIn.getBoundingBox().inflate(4.0),
+                a -> a.getOwner() == standIn && a.tickCount == 0 && !a.isNoGravity());
+        var arrow = arrows.get(arrows.size() - 1);
+        arrow.setNoGravity(true);
+        return arrow;
+    }
+
+    /** Hits with that arrow, as the game does when one lands, and says what it cost the target. */
+    private static float strike(ServerLevel level, LivingEntity target, net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+        target.invulnerableTime = 0;
+        float before = target.getHealth();
+        target.hurt(level.damageSources().arrow(arrow, standIn), 6.0f);
+        arrow.discard();
+        return before - target.getHealth();
+    }
+
+    private static float strikeWithout(ServerLevel level, LivingEntity target, ItemStack bow) {
+        return strike(level, target, loose(level, bow, 20));
+    }
+
+    /**
      * The ability keys (Sanchit, 2026-10-23: one key that fired every worn active at once "does not sound right"). A stand-in wearing
      * Gargoyle Stoneplate, Rocketbelt and Zonia's Hourglass presses each key in turn, through the server's own entry point for the
      * packet, and only that place's item goes on cooldown. Galeforce's key with nothing to fire does nothing and throws nothing.
@@ -1121,6 +1343,8 @@ public final class DamageChecks {
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.OFF_HAND);
         expect("the off-hand key fires Zonia's Hourglass", cooldowns.isOnCooldown(hourglass), true);
 
+        checkDash(standIn.serverLevel());
+
         // A key pressed with nothing to fire, and a number no slot has, do nothing.
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
         com.ascension.combat.internal.net.AbilityActivation.activate(standIn, null);
@@ -1136,6 +1360,189 @@ public final class DamageChecks {
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
         standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    /** What the server decides about a dash; the moving is the client's, and {@code client.dev.DashChecks} tries that. */
+    private static void checkDash(ServerLevel level) {
+        double whole = 0.0;
+        for (int tick = 0; tick < com.ascension.combat.internal.mechanics.Dash.TICKS; tick++) {
+            whole += com.ascension.combat.internal.mechanics.Dash.share(tick);
+        }
+        expect("a dash's ticks add up to the whole way", Math.abs(whole - 1.0) < 1.0e-9, true);
+        var bow = CombatContent.GALEFORCE.get();
+        var cooldown = standIn.getData(com.ascension.combat.internal.CombatAttachments.GALEFORCE_COOLDOWN);
+        var moved = new int[1];
+        com.ascension.combat.internal.mechanics.Movements.addObserver(player -> moved[0]++);
+        ItemStack before = standIn.getMainHandItem();
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bow));
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 4));
+        cooldown.clear();
+
+        // The key before this one was Zonia's: they are still held in gold.
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
+        expect("no dash out of stasis", com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && moved[0] == 0, true);
+        standIn.getData(com.ascension.combat.internal.CombatAttachments.ZONIAS_HOURGLASS_STASIS).clear();
+        com.ascension.combat.internal.mechanics.Stasis.exit(standIn);
+
+        var boat = EntityType.BOAT.create(level);
+        boat.moveTo(standIn.position());
+        level.addFreshEntity(boat);
+        standIn.startRiding(boat, true);
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
+        expect("no dash from a boat, and no cooldown spent on it", standIn.isPassenger() && !com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && moved[0] == 0 && !cooldown.isActive(level.getGameTime()), true);
+        standIn.stopRiding();
+        boat.discard();
+
+        var from = standIn.position();
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.HELD);
+        expectCount("the runes that count a dash hear of Galeforce's", moved[0], 1);
+        expect("the server moves nobody itself", standIn.position().equals(from), true);
+        expect("the cooldown runs", cooldown.isActive(level.getGameTime()), true);
+        cooldown.clear();
+        standIn.getInventory().clearOrCountMatchingItems(stack -> stack.is(net.minecraft.world.item.Items.ARROW), -1, standIn.inventoryMenu.getCraftSlots());
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, before);
+    }
+
+    /**
+     * Stasis (2026-12-23): caught where one stands, unable to walk, jump or be hurt, for three seconds; and somebody who leaves the game in the middle of
+     * it is not saved invulnerable.
+     */
+    private static void checkStasis(ServerLevel level) {
+        log("--- stasis");
+        var hourglass = CombatContent.ZONIAS_HOURGLASS.get();
+        standIn.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(hourglass));
+        standIn.getCooldowns().removeCooldown(hourglass);
+        tickStandIn();
+        double jump = standIn.getAttributeValue(Attributes.JUMP_STRENGTH);
+        double speed = standIn.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        var before = standIn.position();
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.OFF_HAND);
+        expect("stasis holds the player where they were", standIn.position().equals(before), true);
+        expect("no walking in stasis", standIn.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0, true);
+        expect("no jumping in stasis", standIn.getAttributeValue(Attributes.JUMP_STRENGTH) == 0.0, true);
+        expect("no harm in stasis", hurtPlayer(level.damageSources().generic(), 10.0f) == 0.0f, true);
+        checkNothingWorks(level, true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
+        expect("leaving the game lets go: not saved invulnerable", standIn.isInvulnerable() || standIn.isNoGravity(), false);
+        expect("and walking and jumping are back", standIn.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed && standIn.getAttributeValue(Attributes.JUMP_STRENGTH) == jump, true);
+        // Somebody saved that way before this was fixed is freed when they come back.
+        standIn.setInvulnerable(true);
+        standIn.setNoGravity(true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(standIn));
+        expect("one saved invulnerable by the old stasis is freed", standIn.isInvulnerable() || standIn.isNoGravity(), false);
+        checkNothingWorks(level, false);
+
+        // A bow already drawn is let down, and does not fire, the moment stasis begins.
+        standIn.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(hourglass));
+        standIn.getCooldowns().removeCooldown(hourglass);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BOW));
+        standIn.startUsingItem(InteractionHand.MAIN_HAND);
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.OFF_HAND);
+        expect("a drawn bow is let down when stasis begins", standIn.isUsingItem(), false);
+        standIn.getData(com.ascension.combat.internal.CombatAttachments.ZONIAS_HOURGLASS_STASIS).clear();
+        com.ascension.combat.internal.mechanics.Stasis.exit(standIn);
+        standIn.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        standIn.getCooldowns().removeCooldown(hourglass);
+
+        // Guardian's Wing holds its wearer just as fast.
+        ItemStack chest = standIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(CombatContent.GUARDIAN_WING.get()));
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.GUARDIAN_WING_COOLDOWN);
+        tickStandIn();
+        hurtPlayer(level.damageSources().generic(), 1.0e6f);
+        expect("Guardian's Wing holds somebody who would have died", standIn.isAlive() && com.ascension.combat.internal.mechanics.Stasis.holds(standIn), true);
+        checkNothingWorks(level, true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
+        standIn.removeData(com.ascension.combat.internal.CombatAttachments.GUARDIAN_WING_COOLDOWN);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        standIn.setHealth(standIn.getMaxHealth());
+    }
+
+    /**
+     * Everything a player can ask for, each asked the way the game asks it: in stasis nothing may happen ({@code held}), and out of it all of it must, or the
+     * checks would prove nothing. Leaves the hands as they were.
+     */
+    private static void checkNothingWorks(ServerLevel level, boolean held) {
+        String when = held ? "in stasis: " : "after it: ";
+        var hand = InteractionHand.MAIN_HAND;
+        ItemStack before = standIn.getMainHandItem();
+        ItemStack off = standIn.getOffhandItem();
+        var hands = standIn.gameMode;
+        var at = standIn.blockPosition().offset(0, 0, 3); // clear of the pig, or nothing could be placed there anyway
+        level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        Pig target = EntityType.PIG.create(level);
+        target.moveTo(standIn.getX() + 1.5, standIn.getY(), standIn.getZ());
+        target.setNoAi(true);
+        target.setNoGravity(true);
+        level.addFreshEntity(target);
+
+        standIn.setItemInHand(hand, ItemStack.EMPTY);
+        float health = target.getHealth();
+        standIn.attack(target);
+        expect(when + "a blow lands", target.getHealth() < health, !held);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.LEAD));
+        standIn.interactOn(target, hand);
+        expect(when + "a lead goes on a pig", target.isLeashed(), !held);
+        target.dropLeash(true, false);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE));
+        hands.useItem(standIn, level, standIn.getMainHandItem(), hand);
+        expect(when + "eating starts", standIn.isUsingItem(), !held);
+        standIn.stopUsingItem();
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BOW));
+        standIn.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 4));
+        hands.useItem(standIn, level, standIn.getMainHandItem(), hand);
+        expect(when + "a bow is drawn", standIn.isUsingItem(), !held);
+        standIn.stopUsingItem();
+        standIn.startUsingItem(hand);
+        expect(when + "a bow is drawn by another mod's call", standIn.isUsingItem(), !held);
+        standIn.stopUsingItem();
+        standIn.getInventory().clearOrCountMatchingItems(stack -> stack.is(net.minecraft.world.item.Items.ARROW), -1, standIn.inventoryMenu.getCraftSlots());
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.SNOWBALL, 5));
+        standIn.getCooldowns().removeCooldown(net.minecraft.world.item.Items.SNOWBALL);
+        hands.useItem(standIn, level, standIn.getMainHandItem(), hand);
+        expect(when + "a snowball is thrown", standIn.getMainHandItem().getCount() == 4, !held);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+        var face = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at.below()).add(0, 0.5, 0), net.minecraft.core.Direction.UP, at.below(), false);
+        hands.useItemOn(standIn, level, standIn.getMainHandItem(), hand, face);
+        expect(when + "a block is placed", level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.DIRT), !held);
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+        hands.destroyBlock(at);
+        expect(when + "a block is broken", level.getBlockState(at).isAir(), !held);
+
+        standIn.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        standIn.drop(false);
+        expect(when + "one of three is dropped", standIn.getMainHandItem().getCount() == 2, !held);
+        standIn.drop(true);
+        expect(when + "the rest is dropped", standIn.getMainHandItem().isEmpty(), !held);
+        int lying = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, standIn.getBoundingBox().inflate(6.0),
+                item -> item.getItem().is(net.minecraft.world.item.Items.DIAMOND)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+        expect(when + "and nothing is lost or doubled", lying + standIn.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 3, true);
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, standIn.getBoundingBox().inflate(6.0)).forEach(Entity::discard);
+        standIn.getInventory().clearOrCountMatchingItems(stack -> stack.is(net.minecraft.world.item.Items.DIAMOND), -1, standIn.inventoryMenu.getCraftSlots());
+
+        expect(when + "the hands are swapped", !net.neoforged.neoforge.common.CommonHooks.onLivingSwapHandItems(standIn).isCanceled(), !held);
+
+        var chest = CombatContent.GARGOYLE_STONEPLATE.get();
+        ItemStack worn = standIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(chest));
+        standIn.getCooldowns().removeCooldown(chest);
+        com.ascension.combat.internal.net.AbilityActivation.activate(standIn, com.ascension.combat.internal.net.AbilitySlot.CHEST);
+        expect(when + "an ability key works", standIn.getCooldowns().isOnCooldown(chest), !held);
+        standIn.getCooldowns().removeCooldown(chest);
+        standIn.setAbsorptionAmount(0.0f);
+        standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, worn);
+
+        target.discard();
+        level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        standIn.setItemInHand(hand, before);
+        standIn.setItemInHand(InteractionHand.OFF_HAND, off);
     }
 
     /** Puts one item on the stand-in in a slot and returns what it adds: Armor, Magic Resist, Max Health. */
@@ -1212,6 +1619,73 @@ public final class DamageChecks {
                     + ", Attack Damage " + (attackDamage == null ? "none (fixed hits)" : String.valueOf(attackDamage.getValue())));
             living.discard();
         }
+    }
+
+    /**
+     * A mob keeps its health when its chunk unloads and loads again, or the server restarts. The game reads a mob's saved health before we
+     * give it its share for the difficulty, and cuts it down to the maximum it has at that moment: a share that is not saved with the mob
+     * let a boss at half of 3,000 come back with its bare 300.
+     */
+    private static void checkHealthAcrossUnload(ServerLevel level) {
+        log("--- health of a mob whose chunk unloads and loads again");
+        for (String name : List.of("minecraft:zombie", "minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "cataclysm:ender_golem",
+                "cataclysm:ender_guardian", "cataclysm:ignis", "cataclysm:netherite_monstrosity")) {
+            ResourceLocation id = ResourceLocation.parse(name);
+            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id) || !(BuiltInRegistries.ENTITY_TYPE.get(id).create(level) instanceof LivingEntity fresh)) {
+                log("SKIP " + name + " is not loaded");
+                continue;
+            }
+            fresh.moveTo(level.getSharedSpawnPos().getX() + 0.5, level.getSharedSpawnPos().getY() + 1.0, level.getSharedSpawnPos().getZ() + 0.5);
+            level.addFreshEntity(fresh);
+            float full = fresh.getMaxHealth();
+            LivingEntity mob = unloadAndLoad(level, fresh, saved -> { });
+            expectNear(name + " comes back full", mob.getHealth(), full);
+            mob.setHealth(full * 0.9f);
+            mob = unloadAndLoad(level, unloadAndLoad(level, mob, saved -> { }), saved -> { });
+            expectNear(name + " hurt a little comes back as it was, twice", mob.getHealth(), full * 0.9f);
+            expectNear(name + " still has the same most", mob.getMaxHealth(), full);
+
+            // Taken out and put in as somebody carried to another world is: not new, so not healed.
+            CompoundTag carried = new CompoundTag();
+            mob.save(carried);
+            mob.discard();
+            mob = (LivingEntity) EntityType.loadEntityRecursive(carried, level, entity -> entity);
+            level.addDuringTeleport(mob);
+            expectNear(name + " carried to another world hurt stays hurt", mob.getHealth(), full * 0.9f);
+
+            // As a world from before this was mended holds it: no share saved, and the health cut to the bare maximum.
+            float[] bare = new float[1];
+            Consumer<CompoundTag> old = saved -> {
+                for (Tag attribute : saved.getList("attributes", Tag.TAG_COMPOUND)) {
+                    ((CompoundTag) attribute).getList("modifiers", Tag.TAG_COMPOUND)
+                            .removeIf(modifier -> ((CompoundTag) modifier).getString("id").startsWith(AscensionCombat.MOD_ID + ":mob_stats/"));
+                }
+                saved.putFloat("Health", bare[0]);
+            };
+            bare[0] = full;
+            mob = unloadAndLoad(level, mob, old);
+            expectNear(name + " from an older world, cut to its bare maximum, is whole again", mob.getHealth(), full);
+            LivingEntity built = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.get(id).create(level);
+            built.moveTo(mob.position());
+            level.addWorldGenChunkEntities(Stream.of(built));
+            expectNear(name + " its structure was built with starts full", built.getHealth(), full);
+            built.discard();
+            bare[0] = 5.0f;
+            mob = unloadAndLoad(level, mob, old);
+            expectNear(name + " from an older world, badly hurt, stays hurt", mob.getHealth(), 5.0f);
+            mob.discard();
+        }
+    }
+
+    /** The mob as its chunk brings it back: written down, taken out of the world, read and put in again the way a chunk does it. */
+    private static LivingEntity unloadAndLoad(ServerLevel level, LivingEntity mob, Consumer<CompoundTag> change) {
+        CompoundTag saved = new CompoundTag();
+        mob.save(saved);
+        mob.discard();
+        change.accept(saved);
+        Entity back = EntityType.loadEntityRecursive(saved, level, entity -> entity);
+        level.addLegacyChunkEntities(Stream.of(back));
+        return (LivingEntity) back;
     }
 
     // ------------------------------------------------------------------------------------------

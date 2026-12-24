@@ -1,6 +1,20 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "ascension_combat:item/swifty"
-  }
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_combat:item/swifty_icon"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_combat:item/swifty_flat"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ascension_combat:classic": 1
+      },
+      "model": "ascension_combat:item/swifty_classic"
+    }
+  ]
 }

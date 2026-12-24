@@ -47,6 +47,11 @@ public final class TeamFire {
         }
     }
 
+    /** Whether two players are on one real team, whatever the server says about friendly fire. */
+    public static boolean areFriends(ServerPlayer one, ServerPlayer other) {
+        return protects(TeamRegistry.teamOf(one.getUUID()), TeamRegistry.teamOf(other.getUUID()));
+    }
+
     /** Whether two players' teams are one real team, which is the only thing friendly fire protects. */
     static boolean protects(UUID attackerTeam, UUID victimTeam) {
         return attackerTeam.equals(victimTeam) && !attackerTeam.equals(TeamRegistry.EVERYONE);

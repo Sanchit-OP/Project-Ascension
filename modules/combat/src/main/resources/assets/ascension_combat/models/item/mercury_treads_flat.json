@@ -1,0 +1,56 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "particle": "ascension_combat:item/mercury_treads_icon",
+    "layer0": "ascension_combat:item/mercury_treads_icon",
+    "layer1": "ascension_combat:item/mercury_treads_icon_glow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#layer0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#layer1"
+        }
+      }
+    }
+  ]
+}

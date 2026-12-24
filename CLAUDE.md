@@ -26,7 +26,7 @@ repo's configured user (`sanchitahlawat2011@gmail.com`); stage explicit paths, n
 | Loader | NeoForge 21.1.x |
 | Java | Temurin JDK 21 — `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot` |
 | Modid prefix | `ascension` |
-| v1 scope | Earth + Moon + Planet 3, finished |
+| v1 scope | **1.0 is the next release** (ADR-0038): Earth, Moon, Planet 3 (Nether), Planet 4 (End). Planet 5 and new mobs are parked. What is left: `plans/version-1.0.md` |
 
 **Trap:** system `java` on PATH is a Java 8 JRE and `JAVA_HOME` is unset. The build pins
 `org.gradle.java.home`. Unexplained "unsupported class file version" errors trace back to this.

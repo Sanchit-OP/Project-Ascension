@@ -1,0 +1,134 @@
+{
+  "item.heartwood_of_pallas.draw": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.draw",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/draw1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/draw2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.hold": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.hold",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/hold1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.loose": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.loose",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/loose1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/loose2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.flight": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.flight",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/flight1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.hit": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.hit",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/hit1",
+        "attenuation_distance": 48,
+        "pitch": 0.83
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.thorn": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.thorn",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/thorn1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/thorn2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/thorn3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/thorn4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.burst": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.burst",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/burst1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/burst2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/burst3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.miss": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.miss",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/miss1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/miss2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "item.stasis.begin": {
+    "subtitle": "subtitles.ascension_combat.stasis.begin",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/stasis/begin1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.stasis.hold": {
+    "subtitle": "subtitles.ascension_combat.stasis.hold",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/stasis/hold1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "item.stasis.end": {
+    "subtitle": "subtitles.ascension_combat.stasis.end",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/stasis/end1",
+        "attenuation_distance": 32
+      }
+    ]
+  }
+}

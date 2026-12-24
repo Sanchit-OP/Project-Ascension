@@ -4,7 +4,7 @@ import com.ascension.worlds.api.SpaceTravel;
 import net.minecraft.world.level.Level;
 
 /**
- * Who makes the flames and smoke of Create Propulsion's thrusters, and how long a puff keeps the ship's speed (ADR-0038).
+ * Who makes the flames and smoke of Create Propulsion's thrusters, and how long a puff keeps the ship's speed (ADR-0039).
  *
  * <p>The mod makes every puff on the server, at the place the ship has <em>there</em>. A client draws a ship some ticks late, so that it
  * moves smoothly, and the puffs therefore stood ahead of it: about four blocks above the tail of a ship climbing at 36 blocks a second,

@@ -3,6 +3,7 @@ package com.ascension.combat.internal.net;
 import com.ascension.combat.internal.armor.GargoyleStoneplateEffects;
 import com.ascension.combat.internal.armor.RocketbeltEffects;
 import com.ascension.combat.internal.armor.ZoniasHourglassEffects;
+import com.ascension.combat.internal.mechanics.Stasis;
 import com.ascension.combat.internal.weapons.GaleforceEffects;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,7 +18,7 @@ public final class AbilityActivation {
     }
 
     public static void activate(ServerPlayer player, AbilitySlot slot) {
-        if (slot == null) {
+        if (slot == null || Stasis.holds(player)) {
             return;
         }
         switch (slot) {

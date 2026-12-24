@@ -96,6 +96,7 @@ def load_model(rid):
         ns, path = split_id(rid if ':' in rid else 'minecraft:' + rid, 'models')
         item = path.split('/')[-1]
         item = item[:-3] if item.endswith('_3d') else item
+        item = item.replace('_classic_3d', '_classic')
         p = find_asset(ns, os.path.join('weapon_models', item + '.json'))
         if not p:
             raise FileNotFoundError('weapon model for ' + rid)
@@ -286,8 +287,14 @@ def weapon_quads(weapon):
                     out.append(Quad(pos, uvs, glow, emissive=True, additive=True))
         for child in pj.get('children', []):
             part(child, m)
-    for pj in weapon['parts']:
+    for pj in weapon.get('parts', []):
         part(pj, np.eye(4))
+    for face in weapon.get('mesh', []):      # a smooth weapon, at rest (tools/generate-smooth-weapons.py)
+        if not face.get('arrow'):
+            pos, uvs = np.array(face['rest'], float).reshape(4, 3), np.array(face['uv'], float).reshape(4, 2) / (tw, th)
+            out.append(Quad(pos, uvs, base))
+            if glow is not None and face.get('glow'):
+                out.append(Quad(pos, uvs, glow, emissive=True, additive=True))
     return out
 
 

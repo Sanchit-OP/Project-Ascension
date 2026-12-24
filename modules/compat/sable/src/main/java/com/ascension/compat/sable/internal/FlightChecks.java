@@ -77,7 +77,7 @@ import org.joml.Vector3d;
  * <p><b>Lab mode</b> ({@code lab=true} in the file): the same site, fuel and assembly, then the server is left running instead of
  * flying the ship and stopping. Someone who joins can fly it; and an operator (or RCON) gets {@code /ascension lab status},
  * {@code /ascension lab lever <0 lift | 1 main engines> <0-15>} (the stand-in pilot's right-clicks until the lever reads that),
- * {@code /ascension lab puffs <server | client>} (who makes the flames and smoke, ADR-0038) and
+ * {@code /ascension lab puffs <server | client>} (who makes the flames and smoke, ADR-0039) and
  * {@code /ascension lab fuel <mB>} (each tank emptied and filled to that). In a client, {@code ShipProbe} also logs how smoothly it flies. The command is registered only in lab mode, so no
  * ordinary game has it.
  */
@@ -469,7 +469,7 @@ public final class FlightChecks {
                                         .executes(context -> reply(context, labFuel(IntegerArgumentType.getInteger(context, "mB"))))))));
     }
 
-    /** The thrusters' puffs as Create Propulsion makes them, or as ADR-0038 does, to film one beside the other in one game. */
+    /** The thrusters' puffs as Create Propulsion makes them, or as ADR-0039 does, to film one beside the other in one game. */
     private static String labPuffs(boolean onClient) {
         ThrusterPlumes.setOnClient(onClient);
         return "flames and smoke now come from the " + (onClient ? "client" : "server");

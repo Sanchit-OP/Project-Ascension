@@ -4,8 +4,8 @@ Run from the repository root:  python tools/generate-planet-faces.py          wr
                                python tools/generate-planet-faces.py --check  says whether the written ones are up to date
 
 All ours: the worlds are the seeded ones First Light's screens show (tools/start_screens/kit.py), so the planet on the start screen is
-the planet you fly to. A face is a square whose inscribed circle is the disc; the game puts the sun's light, the air's rim and the
-sunset on it (FaceLight.java), so nothing here is shaded. What a world lights by itself, Earth's villages and the burning world's lava,
+the planet you fly to. A face is a square whose inscribed circle is the disc; the game puts the sun's light and the air's rim
+on it (FaceLight.java), so nothing here is shaded. What a world lights by itself, Earth's villages and the burning world's lava,
 is a second picture whose alpha is its strength.
 """
 import os
