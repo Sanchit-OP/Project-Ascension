@@ -81,6 +81,31 @@ Create parts, where it keeps 23 % (Complementary 20 %), because Create loses its
 The timings were taken just before the last glow fix (`98eea64`), which only changes what is in a few small textures.
 Arriving in space is slow for about ten seconds while the world loads, with shaders off too; that was let pass before timing.
 
+### The same comparison in the world leak session's scenes (2026-12-24)
+
+Its tool, its save and its way of measuring (`frame-rate.md` on `claude/relaxed-hopper-69cf69`): 1920 x 1080, render distance 12, **without Distant Horizons**, the camera
+turning once around, 12 seconds a scene, two rounds. Average fps / average of the slowest 1%, round one and round two. "Shaders off" is that session's own reading of the
+pack; the last column compares the median frame, because a freeze ruins an average.
+
+| Scene | Shaders off | Complementary Reimagined | Ours, Film | Ours against Complementary |
+|---|---|---|---|---|
+| Forest | 349/150, 374/176 | 198/112, 203/109 | 75/1 (freeze), 190/7 (freeze) | 1.21 times |
+| Village | 275/106, 307/141 | 168/89, 169/91 | 187/88, 200/100 | 1.15 times |
+| Nether, plain Minecraft's roofed ground | 368/155, 368/152 | 247/117, 251/119 | 262/131, 311/156 | 1.13 times |
+| End | 429/208, 429/207 | 194/119, 191/146 | 293/154, 204/5 (freeze) | 1.65 times |
+| Fight, 40 mobs round the player | 281/128, 333/135 | 142/72, 170/91 | 199/91, 187/95 | 1.26 times |
+| Create workshop | 318/145, 405/195 | 128/75, 131/93 | 135/76, 139/89 | 1.06 times |
+| Moon | 299/121, 521/259 | 266/141, 263/161 | 334/191, 318/181 | 1.22 times |
+
+- **Ours is faster in all seven scenes, but by 1.06 to 1.65 times, not by up to 3.6.** The table above this one was taken at render distance 16 with Distant Horizons, which our
+  pack draws far more cheaply than Complementary does, and before Film with its mirrors in the water was the default.
+- **The freezes** (4.1, 4.1 and 6.1 seconds, in three of our fourteen readings) are not our pack's: the graphics driver stops answering everybody for 3 to 8 seconds, and it did
+  so 14 times in Complementary's 12 minutes too, each time between two scenes. It never happened in 352 readings of the shader lab. See `freezes-not-only-distant-horizons.md`
+  in the sessions' notes; the world leak session is looking for the cause.
+- **No shader pack beats plain Minecraft** (forest 211, village 190 to 195, fight 187 to 224 in that session's plain readings), but ours comes level with it in the village and in the
+  fight, and in the forest by its median frame.
+- Both ran with this branch's modules, one launch each. A different order of the two was not tried.
+
 ## 4. Flywheel, Distant Horizons and ships
 
 - **Flywheel turns itself off under any pack**, ours and Complementary alike: the log says `fell back from 'flywheel:indirect' to
