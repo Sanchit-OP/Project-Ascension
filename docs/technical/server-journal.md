@@ -80,3 +80,11 @@ chat into one. A new `what` wants a line in the table above and, if it is a guar
 
 `journal-checks.run` in the server's folder starts `JournalChecks`: two stand-in players and a bad evening in two and a half minutes. With `kill` in that file the program ends as if the plug had been pulled; with `crash` the server
 crashes; otherwise it stops.
+
+**Seen on a dedicated server on 2026-12-25** (134 mods, four runs): two busy ticks, land made while the server waited, a garbage collection asked for, 500 warnings of one kind, an error with an address, a uuid, a token and a home folder in
+it, a Warden, a death, a journey to the Nether, a note, a timeout. All of it was in the file, the four secrets were not. After a pulled plug everything up to 30 seconds before could be read (the last minute's numbers had not been
+written yet); after a crash the page begins with the crash. A file of two and a half minutes is 8 KB, most of it the list of mods and the first errors.
+
+**Its cost:** 0.0095 ms a tick on the server's thread with two players (the rule is 0.05), the looks at the stack counted in full. Not counted: reading the clock twice for each world and each tick.
+
+**Not seen yet:** real players on a real network, so the ping's numbers are only tested against the game's own sum; Sable's UDP coming up (stand-ins have no network, they are always `tcp`); a quest finished in FTB Quests; an evening of hours.
