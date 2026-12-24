@@ -39,7 +39,7 @@ final class HeartwoodSounds {
             int ticks = drawn(holder);
             if (ticks == 1 || ticks == HOLD_FROM) {
                 float loud = HeartwoodDraw.huntTicks(self) >= 0 && holder == self ? 1.0f : ORDINARY * heard(holder == self);
-                Minecraft.getInstance().getSoundManager().play(new Bent(holder, ticks == HOLD_FROM, loud));
+                Minecraft.getInstance().getSoundManager().play(new Bent(holder, ticks, loud));
             }
         }
     }
@@ -116,11 +116,12 @@ final class HeartwoodSounds {
         private int ticks;
         private boolean over;
 
-        private Bent(Player holder, boolean held, float loud) {
-            super(held ? SpectacleContent.HEARTWOOD_HOLD.get() : SpectacleContent.HEARTWOOD_DRAW.get(), holder.getId(), holder.getEyePosition(), loud);
-            this.looping = held;
+        private Bent(Player holder, int ticks, float loud) {
+            super(ticks == HOLD_FROM ? SpectacleContent.HEARTWOOD_HOLD.get() : SpectacleContent.HEARTWOOD_DRAW.get(), holder.getId(), holder.getEyePosition(), loud);
+            this.ticks = ticks;
+            this.looping = ticks == HOLD_FROM;
             this.delay = 0;
-            if (held) {
+            if (this.looping) {
                 this.volume = 0.3f * loud;
             }
         }
@@ -128,8 +129,9 @@ final class HeartwoodSounds {
         @Override
         public void tick() {
             int now = entity(this.id) instanceof Player holder ? drawn(holder) : -1;
-            // Counting from the start again is another draw, and that one has its own sound.
-            this.over |= now < this.ticks;
+            // A pull that does not go on counting has begun again, and that one has its own sound. It happens when somebody lets go and pulls at once: the
+            // server's word that they let go comes after the new pull has begun, and the game begins it a second time.
+            this.over |= now <= this.ticks;
             if (this.over) {
                 die();
                 return;
