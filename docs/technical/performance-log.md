@@ -427,3 +427,24 @@ above 294/100, 317/106; the starter ship, from its deck, 214/52 (one reading; wh
 
 **Not measured:** Distant Horizons once it has finished an area (every run here was a first visit), a client on a server, generational ZGC, shaders and Complementary, other graphics cards, and any
 other mod taken out on its own. Plain rounds agree within 8%, except the fight (20%). Other programs used about 10% of the processor.
+
+### 2026-12-24, late morning: the same after merging `main`, and our HUD at half its cost
+
+**What changed since the table above:** `main` with the start screens, the redrawn pages, the new materials and our shader pack; and our HUD, which now asks the graphics card for about half as many draws
+(a panel's nine pieces and a bar's three go as one, and so do the numbers of the health row and the stat block). Both were measured without Distant Horizons, one after the other in one turn, 12 seconds a
+scene after a warm-up round. **One round each, so a few percent either way mean nothing.** Average fps / average of the slowest 1%:
+
+| Scene | Before | Merged | HUD before | HUD merged |
+|---|---|---|---|---|
+| Forest | 352/184 | **414/180** | 403 µs | **214 µs** |
+| Village | 295/131 | **339/133** | 409 µs | **217 µs** |
+| The End | 416/210 | **482/221** | 396 µs | **203 µs** |
+| Space, beside the belt | 384/190 | **427/190** | 294 µs | **220 µs** |
+| Earth from close by, in space | 441/220 | **493/249** | 292 µs | **217 µs** |
+
+- "Before" already has last night's space fix, so space gained on top of it. Most of the gain is the HUD's fifth of a millisecond.
+- **With our Film shader:** forest 255/136, Moon 358/196, space 329/180, Earth from close by 335/195, the Nether planet from close by 335/209.
+- **Start to title screen:** 37.6 s before, 38.5 s merged. The first launch of the day took 55.7 s, after the laptop had been restarted.
+- **The world leak fix still holds:** 3 worlds alive before ten trips past the starter ship and 3 after; with the fix off, six more trips left 3 more. The ship was there and drawn at the end.
+- **Looked at:** forest, village, Moon, space, and Earth, the Moon and the Nether from close by, with and without Film. All draw as they should.
+- **Thrown out:** a first run's fight, space and planet scenes, because another program was using 6 to 18% of the processor.
