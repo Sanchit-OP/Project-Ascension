@@ -391,8 +391,8 @@ with no growth points or runes. A later world's boss goes below the Wither.
 | Boss | After the Nether, before | now | Full set, before | now | A plain blow takes at most | Its hardest |
 |---|---|---|---|---|---|---|
 | Warden | 3 / 5 / 16 | the same | | | 33% of the health | 33% |
-| Ender Golem | 7 / 14 / over 60 (5 / 9 / 52 in the pack) | 2 / 5 / 13 | | | 35% | 53% |
-| Ender Guardian | 3 / 6 / 15 (2 / 4 / 11 in the pack) | 3 / 5 / 12 | | | 31% | 36% |
+| Ender Golem | 7 / 14 / over 60 (5 / 9.5 / 52 in the pack) | 2 / 5 / 13 | | | 35% | 53% |
+| Ender Guardian | 3 / 6 / 15 (2 / 4.5 / 11 in the pack) | 3 / 5 / 12 | | | 31% | 36% |
 | Netherite Monstrosity | 2 / 4 / 10 | the same | | | 44% | 52% |
 | Ignis | 3 / 5 / 14 | 2 / 3 / 7 | 6 / 12 / over 60 | 4 / 7 / over 60 | 46%, full set 31% | 60% (the most), full set 54% |
 | Wither | 10 / 17 / 44 | 3 / 4 / 8 | 22 / 38 / over 60 | 6 / 8 / 47 | 26%, full set 21% | 35% |
@@ -406,6 +406,9 @@ with no growth points or runes. A later world's boss goes below the Wither.
   landed and is not raised again.
 - **One place for the numbers.** Until 2026-12-25 the pack's copy of Cataclysm's config (`pack/config/cataclysm-common.toml`) also made the Ender Golem and the Ender
   Guardian hit 1.5 times as hard, on top of ours and unseen on the dev server. It is 1.0 now, and `check-balance.py` fails on anything else.
+- **Open, Sanchit's choice: Cataclysm's own limit on what its bosses can be dealt** (Ender Guardian 13 a second, Monstrosity 20, Ignis 14, before Armor; the Golem none). The kill times in
+  the table above are without it; with it a full set deals 4 to 13 a second to Ignis. Measured in [`setups.md`](setups.md), last section.
+- **Seen on a dedicated server, 2026-12-25:** the blows of this table on all seven bosses, before and after; 799 damage checks, 0 failures. Not yet with a real player.
 
 ### 5a. The Ender Dragon (applied 2026-10-20, Sanchit approved the proposal)
 

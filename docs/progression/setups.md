@@ -29,7 +29,7 @@ foretell a fight.
 
 - **Cadence is the best keystone for a boss** in nine of the twelve late sets, whatever the weapon: 21% less time in its own. Conqueror's Resolve and Slow Burn come
   next; Deadeye wins only with a bow.
-- **Healing decides the late game.** A sword set steals back 50 to 80 health a second; Ignis takes 9 to 14, the new damage included. What kills now is a row of
+- **Healing decides the late game.** A sword set steals back 50 to 80 health a second; Ignis takes 5 to 15, the new damage included. What kills now is a row of
   blows while you cannot hit, or one mistake in a thin set.
 - **Support for friends is Cadence and Unweave alone.** They weaken the enemy for everybody. No rune heals, shields or strengthens a teammate; Pack Leader does it for
   pets only.
@@ -39,41 +39,42 @@ foretell a fight.
 
 ## The numbers
 
-"Clean blows in a row": how many plain blows of that boss a player survives from full health without hitting back.
+"Clean blows in a row": how many plain blows of that boss a player survives from full health without hitting back. **The seconds for Ignis are without
+Cataclysm's own limit** on what its bosses can be dealt (last section); with it the real fight is much longer.
 
 ### At the Dragon: the full set, 35 skill points
 
 | Keystone | Damage a second: one boss / four mobs | Seconds to kill: Warden, Ignis, Wither, Ender Dragon / four elites of 150 health | Health behind armour: blows / magic | Heals / loses a second | Clean blows in a row: Ignis, Wither, Ender Dragon |
 |---|---|---|---|---|---|
-| **Cadence** | 170 / 220 | 5, 20, 25, 27 / 2.3 | 234 / 197 | 63 / 12 | 7, 9, 6 |
-| **Conqueror's resolve** | 88 / 100 | 10, 38, 48, 49 / 5.1 | 410 / 360 | 79 / 9 | 11, 18, 11 |
-| **Not yet** | 82 / 281 | 7, 41, 59, 67 / 1.8 | 270 / 249 | 53 / 11 | 4, 7, 4 |
+| **Cadence** | 170 / 220 | 5, 20, 25, 27 / 2.3 | 234 / 197 | 63 / 12 | 7, 8, 6 |
+| **Conqueror's resolve** | 88 / 100 | 10, 38, 48, 49 / 5.1 | 410 / 360 | 79 / 9 | 11, 14, 11 |
+| **Not yet** | 82 / 281 | 7, 41, 59, 67 / 1.8 | 270 / 249 | 53 / 11 | 4, 6, 4 |
 | **Starfall** | 72 / 102 | 11, 47, 66, 64 / 4.9 | 217 / 205 | 16 / 12 | 5, 6, 4 |
-| **Arc** | 125 / 164 | 9, 27, 33, 33 / 3.2 | 161 / 169 | 21 / 12 | 4, 5, 3 |
-| **Slow burn** | 74 / 68 | 17, 46, 55, 53 / 8.1 | 352 / 380 | 29 / 9 | 6, 13, 6 |
+| **Arc** | 125 / 171 | 9, 27, 33, 33 / 3.1 | 161 / 169 | 21 / 11 | 4, 6, 3 |
+| **Slow burn** | 74 / 68 | 17, 46, 55, 53 / 8.1 | 352 / 380 | 29 / 9 | over 60, 13, 6 |
 | **Ambush** | 118 / 395 | 5, 29, 41, 45 / 1.1 | 202 / 176 | 22 / 13 | 6, 8, 6 |
-| **Deadeye** | 90 / 72 | 8, 38, 49, 53 / 7.3 | 267 / 209 | 13 / 12 | 7, 10, 7 |
-| **Predator** | 162 / 370 | 3, 21, 30, 34 / 1.3 | 182 / 159 | 55 / 13 | 6, 7, 5 |
-| **Brace** | 56 / 59 | 18, 60, 75, 75 / 9.4 | 385 / 333 | 32 / 5 | 23, 20, 11 |
-| **Overheal** | 120 / 150 | 8, 28, 35, 38 / 3.5 | 370 / 343 | 67 / 14 | 8, 14, 9 |
-| **Pack leader** | 58 / 97 | 14, 59, 77, 85 / 5.2 | 553 / 509 | 16 / 8 | 14, 24, 15 |
+| **Deadeye** | 90 / 72 | 8, 38, 49, 53 / 7.3 | 267 / 209 | 13 / 12 | 7, 8, 7 |
+| **Predator** | 162 / 370 | 3, 21, 30, 34 / 1.3 | 182 / 159 | 55 / 12 | 6, 8, 5 |
+| **Brace** | 56 / 59 | 18, 60, 76, 75 / 9.4 | 390 / 326 | 32 / 5 | over 60, 47, over 60 |
+| **Overheal** | 120 / 150 | 8, 28, 35, 38 / 3.5 | 370 / 343 | 70 / 15 | over 60, 11, 13 |
+| **Pack leader** | 58 / 97 | 14, 59, 79, 85 / 5.2 | 564 / 501 | 16 / 9 | over 60, 21, 33 |
 
 ### After the Nether: the weapon and one more legendary, 18 points
 
 | Keystone | Damage a second: one boss / four mobs | Seconds to kill: Warden, Ignis, Wither, Ender Dragon / four piglin brutes | Health behind armour: blows / magic | Heals / loses a second | Clean blows in a row: Ignis, Wither |
 |---|---|---|---|---|---|
-| **Cadence** | 101 / 118 | 9, 34, 40, 42 / 1.7 | 114 / 99 | 31 / 12 | 2, 2 |
-| **Conqueror's resolve** | 74 / 76 | 13, 46, 56, 56 / 2.6 | 261 / 187 | 62 / 11 | 7, 9 |
+| **Cadence** | 101 / 118 | 9, 34, 40, 42 / 1.7 | 114 / 99 | 31 / 12 | 2, 4 |
+| **Conqueror's resolve** | 74 / 76 | 13, 46, 56, 56 / 2.6 | 261 / 187 | 62 / 11 | 7, 8 |
 | **Not yet** | 35 / 122 | 16, 98, 140, 162 / 1.8 | 182 / 156 | 18 / 11 | 3, 5 |
-| **Starfall** | 54 / 93 | 15, 63, 78, 78 / 1.1 | 91 / 81 | 10 / 18 | 1, 2 |
-| **Arc** | 105 / 99 | 11, 32, 42, 40 / 2.2 | 129 / 124 | 0 / 16 | 2, 3 |
+| **Starfall** | 54 / 93 | 15, 63, 78, 78 / 1.1 | 91 / 81 | 10 / 14 | 2, 3 |
+| **Arc** | 105 / 99 | 11, 32, 42, 40 / 2.2 | 129 / 124 | 0 / 15 | 2, 5 |
 | **Slow burn** | 53 / 58 | 22, 64, 75, 73 / 3.8 | 231 / 200 | 14 / 10 | 4, 7 |
-| **Ambush** | 83 / 255 | 7, 41, 53, 61 / 0.5 | 119 / 103 | 14 / 13 | 2, 2 |
-| **Deadeye** | 65 / 63 | 12, 52, 68, 74 / 3.1 | 169 / 132 | 8 / 13 | 3, 3 |
-| **Predator** | 94 / 141 | 5, 36, 51, 59 / 1.4 | 97 / 84 | 14 / 12 | 2, 2 |
-| **Brace** | 44 / 51 | 22, 77, 92, 92 / 4.3 | 248 / 203 | 23 / 9 | 6, 7 |
-| **Overheal** | 66 / 87 | 15, 51, 65, 72 / 2.5 | 182 / 156 | 30 / 14 | 3, 4 |
-| **Pack leader** | 33 / 63 | 21, 102, 136, 151 / 3.1 | 299 / 245 | 5 / 11 | 5, 7 |
+| **Ambush** | 83 / 255 | 7, 41, 53, 61 / 0.5 | 119 / 103 | 14 / 12 | 2, 4 |
+| **Deadeye** | 65 / 63 | 12, 52, 68, 74 / 3.1 | 169 / 132 | 8 / 12 | 3, 4 |
+| **Predator** | 94 / 141 | 5, 36, 51, 59 / 1.4 | 97 / 84 | 14 / 11 | 2, 3 |
+| **Brace** | 44 / 51 | 22, 77, 92, 92 / 4.3 | 250 / 198 | 23 / 9 | 6, 7 |
+| **Overheal** | 66 / 87 | 15, 51, 65, 72 / 2.5 | 182 / 156 | 32 / 14 | 3, 4 |
+| **Pack leader** | 33 / 63 | 21, 102, 136, 151 / 3.1 | 303 / 240 | 5 / 10 | 5, 6 |
 
 ### Before the Warden: diamond, a plain sword or bow, 4 points
 
@@ -118,4 +119,51 @@ mark on the health bar, and one line in the tooltip of what steals life. By the 
 
 ## Held against the real game
 
-Not yet: the run waits for the machine (`setup-checks.json`, `docs/technical/dev-environment.md`).
+**The calculation is right about the blows, and about the time against a boss that can be reached.** Run on a dedicated server on 2026-12-25 (`setup-checks.json`,
+`docs/technical/dev-environment.md`), everything on Normal, once with the numbers of before and once with today's: 108 rows of clean blows each time.
+
+| Clean blows in a row, lowest / middle / highest of the twelve | Before | Now: the real game | Now: calculated |
+|---|---|---|---|
+| Warden, after the Nether | 2 / 5 / 16 | the same | 3 / 5.5 / 16 |
+| Ender Golem, after the Nether | 7 / 14 / over 60 (in the pack about 5 / 9.5 / 52) | 2 / 5 / 14 | 2 / 5 / 13 |
+| Ender Guardian, after the Nether | 3 / 6 / 15 (in the pack about 2 / 4.5 / 11) | 2 / 5 / 13 | 3 / 5 / 12 |
+| Netherite Monstrosity, after the Nether | 2 / 4 / 11 | the same | 2 / 4 / 10 |
+| Ignis, after the Nether | 3 / 5 / 15 | 2 / 3 / 8 | 2 / 3 / 7 |
+| Ignis, full set | 6 / 12 / over 60 | 4 / 7 / 42 | 4 / 7 / over 60 |
+| Wither, after the Nether | 9 / 17 / 49 | 3 / 4.5 / 9 | 3 / 4.5 / 8 |
+| Wither, full set | 22 / 38.5 / over 60 | 6 / 8 / 14 | 6 / 8 / over 60 |
+| Ender Dragon, full set | 17 / 38.5 / over 60 | 3 / 6 / 20 | 3 / 6 / over 60 |
+
+- Every setup without Unending Despair is within one blow. The calculation is too kind to the four full sets that wear it (Slow Burn, Overheal, Pack Leader, Brace), up to twice as many
+  blows and more, because it heals a little too much between two blows; and to **Brace** most, whose shield it lifts and the stand-in in the game does not (10 blows of the Wither instead of over 60).
+- **The largest plain blow** took 50% of a middle player's health (Ignis) and 37% of a late one's (the Dragon). In fights with an Ignis that uses all his moves the largest
+  took 54%; nothing went over the 60% line.
+- **Seconds to kill** a boss that stands still, real and calculated: Wither 27 / 25 (Cadence), 32 / 34 (Arc), 59 / 59 (Not Yet), 89 / 79 (Pack Leader); Dragon at her head
+  33 / 27, 31 / 33, 67 / 67, 106 / 85.
+- **A boss that fights back is much harder for somebody who only stands there.** The Wither flies out of a sword's reach and lands a skull a second: the four setups lived
+  13, 6, 11 and 65 seconds and hardly struck him. That is without one step aside, a bow or a potion, so it is the floor, not the fight.
+
+**Cataclysm limits what its bosses can be dealt, and our balance does not know it.** `cataclysm-common.toml`, `cap_config` of each boss (Cataclysm 3.33, all at its defaults in
+our pack; read from its code): a boss has a bucket of `damage_cap` that empties by `dps_cap` a second, and what does not fit in is thrown away, counted before Armor.
+
+| Boss | Most at once | Most a second, before Armor |
+|---|---|---|
+| Ender Golem | no limit | no limit |
+| Ender Guardian | 22 | 13 |
+| Netherite Monstrosity | 25 | 20 |
+| Ignis | 20 | 14 |
+
+Late sets against an Ignis that fights back, both standing there (he also turns blows from the front aside with his shield, which stays either way):
+
+| Keystone | Damage a second with the limit (our pack today) | Without it | Calculated, standing still |
+|---|---|---|---|
+| Cadence | 13 | 58, killed him in 63 s | 170 |
+| Arc | 12 | 22 | 125 |
+| Not yet | 4 | 20 | 82 |
+| Pack leader | 7 | 19 | 58 |
+
+At 4 to 13 a second his 3,380 health last four to fourteen minutes of steady hitting, whatever the player wears: the better the weapon, the more of it is thrown away. Not
+changed: it is another mod's setting and Sanchit's choice (`damage_cap` and `dps_cap` in `pack/config/cataclysm-common.toml`). The seconds for Ignis in the tables above, and for Ignis,
+the Guardian and the Monstrosity in `balance.md` section 5, hold only without the limit.
+
+Not seen: the Warden striking back (put into the test world by hand he only tries to dig away; his fist is in the table), and any of it with a real player.
