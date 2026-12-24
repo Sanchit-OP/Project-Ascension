@@ -3,14 +3,17 @@ package com.ascension.combat.internal.finisher;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.mechanics.Dash;
+import com.ascension.combat.internal.mechanics.Movements;
 import com.ascension.combat.internal.mechanics.PhysicalDamage;
+import com.ascension.combat.internal.mechanics.Rooting;
 import com.ascension.combat.internal.mechanics.Stasis;
+import com.ascension.combat.internal.net.DashPayload;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.rune.RuneTargets;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import com.ascension.combat.internal.ultimate.UltimateConfig;
 import com.ascension.combat.internal.ultimate.Ultimates;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -21,10 +24,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -57,8 +59,16 @@ public final class Finishers {
     private static final TagKey<Item> UNMAKES = TagKey.create(Registries.ITEM, id("unmaking"));
     private static final TagKey<Item> TWO_HANDED = TagKey.create(Registries.ITEM, id("finisher_two_handed"));
 
-    static final int KILL = 16;
-    static final int LENGTH = 24;
+    /** By hand: a pose, one step through it with the cut, and only when they have straightened up again does it fall. In ticks from the key press. */
+    public static final int STEP = 17;
+    public static final int CUT = 19;
+    public static final int KILL = 33;
+    public static final int LENGTH = 39;
+    /** From afar. */
+    public static final int UNMADE = 16;
+    public static final int UNMAKE_LENGTH = 24;
+    /** How far past the middle of the mob the step ends. */
+    private static final double PAST = 1.5;
     /** Between one and the next. */
     static final int WAIT = 400;
     /** After one that was broken off. */
@@ -164,9 +174,9 @@ public final class Finishers {
         }
         state.hold = new FinisherState.Hold(mob.getId(), player.level().dimension(), magic);
         state.readyAt = player.level().getGameTime() + WAIT;
-        mob.getData(FinisherContent.HELD.get()).until = player.level().getGameTime() + LENGTH;
-        lock(player, true);
-        lock(mob, true);
+        mob.getData(FinisherContent.HELD.get()).until = player.level().getGameTime() + state.hold.length();
+        Rooting.set(player, LOCK, true);
+        Rooting.set(mob, LOCK, true);
         player.stopUsingItem();
         int style = magic ? 2 : player.getMainHandItem().is(TWO_HANDED) ? 1 : 0;
         new SpectaclePayload(SpectacleCue.FINISHER, mob.getId(), player.getId(), mob.position(), player.getLookAngle(), path(player), style).sendAround(player);
@@ -183,8 +193,8 @@ public final class Finishers {
             letGo(player, false);
             return;
         }
-        if (hold.age > KILL) {
-            if (hold.age >= LENGTH) {
+        if (hold.age > hold.kill()) {
+            if (hold.age >= hold.length()) {
                 letGo(player, true);
             }
             return;
@@ -194,28 +204,60 @@ public final class Finishers {
             letGo(player, false);
             return;
         }
-        keepStill(mob, player);
-        if (hold.age == KILL - 3) {
+        keepStill(mob, player, hold);
+        if (hold.magic && hold.age == UNMADE - 3) {
             player.swing(InteractionHand.MAIN_HAND, true);
         }
-        if (hold.age == KILL) {
+        if (!hold.magic && hold.age == STEP) {
+            stepThrough(player, mob);
+        }
+        if (hold.age == hold.kill()) {
             finish(player, hold, mob);
         }
     }
 
-    private static void keepStill(Mob mob, ServerPlayer player) {
+    private static void keepStill(Mob mob, ServerPlayer player, FinisherState.Hold hold) {
         mob.getNavigation().stop();
         mob.setDeltaMovement(0.0, Math.min(0.0, mob.getDeltaMovement().y), 0.0);
-        mob.getLookControl().setLookAt(player);
+        if (hold.magic || hold.age < STEP) {
+            mob.getLookControl().setLookAt(player);
+        } else {
+            // It has been cut and does not know it yet: it does not turn round after them. The game gives these back by itself a few ticks after it is let go.
+            mob.goalSelector.setControlFlag(Goal.Flag.LOOK, false);
+            mob.goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+        }
         if (mob instanceof Creeper creeper) {
             creeper.setSwellDir(-1);
         }
     }
 
+    /** One step past it with the cut, if there is room behind it to stand and ground to stand on; otherwise they cut from where they are. */
+    private static void stepThrough(ServerPlayer player, Mob mob) {
+        Vec3 to = mob.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+        double far = to.length();
+        if (far < 0.1 || !Dash.possible(player)) {
+            return;
+        }
+        Vec3 way = to.scale(1.0 / far);
+        double blocks = far + mob.getBbWidth() / 2.0 + PAST;
+        for (double at = 0.5; at < blocks + 0.5; at += 0.5) {
+            AABB there = player.getBoundingBox().move(way.scale(Math.min(at, blocks)));
+            if (!player.level().noCollision(player, there.setMinY(there.minY + 0.6)) || player.level().containsAnyLiquid(there)) {
+                return;
+            }
+        }
+        AABB end = player.getBoundingBox().move(way.scale(blocks));
+        if (player.onGround() && player.level().noCollision(player, end.expandTowards(0.0, -1.5, 0.0)) && !player.level().noCollision(player, player.getBoundingBox().move(0.0, -0.1, 0.0))) {
+            return; // it stands at the edge of a drop
+        }
+        new DashPayload(player.getId(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) blocks, DashPayload.Trail.NONE).sendAround(player);
+        Movements.moved(player);
+    }
+
     /** The weapon's own blow, so that loot, experience, quests and runes see a kill like any other. */
     private static void finish(ServerPlayer player, FinisherState.Hold hold, Mob mob) {
         DamageSource source = hold.magic ? player.damageSources().indirectMagic(player, player) : player.damageSources().playerAttack(player);
-        lock(mob, false);
+        Rooting.set(mob, LOCK, false);
         mob.invulnerableTime = 0;
         hold.killing = true;
         mob.hurt(source, Math.max(1.0f, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE)));
@@ -233,7 +275,7 @@ public final class Finishers {
         FinisherState state = state(player);
         FinisherState.Hold hold = state.hold;
         state.hold = null;
-        lock(player, false);
+        Rooting.set(player, LOCK, false);
         if (done) {
             return;
         }
@@ -241,24 +283,9 @@ public final class Finishers {
         ServerLevel level = player.server.getLevel(hold.level);
         if (level != null && level.getEntity(hold.mob) instanceof Mob mob) {
             mob.getData(FinisherContent.HELD.get()).until = 0;
-            lock(mob, false);
+            Rooting.set(mob, LOCK, false);
         }
         new SpectaclePayload(SpectacleCue.FINISHER_END, hold.mob, player.getId(), player.position(), Vec3.ZERO, 0.0f, 0).sendAround(player);
-    }
-
-    private static void lock(LivingEntity entity, boolean on) {
-        lock(entity, Attributes.MOVEMENT_SPEED, on);
-        lock(entity, Attributes.JUMP_STRENGTH, on);
-    }
-
-    private static void lock(LivingEntity entity, Holder<Attribute> what, boolean on) {
-        AttributeInstance value = entity.getAttribute(what);
-        if (value != null) {
-            value.removeModifier(LOCK);
-            if (on) {
-                value.addTransientModifier(new AttributeModifier(LOCK, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
-        }
     }
 
     // --- blows ---
@@ -283,7 +310,7 @@ public final class Finishers {
     private static void onDamagePost(LivingDamageEvent.Post event) {
         LivingEntity hurt = event.getEntity();
         if (hurt instanceof ServerPlayer player) {
-            if (isFinishing(player) && state(player).hold.age < KILL && event.getNewDamage() > player.getMaxHealth() * BREAKS) {
+            if (isFinishing(player) && state(player).hold.age < state(player).hold.sure() && event.getNewDamage() > player.getMaxHealth() * BREAKS) {
                 letGo(player, false);
             }
         } else if (UltimateConfig.FINISHERS.get() && hurt instanceof Enemy && hurt.isAlive() && hurt.level() instanceof ServerLevel level) {

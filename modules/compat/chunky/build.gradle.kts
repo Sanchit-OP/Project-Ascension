@@ -60,6 +60,7 @@ evaluationDependsOn(":modules:compat:ftbteams")
 evaluationDependsOn(":modules:compat:ftbquests")
 evaluationDependsOn(":modules:soundtrack")
 evaluationDependsOn(":modules:startscreens")
+evaluationDependsOn(":modules:compat:playeranimator")
 
 neoForge {
     mods {
@@ -95,6 +96,9 @@ neoForge {
         }
         register("ascension_soundtrack") {
             sourceSet(project(":modules:soundtrack").sourceSets["main"])
+        }
+        register("ascension_compat_playeranimator") {
+            sourceSet(project(":modules:compat:playeranimator").sourceSets["main"])
         }
         register("ascension_startscreens") {
             sourceSet(project(":modules:startscreens").sourceSets["main"])

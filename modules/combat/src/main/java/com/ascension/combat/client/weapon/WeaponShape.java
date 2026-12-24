@@ -74,9 +74,20 @@ public final class WeaponShape {
                 raw.add(new Layer(AddedLight.of(chosen.glowTexture()), true, false, null, corners(chosen, true)));
             }
         } else {
-            raw.addAll(written(stack));
+            raw.addAll(written(stack, ItemDisplayContext.NONE));
         }
         return new WeaponShape(laidOut(raw, simple ? 0.2f : 0.09f));
+    }
+
+    /** How far the point of a weapon is from the hand that holds it, in blocks as a player's hand has it: measured on what the game draws there. */
+    public static float reach(ItemStack stack) {
+        float far = 0.0f;
+        for (Layer layer : written(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
+            for (int i = 0; i < layer.quads.length; i += CORNER) {
+                far = Math.max(far, layer.quads[i + 1] * 0.985f - layer.quads[i + 2] * 0.174f); // a weapon leans ten degrees out of the hand
+            }
+        }
+        return far * 0.9375f;
     }
 
     private static float[] corners(WeaponModel model, boolean onlyLit) {
@@ -107,13 +118,13 @@ public final class WeaponShape {
 
     // --- any other item: drawn into a notebook ---
 
-    private static List<Layer> written(ItemStack stack) {
+    private static List<Layer> written(ItemStack stack, ItemDisplayContext where) {
         Minecraft mc = Minecraft.getInstance();
         ItemStack plain = stack.copyWithCount(1);
         plain.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
         Map<RenderType, Notebook> books = new LinkedHashMap<>();
         MultiBufferSource source = type -> books.computeIfAbsent(type, any -> new Notebook());
-        mc.getItemRenderer().renderStatic(plain, ItemDisplayContext.NONE, LightTexture.pack(8, 8), OverlayTexture.NO_OVERLAY, new PoseStack(), source, mc.level, 0);
+        mc.getItemRenderer().renderStatic(plain, where, LightTexture.pack(8, 8), OverlayTexture.NO_OVERLAY, new PoseStack(), source, mc.level, 0);
         boolean flat = !mc.getItemRenderer().getModel(plain, mc.level, null, 0).isCustomRenderer();
         List<Layer> out = new ArrayList<>();
         books.forEach((type, book) -> {
@@ -353,9 +364,22 @@ public final class WeaponShape {
                 continue;
             }
             for (int o = i; o < i + QUAD; o += CORNER) {
-                put(out, at, q, o, m, hot(look.colour, heat(look, q[o + 1])), LightTexture.FULL_BRIGHT, up, holes ? q[o + 3] : 0.5f, holes ? q[o + 4] : 0.5f);
+                put(out, at, q, o, m, holes ? spare(hot(look.colour, heat(look, q[o + 1]))) : hot(look.colour, heat(look, q[o + 1])), LightTexture.FULL_BRIGHT, up, holes ? q[o + 3] : 0.5f, holes ? q[o + 4] : 0.5f);
             }
         }
+    }
+
+    /** The same faint light, but as a brighter one that is more see-through: a shader pack's haze, which comes on top, is then as faint as it is. */
+    private static int spare(int colour) {
+        int red = colour >> 16 & 255;
+        int green = colour >> 8 & 255;
+        int blue = colour & 255;
+        float solid = Math.max(red, Math.max(green, blue)) / 85.0f;
+        if (solid >= 1.0f) {
+            return colour;
+        }
+        float more = 1.0f / Math.max(solid, 0.02f);
+        return Math.round(255.0f * solid) << 24 | Math.round(Math.min(255.0f, red * more)) << 16 | Math.round(Math.min(255.0f, green * more)) << 8 | Math.round(Math.min(255.0f, blue * more));
     }
 
     /** How hot it is at this share of its length. */
