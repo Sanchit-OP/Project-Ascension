@@ -31,9 +31,9 @@ final class SpaceStarField {
     /** Half a star's width at that radius: a little over one pixel at 1080p for a faint one, so that none flickers between pixels. */
     private static final float SMALLEST = 0.085F;
     private static final float LARGEST = 0.16F;
-    private static final float FAINTEST = 0.24F;
-    /** The higher, the fewer bright ones: at 9 about one star in ten is brighter than half. */
-    private static final int RARITY = 9;
+    private static final float FAINTEST = 0.32F;
+    /** The higher, the fewer bright ones: at 7 one star in six is brighter than half, one in twenty nearly full. */
+    private static final int RARITY = 7;
     private static final int[] TINTS = {0xFFFFFF, 0xC4DAFF, 0xFFE4C2};
 
     /** Four numbers a world: its direction and its half-width in radians. */
