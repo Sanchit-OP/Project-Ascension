@@ -93,6 +93,10 @@ public final class RadianceShots {
                 DashFilm.steps(SCRIPT, bus, worn.contains("dashfilm-short"));
                 asked = true;
             }
+            if (worn.contains("film-on")) {
+                // The films after this word are taken through our own shader pack.
+                add(300, () -> pack("Ascension"));
+            }
             if (worn.contains("lingerfilm") || worn.contains("lingerboss")) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 LingeringFilm.steps(SCRIPT, worn.contains("lingerboss"));
