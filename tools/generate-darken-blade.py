@@ -32,26 +32,28 @@ faces = []                                  # (corners 4x3, outward hint, materi
 
 
 # ---------------------------------------------------------------------------------------------------------- the shape
-def face(points, out, material, param=None):
+def face(points, out, material, param=None, look=None):
     p = np.array(points, float)
-    faces.append((p, np.array(out, float), material, np.array(param if param is not None else [(0, 0), (0, 1), (1, 1), (1, 0)], float)))
+    faces.append((p, np.array(out, float), material, np.array(param if param is not None else [(0, 0), (0, 1), (1, 1), (1, 0)], float), None if look is None else np.array(look, float)))
 
 
-def both(points, out, material, param=None, mirror=False):
+def both(points, out, material, param=None, mirror=False, look=None):
     """On either side of the blade, and with mirror on its other edge too."""
     for z in (1, -1):
         for f in ((1, -1) if mirror else (1,)):
             flip = np.array([1, f, z])
-            face(np.array(points, float) * flip, np.array(out, float) * flip, material, param)
+            face(np.array(points, float) * flip, np.array(out, float) * flip, material, param, None if look is None else np.array(look, float) * flip)
 
 
-def loft(lines, material, mirror=False, out=(0, 0, 1)):
-    """Skin between lines of points that run along the blade, all with the same number of points. Lines lie side by side across it."""
+def loft(lines, material, mirror=False, out=(0, 0, 1), seen=None):
+    """Skin between lines of points that run along the blade, all with the same number of points. Lines lie side by side across it.
+    seen: a steep wall has next to no width in the picture, so it shows the strip that lies so far beside it (two offsets across the blade)."""
     n, m = len(lines[0]), len(lines)
     for j in range(m - 1):
         for i in range(n - 1):
             a, b, c, d = lines[j][i], lines[j + 1][i], lines[j + 1][i + 1], lines[j][i + 1]
-            both([a, b, c, d], out, material, [(i / (n - 1), j / (m - 1)), (i / (n - 1), (j + 1) / (m - 1)), ((i + 1) / (n - 1), (j + 1) / (m - 1)), ((i + 1) / (n - 1), j / (m - 1))], mirror)
+            both([a, b, c, d], out, material, [(i / (n - 1), j / (m - 1)), (i / (n - 1), (j + 1) / (m - 1)), ((i + 1) / (n - 1), (j + 1) / (m - 1)), ((i + 1) / (n - 1), j / (m - 1))], mirror,
+                 None if seen is None else [np.array(a) + [0, seen[0], 0], np.array(a) + [0, seen[1], 0], np.array(d) + [0, seen[1], 0], np.array(d) + [0, seen[0], 0]])
 
 
 def claw(points, wide, deep, steps, material=HORN, mirror=False, power=.8, start=0.0, sides=4, lying=False):
@@ -60,7 +62,7 @@ def claw(points, wide, deep, steps, material=HORN, mirror=False, power=.8, start
     solid = len(points[0]) == 2
     path = [(*p, 0.0) for p in points] if solid else points
     if sw.far:
-        steps = max(steps // 2, 2)
+        steps = 1 if steps <= 3 else max(steps // 2 - 1, 2)
     rings = []
     for i in range(steps + 1):
         k = i / steps
@@ -123,17 +125,17 @@ def heart(s, f, long, wide, deep):
 def prisoner():
     """A: Aatrox's own sword in outline. Two black rails hold a red body between them; it is narrow in the middle and ends in a broad split head."""
     # the rails
-    at = thin([6.2, 7.6, 9.2, 11.2, 13.6, 16.2, 18.8, 21.2, 23.4, 25.2, 26.6])
-    rim = [(6.2, 2.9), (7.6, 3.6), (9.2, 3.55), (13.6, 2.95), (18.8, 2.5), (23.4, 2.85), (26.6, 3.55)]
+    at = thin([1.6, 3.2, 4.8, 6.2, 7.6, 9.2, 11.2, 13.6, 16.2, 18.8, 21.2, 23.4, 26.6])
+    rim = [(1.6, 1.7), (3.2, 2.75), (4.8, 2.95), (6.2, 3.1), (7.6, 3.6), (9.2, 3.55), (13.6, 2.95), (18.8, 2.5), (23.4, 2.85), (26.6, 3.55)]
     outer = along(rim, at)
-    inner = along([(6.2, 2.0), (7.6, 1.95), (9.2, 1.85), (13.6, 1.55), (18.8, 1.32), (23.4, 1.5), (26.6, 1.9)], at)
-    high = along([(6.2, .55), (7.6, 1.0), (9.2, 1.02), (16.0, .86), (26.6, .74)], at)
+    inner = along([(1.6, 1.1), (3.2, 1.85), (4.8, 2.0), (6.2, 1.95), (7.6, 1.95), (9.2, 1.85), (13.6, 1.55), (18.8, 1.32), (23.4, 1.5), (26.6, 1.9)], at)
+    high = along([(1.6, .5), (3.2, .95), (6.2, 1.0), (7.6, 1.0), (9.2, 1.02), (16.0, .86), (26.6, .74)], at)
     ridge = [i + (o - i) * .42 for i, o in zip(inner, outer)]
     loft([[(s, o, .02) for s, o in zip(at, outer)], [(s, r, h) for s, r, h in zip(at, ridge, high)], [(s, i, h * .80) for s, i, h in zip(at, inner, high)]], PLATE, True)
-    loft([[(s, i, h * .80) for s, i, h in zip(at, inner, high)], [(s, i - .14, .06) for s, i in zip(at, inner)]], PLATE, True, (0, -1, .4))
+    loft([[(s, i, h * .80) for s, i, h in zip(at, inner, high)], [(s, i - .14, .06) for s, i in zip(at, inner)]], PLATE, True, (0, -1, .4), (.10, .42))
     # the body between them, swollen where it is not held down
-    body = thin([5.6, 7.6, 9.2, 11.2, 13.6, 16.2, 18.8, 21.2, 23.4, 25.2, 27.8])
-    side = [w + .12 for w in along([(5.6, 1.9), (7.6, 1.95), (9.2, 1.85), (13.6, 1.55), (18.8, 1.32), (23.4, 1.5), (27.8, 1.9)], body)]
+    body = thin([2.2, 5.6, 7.6, 9.2, 11.2, 13.6, 16.2, 18.8, 21.2, 23.4, 25.2, 27.8])
+    side = [w + .12 for w in along([(2.2, 1.45), (5.6, 1.9), (7.6, 1.95), (9.2, 1.85), (13.6, 1.55), (18.8, 1.32), (23.4, 1.5), (27.8, 1.9)], body)]
     swell = [(.64 + .08 * math.sin(s * 1.7)) * (1 - .55 * min(max((s - 23.6) / 4, 0), 1)) for s in body]      # it sinks where the light comes out
     loft([[(s, w, .16) for s, w in zip(body, side)], [(s, w * .52, h * .88) for s, w, h in zip(body, side, swell)], [(s, 0, h) for s, h in zip(body, swell)]], FLESH, True)
     # the head: broad shoulders that point back, two flats to each half, and a split with light in it
@@ -141,7 +143,7 @@ def prisoner():
     mix = lambda a, b, bow: [np.array(a) + (np.array(b) - np.array(a)) * t + np.array([0, bow * math.sin(math.pi * t), 0]) for t in k]
     edge, crest, lip = mix((23.6, 5.3, .02), (40.4, .07, .02), .42), mix((27.0, 2.95, 1.0), (39.6, .20, .16), .10), mix((27.4, 1.0, .68), (39.4, .10, .14), -.08)
     loft([edge, crest, lip], PLATE, True)
-    loft([lip, mix((27.6, .86, .02), (39.3, .06, .0), -.08)], PLATE, True, (0, -1, .4))
+    loft([lip, mix((27.6, .86, .02), (39.3, .06, .0), -.08)], PLATE, True, (0, -1, .4), (.10, .42))
     tongue = thin([23.6, 25.0, 26.4, 27.8, 30.0, 33.0, 36.4, 39.3])
     wide = along([(23.6, .02), (25.0, .30), (26.4, .72), (27.8, 1.0), (30.0, .80), (33.0, .56), (39.3, .12)], tongue)
     tall = along([(23.6, .60), (25.0, .74), (26.4, .72), (27.8, .46), (30.0, .24), (33.0, .18), (39.3, .06)], tongue)
@@ -159,7 +161,7 @@ def prisoner():
     # the cage: black claws from either side close over the heart like fingers
     if not sw.far:
         for s, side_, lean, reach in ((2.6, 1, 1.5, -.35), (4.5, 1, 1.5, -.1), (3.4, -1, 1.5, .2), (5.3, -1, 1.4, .1)):
-            claw([(s, side_ * 2.3, .45), (s + lean * .3, side_ * 1.75, 1.22), (s + lean * .7, side_ * .9, 1.62), (s + lean, reach, 1.66)], .52, .34, 4, lying=True, power=.7)
+            claw([(s - .2, side_ * 2.75, .55), (s + lean * .2, side_ * 2.0, 1.34), (s + lean * .65, side_ * 1.0, 1.66), (s + lean, reach, 1.62)], .60, .40, 4, lying=True, power=.7)
     heart(4.5, 0, 2.7, 1.78, 1.38)
     turned([(.2, .85, .8), (.8, 1.5, 1.1), (2.2, 1.85, 1.2), (3.0, 1.35, .9)], HORN, 8, 0, math.pi / 8)
     turned([(-8.4, .60, .56), (-6.6, .74, .66), (-4.2, .80, .70), (-1.8, .76, .68), (.4, .90, .78)], CORD, 8)
@@ -167,21 +169,21 @@ def prisoner():
 
 
 # B's lines, all along s
-FRONT = [(4.8, 1.9), (6.0, 2.75), (7.6, 3.4), (12.0, 3.95), (18.0, 4.2), (24.0, 4.75), (29.0, 5.75), (32.6, 6.05), (35.6, 5.35), (38.4, 3.75), (40.4, 2.35)]
-BOW = [(4.8, 1.5), (6.0, 1.5), (7.6, 1.62), (12.0, 1.62), (20.2, 1.85), (26.0, 2.15), (31.0, 2.45), (36.0, 2.5), (40.4, 2.3)]
-BACK = [(4.8, -1.5), (6.0, -1.65), (7.6, -1.7), (12.0, -1.6), (20.2, -1.15), (26.0, -.25), (31.0, 1.75), (36.0, 2.3), (40.4, 2.28)]
-SPINE = [(4.8, -1.9), (6.0, -2.75), (7.6, -3.05), (14.6, -3.15), (23.0, -2.75), (30.0, -1.55), (35.0, .05), (38.4, 1.35), (40.4, 2.25)]
+FRONT = [(1.6, 1.7), (3.2, 2.7), (4.8, 2.9), (6.0, 3.1), (7.6, 3.4), (12.0, 3.95), (18.0, 4.2), (24.0, 4.75), (29.0, 5.75), (32.6, 6.05), (35.6, 5.35), (38.4, 3.75), (40.4, 2.35)]
+BOW = [(1.6, 1.1), (3.2, 1.8), (4.8, 1.9), (6.0, 1.8), (7.6, 1.62), (12.0, 1.62), (20.2, 1.85), (26.0, 2.15), (31.0, 2.45), (36.0, 2.5), (40.4, 2.3)]
+BACK = [(1.6, -1.1), (3.2, -1.8), (4.8, -1.9), (6.0, -1.85), (7.6, -1.7), (12.0, -1.6), (20.2, -1.15), (26.0, -.25), (31.0, 1.75), (36.0, 2.3), (40.4, 2.28)]
+SPINE = [(1.6, -1.7), (3.2, -2.7), (4.8, -2.85), (6.0, -2.95), (7.6, -3.05), (14.6, -3.15), (23.0, -2.75), (30.0, -1.55), (35.0, .05), (38.4, 1.35), (40.4, 2.25)]
 NICKS = ((14.9, .55), (22.6, .85), (27.4, .45))
 
 
 def ribcage():
     """B: the sword is a chest. A backbone with thorns, ribs over an open wound, and where the breastbone would be one great ground edge."""
-    at = [4.8, 6.0, 7.6, 9.6, 12.0, 14.5, 14.9, 15.5, 18.0, 20.2, 22.0, 22.6, 23.4, 25.6, 27.0, 27.4, 27.9, 30.0, 32.6, 34.6, 36.4, 38.4, 40.4]
-    at = [s for s in at if not sw.far or s in (4.8, 6.0, 7.6, 12.0, 18.0, 23.4, 27.9, 32.6, 36.4, 40.4)]
+    at = [1.6, 3.2, 4.8, 6.0, 7.6, 9.6, 12.0, 14.5, 14.9, 15.5, 18.0, 20.2, 22.0, 22.6, 23.4, 25.6, 27.0, 27.4, 27.9, 30.0, 32.6, 34.6, 36.4, 38.4, 40.4]
+    at = [s for s in at if not sw.far or s in (1.6, 3.2, 6.0, 12.0, 18.0, 23.4, 27.9, 32.6, 36.4, 40.4)]
     front, bow, back, spine = (along(line, at) for line in (FRONT, BOW, BACK, SPINE))
     ground = [b + (f - b) * .66 for f, b in zip(front, bow)]
     front = [f - sum(d for n, d in NICKS if abs(n - s) < .01) for s, f in zip(at, front)]
-    high = along([(4.8, .1), (6.0, .7), (7.6, 1.0), (12.0, 1.02), (28.4, .86), (36.0, .55), (40.4, .05)], at)
+    high = along([(1.6, .5), (3.2, .95), (6.0, 1.0), (7.6, 1.0), (12.0, 1.02), (28.4, .86), (36.0, .55), (40.4, .05)], at)
     # fewer steps behind the ground edge, where nothing is notched
     calm = [i for i, s in enumerate(at) if s not in (14.5, 14.9, 22.0, 22.6, 27.0, 27.4)]
     ground, high = (np.interp(at, [at[i] for i in calm], [line[i] for i in calm]) for line in (ground, high))
@@ -190,31 +192,31 @@ def ribcage():
     loft([[(at[i], back[i], high[i] * .74) for i in calm], [(at[i], spine[i] * .55 + back[i] * .45, high[i] * 1.12) for i in calm], [(at[i], spine[i], .02) for i in calm]], PLATE)
     # the wound: the flesh lies deep and swells between the ribs
     deep = [i for i in calm if at[i] <= 36.5]
-    loft([[(at[i], bow[i], high[i] * .74) for i in deep], [(at[i], bow[i] - .14, .05) for i in deep]], PLATE, out=(0, -1, .4))
-    loft([[(at[i], back[i], high[i] * .74) for i in deep], [(at[i], back[i] + .14, .05) for i in deep]], PLATE, out=(0, 1, .4))
+    loft([[(at[i], bow[i], high[i] * .74) for i in deep], [(at[i], bow[i] - .14, .05) for i in deep]], PLATE, out=(0, -1, .4), seen=(.10, .42))
+    loft([[(at[i], back[i], high[i] * .74) for i in deep], [(at[i], back[i] + .14, .05) for i in deep]], PLATE, out=(0, 1, .4), seen=(-.10, -.42))
     loft([[(at[i], bow[i] + .12, .15) for i in deep], [(at[i], (bow[i] + back[i]) / 2, max(.52 * high[i], .16)) for i in deep], [(at[i], back[i] - .12, .15) for i in deep]], FLESH)
     # ribs: rooted in the backbone, bent over the wound and on into the edge plate; each a little shorter than the last
     for n, s in enumerate((8.4, 11.5, 14.9, 17.9, 21.3, 24.2) if not sw.far else (8.4, 14.9, 21.3)):
         a, b, c = along(BACK, [s])[0], along(BOW, [s + 2.6])[0], 1 - .055 * n
         claw([(s - .9, a - 1.2, .75), (s - .2, a + .1, 1.36 * c + .1), (s + .9, a + (b - a) * .62, 1.62 * c), (s + 2.7, b + .35, 1.26 * c), (s + 4.7, b + 1.0, .78 * c)],
-             .86 * c, .50 * c, 6, BONE, power=.55, lying=True)
+             .86 * c, .50 * c, 5, BONE, power=.55, lying=True)
     # the backbone's thorns, each leaning into the blow; one is broken off
     for s, size in ((7.6, .85), (10.9, 1.3), (13.9, .55), (16.8, 1.5), (20.6, 1.05), (23.6, 1.25), (27.4, .75), (30.6, .55)):
         f = along(SPINE, [s])[0]
         claw([(s - .5, f + .9), (s - .3, f - .5 * size), (s + .35 * size, f - 1.3 * size), (s + 1.75 * size, f - 2.0 * size)], 1.15 * size, .66 * size, 3, power=1.05)
     # the guard: one great horn toward the enemy, one that sweeps back over the hand
-    claw([(2.4, .5), (2.2, 3.4), (4.4, 6.2), (9.0, 8.2)], 1.3, .95, 8)
+    claw([(2.4, .5), (2.2, 3.4), (4.4, 6.2), (9.0, 8.2)], 1.3, .95, 7)
     claw([(7.0, 1.9), (6.9, 3.9), (8.6, 5.4), (11.6, 6.0)], .95, .72, 5)
-    claw([(2.4, -.5), (2.6, -3.2), (.9, -5.8), (-2.9, -7.9)], 1.22, .92, 8)
+    claw([(2.4, -.5), (2.6, -3.2), (.9, -5.8), (-2.9, -7.9)], 1.22, .92, 7)
     if not sw.far:
         for s, side_, lean, reach in ((2.6, 1, 1.5, -.35), (4.5, 1, 1.5, -.1), (3.4, -1, 1.5, .2), (5.3, -1, 1.4, .1)):
-            claw([(s, side_ * 2.3, .45), (s + lean * .3, side_ * 1.75, 1.22), (s + lean * .7, side_ * .9, 1.62), (s + lean, reach, 1.66)], .52, .34, 4, BONE, lying=True, power=.7)
+            claw([(s - .2, side_ * 2.75, .55), (s + lean * .2, side_ * 2.0, 1.34), (s + lean * .65, side_ * 1.0, 1.66), (s + lean, reach, 1.62)], .60, .40, 4, BONE, lying=True, power=.7)
     heart(4.5, 0, 2.7, 1.74, 1.36)
     turned([(.2, .85, .8), (.8, 1.5, 1.1), (2.2, 1.85, 1.2), (3.0, 1.35, .9)], HORN, 8, 0, math.pi / 8)
     turned([(-8.4, .62, .58), (-6.4, .80, .70), (-4.0, .74, .66), (-1.6, .82, .72), (.4, .90, .78)], CORD, 8)
     # the pommel: a fist of claws shut round an ember
     turned([(-9.1, .55, .5), (-8.7, .95, .85), (-8.1, .7, .64)], HORN, 8)
-    heart(-10.2, 0, 1.2, .70, .70)
+    turned([(-11.4, .05, .05), (-10.7, .62, .62), (-9.7, .66, .66), (-9.0, .05, .05)], HEART, 6)
     claw([(-8.8, .7), (-9.9, 1.3), (-11.3, 1.05), (-12.4, .12)], .46, .42, 4, mirror=True)
     claw([(-8.8, 0, .7), (-9.9, 0, 1.15), (-11.2, 0, .9), (-12.0, 0, .2)], .36, .30, 4 if not sw.far else 2, lying=True)
 
@@ -228,8 +230,9 @@ def shape(look, simple=False, thick=1.0):
     faces.clear()
     LOOKS[look]()
     fat = np.array([1, thick, thick])
-    for p, out, _, _ in faces:
-        u, v = (p[:, 0] - LOW_S) * PX, (p[:, 1] + MID_F) * PX
+    for p, out, _, _, seen in faces:
+        at = p if seen is None else seen
+        u, v = (at[:, 0] - LOW_S) * PX, (at[:, 1] + MID_F) * PX
         if simple:
             u, v = u / SMALL, v / SMALL + SMALL_Y
         q = p * fat
@@ -242,7 +245,9 @@ def seen_from_the_side(over=2):
     w, h = WIDE * over, int(STRIP * PX) * over
     high, facing = np.full((h, w), -9.0), np.zeros((h, w, 3))
     made, param = np.full((h, w), -1), np.zeros((h, w, 2))
-    for p, out, material, uv in faces:
+    for p, out, material, uv, borrowed in faces:
+        if borrowed is not None:
+            continue
         q = np.stack([(p[:, 0] - LOW_S) * PX * over, (p[:, 1] + MID_F) * PX * over, p[:, 2]], 1)
         n = np.cross(p[1] - p[0], p[2] - p[0])
         n = n if np.linalg.norm(n) > 1e-9 else np.cross(p[2] - p[0], p[3] - p[0])
@@ -388,7 +393,7 @@ def paint(look, awake=False):
     put(made == BONE, sw.ramp(IVORY, value * (.80 + .2 * np.sin(np.pi * k)), 40) + near_flesh[..., None] * np.array([90, 14, 8]))
 
     # flesh: long strands that draw together, wet along the top, and the vessels with the light in them
-    blood = vessels(look, s, f)
+    blood = np.where(grown, np.minimum(vessels(look, s, f), -.9), vessels(look, s, f))
     inside = np.clip(blood, 0, 1)
     if look == "prisoner":
         run, middle = np.abs(f) * 5.4 - s * .55, 1 - np.clip(np.abs(f) / 1.9, 0, 1)
@@ -408,13 +413,16 @@ def paint(look, awake=False):
     strong = np.clip(.16 + heat * (.45 * middle + .42 * near) + (blood > 0) * (.34 + .5 * heat) * inside ** .4 + .10 * (strand - .5), 0, 1.1)
     wake[made == FLESH] = (sw.ramp(FIRE, .22 + .80 * strong, 40) * np.clip(.12 + .92 * strong, 0, 1)[..., None])[made == FLESH]
 
-    # the heart: a muscle in strands, with the light in the seams between them and in the vessels on it
-    wound = .5 + .5 * np.sin(k * 13 + np.sin(t * 2 * np.pi) * 2.2 + 3.4 * lump)
-    seam = np.clip(1 - np.abs(wound - .5) * 6.5, 0, 1) * (.55 + .45 * noise((h, w), 8, rng, 1))
-    value = .10 + .30 * light ** 2 + .16 * wound + .48 * seam + .07 * (fine - .5)
-    put(made == HEART, sw.ramp(FIRE, value, 40))
-    glow[made == HEART] = (sw.ramp(FIRE, .24 + .20 * wound + .52 * seam, 40) * (.20 + .44 * seam)[..., None])[made == HEART]
-    wake[made == HEART] = (sw.ramp(FIRE, .40 + .26 * wound + .40 * seam, 40) * (.58 + .40 * seam)[..., None])[made == HEART]
+    # the heart: dark muscle in strands wound round it, light in the seams between them, and one wet spot where the sky shines on it
+    wound = .5 + .5 * np.sin(k * 15 + np.sin(t * 2 * np.pi) * 2.2 + 4.2 * lump)
+    fibre = .5 + .5 * np.sin(k * 62 + np.sin(t * 2 * np.pi) * 9 + 10 * lump)
+    seam = np.clip(1 - np.abs(wound - .5) * 5.0, 0, 1) ** 1.2 * (.60 + .40 * noise((h, w), 8, rng, 1))
+    value = .20 + .34 * light ** 2 + .22 * wound + .13 * (fibre - .5) + .06 * (fine - .5)
+    wetness = np.clip((light - .93) / .07, 0, 1) * (fibre > .35)
+    muscle = sw.ramp(MEAT, value, 40) + (wetness * 58)[..., None]
+    put(made == HEART, muscle * (1 - seam)[..., None] + sw.ramp(FIRE, .42 + .46 * seam, 40) * seam[..., None])
+    glow[made == HEART] = (sw.ramp(FIRE, .22 + .62 * seam, 40) * (.13 + .62 * seam)[..., None])[made == HEART]
+    wake[made == HEART] = (sw.ramp(FIRE, .34 + .16 * wound + .48 * seam, 40) * (.50 + .50 * seam)[..., None])[made == HEART]
     ripple = noise((h, w), 10, rng, 3)
     slit = np.clip(.62 * heat + .42 * (1 - np.clip(np.abs(f) / .75, 0, 1)) ** 1.5 + .34 * (ripple - .5), 0, 1)
     put(made == EMBER, sw.ramp(FIRE, .06 + .66 * slit, 40))
@@ -427,7 +435,7 @@ def paint(look, awake=False):
     put(made == CORD, sw.ramp(SINEW, value, 40))
 
     # a hair of light in the cracks of the plates near the heart, only once it is awake
-    crack = np.clip(1 - np.abs(noise((h, w), 26, rng, 1.3) - .5) * 34, 0, 1) * np.clip(heat * 1.5 - .25, 0, 1) * ((made == PLATE) | (made == HORN))
+    crack = np.clip(1 - np.abs(noise((h, w), 26, rng, 1.3) - .5) * 34, 0, 1) * np.clip(heat * 1.7 * np.exp(-np.clip(np.abs(f) - 2, 0, None) / 1.6) - .25, 0, 1) * ((made == PLATE) | (made == HORN))
     wake += (crack * .75)[..., None] * FIRE[2]
     colour = np.where((crack > .35)[..., None], colour * .62, colour)
     colour *= (1 + .07 * (fine - .5))[..., None]
