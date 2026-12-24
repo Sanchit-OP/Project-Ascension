@@ -490,3 +490,18 @@ to bring in (its lines on the F3 screen): empty, and unchanged for ten seconds. 
 two runs without it). Since then none in more than 50 minutes of play, 22 of them with Distant Horizons, 17 with Film. What is different, by the load files and the list of running programs: **Overwolf, Wallpaper Engine,
 Discord and Steam ran before the restart and have not run since.** The NVIDIA overlay runs in both. So the cause may be one of those programs, or a graphics driver that a restart put right; neither is proven. The
 test is to start them again, one at a time, and play the same scenes. Those are the owner's programs, so it is his to do or allow.
+
+### 2026-12-24, 13:25: the far land with Distant Horizons' drawing on and off
+
+The shader lab's world, render distance 12, the same spots a few seconds apart, Distant Horizons finished and only its drawing switched. HUD hidden, the camera turning once. Average fps / slowest 1%:
+
+| View | Drawing on | Drawing off | Film, on | Film, off |
+|---|---|---|---|---|
+| Earth, beside the starter ship | 287/123 | 781/306 | 241/100 | 350/162 |
+| Earth, 260 blocks up | 369/179 | 824/312 | 283/131 | 375/190 |
+| The Moon | 567/209 | 1173/414 | 423/220 | 538/226 |
+
+- **What it gives:** on Earth unbroken land to the horizon from any height. Without it a ship's crew looks at an empty sky all round and a few blocks of sea below.
+- **What the drawing costs:** 0.9 to 2.2 ms a frame, with Film 0.6 to 1.3 ms. It is on in the lab too: `enableRendering = false` in its settings belongs to a debug wireframe.
+- **Two faults in the far view, both seen in the pictures:** with Film the sea of the nearest 12 chunks is a paler patch with a jagged edge inside the far sea, seen from above; and on the Moon the land ends in a
+  cut edge against the black sky, about 900 blocks away, where nobody has made land yet. Earth has haze there, the Moon has none. Neither is damaged land.

@@ -127,9 +127,12 @@ See the register or the linked doc for reasoning:
     update of theirs, and it does not cover the waiting requests.
   - **Report it to Distant Horizons** and leave it until they fix it: a restart of the game clears it.
 
-- **Distant Horizons makes the pack slower than plain Minecraft while it loads (measured 2026-12-24).** Without it the pack gives half to three quarters more frames than plain; with it, on a first
-  visit, about half of plain's, and freezes of 4 to 6 seconds. **Decided (Sanchit, 2026-12-24): 2.4.5 stays,** and slower minutes while it loads are fine if the rate is good afterwards.
-  Being measured: the rate once it has finished, how long that takes, render distances 8, 12 and 16, and what sets off the freezes. Numbers: `docs/technical/performance-log.md`, 2026-12-24.
+- **Distant Horizons 2.4.5 stays (Sanchit, 2026-12-24), measured.** A new world loads for about seven and a half minutes at half of plain Minecraft's frames; after that the pack is level with plain, Film on or off, and it
+  remembers: a second start is finished within a minute and a half. Without it the pack has twice plain's frames, and no far land. Numbers: `docs/technical/performance-log.md`, 2026-12-24. Open:
+  - **The freezes** have not come back since the laptop was restarted without Overwolf, Wallpaper Engine, Discord and Steam. Next: Sanchit starts them one at a time while the same scenes run.
+  - **The near sea is a paler patch in the far sea with Film,** seen from above (our shader's side).
+  - **The Moon's land ends in a cut edge about 900 blocks away,** where no land has been made. Making more of it in advance, or something to hide the edge, is not decided.
+  - Not measured: distances 8 and 16 with it, a well-travelled world, ZGC while a new world loads.
 - **Frame rate, next** (2026-12-24): the End loses a millisecond a frame to plain and nobody knows to what; shaders against Complementary; take the other mods out in halves without Distant Horizons.
 
 - **Remove FTB Chunks in the next version** (Sanchit, 2026-12-22: two map mods, one had to go; Xaero's stays). **Prepared 2026-12-24 on `claude/no-ftb-chunks`,

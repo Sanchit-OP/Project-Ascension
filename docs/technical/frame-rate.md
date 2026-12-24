@@ -57,19 +57,12 @@ folder. The results are the `[framerate] SCENE` lines of the log.
 - **Our HUD's own cost** stands at the end of each `SCENE` line, from the meter it carries (`HudFrameCost`).
 - `ask COMMAND` in a script writes the command's answer and the player's place to the log: the ship scene asks where the ship is before and after.
 
-## Where this stands (2026-12-24, 03:40) and what comes next
+## Where this stands (2026-12-24, 13:35)
 
-The numbers are in `performance-log.md`, 2026-12-24. In short, average fps: forest 211 plain, 84 to 129 as shipped, 349 to 374 without Distant Horizons.
+The numbers are in `performance-log.md`, 2026-12-24; what is open is in `todo.md`, "Pack-level polish". In short, at render distance 12: without Distant Horizons the pack gives about twice plain Minecraft's frames;
+with it, as shipped, half of plain's while a new world loads (about seven and a half minutes) and the same as plain once it has finished.
 
-**Chosen for the night, open to change in the morning:** the shipped Distant Horizons settings stay as they are. Turning far generation off lifts the average above plain but does not stop the
-freezes, and it should hide pre-generated land until a player has been near it, which nobody has looked at. A half fix that changes what players see is not worth shipping before Sanchit has chosen.
-
-**Waits for Sanchit:** downloading Distant Horizons 3.0.3 for one measurement (recommended; take the mod out if it still freezes), or taking it out now. Also merging and pushing this branch.
-
-**Next, none of it needs him,** in this order, measured without Distant Horizons unless it says otherwise:
-
-1. What sets off the freezes, with Distant Horizons in: `glUploadMode` `SUB_DATA` and `BUFFER_STORAGE`, `enableInstancedRendering = false`, then `enableRendering = false`, which tells drawing from uploading.
-2. The millisecond a frame the End loses to plain: a recording of that one scene (`--profile`, then `Profile.java`).
-3. The other mods in halves, the two map mods (Xaero's) first: the recording had them at 5 to 11% of the drawing thread.
-4. A planet up close, before and after the `LitSphere` change, and whether the starter ship was moving in its reading.
-5. Shaders: ours against Complementary, once a Complementary pack is found on this PC or Sanchit adds one.
+- `python tools/framerate/scenes.py ... --distances 16,12,8` plays a round for each render distance, `--loading` a round straight after opening the world, `--dhquiet SECONDS` waits before each reading until Distant
+  Horizons has nothing left on its list.
+- `shaders PACK|off` and `dh on|off` in a script switch a shader pack and Distant Horizons' drawing.
+- Every reading says how much of the land had come (`land 609 of 609`); throw out one where it had not.

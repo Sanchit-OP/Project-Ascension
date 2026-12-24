@@ -87,6 +87,7 @@ public final class FramerateCheck {
     private static int quietSeconds;
     private static int quietSince;
     private static int quietTick;
+    private static int stuck;
     private static String lastList = "";
     private static final Map<Long, Long> threadTimes = new HashMap<>();
     private static int quietTicks;
@@ -296,6 +297,10 @@ public final class FramerateCheck {
             return;
         }
         if (!playing && !STEPS.peek().anywhere()) {
+            if (mc.level == null && mc.screen instanceof TitleScreen && ++stuck > 600) {
+                log("STUCK on the title screen for 30 seconds: the script's next line needs a world, and nothing opens one before it");
+                mc.stop();
+            }
             skipBackupQuestion(mc);
             return;
         }
