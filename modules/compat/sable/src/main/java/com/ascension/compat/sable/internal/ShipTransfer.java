@@ -265,6 +265,7 @@ public final class ShipTransfer {
             }
             loaded.add(part);
         }
+        loaded.forEach(ShipBerths::follow);
         addEntities(target, cargo);
         return null;
     }
@@ -369,7 +370,7 @@ public final class ShipTransfer {
         addEntities(source, cargo);
     }
 
-    private static boolean aboard(BoundingBox3dc bounds, Vec3 position) {
+    static boolean aboard(BoundingBox3dc bounds, Vec3 position) {
         return position.x >= bounds.minX() - ABOARD_MARGIN && position.x <= bounds.maxX() + ABOARD_MARGIN
                 && position.y >= bounds.minY() - ABOARD_MARGIN && position.y <= bounds.maxY() + ABOARD_MARGIN
                 && position.z >= bounds.minZ() - ABOARD_MARGIN && position.z <= bounds.maxZ() + ABOARD_MARGIN;
