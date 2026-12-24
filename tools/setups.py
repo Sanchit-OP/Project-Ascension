@@ -4,6 +4,7 @@
   python tools/setups.py                  # the tables (docs/progression/setups.md)
   python tools/setups.py --json out.json  # the same figures as data
   python tools/setups.py --swap           # every setup with every other keystone in it: is its own the best for it?
+  python tools/setups.py --server run/server/setup-checks.json   # four of them for the game to fight (SetupChecks), to hold this against
   python tools/setups.py --one cadence late "Wither"   # one fight, told second by second
 
 Built on tools/time-to-kill.py's formulas; runes, items and the skill web are read from the game's own files. What it adds: runes, burns, Exposed, several
@@ -86,9 +87,11 @@ SETUPS = [
     dict(key='overheal', path='Bulwark', minors=('deep_roots', 'revitalize'), second=('Vanguard', 'blooded', 'giant_slayer'), world='vein_breaker', web=VAMP + SPEED + LIFE + AD,
          weapon='veigos_blade', first='tasted_blood', worn=('protean_mask', 'guardian_wing', 'unending_despair', 'tasted_blood', 'steraks_harness'), shards=('speed', 'ad', 'health')),
     dict(key='pack_leader', path='Bulwark', minors=('deep_roots', 'challenge'), second=('Reaver', 'vanish', 'finishing_blow'), world='scholar', web=GUARD + LIFE + VAMP + AD, wolves=4,
-         weapon='galeforce', first='gargoyle_stoneplate', worn=('protean_mask', 'gargoyle_stoneplate', 'unending_despair', 'mercury_treads', 'steraks_harness'), shards=('ad', 'armor', 'health')),
+         weapon='darius_axe', first='gargoyle_stoneplate', worn=('protean_mask', 'gargoyle_stoneplate', 'unending_despair', 'mercury_treads', 'steraks_harness'), shards=('ad', 'armor', 'health')),
 ]
 KEYSTONES = [s['key'] for s in SETUPS]
+KIND_RUNES = [('blooded', 'omnivamp_per_kind', 'omnivamp'), ('deep_roots', 'health_per_kind', 'health'), ('trophy_hunter', 'lethality_per_kind', 'lethality'),
+              ('gathering_charge', 'power_per_kind', 'magic_power')]
 
 
 def web(goals, points):
@@ -121,6 +124,7 @@ class Player:
         worn = () if stage == 'early' else (setup['first'],) if stage == 'middle' else setup['worn']
         self.worn, self.weapon = set(worn), 'plain' if stage == 'early' else setup['weapon']
         self.pair = setup.get('pair', False) and stage == 'late'
+        self.extra = {}                                                         # what neither an item nor a rune's own code gives: skill points, shards, kinds
         s = dict(health=20.0, armor=0.0, magic_resist=0.0, attack_damage=0.0, attack_speed=0.0, lethality=0.0, omnivamp=0.0, magic_power=0.0, magic_penetration=0.0, armor_penetration=0.0)
 
         def add(stats):
@@ -140,15 +144,20 @@ class Player:
                 k = k.replace('_percent', '')
                 k = {'max_health': 'health'}.get(k, k)
                 if k in s:
+                    self.extra[k] = self.extra.get(k, 0.0) + v * (100 if k in ('attack_speed', 'omnivamp', 'magic_penetration', 'armor_penetration') else 1)
                     s[k] += v * (100 if k in ('attack_speed', 'omnivamp', 'magic_penetration', 'armor_penetration') else 1)
         if at['second']:
             shard = {'ad': ('attack_damage', 1), 'speed': ('attack_speed', 8), 'health': ('health', 3), 'armor': ('armor', 5)}
             for x in setup['shards']:
                 s[shard[x][0]] += shard[x][1]
+                self.extra[shard[x][0]] = self.extra.get(shard[x][0], 0.0) + shard[x][1]
         r = self.rune
         s['omnivamp'] += r('blooded', 'omnivamp_per_kind') * self.kinds
         s['health'] += r('deep_roots', 'health_per_kind') * self.kinds
         s['lethality'] += r('trophy_hunter', 'lethality_per_kind') * self.kinds
+        for rune, value, stat in KIND_RUNES:
+            if rune in self.runes:
+                self.extra[stat] = self.extra.get(stat, 0.0) + r(rune, value) * self.kinds
         if 'protean_mask' in self.worn:
             s['armor'] += 16
             s['magic_resist'] += 16
@@ -219,7 +228,7 @@ def attack(p, foes, t):
     grow = 1 + min(r('slow_burn', 'growth_most'), r('slow_burn', 'growth') * int(t))
     dash = {'galeforce': 8.0, 'wraithblade': 10.0}.get(p.weapon, 15.0 if 'rocketbelt' in p.worn else 0.0)
     moved = bool(dash) and p.off('dash', t, dash, True)
-    if 'rocketbelt' in p.worn and p.weapon in ('galeforce', 'wraithblade') and p.off('belt', t + 5.0 - 5.0, 15.0, True):
+    if 'rocketbelt' in p.worn and p.weapon in ('galeforce', 'wraithblade') and p.off('belt', t, 15.0, True):
         moved = True
     if moved:
         p.until['drop'] = t + r('drop_in', 'seconds')
@@ -391,13 +400,14 @@ def struck(p, blow, t):
         p.until['lifeline'] = t + 10
 
 
-def fight(p, foes, blow=None, tell=False):
-    """Seconds until all are dead, or until the player is; with `blow` the boss strikes back."""
+def fight(p, foes, blow=None, tell=False, idle=False):
+    """Seconds until all are dead, or until the player is; with `blow` the boss strikes back; `idle` never hits it, so nothing is stolen back."""
     p.reset()
     p.hunt, p.wolf = 0, 0.0
-    t, blows, lives = 0.0, 0, 1 if 'guardian_wing' in p.worn else 0
+    t, blows, lives = 0.0, 0, 1 if 'guardian_wing' in p.worn and not idle else 0
     while t < LIMIT and any(f.hp > 0 for f in foes):
-        attack(p, foes, t)
+        if not idle:
+            attack(p, foes, t)
         if blow:
             for i, (amount, end) in enumerate(p.owed):                          # what waits under Not Yet is paid evenly until its end
                 if end > t:
@@ -436,22 +446,23 @@ def figures(setup, stage, keystone=None):
         kill = fight(p, [Foe(hp, armor, mr, True)])
         out[name] = dict(kill=kill['seconds'], dps=p.dealt / kill['seconds'], heals=p.healed / kill['seconds'], magic=p.magic_dealt / p.dealt, wolves=p.wolf / p.dealt)
         taken = fight(p, [Foe(hp, armor, mr, True)], blow)
-        out[name].update(blows=taken['blows'], stands=taken['seconds'], won=taken['won'])
+        out[name].update(blows=taken['blows'], stands=taken['seconds'], won=taken['won'], in_a_row=fight(p, [Foe(hp, armor, mr, True)], blow, idle=True)['blows'] - 1)
     _, hp, armor, mr = MOBS[stage]
     kill = fight(p, [Foe(hp, armor, mr, False) for _ in range(4)])
     out['four'] = dict(kill=kill['seconds'], dps=p.dealt / kill['seconds'])
-    many = fight(p, [Foe(1e5, armor, mr, False) for _ in range(4)]) if False else None
     return out
 
 
-def table(stage, key=None):
+def table(stage):
+    """One moment of the game: for each boss the seconds to kill it, damage and healing a second, and how many of its blows in a row the player survives without
+    hitting back (the revive of Guardian Wing not counted)."""
     rows = {s['key']: figures(s, stage) for s in SETUPS}
     names = [b for b in BOSSES if stage != 'early' or b == 'Warden']
-    print('\n%s' % stage.upper())
-    print('%-19s %4s %4s %4s | %5s %5s | %s | %5s' % ('', 'hp', 'arm', 'mr', 'blows', 'magic', ' | '.join('%-31s' % (b + ': kill dps heal blows') for b in names), 'four'))
+    print('\n%s; then four %s' % (stage.upper(), MOBS[stage][0]))
+    print('%-19s %4s %4s %4s | %5s %5s | %s | %s' % ('', 'hp', 'arm', 'mr', 'blows', 'magic', ' | '.join('%-24s' % (b[:7] + ' kill dps heal row') for b in names), 'four: kill dps'))
     for k, o in rows.items():
-        print('%-19s %4.0f %4.0f %4.0f | %5.0f %5.0f | %s | %5.1f' % (k, o['health'], o['armor'], o['magic_resist'], o['against_blows'], o['against_magic'], ' | '.join(
-            '%7.1f %6.1f %6.1f %5d%s   ' % (o[b]['kill'], o[b]['dps'], o[b]['heals'], o[b]['blows'], '+' if o[b]['won'] else ' ') for b in names), o['four']['kill']))
+        print('%-19s %4.0f %4.0f %4.0f | %5.0f %5.0f | %s | %5.1f %5.0f' % (k, o['health'], o['armor'], o['magic_resist'], o['against_blows'], o['against_magic'], ' | '.join(
+            '%6.1f %5.0f %5.1f %3d%s  ' % (o[b]['kill'], o[b]['dps'], o[b]['heals'], o[b]['in_a_row'], ' ' if o[b]['won'] else '!') for b in names), o['four']['kill'], o['four']['dps']))
     return rows
 
 
@@ -468,7 +479,31 @@ def swap(stage='late'):
         print('%-19s' % s['key'] + ' '.join('%7.0f%s' % (c, '*' if c == best else ' ') for c in cells))
 
 
+def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader')):
+    fights = []
+    for boss, name, stage, back in (('minecraft:wither', 'Wither', 'late', False), ('cataclysm:ignis', 'Ignis', 'late', False), ('minecraft:warden', 'Warden', 'middle', True)):
+        for key in keys:
+            setup = next(s for s in SETUPS if s['key'] == key)
+            p = Player(setup, stage)
+            fight = dict(name='%s, %s, %s' % (key, stage, name), boss=boss, fights_back=back, path=setup['path'], keystone=key, wolves=setup.get('wolves', 0),
+                         minors=[r for r in sorted(p.runes) if r != key and r not in [k[0] for k in KIND_RUNES]], extra=p.extra, mainhand='ascension_combat:' + setup['weapon'])
+            if p.pair:
+                fight['offhand'] = fight['mainhand']
+            for slot, vanilla in (('helmet', 'head'), ('chest', 'chest'), ('legs', 'legs'), ('boots', 'feet')):
+                mine = [x for x in p.worn if SLOT.get(x) == slot]
+                fight[vanilla] = 'ascension_combat:' + mine[0] if mine else 'minecraft:netherite_' + {'chest': 'chestplate', 'legs': 'leggings'}.get(slot, slot)
+            for x in p.worn:
+                if x not in SLOT:
+                    fight['offhand'] = 'minecraft:shield' if x == 'shield' else 'ascension_combat:' + x
+            fights.append(fight)
+    return fights
+
+
 def main():
+    if '--server' in sys.argv:
+        with open(sys.argv[sys.argv.index('--server') + 1], 'w', encoding='utf-8') as f:
+            json.dump(for_the_server(), f, indent=1)
+        return
     if '--one' in sys.argv:
         key, stage, boss = sys.argv[sys.argv.index('--one') + 1:][:3]
         hp, armor, mr, blow = BOSSES[boss]

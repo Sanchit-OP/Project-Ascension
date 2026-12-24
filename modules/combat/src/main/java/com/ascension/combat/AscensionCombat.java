@@ -120,6 +120,7 @@ public final class AscensionCombat {
         com.ascension.combat.internal.mechanics.TeamFire.register(NeoForge.EVENT_BUS);
         PhysicalDamage.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.dev.DamageChecks.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.dev.SetupChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.dev.LootChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.dev.ItemAudit.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.mechanics.MagicHitNotifier.register(NeoForge.EVENT_BUS);

@@ -108,16 +108,16 @@ final class RuneFilm {
         });
     }
 
-    /** A full swing at the nearest zombie, dealt on the server as the player's own. */
+    /** A full swing at the nearest zombie, dealt on the server as the player's own. The arm moves after the blow: a swing that reaches the server first empties its charge. */
     private static void hit() {
-        Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         onServer(player -> {
             if (player.getAttackStrengthScale(0.5f) < 1.0f) {
                 script.log("FAIL not a full swing: " + player.getAttackStrengthScale(0.5f));
             }
+            player.level().getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(4.0)).stream()
+                    .min(java.util.Comparator.comparingDouble((LivingEntity zombie) -> zombie.distanceToSqr(player))).ifPresent(player::attack);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND));
         });
-        onServer(player -> player.level().getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(4.0)).stream()
-                .min(java.util.Comparator.comparingDouble((LivingEntity zombie) -> zombie.distanceToSqr(player))).ifPresent(player::attack));
     }
 
     private static void onServer(java.util.function.Consumer<ServerPlayer> act) {
