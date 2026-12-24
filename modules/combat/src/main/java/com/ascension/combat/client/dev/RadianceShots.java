@@ -98,6 +98,11 @@ public final class RadianceShots {
                 RuneFilm.steps(SCRIPT);
                 asked = true;
             }
+            if (worn.stream().anyMatch(word -> word.startsWith("act-") || word.equals("aimchecks"))) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                ActFilm.steps(SCRIPT, worn);
+                asked = true;
+            }
             if (worn.contains("lingerfilm")) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 LingeringFilm.steps(SCRIPT);
@@ -784,7 +789,7 @@ public final class RadianceShots {
     }
 
     /** Chooses Iris's shader pack by its name in the shaderpacks folder, or "off". */
-    private static void pack(String name) {
+    static void pack(String name) {
         try {
             Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
             Object config = iris.getMethod("getIrisConfig").invoke(null);
