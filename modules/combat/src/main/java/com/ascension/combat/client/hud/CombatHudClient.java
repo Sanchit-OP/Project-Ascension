@@ -29,6 +29,7 @@ public final class CombatHudClient {
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "stat_block"), STATS);
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "rune_chips"), RUNES);
         HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "skill_points"), POINTS);
+        HudRegistry.register(ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "ultimate"), new com.ascension.combat.client.ultimate.UltimateRing());
         // Dormant unless its trigger file is in the game directory.
         com.ascension.combat.client.dev.RuneHudScreenshots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }
@@ -39,5 +40,6 @@ public final class CombatHudClient {
         STATS.reset();
         RUNES.reset();
         ClientRuneHud.clear();
+        com.ascension.combat.client.ultimate.ClientUltimate.clear();
     }
 }

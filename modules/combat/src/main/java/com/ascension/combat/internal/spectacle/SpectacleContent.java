@@ -53,6 +53,45 @@ public final class SpectacleContent {
     /** The pressure left over, let go half a second later: the moment it hurts whoever stands near. */
     public static final Supplier<SoundEvent> ROCKETBELT_VENT = sound("item.rocketbelt.vent");
 
+    /** What each legendary sounds like as it does its one thing (docs/progression/legendary-sounds.md). */
+    public static final Supplier<SoundEvent> WRAITHBLADE_BLINK = sound("item.wraithblade.blink");
+    public static final Supplier<SoundEvent> DARKEN_BLADE_BURST = sound("item.darken_blade.burst");
+    public static final Supplier<SoundEvent> SUNDERER_PRIME = sound("item.divine_sunderer.prime");
+    public static final Supplier<SoundEvent> SUNDERER_HIT = sound("item.divine_sunderer.hit");
+    public static final Supplier<SoundEvent> STONEPLATE_SHIELD = sound("item.gargoyle_stoneplate.shield");
+    public static final Supplier<SoundEvent> DESPAIR_PULSE = sound("item.unending_despair.pulse");
+    public static final Supplier<SoundEvent> STERAKS_TRIGGER = sound("item.steraks_harness.trigger");
+    public static final Supplier<SoundEvent> NIGHT_ARMED = sound("item.edge_of_night.armed");
+    public static final Supplier<SoundEvent> NIGHT_SAVED = sound("item.edge_of_night.saved");
+    public static final Supplier<SoundEvent> COLLECTOR_EXECUTE = sound("item.collectors_pants.execute");
+    public static final Supplier<SoundEvent> SHOJIN_ONE = sound("item.spear_of_shojin.one");
+    public static final Supplier<SoundEvent> SHOJIN_TWO = sound("item.spear_of_shojin.two");
+    public static final Supplier<SoundEvent> SHOJIN_THREE = sound("item.spear_of_shojin.three");
+    public static final Supplier<SoundEvent> MASK_FULL = sound("item.protean_mask.full");
+    public static final Supplier<SoundEvent> MASK_BACKFIRE = sound("item.protean_mask.backfire");
+    public static final Supplier<SoundEvent> AXE_DENT = sound("item.darius_axe.dent");
+    public static final Supplier<SoundEvent> AXE_LAST = sound("item.darius_axe.last");
+    public static final Supplier<SoundEvent> HUNGER_DRINK = sound("item.endless_hunger.drink");
+
+    /** The four ultimates, and the small sign that one is ready. */
+    public static final Supplier<SoundEvent> ULTIMATE_READY = sound("ultimate.ready");
+    public static final Supplier<SoundEvent> LAST_WORD_RISE = sound("ultimate.last_word.rise");
+    public static final Supplier<SoundEvent> LAST_WORD_LAND = sound("ultimate.last_word.land");
+    public static final Supplier<SoundEvent> NOBODY_SAW_GONE = sound("ultimate.nobody_saw.gone");
+    public static final Supplier<SoundEvent> NOBODY_SAW_CUT = sound("ultimate.nobody_saw.cut");
+    public static final Supplier<SoundEvent> NOBODY_SAW_BACK = sound("ultimate.nobody_saw.back");
+    public static final Supplier<SoundEvent> FALLING_SKY_JOIN = sound("ultimate.falling_sky.join");
+    public static final Supplier<SoundEvent> FALLING_SKY_STAR = sound("ultimate.falling_sky.star");
+    public static final Supplier<SoundEvent> HOLD_HERE_RISE = sound("ultimate.hold_here.rise");
+    public static final Supplier<SoundEvent> HOLD_HERE_CLOSE = sound("ultimate.hold_here.close");
+
+    /** Finishers, by hand and from afar. */
+    public static final Supplier<SoundEvent> FINISH_GRAB = sound("ultimate.finisher.grab");
+    public static final Supplier<SoundEvent> FINISH_THRUST = sound("ultimate.finisher.thrust");
+    public static final Supplier<SoundEvent> FINISH_SPLIT = sound("ultimate.finisher.split");
+    public static final Supplier<SoundEvent> UNMAKE_LIFT = sound("ultimate.finisher.lift");
+    public static final Supplier<SoundEvent> UNMAKE_APART = sound("ultimate.finisher.apart");
+
     private SpectacleContent() {
     }
 

@@ -5,6 +5,7 @@ import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,7 +73,7 @@ public final class RagefangEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (event.getNewDamage() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

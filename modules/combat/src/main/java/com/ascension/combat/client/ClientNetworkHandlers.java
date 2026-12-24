@@ -51,6 +51,10 @@ public final class ClientNetworkHandlers {
         context.enqueueWork(() -> com.ascension.combat.client.hud.ClientMagicHit.pulse(payload.strength()));
     }
 
+    public static void onUltimateStatus(com.ascension.combat.internal.net.UltimateStatusPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.ultimate.ClientUltimate.accept(payload));
+    }
+
     public static void onSpectacle(com.ascension.combat.internal.net.SpectaclePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> com.ascension.combat.client.spectacle.SpectacleClient.receive(payload));
     }

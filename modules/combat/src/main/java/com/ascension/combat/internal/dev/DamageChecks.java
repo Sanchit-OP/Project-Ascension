@@ -135,6 +135,7 @@ public final class DamageChecks {
             guarded(() -> checkStasis(server.overworld()));
             log("--- ultimates");
             guarded(() -> com.ascension.combat.internal.ultimate.UltimateChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
+            guarded(() -> com.ascension.combat.internal.finisher.FinisherChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
             finished = true;
             log("RESULT: " + checks + " checks, " + failures + " failures");
             server.halt(false);

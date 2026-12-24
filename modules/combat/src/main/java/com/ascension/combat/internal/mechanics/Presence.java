@@ -2,6 +2,7 @@ package com.ascension.combat.internal.mechanics;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -22,8 +23,20 @@ public final class Presence {
                              ParticleOptions particle, int count, double spread) {
         if (player.level() instanceof ServerLevel level) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+        }
+        burst(player, particle, count, spread);
+    }
+
+    /** Only the particles. */
+    public static void burst(Player player, ParticleOptions particle, int count, double spread) {
+        if (player.level() instanceof ServerLevel level) {
             level.sendParticles(particle, player.getX(), player.getY(0.5), player.getZ(), count, spread, spread * 0.8, spread, 0.02);
         }
+    }
+
+    /** A sound for this player's ears only, at their own ear: nobody else has a use for it. */
+    public static void whisper(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        player.playNotifySound(sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     /** For somebody who dashes off the way they face: the burst is left behind them, low, and not in front of their own eyes, and the sound goes with them. */

@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.ultimate;
 
+import com.ascension.combat.internal.net.UltimateStatusPayload;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -21,6 +22,11 @@ public final class UltimateState {
     /** The game time until which the player counts as fighting a hostile mob. */
     long fightingUntil;
     Cast cast;
+    /** What the player's own client was last told, and how many ticks ago. Not saved: whoever comes back is told again. */
+    UltimateStatusPayload told = new UltimateStatusPayload(0, 0, false, -1);
+    int toldAgo;
+    /** The rune path that decides the move, looked up once a second, or -1. */
+    int path = -1;
 
     public UltimateState() {
         this(0, 0);

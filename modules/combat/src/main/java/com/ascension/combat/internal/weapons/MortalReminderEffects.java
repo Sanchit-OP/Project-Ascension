@@ -3,6 +3,7 @@ package com.ascension.combat.internal.weapons;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.CombatMobEffects;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,7 +43,7 @@ public final class MortalReminderEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getAmount() <= 0.0f) {
+        if (Ultimates.isStriking() || event.getAmount() <= 0.0f) {
             return;
         }
 

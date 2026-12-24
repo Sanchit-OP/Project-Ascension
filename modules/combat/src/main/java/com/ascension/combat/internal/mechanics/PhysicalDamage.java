@@ -132,6 +132,12 @@ public final class PhysicalDamage {
         event.setAmount(event.getAmount() + (float) attackDamage.getValue());
     }
 
+    /** The share of a physical hit by {@code attacker} that gets through this target's Armor. */
+    public static float passThrough(LivingEntity target, Entity attacker) {
+        AttributeInstance armor = target.getAttribute(CombatAttributes.ARMOR);
+        return armor == null ? 1.0f : (float) DefenseFormula.multiplier(effectiveArmor(armor.getValue(), attacker));
+    }
+
     private static double effectiveArmor(double armor, Entity attacker) {
         if (!(attacker instanceof LivingEntity livingAttacker)) {
             return armor;

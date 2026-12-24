@@ -57,7 +57,7 @@ public final class RadianceShots {
             + "mercury_treads ninja_tabi swifty berserkers_greaves wizards_agony tasted_blood zonias_hourglass steraks_harness").split(" ");
 
     private static String mode = "off";
-    private static float yaw;
+    static float yaw;
     static float pitch = 4.0f;
     private static final it.unimi.dsi.fastutil.longs.LongArrayList FRAMES = new it.unimi.dsi.fastutil.longs.LongArrayList();
     private static long lastFrame;
@@ -98,6 +98,22 @@ public final class RadianceShots {
                 RuneFilm.steps(SCRIPT);
                 asked = true;
             }
+            if (worn.stream().anyMatch(word -> word.startsWith("ultimate"))) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                UltimateFilm.steps(SCRIPT, worn);
+                asked = true;
+            }
+            if (worn.contains("finisherfilm") || worn.contains("personafilm")) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                PersonaFilm.steps(SCRIPT, worn);
+                asked = true;
+            }
+            bus.addListener((net.neoforged.neoforge.client.event.sound.PlaySoundEvent event) -> {
+                String heard = Film.heard(event);
+                if (heard != null) {
+                    SCRIPT.log(heard);
+                }
+            });
             if (worn.contains("film") || worn.contains("filmdash")) {
                 film(worn.contains("filmdash"));
                 asked = true;
