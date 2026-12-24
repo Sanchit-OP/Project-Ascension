@@ -3,7 +3,7 @@
 Sanchit, 2026-12-24, on the first drawing of a burn: it "look to much too extra", and "we need a class or fuction which we can use as we need this
 effort everyehere right". So there is one piece for every damage over time, and one quiet look for all of it.
 
-**Where this stands:** written, not finished, and **not yet compiled** (2026-12-24, 18:20). See "What is left" at the end. Nothing of it has run on a
+**Where this stands:** written, not finished, and **not yet compiled** (2026-12-24, 18:20). See "What is left" at the end. Nothing of it has run on a server or been seen in a client.
 
 ## What deals damage over time today
 
