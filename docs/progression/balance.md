@@ -47,9 +47,13 @@ Percent of the mob's own base value, so a Ravager keeps being a Ravager.
   do not change with difficulty: they are the tier's, so a boss's 100 Armor means the same everywhere.
 - **Data-driven.** A `types` entry in the same file beats the tier for one mob. Another pack's file with the
   same name stacks, one entry at a time.
-- **When it applies.** As a mob enters the world and on `/reload`, as one modifier each, never saved. A mob
+- **When it applies.** As a mob enters the world and on `/reload`, as one modifier each. A mob
   new to the world starts at its scaled health. Changing the difficulty reaches a mob already loaded on the
   next reload or rejoin.
+- **Health survives an unload (2026-12-24).** The health share is saved with the mob. Before, the game cut a mob's health
+  to its bare maximum whenever its chunk loaded again or the server restarted, and a boss its own structure was built with
+  never got its full health at all: Ignis had 450 of 3,380, the Ender Dragon 200 of 4,550. A boss from such a world that was not
+  badly hurt is whole again when it next loads.
 - **Cataclysm's bosses** are in the `boss` tier already, so they scale with no extra line.
 
 ## 3. Power by cost (redone 2026-10-19: two thirds of the first pass)

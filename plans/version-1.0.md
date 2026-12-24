@@ -16,7 +16,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 
 ## To repair or settle before 1.0 (the main session's proposal)
 
-- [ ] **A boss may come back with too little health** after its area unloads or the server restarts (read in the code, not tried).
+- [x] **Bosses lost most of their health** whenever their area unloaded or the server restarted (the Ender Dragon 200 of 4,550), and a boss its own structure was built with never had its full health at all (Ignis 450 of 3,380). Mended 2026-12-24,
+  proved on a dedicated server (628 checks, 0 failures; 24 failed before). **So nobody has yet fought most bosses at their real strength:** the play test decides whether that is too much.
 - [ ] **A player who logged out in space was found on Earth** at the next login. Not understood.
 - [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
 - [ ] Which of the ordinary Minecraft sounds on our legendaries are replaced (the table comes from the combat session; Sanchit decides).

@@ -36,9 +36,13 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
  *
  * <p>A mob's stats are applied as it enters a world, spawned or loaded, as one modifier per stat
  * ({@code ascension_combat:mob_stats/<stat>}) on top of its own attributes. Modifiers rather than
- * base values: they are never saved with the mob, so the data is always the truth, and they never
- * fight a mod that scales a mob by setting its base values. A {@code /reload} re-applies them to
- * every loaded mob, once.
+ * base values: they never fight a mod that scales a mob by setting its base values. They are written
+ * again every time the mob comes back, so the data is always the truth. A {@code /reload} re-applies
+ * them to every loaded mob, once.
+ *
+ * <p>Only what changes Max Health is also saved with the mob ({@link #put}). The game reads a mob's
+ * health back before we get to see the mob, and cuts it to the maximum it has at that moment: until
+ * 2026-12-24 the Ender Dragon came back from an unloaded chunk with 200 of its 4,550 Health.
  *
  * <p>HP and Attack Damage are left to vanilla: those already vary per mob (a Zombie's 20 HP versus a
  * Ravager's 100), unlike Armor and Magic Resist. The data could set them too.
@@ -46,6 +50,10 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 public final class MobStats {
 
     private static final String ID_PATH_PREFIX = "mob_stats/";
+    private static final ResourceLocation DIFFICULTY_HEALTH =
+            ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, ID_PATH_PREFIX + "difficulty_health");
+    private static final ResourceLocation DIFFICULTY_ATTACK_DAMAGE =
+            ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, ID_PATH_PREFIX + "difficulty_attack_damage");
 
     private MobStats() {
     }
@@ -60,12 +68,27 @@ public final class MobStats {
 
     private static void onJoinLevel(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity living) {
-            apply(living);
-            // A mob new to the world starts at its scaled health, not its unscaled health.
-            if (!event.loadedFromDisk() && living instanceof Mob) {
-                living.setHealth(living.getMaxHealth());
-            }
+            applyKeepingHealth(living, !event.loadedFromDisk() && !hasHealthShare(living));
         }
+    }
+
+    /**
+     * Brings the stats in line and the health with them, when the maximum changes. A mob new to the world starts full, and
+     * so does one that was full at its old maximum: a boss its structure was built with, a mob from a world saved before its share was saved
+     * with it, or one the difficulty was raised under. A hurt mob keeps the health it has.
+     */
+    private static void applyKeepingHealth(LivingEntity living, boolean newToTheWorld) {
+        float mostBefore = living.getMaxHealth();
+        boolean full = living.getHealth() >= mostBefore;
+        apply(living);
+        if (living instanceof Mob && living.isAlive() && living.getMaxHealth() != mostBefore) {
+            living.setHealth(full || newToTheWorld ? living.getMaxHealth() : living.getHealth());
+        }
+    }
+
+    private static boolean hasHealthShare(LivingEntity living) {
+        AttributeInstance health = living.getAttribute(Attributes.MAX_HEALTH);
+        return health != null && health.getModifier(DIFFICULTY_HEALTH) != null;
     }
 
     private static void onDatapackSync(OnDatapackSyncEvent event) {
@@ -76,7 +99,7 @@ public final class MobStats {
         for (ServerLevel level : event.getPlayerList().getServer().getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof LivingEntity living) {
-                    apply(living);
+                    applyKeepingHealth(living, false);
                 }
             }
         }
@@ -97,14 +120,23 @@ public final class MobStats {
             if (written == null || written == 0.0) {
                 instance.removeModifier(id);
             } else {
-                instance.addOrUpdateTransientModifier(stat.modifier(id, written));
+                put(living, instance, stat.modifier(id, written));
             }
+        }
+    }
+
+    /** Adds or updates one modifier. One on a mob's Max Health is saved with the mob, so that its saved health still fits when it is read back. */
+    private static void put(LivingEntity living, AttributeInstance instance, AttributeModifier modifier) {
+        if (living instanceof Mob && instance.getAttribute().is(Attributes.MAX_HEALTH)) {
+            instance.addOrReplacePermanentModifier(modifier);
+        } else {
+            instance.addOrUpdateTransientModifier(modifier);
         }
     }
 
     /**
      * The world difficulty's share (docs/progression/balance.md section 2): percent of the mob's own
-     * base health and attack damage, as one modifier each, never saved. A mob keeps the difficulty it
+     * base health and attack damage, as one modifier each. A mob keeps the difficulty it
      * entered or was last reloaded under; changing difficulty reaches it on the next reload or rejoin.
      */
     private static void applyDifficulty(LivingEntity living) {
@@ -115,9 +147,9 @@ public final class MobStats {
         if (scale.hasHealthTotal()) {
             setTotalHealth(living, scale.healthTotal());
         } else {
-            setPercent(living, Attributes.MAX_HEALTH, "difficulty_health", scale.healthPercent());
+            setPercent(living, Attributes.MAX_HEALTH, DIFFICULTY_HEALTH, scale.healthPercent());
         }
-        setPercent(living, Attributes.ATTACK_DAMAGE, "difficulty_attack_damage", scale.attackDamagePercent());
+        setPercent(living, Attributes.ATTACK_DAMAGE, DIFFICULTY_ATTACK_DAMAGE, scale.attackDamagePercent());
     }
 
     /**
@@ -135,8 +167,7 @@ public final class MobStats {
         if (instance == null) {
             return;
         }
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, ID_PATH_PREFIX + "difficulty_health");
-        instance.removeModifier(id);
+        instance.removeModifier(DIFFICULTY_HEALTH);
         double without = instance.getValue();
         double flat = instance.getBaseValue();
         for (AttributeModifier modifier : instance.getModifiers()) {
@@ -146,20 +177,18 @@ public final class MobStats {
         }
         // value = flat * multiplier, so the flat part has to become total / multiplier, and the multiplier is without / flat.
         double amount = flat > 0.0 && without > 0.0 ? flat * (total / without - 1.0) : total - without;
-        instance.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+        put(living, instance, new AttributeModifier(DIFFICULTY_HEALTH, amount, AttributeModifier.Operation.ADD_VALUE));
     }
 
-    private static void setPercent(LivingEntity living, Holder<Attribute> attribute, String name, double percent) {
+    private static void setPercent(LivingEntity living, Holder<Attribute> attribute, ResourceLocation id, double percent) {
         AttributeInstance instance = living.getAttribute(attribute);
         if (instance == null) {
             return;
         }
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, ID_PATH_PREFIX + name);
         if (percent == 0.0) {
             instance.removeModifier(id);
         } else {
-            instance.addOrUpdateTransientModifier(
-                    new AttributeModifier(id, percent / 100.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            put(living, instance, new AttributeModifier(id, percent / 100.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 }
