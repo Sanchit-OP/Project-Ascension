@@ -74,9 +74,20 @@ public final class WeaponShape {
                 raw.add(new Layer(AddedLight.of(chosen.glowTexture()), true, false, null, corners(chosen, true)));
             }
         } else {
-            raw.addAll(written(stack));
+            raw.addAll(written(stack, ItemDisplayContext.NONE));
         }
         return new WeaponShape(laidOut(raw, simple ? 0.2f : 0.09f));
+    }
+
+    /** How far the point of a weapon is from the hand that holds it, in blocks as a player's hand has it: measured on what the game draws there. */
+    public static float reach(ItemStack stack) {
+        float far = 0.0f;
+        for (Layer layer : written(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
+            for (int i = 0; i < layer.quads.length; i += CORNER) {
+                far = Math.max(far, layer.quads[i + 1] * 0.985f - layer.quads[i + 2] * 0.174f); // a weapon leans ten degrees out of the hand
+            }
+        }
+        return far * 0.9375f;
     }
 
     private static float[] corners(WeaponModel model, boolean onlyLit) {
@@ -107,13 +118,13 @@ public final class WeaponShape {
 
     // --- any other item: drawn into a notebook ---
 
-    private static List<Layer> written(ItemStack stack) {
+    private static List<Layer> written(ItemStack stack, ItemDisplayContext where) {
         Minecraft mc = Minecraft.getInstance();
         ItemStack plain = stack.copyWithCount(1);
         plain.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
         Map<RenderType, Notebook> books = new LinkedHashMap<>();
         MultiBufferSource source = type -> books.computeIfAbsent(type, any -> new Notebook());
-        mc.getItemRenderer().renderStatic(plain, ItemDisplayContext.NONE, LightTexture.pack(8, 8), OverlayTexture.NO_OVERLAY, new PoseStack(), source, mc.level, 0);
+        mc.getItemRenderer().renderStatic(plain, where, LightTexture.pack(8, 8), OverlayTexture.NO_OVERLAY, new PoseStack(), source, mc.level, 0);
         boolean flat = !mc.getItemRenderer().getModel(plain, mc.level, null, 0).isCustomRenderer();
         List<Layer> out = new ArrayList<>();
         books.forEach((type, book) -> {

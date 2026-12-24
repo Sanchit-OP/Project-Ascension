@@ -1,5 +1,6 @@
 package com.ascension.combat.client.ultimate;
 
+import com.ascension.combat.client.body.Bodies;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.client.weapon.WeaponShape;
@@ -12,10 +13,13 @@ import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +30,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The ultimates that can be seen now (docs/progression/combat-spectacle.md section 4). The server says that one began and, for Nobody Saw, when each cut
@@ -42,21 +47,60 @@ public final class UltimateView {
     }
 
     public static void register(IEventBus gameBus) {
-        gameBus.addListener(UltimateView::moveCamera);
+        gameBus.addListener(EventPriority.LOWEST, UltimateView::moveCamera); // after UltimateCamera, which says where to look
         gameBus.addListener(UltimateView::hidePlayer);
         gameBus.addListener(UltimateView::hideHand);
         gameBus.addListener(UltimateView::moveMob);
         gameBus.addListener(EventPriority.LOWEST, UltimateView::leanIn);
+        UltimateCamera.register(gameBus);
+        Aiming.register(gameBus);
         ClientFinisher.register(gameBus);
     }
 
     public static boolean isEmpty() {
-        return SHOWS.isEmpty() && ClientFinisher.isEmpty();
+        return SHOWS.isEmpty() && ClientFinisher.isEmpty() && Blood.isEmpty() && !Aiming.isOn();
     }
 
     public static void clear() {
         SHOWS.clear();
         ClientFinisher.clear();
+        Blood.clear();
+        Aiming.clear();
+        UltimateCamera.clear();
+    }
+
+    /** What this client's own player is in the middle of, or null. */
+    static @Nullable Show own() {
+        for (Show show : SHOWS) {
+            if (show.mine) {
+                return show;
+            }
+        }
+        return null;
+    }
+
+    /** What a player's body does at this moment in one of these, or null. */
+    public static Bodies.@Nullable Act act(int player, float partial) {
+        for (Show show : SHOWS) {
+            if (show.caster == player && show.motion() != null) {
+                ClientLevel level = Minecraft.getInstance().level;
+                if (level == null || !(level.getEntity(player) instanceof LivingEntity body)) {
+                    return null;
+                }
+                float faces = Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot);
+                return show.act(show.age + partial, Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-show.way.x, show.way.z)) - faces));
+            }
+        }
+        return null;
+    }
+
+    private static void add(Show show, Entity caster, ItemStack held) {
+        show.leftHanded = caster instanceof Player player && player.getMainArm() == HumanoidArm.LEFT;
+        if (show.motion() != null && !held.isEmpty()) {
+            show.grip = Mth.clamp(WeaponShape.reach(held), 0.5f, 2.4f);
+        }
+        show.step(Minecraft.getInstance().level);
+        SHOWS.add(show);
     }
 
     public static void begin(ClientLevel level, SpectaclePayload cue) {
@@ -75,12 +119,12 @@ public final class UltimateView {
         WeaponShape shape = WeaponShape.of(held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held, move == UltimateMove.NOBODY_SAW || move == UltimateMove.HOLD_HERE);
         boolean mine = caster == mc.player;
         float amount = mine ? 1.0f : CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue();
-        SHOWS.add(switch (move) {
+        add(switch (move) {
             case LAST_WORD -> new LastWord(cue.subjectId(), cue.otherId(), mine, amount, shape, caster.position(), cue.position(), cue.direction());
             case NOBODY_SAW -> new NobodySaw(cue.subjectId(), cue.otherId(), mine, amount, shape, caster.position(), cue.position(), cue.direction());
             case FALLING_SKY -> new FallingSky(cue.subjectId(), cue.otherId(), mine, amount, shape, caster.position(), cue.position(), cue.direction());
             case HOLD_HERE -> new HoldHere(cue.subjectId(), cue.otherId(), mine, amount, shape, caster.position(), cue.position(), cue.direction());
-        });
+        }, caster, held);
     }
 
     /** A mob can be finished by this player. */
@@ -103,8 +147,8 @@ public final class UltimateView {
         }
         ItemStack held = by instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY;
         float amount = mine ? 1.0f : CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue();
-        SHOWS.add(new FinishShow(cue.otherId(), mob, mine, amount, WeaponShape.of(held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held, true), by.position(), cue.direction(),
-                cue.count(), Math.round(cue.strength())));
+        add(new FinishShow(cue.otherId(), mob, mine, amount, WeaponShape.of(held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held, true), by.position(), cue.direction(),
+                cue.count(), Math.round(cue.strength())), by, held);
     }
 
     public static void cut(ClientLevel level, SpectaclePayload cue) {
@@ -129,6 +173,8 @@ public final class UltimateView {
             Minecraft.getInstance().player.playSound(SpectacleContent.ULTIMATE_READY.get(), 0.5f, 1.0f);
         }
         ClientFinisher.tick(level);
+        UltimateCamera.tick();
+        Blood.tick(level);
         if (SHOWS.isEmpty()) {
             return;
         }
@@ -140,6 +186,7 @@ public final class UltimateView {
             return true;
         });
         for (Show show : SHOWS) {
+            show.step(level);
             show.sparks.tick();
             show.tick(level);
         }
@@ -152,6 +199,8 @@ public final class UltimateView {
         Vec3 eye = camera.getPosition();
         com.ascension.combat.client.dev.Meter.piece("ultimate", buffers);
         ClientFinisher.render(level, pose.last(), buffers, camera, partial);
+        Aiming.render(level, pose.last(), buffers, camera, partial);
+        Blood.draw(new Show.Frame(level, pose.last(), buffers, camera, eye, partial, 0.0f));
         for (Show show : SHOWS) {
             if (show.centre.distanceToSqr(eye) < SEEN_FROM_SQR) {
                 show.draw(new Show.Frame(level, pose.last(), buffers, camera, eye, partial, show.age + partial));
@@ -170,9 +219,15 @@ public final class UltimateView {
         return false;
     }
 
-    /** A mob that is being unmade hangs above the ground, and is gone once it has come apart. */
+    /** A mob that is being unmade hangs above the ground, and is gone once it has come apart; one under Last Word is pressed towards it. */
     private static void moveMob(RenderLivingEvent.Pre<?, ?> event) {
         for (Show show : SHOWS) {
+            if (show instanceof LastWord word) {
+                float down = word.presses(event.getEntity().getId(), event.getPartialTick());
+                if (down > 0.0f) {
+                    event.getPoseStack().scale(1.0f + 0.09f * down, 1.0f - 0.17f * down, 1.0f + 0.09f * down);
+                }
+            }
             if (show instanceof FinishShow finish) {
                 int id = event.getEntity().getId();
                 if (finish.hides(id)) {
@@ -196,22 +251,29 @@ public final class UltimateView {
         }
     }
 
-    /** Standing still by force would zoom the view to half, since the game takes it for a great slowness. While finishing it only leans in a little. */
+    /** Standing still by force would zoom the view to half, since the game takes it for a great slowness. Unmaking from afar only leans in a little. */
     private static void leanIn(ComputeFovModifierEvent event) {
-        for (Show show : SHOWS) {
-            if (show.mine && show instanceof FinishShow finish && finish.holds()) {
-                float setting = Minecraft.getInstance().options.fovEffectScale().get().floatValue() * CombatClientConfig.INSTANCE.cameraMotion.get().floatValue();
-                event.setNewFovModifier(1.0f - 0.12f * setting);
-            }
+        Show show = own();
+        if (show != null && show.holds()) {
+            float setting = Minecraft.getInstance().options.fovEffectScale().get().floatValue() * CombatClientConfig.INSTANCE.cameraMotion.get().floatValue();
+            event.setNewFovModifier(show.hasShot() ? 1.0f : 1.0f - 0.12f * setting);
         }
     }
 
-    /** Only for your own, never more than two degrees, and as much as the slider lets it. */
+    /** Your own, as much as the slider lets it; and of others only an ultimate that is allowed more than a nudge, near by, and half as much. */
     private static void moveCamera(ViewportEvent.ComputeCameraAngles event) {
+        float setting = CombatClientConfig.INSTANCE.cameraMotion.get().floatValue();
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (setting <= 0.0f || player == null) {
+            return;
+        }
         for (Show show : SHOWS) {
-            if (show.mine) {
-                float kick = Mth.clamp(show.kick(show.age + (float) event.getPartialTick()), -2.0f, 2.0f);
-                event.setPitch(event.getPitch() + kick * CombatClientConfig.INSTANCE.cameraMotion.get().floatValue());
+            float most = show.mostKick();
+            float share = show.mine ? 1.0f : most <= 2.0f ? 0.0f : 0.5f * (1.0f - Show.ramp((float) player.position().distanceTo(show.centre), 4.0f, 16.0f));
+            if (share > 0.0f) {
+                float kick = Mth.clamp(show.kick(show.age + (float) event.getPartialTick()), -most, most) * share * setting;
+                event.setPitch(event.getPitch() + kick);
+                event.setRoll(event.getRoll() + 0.25f * kick);
             }
         }
     }

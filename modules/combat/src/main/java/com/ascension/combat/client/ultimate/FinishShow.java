@@ -1,31 +1,36 @@
 package com.ascension.combat.client.ultimate;
 
+import com.ascension.combat.client.body.Bodies;
 import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.client.weapon.WeaponShape;
+import com.ascension.combat.internal.finisher.Finishers;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Somebody finishes a mob (docs/progression/combat-spectacle.md section 5). Run through or split by a dark copy of their own weapon, with their path's cut on
- * top; or unmade from afar: lifted, light opening along its joints, and then in pieces that go out one at a time.
+ * Somebody finishes a mob (docs/progression/combat-spectacle.md section 5). By hand: they straighten up with the blade before their face, light runs along it,
+ * then one step through the mob with the cut; a thin line of light stays on it, and only when they have stood up again and shaken off the blade, without
+ * looking round, does it fall. From afar it is unmade: lifted, light opening along its joints, and then in pieces that go out one at a time.
  */
 final class FinishShow extends Show {
 
-    /** The server's blow falls in this tick ({@code Finishers}). */
-    private static final int KILL = 16;
-    private static final int HOLD = 24;
-    private static final int LENGTH = 40;
+    private static final ResourceLocation SWORD = Bodies.Act.named("finish_sword");
+    /** When it comes apart, unmade from afar. */
+    private static final int KILL = Finishers.UNMADE;
+    /** By hand: when the edge starts to move, and when it has passed. */
+    private static final float SWING = 17.5f;
+    private static final float SWUNG = 20.0f;
+    /** The tick in which the blade is shaken off, and it dies. */
+    private static final int FALLS = Finishers.KILL;
+    private static final int LENGTH = 46;
     private static final int PIECES = 11;
-    private static final int DARK = 0xFF24242C;
-    private static final int PLAIN = 0xFF74747E;
-    static final int THRUST = 0;
-    static final int SPLIT = 1;
     static final int UNMAKE = 2;
 
     /** One piece of an unmade mob. */
@@ -37,6 +42,7 @@ final class FinishShow extends Show {
     private final float wide;
     private final float tall;
     private final Piece[] pieces = new Piece[PIECES];
+    private final boolean bleeds;
     private boolean dead;
 
     FinishShow(int caster, Entity mob, boolean mine, float amount, WeaponShape shape, Vec3 from, Vec3 look, int style, int path) {
@@ -45,6 +51,7 @@ final class FinishShow extends Show {
         this.colour = path < 0 || path >= RunePath.values().length ? 0xDCE4F0 : RuneKit.ramp(RunePath.values()[path], 2) & 0xFFFFFF;
         this.wide = mob.getBbWidth();
         this.tall = mob.getBbHeight();
+        this.bleeds = Blood.has(mob);
         for (int i = 0; i < PIECES; i++) {
             double turn = random.nextDouble() * 2.0 * Math.PI;
             double high = tall * (0.08 + 0.86 * (i + random.nextDouble() * 0.6) / PIECES);
@@ -59,9 +66,20 @@ final class FinishShow extends Show {
         return LENGTH;
     }
 
-    /** Whether the player still stands still for it, as the server has it. */
+    /** As the server has it. */
+    @Override
     boolean holds() {
-        return age <= HOLD;
+        return age < (style == UNMAKE ? Finishers.UNMAKE_LENGTH : Finishers.LENGTH);
+    }
+
+    @Override
+    ResourceLocation motion() {
+        return style == UNMAKE ? null : SWORD;
+    }
+
+    @Override
+    boolean hasShot() {
+        return style != UNMAKE && age < Finishers.LENGTH - 2;
     }
 
     boolean lifts(int entity) {
@@ -79,6 +97,59 @@ final class FinishShow extends Show {
 
     @Override
     void tick(ClientLevel level) {
+        if (style == UNMAKE) {
+            tickUnmake(level);
+        } else {
+            tickCut(level);
+        }
+    }
+
+    private void tickCut(ClientLevel level) {
+        if (age < FALLS) {
+            follow(level);
+        } else {
+            before = centre;
+        }
+        Vec3 heart = heart(1.0f);
+        if (mine && age < 6 && level.getEntity(caster) instanceof LivingEntity self) {
+            float to = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+            self.setYRot(self.getYRot() + Mth.wrapDegrees(to - self.getYRot()) * 0.5f);
+            self.setXRot(self.getXRot() * 0.5f);
+        }
+        if (age == 1) {
+            SpectacleClient.play(level, heart, SpectacleContent.FINISH_GRAB.get(), 1.0f, 1.0f);
+        } else if (age == 18) {
+            SpectacleClient.play(level, heart, SpectacleContent.FINISH_THRUST.get(), 1.0f, 1.0f);
+            for (int i = 0; i < count(16); i++) {
+                sparks.add(heart, across.scale(0.10 + 0.20 * random.nextDouble()).add(random.nextGaussian() * 0.07, random.nextGaussian() * 0.06, random.nextGaussian() * 0.07),
+                        6 + random.nextInt(7), 0.03f, colour, 0.02f);
+            }
+            if (bleeds) {
+                Blood.spill(heart, across.scale(0.16).add(way.scale(0.05)), 0.03, count(8));
+            }
+        } else if (age == FALLS) {
+            dead = isDead(level);
+            SpectacleClient.play(level, heart, SpectacleContent.FINISH_SPLIT.get(), 0.8f, 1.15f);
+            if (bleeds) {
+                Blood.spill(heart, across.scale(0.10), 0.09, count(26));
+                Bodies.Held held = held(age);
+                if (held != null) {
+                    // Shaken off the blade, down and away from them.
+                    Blood.spill(held.point().lerp(held.grip(), 0.25), across.scale(0.14).add(0.0, -0.12, 0.0), 0.03, count(9));
+                }
+            }
+        }
+    }
+
+    private boolean isDead(ClientLevel level) {
+        return !(level.getEntity(target) instanceof LivingEntity living) || !living.isAlive() || living.getHealth() <= 0.0f;
+    }
+
+    private Vec3 heart(float partial) {
+        return centre(partial).add(0.0, tall * 0.58, 0.0);
+    }
+
+    private void tickUnmake(ClientLevel level) {
         if (age < KILL) {
             follow(level);
         } else {
@@ -86,9 +157,9 @@ final class FinishShow extends Show {
         }
         Vec3 heart = centre.add(0.0, tall * 0.55, 0.0);
         if (age == 1) {
-            SpectacleClient.play(level, heart, (style == UNMAKE ? SpectacleContent.UNMAKE_LIFT : SpectacleContent.FINISH_GRAB).get(), 1.0f, 1.0f);
+            SpectacleClient.play(level, heart, SpectacleContent.UNMAKE_LIFT.get(), 1.0f, 1.0f);
         }
-        if (style == UNMAKE && age > 3 && age < KILL) {
+        if (age > 3 && age < KILL) {
             for (int i = 0; i < count(2); i++) {
                 Vec3 at = heart.add(random.nextGaussian() * wide * 0.35, random.nextGaussian() * tall * 0.3, random.nextGaussian() * wide * 0.35);
                 sparks.add(at, new Vec3(0.0, 0.05 + 0.04 * random.nextDouble(), 0.0), 8 + random.nextInt(6), 0.025f, colour, -0.002f);
@@ -97,12 +168,10 @@ final class FinishShow extends Show {
         if (age != KILL) {
             return;
         }
-        dead = !(level.getEntity(target) instanceof LivingEntity living) || !living.isAlive() || living.getHealth() <= 0.0f;
-        SpectacleClient.play(level, heart, (style == UNMAKE ? SpectacleContent.UNMAKE_APART : style == SPLIT ? SpectacleContent.FINISH_SPLIT : SpectacleContent.FINISH_THRUST).get(), 1.0f, 1.0f);
-        Vec3 burst = style == SPLIT ? new Vec3(0.0, 0.05, 0.0) : way.scale(style == THRUST ? 0.24 : 0.0);
+        dead = isDead(level);
+        SpectacleClient.play(level, heart, SpectacleContent.UNMAKE_APART.get(), 1.0f, 1.0f);
         for (int i = 0; i < count(26); i++) {
-            sparks.add(heart, burst.scale(random.nextDouble()).add(random.nextGaussian() * 0.10, 0.04 + random.nextGaussian() * 0.10, random.nextGaussian() * 0.10), 8 + random.nextInt(9), 0.04f,
-                    colour, 0.025f);
+            sparks.add(heart, new Vec3(random.nextGaussian() * 0.10, 0.04 + random.nextGaussian() * 0.10, random.nextGaussian() * 0.10), 8 + random.nextInt(9), 0.04f, colour, 0.025f);
         }
     }
 
@@ -113,49 +182,83 @@ final class FinishShow extends Show {
         if (style == UNMAKE) {
             unmake(f, middle, age);
         } else {
-            strike(f, middle, age);
+            cut(f, age);
         }
         sparks.draw(f.buffers(), f.pose(), f.eye(), f.partial());
     }
 
     // --- by hand ---
 
-    private void strike(Frame f, Vec3 middle, float age) {
-        Vec3 heart = middle.add(0.0, tall * 0.55, 0.0).subtract(f.eye());
-        float long_ = 1.5f + 0.75f * tall;
-        float seen = ramp(age, 0.0f, 4.0f) * (1.0f - ramp(age, KILL + 6.0f, KILL + 14.0f));
-        float blow = (float) Math.pow(ramp(age, KILL - 4.0f, KILL), 2.0);
-        Vec3 along;
-        Vec3 tip;
-        Vec3 side;
-        if (style == THRUST) {
-            // From over the shoulder that holds nothing, so that its own player sees it whole: drawn back, then straight through and out behind.
-            along = way.scale(0.80).add(across.scale(0.40)).add(0.0, -0.44, 0.0).normalize();
-            double back = Mth.lerp(blow, 0.35 + 0.45 * smooth(ramp(age, 2.0f, 12.0f)), -(wide * 0.5 + 0.75));
-            tip = heart.subtract(along.scale(wide * 0.5 + back));
-            side = way.scale(-0.44).add(0.0, -0.80, 0.0);
-        } else {
-            // Stood up beside it, flat to whoever fights it, then brought down through the whole of it.
-            double angle = Mth.lerp(blow, 1.25 + 0.30 * smooth(ramp(age, 2.0f, 12.0f)), -0.45);
-            along = across.scale(Math.cos(angle)).add(0.0, Math.sin(angle), 0.0);
-            Vec3 hold = heart.subtract(across.scale(long_ * 0.62)).subtract(way.scale(wide * 0.5 + 0.25)).add(0.0, 0.25, 0.0);
-            tip = hold.add(along.scale(long_ * 0.80));
-            side = across.scale(-Math.sin(angle)).add(0.0, Math.cos(angle), 0.0);
+    private void cut(Frame f, float age) {
+        // Held before the face: a glint starts at the hilt, runs up the edge and stands on the point for a moment.
+        float glint = ramp(age, 6.0f, 11.0f);
+        float shine = ramp(age, 5.0f, 7.0f) * (1.0f - ramp(age, 13.0f, 15.5f));
+        Bodies.Held held = shine > 0.0f ? held(age) : null;
+        if (held != null) {
+            Vec3 grip = held.grip().subtract(f.eye());
+            Vec3 point = held.point().subtract(f.eye());
+            Vec3 at = grip.lerp(point, 0.18 + 0.80 * smooth(glint));
+            Lights.line(f.buffers(), f.pose(), Lights.STREAK, grip.lerp(point, 0.12), at, 0.055, WeaponShape.hot(colour, 1.05f * shine));
+            float star = shine * (0.65f + 0.75f * ramp(age, 10.0f, 11.5f) * (1.0f - ramp(age, 12.0f, 14.5f)));
+            Lights.facing(f.buffers(), f.pose(), f.camera(), Lights.STAR, at.scale(0.985), 0.42f * star, age * 0.03f, WeaponShape.hot(colour, 1.2f * shine));
         }
-        if (seen > 0.03f) {
-            float hot = 0.12f + 0.30f * ramp(age, 6.0f, KILL);
-            shape.draw(f.buffers(), f.pose(), tip, along, side, long_,
-                    new WeaponShape.Look(light(f.level(), middle.add(0.0, 1.0, 0.0), 0.35f), 1.0f - seen, shape.ofPicture() ? PLAIN : DARK, colour, 0.06f, hot, 0.7f));
+        // The edge, and what it leaves in the air.
+        if (age > SWING && age < SWUNG + 3.0f) {
+            float fade = 1.0f - ramp(age, SWUNG, SWUNG + 3.0f);
+            sweep(f, Math.max(SWING, age - 3.0f), Math.min(age, SWUNG), colour, 1.15f * fade);
         }
-        float cut = ramp(age, KILL - 1.0f, KILL) * (1.0f - ramp(age, KILL + 2.0f, KILL + 13.0f));
-        if (cut > 0.0f) {
-            float size = 0.75f + 0.45f * tall;
-            Vec3 right = style == SPLIT ? new Vec3(0.0, 0.85, 0.0).add(across.scale(-0.53)) : across.scale(0.82).add(0.0, 0.57, 0.0);
-            Vec3 over = style == SPLIT ? new Vec3(0.0, 0.53, 0.0).add(across.scale(0.85)) : across.scale(-0.57).add(0.0, 0.82, 0.0);
-            Vec3 at = heart.subtract(way.scale(wide * 0.5 + 0.1));
-            Lights.shade(f.buffers(), f.pose(), Lights.SLASH_SHADE, at, right.scale(size), over.scale(size * 0.5 * (0.3 + 0.7 * cut)), 0x08080C, 0.9f * cut);
-            Lights.sheet(f.buffers(), f.pose(), Lights.SLASH, at, right.scale(size), over.scale(size * 0.5 * (0.3 + 0.7 * cut)), WeaponShape.hot(colour, 0.95f * cut));
+        // A thin line across it that it does not know of yet; it opens when the blade is shaken off.
+        float line = ramp(age, 18.3f, 19.0f) * (1.0f - ramp(age, FALLS + 2.0f, FALLS + 9.0f));
+        if (line > 0.0f) {
+            Vec3 heart = heart(f.partial()).subtract(f.eye());
+            Vec3 toEye = heart.scale(-1.0).multiply(1.0, 0.0, 1.0).normalize();
+            Vec3 aside = new Vec3(-toEye.z, 0.0, toEye.x);
+            float open = ramp(age, FALLS - 0.5f, FALLS + 1.0f);
+            float strong = 0.40f + 0.75f * (1.0f - ramp(age, 19.0f, 23.0f)) + 0.6f * open * (1.0f - ramp(age, FALLS + 1.0f, FALLS + 6.0f));
+            Vec3 lean = aside.scale(0.985).add(0.0, -0.17, 0.0).scale(wide * (0.95 + 0.7 * open));
+            Vec3 at = heart.add(toEye.scale(wide * 0.62));
+            Lights.shade(f.buffers(), f.pose(), Lights.SLASH_SHADE, at, lean, new Vec3(0.0, 0.10 + 0.16 * open, 0.0), 0x060508, 0.85f * line);
+            Lights.sheet(f.buffers(), f.pose(), Lights.SLASH, at, lean, new Vec3(0.0, 0.055 + 0.13 * open, 0.0), WeaponShape.hot(colour, strong * line));
         }
+    }
+
+    // --- the view ---
+
+    @Override
+    float kick(float now) {
+        float after = now - 18.0f;
+        return after < 0.0f || after > 5.0f ? 0.0f : 0.9f * (1.0f - after / 5.0f) * Mth.cos(after * 1.9f);
+    }
+
+    @Override
+    float[] lookingAhead() {
+        return new float[] {8.0f, 18.0f, 30.0f};
+    }
+
+    @Override
+    UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
+        Vec3 right = across.scale(side);
+        Vec3 mob = centre;
+        boolean past = feet.subtract(mob).dot(way) > 0.4;
+        // From below, before them: the blade and the face behind it. The mob is only a shoulder at the edge of the picture.
+        Vec3 pose = feet.add(way.scale(1.55 + 0.02 * now)).add(right.scale(1.75)).add(0.0, 0.70, 0.0);
+        Vec3 poseTo = feet.add(0.0, 1.62, 0.0);
+        // From the side, for the step and the cut.
+        Vec3 mid = feet.lerp(mob, 0.5);
+        Vec3 aside = mid.add(right.scale(3.7)).add(way.scale(0.3)).add(0.0, 1.05, 0.0);
+        Vec3 asideTo = mid.add(0.0, 1.10, 0.0);
+        float t = smooth(ramp(now, 12.5f, 17.0f));
+        Vec3 from = pose.lerp(aside, t);
+        Vec3 to = poseTo.lerp(asideTo, t);
+        if (past) {
+            // Round to their front: they walk out of it, and it falls behind them.
+            Vec3 front = feet.add(way.scale(2.35)).add(right.scale(1.15)).add(0.0, 0.75, 0.0);
+            float u = smooth(ramp(now, 21.0f, 29.0f));
+            // On a bow, not straight through them.
+            from = from.lerp(front, u).add(right.scale(0.9 * Math.sin(Math.PI * u)));
+            to = to.lerp(feet.add(way.scale(-0.5)).add(0.0, 1.25, 0.0), u);
+        }
+        return new UltimateCamera.Shot(from, to);
     }
 
     // --- from afar ---

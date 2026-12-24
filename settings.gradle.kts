@@ -41,6 +41,7 @@ include(":modules:compat:ftbquests")
 include(":modules:compat:jei")
 include(":modules:compat:curios")
 include(":modules:compat:paraglider")
+include(":modules:compat:playeranimator")   // ADR-0042: client only
 
 // --- Measuring tools, never shipped (outside modules/ so the pack builders cannot pick them up) ---
 include(":tools:framerate")

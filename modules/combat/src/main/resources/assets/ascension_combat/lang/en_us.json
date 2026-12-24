@@ -558,6 +558,8 @@
   "message.ascension_combat.ultimate.charging": "Your ultimate is not full yet",
   "message.ascension_combat.ultimate.no_weapon": "Hold a weapon first",
   "message.ascension_combat.ultimate.no_target": "Nobody to use it on",
+  "message.ascension_combat.ultimate.no_ground": "Stand on firm ground first",
+  "message.ascension_combat.ultimate.aim": "Let go of %1$s: use it     %2$s: let it be",
   "subtitles.ascension_combat.ultimate.ready": "An ultimate is ready",
   "subtitles.ascension_combat.ultimate.last_word.rise": "A great blade is forged",
   "subtitles.ascension_combat.ultimate.last_word.land": "The last word is spoken",

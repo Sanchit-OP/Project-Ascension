@@ -30,6 +30,11 @@ final class Lights {
     static final ResourceLocation SLASH_SHADE = picture("slash_shade");
     static final ResourceLocation NIGHT = picture("night");
     static final ResourceLocation RIFT = picture("rift");
+    /** The sky turned aside (dark), the hole in it, what falls through the hole, and a crack that runs along the ground. */
+    static final ResourceLocation CLOUD = picture("cloud");
+    static final ResourceLocation HOLE = picture("hole");
+    static final ResourceLocation SHAFT = picture("shaft");
+    static final ResourceLocation SEAM = picture("seam");
     static final ResourceLocation RIFT_SHADE = picture("rift_shade");
 
     private Lights() {

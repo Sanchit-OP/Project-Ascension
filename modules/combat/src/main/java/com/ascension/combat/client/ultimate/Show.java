@@ -1,20 +1,29 @@
 package com.ascension.combat.client.ultimate;
 
+import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.client.AddedLight;
+import com.ascension.combat.client.body.Bodies;
+import com.ascension.combat.client.spectacle.Radiance;
 import com.ascension.combat.client.weapon.WeaponShape;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** One ultimate being shown, from the key press to the last spark. Keeps numbers of entities and places, never entities (ADR-0007). */
 abstract class Show {
+
+    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "textures/effect/ultimate/white.png");
 
     /** What one of these needs to draw a frame. {@code age} is in ticks since it began. */
     record Frame(ClientLevel level, PoseStack.Pose pose, MultiBufferSource buffers, Camera camera, Vec3 eye, float partial, float age) {
@@ -36,6 +45,11 @@ abstract class Show {
     Vec3 centre;
     Vec3 before;
     int age;
+    /** From the hand to the point of what the caster holds, in blocks. */
+    float grip = 0.8f;
+    boolean leftHanded;
+    /** Where the caster was in each of the last ticks, the newest first. */
+    private final Vec3[] steps = new Vec3[8];
 
     Show(int caster, int target, boolean mine, float amount, WeaponShape shape, Vec3 from, Vec3 centre, Vec3 look) {
         this.caster = caster;
@@ -64,9 +78,116 @@ abstract class Show {
     void end(ClientLevel level) {
     }
 
-    /** How far the caster's own view is thrown, in degrees, at most two. */
+    /** How far the caster's own view is thrown, in degrees, at most {@link #mostKick}. */
     float kick(float now) {
         return 0.0f;
+    }
+
+    float mostKick() {
+        return 2.0f;
+    }
+
+    // --- the caster's own body and view ---
+
+    /** What their body does ({@code assets/<namespace>/body_motion}), or null when it is left to the game. */
+    @Nullable ResourceLocation motion() {
+        return null;
+    }
+
+    Bodies.Act act(float now, float around) {
+        return new Bodies.Act(motion(), now, grip, around);
+    }
+
+    /** Whether the caster stands still for it now, and cannot turn either. */
+    boolean holds() {
+        return false;
+    }
+
+    /** Whether it has a view of its own to show the caster now. */
+    boolean hasShot() {
+        return false;
+    }
+
+    /**
+     * What the caster sees of themselves.
+     *
+     * @param feet where they stand
+     * @param side 1 from their right, -1 from their left: whichever has room
+     */
+    UltimateCamera.Shot shot(float now, Vec3 feet, int side) {
+        throw new IllegalStateException();
+    }
+
+    /** The moments at which its views need room. */
+    float[] lookingAhead() {
+        return new float[] {8.0f, 24.0f};
+    }
+
+    /** Remembers where the caster is, once a tick. */
+    void step(ClientLevel level) {
+        Entity entity = level.getEntity(caster);
+        System.arraycopy(steps, 0, steps, 1, steps.length - 1);
+        steps[0] = entity != null ? entity.position() : steps[1];
+    }
+
+    /** Where they stood at a moment of the last few ticks, or null if that is not known. */
+    @Nullable Vec3 stood(float then) {
+        float ago = Math.max(0.0f, age + 1 - then);
+        int newer = Math.min(steps.length - 1, (int) ago);
+        int older = Math.min(steps.length - 1, newer + 1);
+        return steps[newer] == null ? null : steps[older] == null ? steps[newer] : steps[newer].lerp(steps[older], ago - (int) ago);
+    }
+
+    /** The weapon in their hand at a moment of the last few ticks, in the world; null if nothing moves their body on this client. */
+    @Nullable Bodies.Held held(float then) {
+        Vec3 feet = Bodies.areMoved() && motion() != null ? stood(then) : null;
+        Bodies.Held held = feet == null ? null : Bodies.held(act(then, 0.0f), way, leftHanded);
+        return held == null ? null : new Bodies.Held(held.grip().add(feet), held.point().add(feet));
+    }
+
+    /** What an edge leaves in the air: a band of light from where the weapon was up to where it is, brightest at its newest. */
+    void sweep(Frame f, float from, float to, int colour, float strength) {
+        if (to <= from || strength <= 0.02f) {
+            return;
+        }
+        int bits = 14;
+        VertexConsumer out = null;
+        Bodies.Held last = null;
+        for (int i = 0; i <= bits; i++) {
+            Bodies.Held next = held(Mth.lerp((float) i / bits, from, to));
+            if (next != null && last != null) {
+                if (out == null) {
+                    out = f.buffers().getBuffer(AddedLight.of(WHITE));
+                }
+                int then = WeaponShape.hot(colour, strength * (float) Math.pow((i - 1.0) / bits, 1.6));
+                int now = WeaponShape.hot(colour, strength * (float) Math.pow((double) i / bits, 1.6));
+                Vec3 a = last.grip().lerp(last.point(), 0.3).subtract(f.eye());
+                Vec3 b = last.point().subtract(f.eye());
+                Vec3 c = next.point().subtract(f.eye());
+                Vec3 d = next.grip().lerp(next.point(), 0.3).subtract(f.eye());
+                for (int face = 0; face < 2; face++) {
+                    Vec3 one = face == 0 ? a : d;
+                    Vec3 two = face == 0 ? b : c;
+                    Vec3 three = face == 0 ? c : b;
+                    Vec3 four = face == 0 ? d : a;
+                    Radiance.vertex(out, f.pose(), (float) one.x, (float) one.y, (float) one.z, 0.5f, 0.5f, 0xFF000000);
+                    Radiance.vertex(out, f.pose(), (float) two.x, (float) two.y, (float) two.z, 0.5f, 0.5f, face == 0 ? then : now);
+                    Radiance.vertex(out, f.pose(), (float) three.x, (float) three.y, (float) three.z, 0.5f, 0.5f, face == 0 ? now : then);
+                    Radiance.vertex(out, f.pose(), (float) four.x, (float) four.y, (float) four.z, 0.5f, 0.5f, 0xFF000000);
+                }
+            }
+            last = next;
+        }
+    }
+
+    /** The world grows darker, so that light upon it is seen: a dark sheet before the eyes, over everything drawn so far. */
+    static void darken(Frame f, float strength) {
+        if (strength <= 0.02f) {
+            return;
+        }
+        Vec3 forward = new Vec3(f.camera().getLookVector());
+        Vec3 right = new Vec3(f.camera().getLeftVector()).scale(-1.2);
+        Lights.shade(f.buffers(), f.pose(), WHITE, forward.scale(0.3), right, new Vec3(f.camera().getUpVector()).scale(1.2), 0x05060C, strength);
     }
 
     /** One of the enemies is about to be cut; only Nobody Saw has these. */

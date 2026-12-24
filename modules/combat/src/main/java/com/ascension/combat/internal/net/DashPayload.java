@@ -18,9 +18,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public record DashPayload(int playerId, float yaw, float blocks, Trail trail) implements CustomPacketPayload {
 
-    /** What is left along the way: Galeforce's cut air, or Rocketbelt's burning fuel. */
+    /** What is left along the way: Galeforce's cut air, Rocketbelt's burning fuel, or nothing for the step a finisher takes. */
     public enum Trail {
-        WIND, FIRE
+        WIND, FIRE, NONE
     }
 
     public static final CustomPacketPayload.Type<DashPayload> TYPE =

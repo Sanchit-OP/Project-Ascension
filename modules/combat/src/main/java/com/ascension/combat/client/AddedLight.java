@@ -24,7 +24,24 @@ public final class AddedLight {
                             .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                             .createCompositeState(false)));
 
+    private static final java.util.function.Function<ResourceLocation, RenderType> LIT = Util.memoize(
+            picture -> RenderType.create("combat_lit", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(picture, false, false))
+                            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(RenderStateShard.NO_CULL)
+                            .setLightmapState(RenderStateShard.LIGHTMAP)
+                            .setOverlayState(RenderStateShard.OVERLAY)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)));
+
     private AddedLight() {
+    }
+
+    /** Not light at all but dust and the like: seen through, lit by the world, and hiding nothing that is drawn after it. */
+    public static RenderType lit(ResourceLocation picture) {
+        return LIT.apply(picture);
     }
 
     /** A picture that is dark where it gives no light. */

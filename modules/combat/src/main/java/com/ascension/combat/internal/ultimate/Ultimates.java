@@ -6,6 +6,7 @@ import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.mechanics.MagicDamage;
 import com.ascension.combat.internal.mechanics.Movements;
+import com.ascension.combat.internal.mechanics.Rooting;
 import com.ascension.combat.internal.mechanics.TeamFire;
 import com.ascension.combat.internal.rune.RuneConfig;
 import com.ascension.combat.internal.rune.RuneTargets;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.net.UltimateStatusPayload;
+import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -28,17 +30,22 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -53,13 +60,19 @@ public final class Ultimates {
     /** Who counts as a boss: eight hundredths of its health, instead of a multiple of the attacker's own damage. */
     public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "tier/boss"));
 
-    private static final double SIGHT = 24.0;
-    private static final double REAVER_REACH = 8.0;
+    private static final double SIGHT = UltimateMove.SIGHT;
+    /** Room for what moved between the player's screen and the server. */
+    private static final double SLACK = 2.0;
     private static final int REAVER_CUTS = 5;
     /** How many ticks before a cut everybody is told of it, so that the blade arrives with the blow. */
     private static final int CUT_LEAD = 4;
     private static final int LIGHTS = 8;
-    private static final double RING = 5.0;
+    private static final double RING = UltimateMove.HOLD_HERE.reach;
+    /** Last Word: from when the ground holds whoever stands on the mark, when the great weapon lands, and when they are thrown. */
+    private static final int PRESS = 16;
+    private static final int LAND = 30;
+    private static final int THROW = 33;
+    private static final ResourceLocation ROOTED = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "last_word_stance");
     /** How long the client counts by itself at most, in ticks. */
     private static final int AGAIN = 200;
 
@@ -70,6 +83,12 @@ public final class Ultimates {
         bus.addListener(Ultimates::onPlayerTick);
         bus.addListener(EventPriority.LOW, Ultimates::onIncomingDamage);
         bus.addListener(Ultimates::onChangeTarget);
+        bus.addListener(Ultimates::onKnockBack);
+        bus.addListener(EventPriority.HIGHEST, (AttackEntityEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && isBraced(player)) {
+                event.setCanceled(true);
+            }
+        });
         bus.addListener(Ultimates::onClone);
         bus.addListener(Ultimates::onLoggedOut);
     }
@@ -138,7 +157,7 @@ public final class Ultimates {
         } else if (by instanceof ServerPlayer player && RuneTargets.wasFoe(player, hurt)) {
             fighting(player);
         }
-        if (hurt instanceof ServerPlayer player && isHeld(player)) {
+        if (hurt instanceof ServerPlayer player && (isHeld(player) || isBraced(player))) {
             event.setAmount(event.getAmount() * 0.5f);
         }
     }
@@ -158,10 +177,16 @@ public final class Ultimates {
     private static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             player.getExistingData(UltimateContent.STATE.get()).filter(state -> state.cast != null).ifPresent(state -> {
-                state.cast = null;
+                drop(player, state);
                 over(player);
             });
         }
+    }
+
+    /** The move is done or broken off: they are free. */
+    private static void drop(ServerPlayer player, UltimateState state) {
+        state.cast = null;
+        Rooting.set(player, ROOTED, false);
     }
 
     private static void over(ServerPlayer player) {
@@ -170,8 +195,8 @@ public final class Ultimates {
 
     // --- the key ---
 
-    /** The key was pressed. The server decides whether anything happens, and says why not. */
-    public static void tryUse(ServerPlayer player) {
+    /** The key was let go. The server decides whether anything happens, and says why not. */
+    public static void tryUse(ServerPlayer player, UseUltimatePayload aim) {
         if (!UltimateConfig.ENABLED.get() || !player.isAlive() || player.isSpectator() || com.ascension.combat.internal.mechanics.Stasis.holds(player)) {
             return;
         }
@@ -181,7 +206,11 @@ public final class Ultimates {
             return;
         }
         UltimateMove move = UltimateMove.of(player.getData(CombatAttachments.RUNE_PAGE).page().primary().orElseThrow());
-        if (begin(player, move)) {
+        if (move == UltimateMove.LAST_WORD && (player.isPassenger() || !player.onGround())) {
+            player.displayClientMessage(Component.translatable("message.ascension_combat.ultimate.no_ground"), true);
+            return;
+        }
+        if (begin(player, move, aim)) {
             UltimateState state = state(player);
             state.charge = 0;
             state.rest = UltimateRules.REST;
@@ -235,18 +264,27 @@ public final class Ultimates {
 
     /** Starts a move, or returns false when it would hit nobody, so that five minutes are never spent on air. */
     static boolean begin(ServerPlayer player, UltimateMove move) {
+        return begin(player, move, UseUltimatePayload.AT_ONCE);
+    }
+
+    private static boolean begin(ServerPlayer player, UltimateMove move, UseUltimatePayload aim) {
         UltimateState.Cast cast = new UltimateState.Cast(move, player.position());
         switch (move) {
             case LAST_WORD, FALLING_SKY -> {
-                Optional<LivingEntity> target = aimedAt(player);
-                if (target.isEmpty()) {
+                Optional<LivingEntity> target = aim.spot().isEmpty() ? best(player, move.reach)
+                        : Optional.ofNullable(player.level().getEntity(aim.target())).filter(LivingEntity.class::isInstance).map(LivingEntity.class::cast)
+                                .filter(foe -> mayHit(player, foe) && foe.distanceTo(player) <= SIGHT + SLACK && player.hasLineOfSight(foe));
+                if (target.isPresent()) {
+                    cast.target = target.get().getId();
+                    cast.centre = target.get().position();
+                } else if (aim.spot().isPresent() && canLayOn(player, aim.spot().get()) && !foes(player, aim.spot().get(), move.reach).isEmpty()) {
+                    cast.centre = aim.spot().get();
+                } else {
                     return false;
                 }
-                cast.target = target.get().getId();
-                cast.centre = target.get().position();
             }
             case NOBODY_SAW -> {
-                foes(player, player.position(), REAVER_REACH).stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(REAVER_CUTS)
+                foes(player, player.position(), move.reach).stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(REAVER_CUTS)
                         .forEach(foe -> cast.path.add(foe.getId()));
                 if (cast.path.isEmpty()) {
                     return false;
@@ -263,12 +301,20 @@ public final class Ultimates {
             }
         }
         state(player).cast = cast;
+        Rooting.set(player, ROOTED, move == UltimateMove.LAST_WORD);
         new SpectaclePayload(SpectacleCue.ULTIMATE, player.getId(), cast.target, cast.centre, player.getLookAngle(), 1.0f, move.ordinal()).sendAround(player);
         return true;
     }
 
-    /** What the player looks at, or else the foe nearest to them. */
-    private static Optional<LivingEntity> aimedAt(ServerPlayer player) {
+    /** A place that somebody aimed at counts if they could have: near enough, and in their sight. The client's word is not taken for it. */
+    private static boolean canLayOn(ServerPlayer player, Vec3 spot) {
+        Vec3 over = spot.add(0.0, 1.0, 0.0);
+        return spot.distanceToSqr(player.position()) <= (SIGHT + SLACK) * (SIGHT + SLACK)
+                && player.level().clip(new ClipContext(player.getEyePosition(), over, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+    }
+
+    /** For a short tap: what the player looks at; or else, of those in front of them, the one with the most others round it; or else the nearest. */
+    private static Optional<LivingEntity> best(ServerPlayer player, double radius) {
         Vec3 eye = player.getEyePosition();
         Vec3 reach = player.getLookAngle().scale(SIGHT);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, eye.add(reach), player.getBoundingBox().expandTowards(reach).inflate(1.0),
@@ -276,7 +322,12 @@ public final class Ultimates {
         if (hit != null && hit.getEntity() instanceof LivingEntity living) {
             return Optional.of(living);
         }
-        return foes(player, player.position(), SIGHT / 2).stream().filter(player::hasLineOfSight).min(Comparator.comparingDouble(player::distanceToSqr));
+        List<LivingEntity> near = foes(player, player.position(), SIGHT * 2 / 3).stream().filter(player::hasLineOfSight).toList();
+        Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
+        Optional<LivingEntity> ahead = near.stream().filter(foe -> foe.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize().dot(look) > 0.5)
+                .max(Comparator.comparingDouble(foe -> near.stream().filter(other -> distanceToBox(other.getBoundingBox(), foe.position()) <= radius).count()
+                        - 0.08 * player.distanceTo(foe)));
+        return ahead.isPresent() ? ahead : near.stream().filter(foe -> foe.distanceTo(player) <= SIGHT / 2).min(Comparator.comparingDouble(player::distanceToSqr));
     }
 
     // --- while it plays ---
@@ -284,7 +335,7 @@ public final class Ultimates {
     private static void advance(ServerPlayer player, UltimateState state) {
         UltimateState.Cast cast = state.cast;
         if (!player.isAlive()) {
-            state.cast = null;
+            drop(player, state);
             over(player);
             return;
         }
@@ -294,8 +345,13 @@ public final class Ultimates {
         }
         switch (cast.move) {
             case LAST_WORD -> {
-                if (cast.age == 30) {
-                    strikeAll(player, cast, 3.5, 1.0f);
+                if (cast.age >= PRESS && cast.age < THROW) {
+                    press(player, cast);
+                }
+                if (cast.age == LAND) {
+                    strikeAll(player, cast, cast.move.reach, 1.0f);
+                } else if (cast.age == THROW) {
+                    throwOut(player, cast);
                 }
             }
             case NOBODY_SAW -> {
@@ -315,7 +371,7 @@ public final class Ultimates {
             }
             case FALLING_SKY -> {
                 if (cast.age >= 18 && (cast.age - 18) % 4 == 0 && (cast.age - 18) / 4 < LIGHTS) {
-                    strikeAll(player, cast, 4.0, 1.0f / LIGHTS);
+                    strikeAll(player, cast, cast.move.reach, 1.0f / LIGHTS);
                 }
             }
             case HOLD_HERE -> {
@@ -325,7 +381,50 @@ public final class Ultimates {
             }
         }
         if (cast.age >= cast.move.length) {
-            state.cast = null;
+            drop(player, state);
+        }
+    }
+
+    /** What stands on the mark cannot leave it any more, and stands still while everything does. Bosses do as they like. */
+    private static void press(ServerPlayer player, UltimateState.Cast cast) {
+        if (cast.age < LAND) {
+            cast.path.clear();
+            foes(player, cast.centre, cast.move.reach).stream().filter(foe -> foe instanceof Mob && !foe.getType().is(BOSSES)).forEach(foe -> cast.path.add(foe.getId()));
+        }
+        for (int id : cast.path) {
+            if (player.level().getEntity(id) instanceof Mob mob) {
+                mob.getNavigation().stop();
+                mob.setDeltaMovement(0.0, Math.min(0.0, mob.getDeltaMovement().y), 0.0);
+                if (mob instanceof Creeper creeper) {
+                    creeper.setSwellDir(-1);
+                }
+            }
+        }
+    }
+
+    /** The living and the dead alike, away from where it landed; the nearer, the harder. */
+    private static void throwOut(ServerPlayer player, UltimateState.Cast cast) {
+        for (int id : cast.path) {
+            if (player.level().getEntity(id) instanceof Mob mob) {
+                Vec3 out = mob.position().subtract(cast.centre).multiply(1.0, 0.0, 1.0);
+                double far = out.length();
+                out = far < 0.1 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : out.scale(1.0 / far);
+                double hard = Math.max(0.0, 1.0 - mob.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * (1.0 - Math.min(0.6, far / 8.0));
+                mob.setDeltaMovement(out.x * 0.75 * hard, 0.55 * hard, out.z * 0.75 * hard);
+                mob.hasImpulse = true;
+                mob.hurtMarked = true;
+            }
+        }
+    }
+
+    /** Whether they stand over their weapon in the ground: nothing moves them, and blows count half. */
+    private static boolean isBraced(ServerPlayer player) {
+        return player.getExistingData(UltimateContent.STATE.get()).map(state -> state.cast != null && state.cast.move == UltimateMove.LAST_WORD).orElse(false);
+    }
+
+    private static void onKnockBack(LivingKnockBackEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isBraced(player)) {
+            event.setCanceled(true);
         }
     }
 

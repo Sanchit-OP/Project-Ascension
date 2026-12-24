@@ -45,7 +45,8 @@ final class Ground {
         }
     }
 
-    private static double top(ClientLevel level, BlockPos.MutableBlockPos at, int x, double y, int z) {
+    /** The top of the highest block with room over it, from a little above {@code y} to some way below; NaN if there is none. */
+    static double top(ClientLevel level, BlockPos.MutableBlockPos at, int x, double y, int z) {
         int start = Mth.floor(y + 0.01);
         boolean free = false;
         for (int by = start + UP; by >= start - DOWN; by--) {
