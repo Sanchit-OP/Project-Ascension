@@ -27,6 +27,11 @@ abstract class Show {
 
     /** What one of these needs to draw a frame. {@code age} is in ticks since it began. */
     record Frame(ClientLevel level, PoseStack.Pose pose, MultiBufferSource buffers, Camera camera, Vec3 eye, float partial, float age) {
+
+        /** The same, for what a ship has carried along since it was put into the world. */
+        Frame carriedBy(Vec3 way) {
+            return way.lengthSqr() < 1.0E-6 ? this : new Frame(level, pose, buffers, camera, eye.subtract(way), partial, age);
+        }
     }
 
     final int caster;

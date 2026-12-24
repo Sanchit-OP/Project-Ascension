@@ -39,7 +39,7 @@ final class Slabs {
             double z = ground.middle.z + Math.sin(way) * distance;
             double y = ground.at(x, z);
             BlockPos under = BlockPos.containing(x, y - 0.1, z);
-            BlockState state = level.getBlockState(under);
+            BlockState state = ground.block(level, x, z);
             if (state.isAir() || state.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
@@ -58,7 +58,7 @@ final class Slabs {
             double x = ground.middle.x + Math.cos(way) * distance;
             double z = ground.middle.z + Math.sin(way) * distance;
             double y = ground.at(x, z);
-            BlockState state = level.getBlockState(BlockPos.containing(x, y - 0.1, z));
+            BlockState state = ground.block(level, x, z);
             if (!state.isAir()) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), x, y + 0.15, z, Math.cos(way) * speed * random.nextDouble(),
                         speed * (0.8 + 1.4 * random.nextDouble()), Math.sin(way) * speed * random.nextDouble());

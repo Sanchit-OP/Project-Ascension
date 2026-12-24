@@ -23,7 +23,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -44,8 +43,6 @@ public final class Aiming {
     private static final int TAP = 4;
     /** How long the view waits for the server's word after letting go. */
     private static final int WAITS = 12;
-    /** Beyond this a hit is nobody's idea of near: on a ship the game may answer with the place where the ship is kept. */
-    private static final double ABSURD = 48.0;
 
     private static int held = -1;
     private static boolean on;
@@ -227,12 +224,15 @@ public final class Aiming {
 
     /** What the middle of the screen looks at, brought down to the ground and within reach. */
     private static Vec3 onGround(ClientLevel level, LocalPlayer player, Vec3 eye, Vec3 way, double sight) {
-        HitResult seen = level.clip(new ClipContext(eye, eye.add(way.scale(sight + 6.0)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        Vec3 at = seen.getLocation();
-        if (seen.getType() == HitResult.Type.MISS || at.distanceToSqr(player.position()) > ABSURD * ABSURD) {
-            // The sky, or a deck the game does not see: the level the player stands on.
+        Vec3 end = eye.add(way.scale(sight + 6.0));
+        Sight seen = Sight.along(level, eye, end, ClipContext.Block.COLLIDER, player);
+        Vec3 at;
+        if (seen.block() == null) {
+            // The sky: the level the player stands on.
             double down = way.y < -0.03 ? (player.getY() - eye.y) / way.y : sight;
             at = eye.add(way.scale(Math.min(down, sight)));
+        } else {
+            at = eye.lerp(end, seen.share());
         }
         Vec3 from = player.position();
         Vec3 out = new Vec3(at.x - from.x, 0.0, at.z - from.z);
@@ -240,8 +240,14 @@ public final class Aiming {
         if (out.length() > most) {
             at = new Vec3(from.x, at.y, from.z).add(out.normalize().scale(most));
         }
+        if (seen.ship()) {
+            // Down along what was met, if that was a ship's wall.
+            Vec3 before = at.subtract(way.scale(0.15));
+            Sight down = Sight.along(level, before, before.add(0.0, -6.0, 0.0), ClipContext.Block.COLLIDER, player);
+            return down.block() == null ? at : before.add(0.0, -6.0 * down.share(), 0.0);
+        }
         double top = Ground.top(level, new net.minecraft.core.BlockPos.MutableBlockPos(), Mth.floor(at.x), at.y + 0.05, Mth.floor(at.z));
-        return new Vec3(at.x, Double.isNaN(top) || Math.abs(top - at.y) > 4.0 ? seen.getType() == HitResult.Type.MISS ? from.y : at.y : top, at.z);
+        return new Vec3(at.x, Double.isNaN(top) || Math.abs(top - at.y) > 4.0 ? seen.block() == null ? from.y : at.y : top, at.z);
     }
 
     // --- shown ---

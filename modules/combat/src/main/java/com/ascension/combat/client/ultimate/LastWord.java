@@ -17,7 +17,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -65,6 +64,11 @@ final class LastWord extends Show {
     private float great = 10.0f;
     private double high = 15.0;
     private double roof = Double.NaN;
+    /** Where the caster stood when they drove it in: they stand still, so if they are somewhere else, a ship has carried them there. */
+    private Vec3 aboard;
+    private Vec3 carried = Vec3.ZERO;
+    private Vec3 carriedBefore = Vec3.ZERO;
+    private Vec3 carriedAtStrike = Vec3.ZERO;
     private int earth = 0xB0A898;
 
     LastWord(int caster, int target, boolean mine, float amount, WeaponShape shape, Vec3 from, Vec3 centre, Vec3 look) {
@@ -109,9 +113,13 @@ final class LastWord extends Show {
             ground = new Ground(level, centre, 9.0);
         }
         if (Double.isNaN(roof) || age < OUT && age % 4 == 0) {
-            HitResult over = level.clip(new ClipContext(centre.add(0.0, 1.2, 0.0), centre.add(0.0, high + 1.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
-            roof = over.getType() == HitResult.Type.MISS ? floor() + high : Math.min(floor() + high, over.getLocation().y - 0.06);
+            Sight up = Sight.along(level, centre.add(0.0, 1.2, 0.0), centre.add(0.0, high + 1.0, 0.0), ClipContext.Block.COLLIDER, null);
+            roof = up.block() == null ? floor() + high : Math.min(floor() + high, centre.y + 1.2 + (high - 0.2) * up.share() - 0.06);
+        }
+        carriedBefore = carried;
+        if (aboard != null && near.isDeck() && age <= DONE && level.getEntity(caster) instanceof LivingEntity by) {
+            carried = by.position().subtract(aboard);
+            carriedAtStrike = age <= STRIKE - 2 ? carried : carriedAtStrike;
         }
         if (mine) {
             face(level);
@@ -174,6 +182,7 @@ final class LastWord extends Show {
         if (feet == null) {
             return;
         }
+        aboard = feet;
         Bodies.Held held = Bodies.held(act(20.0f, 0.0f), way, leftHanded);
         Vec3 out = held == null ? way.scale(0.8) : new Vec3(held.grip().x, 0.0, held.grip().z);
         near = new Ground(level, feet.add(out), 2.2);
@@ -181,7 +190,7 @@ final class LastWord extends Show {
         near = new Ground(level, planted, 2.2);
         small = new Slabs(level, near, 7, 0.25f, 0.8f, 0.42f, random);
         Slabs.crumbs(level, near, 0.1f, 0.7f, count(22), 0.16, random);
-        earth = Dust.of(level, planted);
+        earth = Dust.of(level, planted, near);
         for (int i = 0; i < count(7); i++) {
             double turn = random.nextDouble() * 2.0 * Math.PI;
             dust.add(level, planted.add(Math.cos(turn) * 0.3, 0.15, Math.sin(turn) * 0.3), new Vec3(Math.cos(turn) * 0.09, 0.02, Math.sin(turn) * 0.09), 0.2f, 0.65f, 24 + random.nextInt(12),
@@ -203,7 +212,7 @@ final class LastWord extends Show {
             double t = (double) i / bits;
             double aside = i == 0 || i == bits ? 0.0 : (0.16 * Math.sin(i * 1.9) + 0.22 * (random.nextDouble() - 0.5)) * Math.min(1.0, 4.0 * t * (1.0 - t) + 0.3);
             Vec3 here = planted.lerp(to, t).add(across.scale(aside));
-            double top = Ground.top(level, at, Mth.floor(here.x), y + 0.05, Mth.floor(here.z));
+            double top = near.isDeck() ? y : Ground.top(level, at, Mth.floor(here.x), y + 0.05, Mth.floor(here.z));
             y = Double.isNaN(top) ? y : top;
             seam[i] = new Vec3(here.x, y + 0.04, here.z);
         }
@@ -241,7 +250,7 @@ final class LastWord extends Show {
 
     private void land(ClientLevel level) {
         Vec3 at = new Vec3(centre.x, floor(), centre.z);
-        earth = Dust.of(level, at);
+        earth = Dust.of(level, at, ground);
         slabs = new Slabs(level, ground, 15, 1.7f, REACH + 0.2f, 1.45f, random);
         inner = new Slabs(level, ground, 9, 0.7f, 1.5f, 0.85f, random);
         Slabs.crumbs(level, ground, 0.4f, REACH, count(80), 0.30, random);
@@ -326,6 +335,9 @@ final class LastWord extends Show {
         if (ground == null) {
             return;
         }
+        Vec3 along = carriedBefore.lerp(carried, f.partial());
+        Frame since = f.carriedBy(along);
+        f = f.age() < STRIKE - 2 ? f : f.carriedBy(along.subtract(carriedAtStrike)); // until then it goes along with the target
         float age = f.age();
         Vec3 eye = f.eye();
         Vec3 middle = centre(f.partial());
@@ -359,7 +371,7 @@ final class LastWord extends Show {
                 inner.draw(f.buffers(), f.pose(), eye, after, sunk);
             }
         }
-        crack(f, age);
+        crack(since, age);
         great(f, middle, age);
         if (age > 11.6f && age < PLANT + 1.6f) {
             sweep(f, Math.max(12.0f, age - 1.6f), Math.min(age, PLANT), HOT, 0.8f * (1.0f - ramp(age, PLANT, PLANT + 1.6f)), 0.0f);

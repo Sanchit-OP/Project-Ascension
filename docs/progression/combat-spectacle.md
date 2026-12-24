@@ -642,11 +642,13 @@ Sanchit's review of section 13 (`plans/combat-review-2026-12-24.md`): the ideas 
 | 14 | **Drive it into the ground** | Small slabs break up round it, dust, and a crack of glowing iron runs from it to the mark |
 | 16 | Hold on to it with both hands | What stands on the mark is pressed down and cannot leave. The sky opens over it |
 | 18 to 26 | Hold on, straining | The great weapon slides out of the sky, and stops |
-| 30 | | **It comes down.** For three ticks nothing in the whole move is moving. The blow falls here |
+| 30 | | **It comes down.** For three ticks nothing in the whole move is moving. The server's blow falls at 31, when it is seen |
 | 33 | Are pushed back by it | The wave, slabs, dust, a little blood; everything small is thrown |
 | 42 to 54 | Stand up and pull your weapon out | The great one cools, and burns away until tick 88 |
 
 - The player **stands still for 2.7 seconds** ("rooted"), **takes half damage, and nothing pushes them.** They cannot strike meanwhile. It needs firm ground: not in the air and not from a saddle.
+- **The mark goes along with whom it was laid on** until just before the blow, so that nobody walks out of it by chance. Something big gets a bigger weapon out of a higher sky (10 blocks long for a zombie, up to 19).
+- **Aboard a ship** the mark lies on the deck and all of it goes along with the ship; under a roof the hole opens in the roof. Sable answers a ray with the place where the ship's blocks are kept, so `Sight` asks again with half the line until it knows how far away the deck is; nothing here depends on Sable.
 - Everybody near sees all of it, and within 16 blocks their view shakes a little too, half as much as yours at most.
 
 ### The sword's finisher
@@ -655,6 +657,7 @@ You stop, bring the blade up before your face, and light runs along its edge. On
 
 - 1.9 seconds instead of 1.2; the kill comes at 1.6. Until the cut a hard blow still breaks it, as before; after the cut nothing does.
 - Two-handed weapons use the same move until Sanchit has chosen theirs. Unmaking is as it was.
+- The game shows another player's steps a few ticks late, so for a bystander the cut is drawn two ticks later than for the one who makes it.
 - The cut leaves its light where the real blade passes, so without the library that moves the body there is a line of light and no arc.
 
 ### Ideas for the others, to choose from

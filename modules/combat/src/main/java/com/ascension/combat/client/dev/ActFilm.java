@@ -51,6 +51,8 @@ final class ActFilm {
     /** Where it is played: found once, level grass with nothing on it. */
     private static volatile Vec3 stage;
     private static volatile boolean moved;
+    /** How far over the grass it is played, on something that was built there. */
+    private static double up;
 
     private ActFilm() {
     }
@@ -90,12 +92,39 @@ final class ActFilm {
             }
             boolean own = part[2].equals("own");
             if (part[1].equals("lastword")) {
+                boolean built = part[3].equals("ship") || part[3].equals("roof");
+                if (built) {
+                    build(part[3].equals("ship"));
+                }
                 lastWord(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
+                if (built) {
+                    into.add(20, () -> {
+                        commands("kill @e[type=!player,distance=..160]", box("fill", -9, 0, -7, 9, 6, 21) + " minecraft:air", "sable remove @l");
+                        up = 0.0;
+                    });
+                }
             } else {
                 finisher(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
             }
         }
         into.add(10, () -> onServer(player -> StandIn.leave()));
+    }
+
+    /** Something to stand on or under: a deck that Sable has made a ship of, lying on the grass, or a hall three blocks high. */
+    private static void build(boolean ship) {
+        script.add(20, () -> commands("kill @e[type=!player,distance=..160]", "gamemode creative", "tp @s " + (stage.x + 14) + " " + (stage.y + 8) + " " + stage.z,
+                ship ? box("fill", -6, 2, -5, 6, 2, 18) + " minecraft:spruce_planks" : box("fill", -8, 0, -6, 8, 4, 20) + " minecraft:stone_bricks hollow",
+                ship ? box("fill", -6, 3, -5, 6, 3, 18) + " minecraft:spruce_fence outline" : box("fill", 0, 4, -2, 0, 4, 16) + " minecraft:sea_lantern",
+                ship ? box("fill", -5, 3, -4, 5, 3, 17) + " minecraft:air" : box("fill", -7, 0, -5, 7, 0, 19) + " minecraft:polished_andesite"));
+        if (ship) {
+            script.add(100, () -> commands(box("sable assemble area", -6, 2, -5, 6, 3, 18)));
+        }
+        script.add(10, () -> up = ship ? 3.3 : 1.0);
+    }
+
+    private static String box(String command, int x, int y, int z, int toX, int toY, int toZ) {
+        BlockPos at = BlockPos.containing(stage);
+        return command + " " + (at.getX() + x) + " " + (at.getY() + y) + " " + (at.getZ() + z) + " " + (at.getX() + toX) + " " + (at.getY() + toY) + " " + (at.getZ() + toZ);
     }
 
     private static KeyMapping key() {
@@ -150,7 +179,7 @@ final class ActFilm {
     private static Vec3 place(double aside, double on) {
         double x = stage.x + aside;
         double z = stage.z + on;
-        return new Vec3(x, ground(x, z), z);
+        return new Vec3(x, up > 0.0 ? stage.y + up : ground(x, z), z);
     }
 
     /** Where a bystander sees both the player and the mark best: near by, on ground as high as theirs, with nothing higher in between. */
@@ -245,7 +274,7 @@ final class ActFilm {
                 }
             }
             if (own) {
-                commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 24 6");
+                commands("tp @s " + stage.x + " " + (stage.y + up) + " " + stage.z + " 24 6");
                 RadianceShots.yaw = 24.0f;
                 RadianceShots.pitch = 6.0f;
             } else {

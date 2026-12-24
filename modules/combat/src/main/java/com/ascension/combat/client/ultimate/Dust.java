@@ -49,9 +49,9 @@ final class Dust {
     private final List<Puff> puffs = new ArrayList<>();
 
     /** The colour of the ground here, paler, as dust is. */
-    static int of(ClientLevel level, Vec3 at) {
+    static int of(ClientLevel level, Vec3 at, Ground ground) {
         BlockPos under = BlockPos.containing(at.x, at.y - 0.2, at.z);
-        BlockState state = level.getBlockState(under);
+        BlockState state = ground.block(level, at.x, at.z);
         // Under grass is earth, and it is the earth that flies.
         int own = state.isAir() ? 0x8A8478 : state.is(BlockTags.DIRT) ? 0x6B4D33 : state.getMapColor(level, under).col;
         int red = (3 * (own >> 16 & 255) + 2 * 0xA0) / 5;

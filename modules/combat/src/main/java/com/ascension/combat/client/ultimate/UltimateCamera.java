@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -189,12 +188,9 @@ public final class UltimateCamera {
         double free = far;
         for (int i = 0; i < 8; i++) {
             Vec3 corner = eye.add(((i & 1) * 2 - 1) * 0.12, ((i >> 1 & 1) * 2 - 1) * 0.12, ((i >> 2 & 1) * 2 - 1) * 0.12);
-            HitResult hit = player.level().clip(new ClipContext(corner, corner.add(to), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
-            if (hit.getType() != HitResult.Type.MISS) {
-                free = Math.min(free, hit.getLocation().distanceTo(corner));
-            }
+            free = Math.min(free, far * Sight.along(player.level(), corner, corner.add(to), ClipContext.Block.VISUAL, player).share());
         }
-        return Math.max(0.0, free - 0.05) / far;
+        return free >= far ? 1.0 : Math.max(0.0, free - 0.05) / far;
     }
 
     /** The game asks how far back a third person view stands at the very moment when it has put it at the player's eyes. */
