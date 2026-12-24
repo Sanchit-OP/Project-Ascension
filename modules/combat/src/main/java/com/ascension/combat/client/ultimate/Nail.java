@@ -42,7 +42,7 @@ final class Nail extends ByHand {
             return null;
         }
         Vec3 floor = under.add(0.0, thick(), 0.0);
-        Lie down = upright ? Lie.of(floor.add(way.scale(-head)), way, UP) : Lie.of(floor.add(across.scale(-0.5 * tall)), across, way.scale(-1.0));
+        Lie down = upright ? Lie.of(floor.add(way.scale(-head)), way, UP) : rolledOver(floor, 0.75);
         Lie lie = falling(standing(centre), down, now, SWEPT, DOWN_AT);
         return now < LANDS ? lie : lie.moved(UP.scale(0.12 * Math.sin(Math.PI * ramp(now, LANDS, LANDS + 6))));
     }
@@ -123,7 +123,7 @@ final class Nail extends ByHand {
         // From beside its head: the arm, the mace under it and what lies there are one line.
         double creep = smooth(ramp(now, 14, OPENS));
         Vec3 low = feet.add(way.scale(1.45)).add(right.scale(2.20 - 0.25 * creep)).add(0.0, 0.55, 0.0);
-        Vec3 lowTo = feet.add(way.scale(0.42)).add(0.0, 1.12, 0.0);
+        Vec3 lowTo = feet.add(way.scale(0.42)).add(0.0, 0.96, 0.0);
         float t = smooth(ramp(now, 9.0f, 17.0f));
         return new UltimateCamera.Shot(aside.lerp(low, t), asideTo.lerp(lowTo, t));
     }

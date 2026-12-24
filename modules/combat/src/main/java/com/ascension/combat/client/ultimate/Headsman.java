@@ -38,7 +38,7 @@ final class Headsman extends ByHand {
             return null;
         }
         Vec3 floor = block.add(0.0, thick(), 0.0);
-        Lie down = upright ? Lie.of(floor.add(way.scale(-neck)), way, DOWN) : Lie.of(floor.add(across.scale(-0.5 * tall)), across, way.scale(-1.0));
+        Lie down = upright ? Lie.of(floor.add(way.scale(-neck)), way, DOWN) : rolledOver(floor, 0.45);
         return falling(standing(centre), down, now, TRIPS, DOWN_AT);
     }
 
@@ -84,10 +84,10 @@ final class Headsman extends ByHand {
             return;
         }
         limp(f, lie, t, false);
-        // Its head rolls a little way off and lies still.
+        // Its head rolls a little way off, to the far side of it, and lies still.
         float after = f.age() - CHOP;
         double far = 0.42 * tall * (1.0 - Math.exp(-after / 4.5));
-        Vec3 to = way.scale(0.90).add(across.scale(leftHanded ? -0.44 : 0.44));
+        Vec3 to = way.scale(0.90).add(across.scale(leftHanded ? 0.50 : -0.50));
         double half = 0.115 * tall;
         Vec3 middle = lie.place(0.0, head, 0.0);
         Vec3 there = middle.add(to.scale(far));
@@ -100,9 +100,9 @@ final class Headsman extends ByHand {
     void light(Frame f) {
         float age = f.age();
         if (age > 6.6f && age < 11.0f) {
-            sweep(f, 6.6f, Math.min(age, 9.0f), colour, 0.6f * (1.0f - ramp(age, 9.0f, 11.0f)), ramp(age, 9.0f, 10.0f));
+            edge(f, Math.max(6.6f, age - 1.8f), Math.min(age, 9.0f), 0.6f * (1.0f - ramp(age, 9.0f, 11.0f)), ramp(age, 9.0f, 10.0f));
         } else if (age > 27.8f && age < CHOP + 3.0f) {
-            sweep(f, 27.8f, Math.min(age, CHOP), colour, 1.1f * (1.0f - ramp(age, CHOP, CHOP + 3.0f)), ramp(age, CHOP, CHOP + 1.0f));
+            edge(f, Math.max(27.8f, age - 1.5f), Math.min(age, CHOP), 1.0f - ramp(age, CHOP - 0.5f, CHOP + 1.5f), ramp(age, CHOP, CHOP + 1.0f));
         }
         if (slabs != null) {
             slabs.draw(f.buffers(), f.pose(), f.eye(), age - CHOP, ramp(age, length() - 6.0f, length()));
@@ -110,6 +110,11 @@ final class Headsman extends ByHand {
         if (age >= LETS_GO && age < TAKES) {
             loose(f, stands);
         }
+    }
+
+    /** Only the axe's own edge leaves light, far out on its shaft. */
+    private void edge(Frame f, float from, float to, float strength, float settled) {
+        sweep(f, this::held, from, to, 0.80, 1.06, colour, strength, settled);
     }
 
     @Override
@@ -133,7 +138,7 @@ final class Headsman extends ByHand {
         Vec3 asideTo = feet.add(way.scale(0.75)).add(0.0, 0.75, 0.0);
         double creep = smooth(ramp(now, 14, CHOP));
         Vec3 low = feet.add(way.scale(1.45)).add(right.scale(2.45 - 0.25 * creep)).add(0.0, 0.55, 0.0);
-        Vec3 lowTo = feet.add(way.scale(0.42)).add(0.0, 1.50, 0.0);
+        Vec3 lowTo = feet.add(way.scale(0.42)).add(0.0, 1.27, 0.0);
         float t = smooth(ramp(now, 10.0f, 18.0f));
         return new UltimateCamera.Shot(aside.lerp(low, t), asideTo.lerp(lowTo, t));
     }

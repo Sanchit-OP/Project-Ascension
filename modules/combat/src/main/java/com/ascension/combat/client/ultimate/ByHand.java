@@ -171,6 +171,16 @@ abstract class ByHand extends Show {
         return upright ? 0.075 * tall : 0.36 * wide;
     }
 
+    /**
+     * How something on four legs lies: rolled over to the side of the empty hand, so that whoever does this, and what they hold, are seen before it.
+     *
+     * @param under what of it lies there, as far before its middle as {@code ahead}, in its own widths
+     */
+    Lie rolledOver(Vec3 under, double ahead) {
+        double hand = leftHanded ? -1.0 : 1.0;
+        return Lie.of(under.add(across.scale(0.5 * tall * hand)).add(way.scale(ahead * wide)), across.scale(-hand), way.scale(-1.0));
+    }
+
     /** Falls as things do, slowly and then fast, and gives a little when it is down. */
     static Lie falling(Lie stood, Lie down, float now, float from, float till) {
         float t = ramp(now, from, till);
@@ -234,7 +244,8 @@ abstract class ByHand extends Show {
         ribs = of.top() / 32.75f * 4.12f;
         float[] held = new float[2];
         for (int i = 0; i < 2; i++) {
-            Vec3 middle = of.middle(new Likeness.Side(i == 0 ? 1.0f : -1.0f, 0.0f, 0.0f, 0.5f * wide));
+            // Out where only an arm is: a cap and its hair are wider than the body, and stand above it.
+            Vec3 middle = of.middle(new Likeness.Side(i == 0 ? 1.0f : -1.0f, 0.0f, 0.0f, 1.55f * ribs));
             if (middle == null) {
                 return null;
             }
@@ -272,8 +283,14 @@ abstract class ByHand extends Show {
             Likeness.Side out = new Likeness.Side(i == 0 ? 1.0f : -1.0f, 0.0f, 0.0f, ribs);
             float down = Math.max(0.0f, arms[i] - 0.10f) * t;
             Lie arm = down <= 0.0f ? lie : lie.rolled(shoulder, lie.place(0.0, shoulder.y, 0.0), lie.way(1.0, 0.0, 0.0), down);
-            part(f, arm, out, Likeness.Side.below(neck));
-            part(f, arm, out, Likeness.Side.above(neck), new Likeness.Side(0.0f, 0.0f, 1.0f, 0.17f * tall));
+            // Between the body and the outer half of an arm a cap's rim hangs down beside the shoulder: that is the head's.
+            Likeness.Side outer = new Likeness.Side(out.x(), 0.0f, 0.0f, 1.42f * ribs);
+            Likeness.Side inner = new Likeness.Side(-out.x(), 0.0f, 0.0f, -1.42f * ribs);
+            Likeness.Side before = new Likeness.Side(0.0f, 0.0f, 1.0f, 0.18f * tall);
+            part(f, arm, outer, Likeness.Side.below(neck));
+            part(f, arm, out, inner, Likeness.Side.below(rim()));
+            part(f, arm, out, inner, Likeness.Side.above(rim()), Likeness.Side.below(neck), before);
+            part(f, arm, out, Likeness.Side.above(neck), before);
         }
     }
 
@@ -284,10 +301,18 @@ abstract class ByHand extends Show {
             part(f, lie, above);
             return;
         }
-        Likeness.Side back = new Likeness.Side(0.0f, 0.0f, -1.0f, -0.17f * tall);
+        Likeness.Side back = new Likeness.Side(0.0f, 0.0f, -1.0f, -0.18f * tall);
         part(f, lie, above, back, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs));
-        part(f, lie, above, back, new Likeness.Side(1.0f, 0.0f, 0.0f, ribs));
-        part(f, lie, above, back, new Likeness.Side(-1.0f, 0.0f, 0.0f, ribs));
+        for (float x = -1.0f; x < 2.0f; x += 2.0f) {
+            Likeness.Side out = new Likeness.Side(x, 0.0f, 0.0f, ribs);
+            part(f, lie, above, back, out);
+            part(f, lie, Likeness.Side.above(rim()), Likeness.Side.below((float) neck), back, out, new Likeness.Side(-x, 0.0f, 0.0f, -1.42f * ribs));
+        }
+    }
+
+    /** How far down a cap reaches. */
+    private float rim() {
+        return 0.715f * tall;
     }
 
     /** What of it lies on one side of a cut, or all of it. Its own places: from between its feet, in blocks. */

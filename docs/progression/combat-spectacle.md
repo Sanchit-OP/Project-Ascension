@@ -700,9 +700,9 @@ What is in the hand decides (`FinishStyle`). A bow always shoots; with everythin
 | Swords, and everything not named below | *Already dead* | Below | 1.9, 1.6 |
 | Axes, Darius's Axe | **Headsman** | The axe hooks its leg away. Your foot on its back, the axe goes up slowly, and comes down. It stays standing in the ground while you stand up; then you take it back | 2.7, 1.5 |
 | The mace | **Nail** | You sweep its legs away and put a foot on it. The mace held out over it in one hand. The hand opens | 2.5, 1.6 |
-| Bows and crossbows, from eight blocks | **Without looking** | You shoot straight up, turn round and walk. Three steps later the arrow comes down through it behind you | 2.3, 1.8 |
+| Bows and crossbows, from eight blocks | **Without looking** | You shoot straight up, turn round and walk. Three steps later the arrow comes down through it behind you | 2.5, 1.8 |
 | The trident, Spear of Shojin | **Pinned** | You throw it, and it hangs on the spear in the ground. You walk up without hurry, set a foot against it and pull the spear out | 2.4, 1.9 |
-| Endless Hunger | **Three more steps** | Low past it with one cut, and the blade held out flat while it drips. It walks three more steps before it comes apart | 2.1, 1.7 |
+| Endless Hunger | **Three more steps** | Low past it with one cut, and the blade held out flat while it drips. It walks three more steps before it comes apart | 2.4, 1.7 |
 | Darken Blade, Divine Sunderer, Ragefang | *Unmaking* | From eight blocks, as in section 13 | 1.2, 0.8 |
 
 - **Tags for pack makers** (`ascension_combat`, items): `finisher_axe`, `finisher_mace`, `finisher_spear`, `finisher_sickle`, `unmaking`. The first two and the trident come with the game's own weapons; our Cataclysm jar adds its spears and hammers.

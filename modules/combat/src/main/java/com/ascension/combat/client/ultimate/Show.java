@@ -185,6 +185,11 @@ abstract class Show {
 
     /** @param outer how far out it reaches, 1 being the weapon's point */
     void sweep(Frame f, Path path, float from, float to, double outer, int colour, float strength, float settled) {
+        sweep(f, path, from, to, 0.35, outer, colour, strength, settled);
+    }
+
+    /** @param inner how far in it begins: from the head of an axe, or from the hand along a whole blade */
+    void sweep(Frame f, Path path, float from, float to, double inner, double outer, int colour, float strength, float settled) {
         if (to <= from || strength <= 0.02f) {
             return;
         }
@@ -198,14 +203,14 @@ abstract class Show {
         }
         VertexConsumer dark = f.buffers().getBuffer(AddedLight.shade(Lights.WHITE));
         for (int i = 0; i < bits; i++) {
-            band(dark, f, arc[i], arc[i + 1], 0.45, outer + 0.08, shade(strength * along(i, bits, settled)), shade(strength * along(i + 1, bits, settled)), colour & 0xFFFFFF);
+            band(dark, f, arc[i], arc[i + 1], inner + 0.10, outer + 0.08, shade(strength * along(i, bits, settled)), shade(strength * along(i + 1, bits, settled)), colour & 0xFFFFFF);
         }
         if (f.buffers() instanceof MultiBufferSource.BufferSource kept) {
             kept.endBatch(); // as Lights.shade does, and for the same reason
         }
         VertexConsumer light = f.buffers().getBuffer(AddedLight.of(Lights.WHITE));
         for (int i = 0; i < bits; i++) {
-            band(light, f, arc[i], arc[i + 1], 0.35, outer, WeaponShape.hot(colour, strength * along(i, bits, settled)),
+            band(light, f, arc[i], arc[i + 1], inner, outer, WeaponShape.hot(colour, strength * along(i, bits, settled)),
                     WeaponShape.hot(colour, strength * along(i + 1, bits, settled)), 0xFF000000);
         }
     }

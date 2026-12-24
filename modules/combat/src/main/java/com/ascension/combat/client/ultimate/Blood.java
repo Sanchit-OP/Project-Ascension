@@ -133,7 +133,7 @@ final class Blood {
             Vec3 at = drop.at.add(drop.speed.scale(f.partial())).subtract(f.eye());
             Vec3 along = drop.speed.scale(0.45);
             Vec3 across = along.cross(at);
-            if (across.lengthSqr() > 1.0e-8) {
+            if (across.lengthSqr() > 1.0e-8 && at.lengthSqr() > 1.4) { // right before the lens it would be a patch as large as a head
                 Vec3 longer = along.normalize().scale(drop.size + along.length() * 0.5);
                 quad(out, f, at, across.normalize().scale(drop.size), longer, 3, 0.95f, Show.light(f.level(), drop.at, 0.0f));
             }

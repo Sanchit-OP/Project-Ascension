@@ -23,13 +23,14 @@ final class WithoutLooking extends ByHand {
     /** Half way round: from here on they face the other way (and so does the motion). */
     private static final int TURNED = 15;
     private static final int LANDS = 36;
-    private static final int TIPS = 38;
-    private static final int DOWN_AT = 45;
+    private static final int TIPS = 37;
+    private static final int DOWN_AT = 43;
     private static final ItemStack ARROW = new ItemStack(Items.ARROW);
     /** From how an arrow lies in its picture to one that points down. */
     private static final Quaternionf POINTS_DOWN = new Quaternionf().rotationTo(0.70710677f, 0.70710677f, 0.0f, 0.0f, -1.0f, 0.0f);
 
     private Vec3 bow = Vec3.ZERO;
+    private Slabs slabs;
 
     WithoutLooking(int caster, Entity mob, boolean mine, float amount, WeaponShape shape, ItemStack weapon, Vec3 from, Vec3 look, int path) {
         super(FinishStyle.WITHOUT_LOOKING, caster, mob, mine, amount, shape, weapon, from, look, path);
@@ -77,14 +78,15 @@ final class WithoutLooking extends ByHand {
         } else if (age == LANDS - 4) {
             SpectacleClient.play(level, heart, SpectacleContent.FINISH_PIERCE.get(), 1.2f, 1.0f); // the arrow is there a fifth of a second into it
         } else if (age == LANDS) {
-            Ground near = new Ground(level, centre, 1.2);
-            Slabs.crumbs(level, near, 0.05f, 0.4f, count(10), 0.12, random);
-            puffs(level, centre, 6, 0.07, 0.8f);
-            for (int i = 0; i < count(12); i++) {
-                sparks.add(centre.add(0.0, tall, 0.0), new Vec3(random.nextGaussian() * 0.08, 0.05 + 0.12 * random.nextDouble(), random.nextGaussian() * 0.08), 6 + random.nextInt(6), 0.028f, colour, 0.03f);
+            Ground near = new Ground(level, centre, 2.0);
+            slabs = new Slabs(level, near, 9, 0.45f * wide, 0.55f + 0.75f * wide, 0.46f, random);
+            Slabs.crumbs(level, near, 0.1f, 0.9f, count(30), 0.22, random);
+            puffs(level, centre, 12, 0.13, 1.2f);
+            for (int i = 0; i < count(24); i++) {
+                sparks.add(centre.add(0.0, tall, 0.0), new Vec3(random.nextGaussian() * 0.12, 0.05 + 0.20 * random.nextDouble(), random.nextGaussian() * 0.12), 7 + random.nextInt(7), 0.032f, colour, 0.03f);
             }
             if (bleeds) {
-                Blood.spill(centre.add(0.0, 0.75 * tall, 0.0), new Vec3(0.0, 0.04, 0.0), 0.07, count(16));
+                Blood.spill(centre.add(0.0, 0.75 * tall, 0.0), new Vec3(0.0, 0.06, 0.0), 0.10, count(26));
                 Blood.spill(centre.add(0.0, 0.3 * tall, 0.0), new Vec3(0.0, -0.10, 0.0), 0.06, count(12));
             }
         } else if (age == DOWN_AT) {
@@ -112,9 +114,18 @@ final class WithoutLooking extends ByHand {
             streak(f, bow.y + 7.0 * up, 5.0f, bow, 1.0f - ramp(up, 2.0f, 7.0f), 0.05);
         }
         float left = LANDS - age;
-        if (left < 3.0f && age < LANDS + 8.0f) {
+        if (left < 3.0f && age < LANDS + 10.0f) {
             float over = Math.max(0.0f, left);
-            streak(f, centre.y + 0.4 + 11.0 * over + 15.0, 15.0f, centre, 1.0f - ramp(age, LANDS + 1.5f, LANDS + 8.0f), 0.11);
+            streak(f, centre.y + 0.4 + 11.0 * over + 15.0, 15.0f, centre, 1.0f - ramp(age, LANDS + 2.0f, LANDS + 10.0f), 0.17);
+        }
+        if (slabs != null) {
+            slabs.draw(f.buffers(), f.pose(), eye, age - LANDS, ramp(age, length() - 6.0f, length()));
+            float after = age - LANDS;
+            if (after < 7.0f) {
+                Vec3 at = centre.add(0.0, 0.10, 0.0).subtract(eye);
+                float ring = 0.6f + 2.0f * smooth(ramp(after, -1.0f, 5.0f));
+                Lights.sheet(f.buffers(), f.pose(), Lights.SHOCK, at, new Vec3(ring, 0.0, 0.0), new Vec3(0.0, 0.0, ring), Lights.faint(colour, 0.8f * (1.0f - ramp(after, 1.0f, 7.0f))));
+            }
         }
         if (age >= LANDS - 1.5f && age < length()) {
             float gone = ramp(age, length() - 4.0f, length());
