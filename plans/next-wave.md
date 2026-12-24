@@ -225,6 +225,8 @@ the one miss is a safety rule of the mod.** The server runs with `online-mode=fa
   password readably into `command_history.txt` on the player's own computer (it is not in the server's log); menus of other mods open before the password, and nothing in the mod stops what they send (read in its code, not tried).
 - **TeamsOffliner is still of use for one case:** a friend whose launcher makes up its own id (not the usual one from the name) has the broken party screen. Official players should not need it; that shows in the evening.
 - **Still to do:** an official account's login, with Sanchit at the keyboard; the whole beta.2 server with it is prepared in `run/evening-server` (address `localhost:25571`). Then a copy of the real world, then the server pack.
+- **The whole beta.2 server starts with it** (11:18 am, 25 seconds, the same 17 errors as without it, all from other mods' own test recipes). Started once more **without FTB Chunks on a world that has its data**: it starts, the parties are
+  there, the world saves, and the only word about FTB Chunks is that it is missing. So `claude/no-ftb-chunks` now needs only its look in a client.
 
 **The jobs:**
 
