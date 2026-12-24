@@ -24,7 +24,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   **Yes to the plan (5:30 pm):** "I like the decisions you can build them as you metioned". The World slot (Vein Breaker, Scholar, Cloudstep), Not Yet for Vanguard, Magic Power (Ragefang pure; Darken Blade, Heartwood and Divine Sunderer mixed; Zonia's
   and Wizard's Agony carry the stat only), the burn as Aetherwright's third main rune with its two changes.
   **Built in the evening of 2026-12-24** on `claude/relaxed-hopper-69cf69` (ADR-0043, ADR-0044): the shared damage over time, the World slot, Not Yet, Magic Power, Slow Burn, Heavy Sky, the changed runes, the web's top, points back once, and the new look
-  of Starfall and Arc. Open: which of the two looks of damage over time (film sent to him), and his eyes on Starfall and Arc.
+  of Starfall and Arc. Open: his eyes on Starfall, Arc and the pages.
 - [ ] **Ultimates and finishers** (his yes to the design is from 2026-12-22, `docs/progression/combat-spectacle.md` 4 and 5; missing from this list until he asked). Built and filmed 2026-12-24 (section 13 there); his verdict, a second player's view and a real boss are still open. **Both are in 1.0 for sure** (Sanchit, 2026-12-24, 3:25 pm), after the runes and magic.
   **His review (10 pm) is in [`combat-review-2026-12-24.md`](combat-review-2026-12-24.md):** the four ideas for ultimates stay, but the player's own body must act, in the third person, and grand; finishers are made new, by kind of weapon and with a
   pose; most item sounds are rejected (Wraithblade B is in, Unending Despair keeps the second half of A). Last Word is finished first and shown to him before the rest.

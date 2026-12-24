@@ -310,8 +310,8 @@ way planets are (`AscensionWorlds`' `DataPackRegistryEvent.NewRegistry`):
   make a variant with different numbers, or remove a rune, with no code.
 - **`values`** are the numbers. The behaviour reads them from the rune; the hover card prints them.
   Retuning is a JSON edit.
-- **Slots:** `"keystone"` (with `"world": true` for a world keystone), `"minor"` with
-  `"row": 0 | 1`, or `"shard"` with `"row": 0 | 1 | 2` (offence, flex, defence). `"position"` 0 to
+- **Slots:** `"keystone"` (`"position"` 2 is the third, below the hub), `"minor"` with
+  `"row": 0 | 1`, `"world"` (no path), or `"shard"` with `"row": 0 | 1 | 2` (offence, flex, defence). `"position"` 0 to
   2 is its place in the row.
 - **Growing runes** add `"growth_cap": 12`; their values are per kind.
 - **`icon`** is a GUI sprite: `ascension_combat:rune/cadence` is
@@ -613,7 +613,7 @@ when hit, which wander into the check, so the harness spawns them without that.
    **and** XP. Some runes grow to a cap and lose their growth when changed.
 4. **Oxygen:** no oxygen keystone. Sanchit asked for a wider brainstorm instead
    (`keystone-ideas.md`).
-5. **World keystones:** kept apart from combat, strong enough that choosing hurts, with combat
+5. **World keystones** (superseded on 2026-12-24 by the World slot, ADR-0044): kept apart from combat, strong enough that choosing hurts, with combat
    in every path. Read as `keystone-ideas.md` §8 shape B: two combat keystones and one world
    keystone per path.
 6. **Keystones:** the shortlist: Conqueror's Resolve, Cadence, Vein Breaker; Ambush, Deadeye,
