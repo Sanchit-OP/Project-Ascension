@@ -9,6 +9,7 @@ It mirrors what the effects classes do, and it reads each weapon's numbers from 
   python tools/time-to-kill.py 4000 150 90              # another boss
   python tools/time-to-kill.py --tune endless_hunger 100 # the damage that makes it take 100 s alone
   python tools/time-to-kill.py --ultimates              # what each proposed ultimate system does to every weapon's time
+  python tools/time-to-kill.py --players                # whole players (weapon, runes, growth, kit): sword, bow and magic, today and as docs/progression/power-rework.md proposes
   python tools/time-to-kill.py --finishers              # how often a normal mob is ever "weakened", and what a finisher costs
 
 "Kit" is a typical full set of legendary armour worn with the weapon: together its pieces add about +8
@@ -283,9 +284,118 @@ def finishers():
     print('Weakened at some point: %d of %d pairs.' % (starred, len(FINISHER_MOBS) * len(hits)))
 
 
+# ---- whole players: docs/progression/power-rework.md
+
+TARGETS = [('Zombie', 25, 10, 0), ('Piglin Brute', 65, 25, 10), ('Warden', 975, 80, 40), ('Ender Golem', 1625, 100, 50), ('Ender Guardian', 2080, 120, 60),
+           ('Netherite Monstrosity', 2730, 140, 80), ('Ignis', 3380, 160, 90), ('Wither', 4225, 180, 110), ('Ender Dragon', 4550, 190, 90)]
+STAGES = ('early', 'middle', 'late')
+
+# What a player of each kind carries. early: iron and a few points; middle: a first legendary, 14 points; late: everything.
+#   ad: all Attack Damage together (weapon, kit, growth); speed: swings or full draws a second; pen, mpen: shares of Armor and Magic Resist ignored
+#   mp: Magic Power, which only the proposal has
+SWORD = {'early': dict(ad=6, speed=1.6, leth=3), 'middle': dict(weapon='spear', ad=39, speed=1.4, leth=6), 'late': dict(weapon='spear', ad=51, speed=1.7, leth=20, pen=0.03)}
+BOW = {'early': dict(ad=7 + 1, speed=1.0, leth=3), 'middle': dict(weapon='mortal', ad=6 + 32.5, speed=1.0, leth=6), 'late': dict(weapon='mortal', ad=6 + 44.5, speed=1.0, leth=20, pen=0.03)}
+MAGIC = {'early': dict(ad=6, speed=1.6, leth=3, kinds=5), 'middle': dict(weapon='ragefang', ad=20, speed=1.4, leth=6, kinds=12),
+         'late': dict(weapon='ragefang', ad=32, speed=1.7, leth=20, pen=0.03, mpen=0.22, kinds=20)}
+# The same growth points and pieces, spent on Magic Power instead of on Attack Damage and Lethality.
+MAGIC_NEW = {'early': dict(ad=6, speed=1.6, mp=3, kinds=5), 'middle': dict(weapon='ragefang', ad=12, speed=1.4, mp=12 + 12, mpen=0.0, kinds=12),
+             'late': dict(weapon='ragefang', ad=12, speed=1.7, mp=12 + 24 + 19, mpen=0.22, kinds=20)}
+NEW = dict(attune=0.40, kind=0.6, star=(10.0, 1.60), arc=(0.8, 0.055), rage=(4.0, 0.14))
+
+
+def duel(p, target, runes, new=False):
+    """Seconds for a whole player to kill one target that stands still. `runes`: what is on the page. `new`: Magic Power as proposed."""
+    _, hp, armor, mr = target
+    boss = Boss(float(hp), armor, mr * (1 - p.get('mpen', 0.0)))
+    boss.armor = armor * (1 - p.get('pen', 0.0))
+    ad0, speed, leth, weapon = p['ad'], p['speed'], p.get('leth', 0.0), p.get('weapon')
+    bow = 'deadeye' in runes
+    t, nxt, hits, star_at, star_ready, arc_at, stars = 0.0, 0.0, 0, None, 0.0, 0.0, 0
+    magic_gate, dealt_magic = 0.0, 0.0
+    while boss.hp > 0 and t < MAX_SECONDS:
+        ad = ad0 * (1 + 0.02 * min(10, int(t))) if 'resolve' in runes else ad0
+        if new:
+            power = p.get('mp', 0.0) + NEW['kind'] * p.get('kinds', 0) + NEW['attune'] * ad
+            boost = 1.0
+        else:
+            power, boost = 0.0, (1.15 if 'attunement' in runes else 1.0) * (1 + 0.0125 * p.get('kinds', 0) if 'gathering' in runes else 1.0)
+
+        def cast(raw):
+            done = boss.magic(raw * boost)
+            boss.hp -= done
+            return done
+
+        struck = 0.0
+        if star_at is not None and t >= star_at:
+            star_at = None
+            struck += cast(NEW['star'][0] + NEW['star'][1] * power if new else 1.5 * ad)
+        if t >= nxt:
+            hits += 1
+            raw, true_bonus, on_hit = ad, 0.0, 0.0
+            if weapon == 'spear' and hits % 3 == 0:
+                true_bonus = boss.max_hp * (SPEAR_PCT + SPEAR_PER_AD * ad)
+            if weapon == 'ragefang':
+                on_hit = (NEW['rage'][0] + NEW['rage'][1] * power if new else RAGE_MAGIC + RAGE_SCALE * ad) * (2 if hits % 3 == 0 else 1)
+                speed = min(p['speed'] * (1 + RAGE_PER_HIT * hits), RAGE_LIMIT)
+            if 'slayer' in runes:
+                raw *= 1.2 if boss.max_hp >= 200 else 1.0
+            if 'relentless' in runes:
+                raw *= 1 + 0.04 * min(4, hits - 1)
+            if 'finish' in runes and boss.hp < 0.4 * boss.max_hp:
+                raw *= 1.2
+            if bow:
+                raw *= 1.2 * (1 + 0.5 / 3)      # from twenty blocks off, one arrow in three to the head
+            if weapon == 'mortal':
+                boss.hp -= boss.physical(raw, leth, 0.6)
+            else:
+                boss.hp -= boss.physical(raw, leth) + true_bonus
+            if on_hit:
+                struck += cast(on_hit)
+            if 'starfall' in runes and star_at is None and t >= star_ready:
+                star_at, star_ready = t + 1.0, t + 8.0
+            if 'arc' in runes and hits > 3 and t >= arc_at:
+                arc_at = t + 0.3
+                struck += cast((NEW['arc'][0] + NEW['arc'][1] * power if new else 0.05 * ad) * 2.533)
+            nxt = t + 1.0 / min(speed, MAX_SWINGS_PER_SECOND)
+        if struck:
+            dealt_magic += struck
+            if 'starfall' in runes and t >= magic_gate:      # a magic hit shortens the wait, at most once a second
+                magic_gate, star_ready = t + 1.0, star_ready - 1.0
+        t += STEP
+    return (t if boss.hp <= 0 else float('inf')), dealt_magic / boss.max_hp
+
+
+def players():
+    """Three whole players of the same standing against the same targets: today, and with Magic Power."""
+    page = {'sword': {'early': ('resolve', 'relentless'), 'middle': ('resolve', 'slayer'), 'late': ('resolve', 'slayer', 'finish')},
+            'bow': {'early': ('deadeye', 'finish'), 'middle': ('deadeye', 'finish', 'slayer'), 'late': ('deadeye', 'finish', 'slayer')},
+            'magic': {'early': ('attunement', 'gathering'), 'middle': ('attunement', 'gathering', 'slayer'), 'late': ('attunement', 'gathering', 'slayer')}}
+    for stage in STAGES:
+        print('%s: seconds to kill (in brackets how much of it was magic)' % stage)
+        print('%-22s %7s %7s | %15s %15s | %15s %15s' % ('', 'sword', 'bow', 'magic, Starfall', 'magic, Arc', 'NEW, Starfall', 'NEW, Arc'))
+        ratios = [[], [], [], []]
+        for target in TARGETS:
+            if stage == 'early' and target[1] > 1000:
+                continue
+            sword, bow = duel(SWORD[stage], target, page['sword'][stage])[0], duel(BOW[stage], target, page['bow'][stage])[0]
+            cells = []
+            for new, kit in ((False, MAGIC), (True, MAGIC_NEW)):
+                for keystone in ('starfall', 'arc'):
+                    cells.append(duel(kit[stage], target, page['magic'][stage] + (keystone,), new))
+            for i, cell in enumerate(cells):
+                if target[1] > 500:
+                    ratios[i].append(cell[0] / ((sword + bow) / 2))
+            print('%-22s %7.1f %7.1f | ' % (target[0], sword, bow) + ' '.join('%8.1f (%3.0f%%)' % (c[0], c[1] * 100) + (' |' if i == 1 else '') for i, c in enumerate(cells)))
+        print('%-22s %15s | ' % ('against sword and bow', '') + ' '.join('%14.2fx' % (sum(r) / len(r)) + (' |' if i == 1 else '') for i, r in enumerate(ratios)))
+        print()
+
+
 def main():
     if '--ultimates' in sys.argv:
         ultimates()
+        return
+    if '--players' in sys.argv:
+        players()
         return
     if '--finishers' in sys.argv:
         finishers()

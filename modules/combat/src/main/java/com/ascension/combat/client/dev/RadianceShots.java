@@ -90,7 +90,12 @@ public final class RadianceShots {
             }
             if (worn.contains("dashfilm")) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
-                DashFilm.steps(SCRIPT, bus);
+                DashFilm.steps(SCRIPT, bus, worn.contains("dashfilm-short"));
+                asked = true;
+            }
+            if (worn.contains("runefilm")) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                RuneFilm.steps(SCRIPT);
                 asked = true;
             }
             if (worn.contains("film") || worn.contains("filmdash")) {
