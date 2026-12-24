@@ -389,7 +389,7 @@ def paint(look, awake=False):
     value = .30 + .55 * (1 - t) ** 1.4 + .16 * (light - .5) + .13 * (stone - .5) + .08 * (long - .5) - .10 * (np.abs(t - .93) < .07)
     put(made == EDGE, sw.ramp(STEEL, value, 40))
     # ribs
-    value = .16 + .56 * light ** 2 + .14 * (long - .5) + .10 * (fine - .5) - .4 * hollow + .7 * crest + .35 * sharp
+    value = .20 + .66 * light ** 2 + .22 * (long - .5) + .12 * (fine - .5) - .4 * hollow + .9 * crest + .45 * sharp - .26 * np.clip(1 - k * 4, 0, 1)      # dark where they root
     put(made == BONE, sw.ramp(IVORY, value * (.80 + .2 * np.sin(np.pi * k)), 40) + near_flesh[..., None] * np.array([90, 14, 8]))
 
     # flesh: long strands that draw together, wet along the top, and the vessels with the light in them
