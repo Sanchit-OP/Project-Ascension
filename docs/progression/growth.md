@@ -491,7 +491,8 @@ Redrawn with the rune page and in the same way (`docs/technical/rune-system.md` 
   skill has a white ring of dashes that turns; what is out of reach is iron;
 - your stats have their pictures beside them, the same as on the nodes.
 
-The page now takes a tenth of the time to draw (0.62 ms a frame instead of 6.4; the table is in `rune-system.md`).
+The page now takes a twentieth of the time to draw (0.34 ms a frame instead of 6.55, and 0.61 instead of 12.6 with the whole pack; the table is in
+`rune-system.md`). What is out of reach is grey but readable, so a player can plan. Seen in a client, with the whole pack, and on a dedicated server.
 
 ### The mockup (2026-10-17, approved by Sanchit)
 
