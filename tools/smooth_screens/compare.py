@@ -14,9 +14,9 @@ OUT = os.path.join(ROOT, 'design', 'smooth-screens')
 FONTS = os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'assets', 'ascension_combat', 'font', 'smooth')
 # title, old, new, the part of a 1920 x 1080 picture to show
 ROWS = [('Rune page', 'runes-old', 'portrait-runes', (152, 84, 1768, 992)), ('Skill page', 'skills-old', 'portrait-skills', (152, 84, 1768, 992)),
-        ('Enchantment Library, its page', 'library-old-picked', 'library-new-picked', (152, 0, 1768, 1080)),
+        ('Enchantment Library, its page', 'library-old-picked', 'library-new-picked', (330, 72, 1590, 1012)),
         ('Enchantment Library, its block', 'block-old-near', 'block-new-near', (152, 84, 1768, 992)),
-        ('Stats', 'sheet-old', 'portrait-sheet', (152, 84, 1768, 992))]
+        ('Stats', 'sheet-old', 'portrait-sheet', (152, 110, 1768, 1060))]
 ALONE = ['portrait-runes', 'runes-card', 'runes-changed', 'portrait-skills', 'skills-card', 'library-new-picked', 'block-new-near', 'block-new-row', 'block-new-above',
          'block-new-night', 'portrait-sheet']
 

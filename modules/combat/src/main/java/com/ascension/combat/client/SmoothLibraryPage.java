@@ -29,6 +29,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
  */
 final class SmoothLibraryPage {
 
+    private static final int CORNER = 37;
     private static final int WIDTH = 312;
     private static final int HEIGHT = 232;
     private static final int RIGHT = 141;
@@ -93,7 +94,8 @@ final class SmoothLibraryPage {
 
         Component why = cost == 0 || finished ? null : !pays ? words("needs_levels", levels) : !hasBlank ? words("needs_book") : null;
         SmoothText.all(g, () -> {
-            SmoothText.write(g, screen.getTitle(), 12, 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
+            // other mods put buttons in the window's corner: in a small window the title stands clear of them
+            SmoothText.write(g, screen.getTitle(), Math.max(12, CORNER - screen.left()), 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
             listWords(g, menu, held, over, opened);
             SmoothText.write(g, words("in"), 171, 33, 10.4f, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
             SmoothText.write(g, words("joins"), 171, 44, 9.4f, false, SmoothText.faded(SmoothFrame.DIM, opened), 0);

@@ -192,7 +192,8 @@ def cloud(rng, h, w, cells, octaves=5):
 
 
 def night(w, h, dense, seed, horizon=True):
-    """The sky of a page, in GUI pixels w x h: deep blue, thin clouds of light, stars, and dawn on a planet's edge below."""
+    """The sky of a page, in GUI pixels w x h: deep blue, thin clouds of light, stars, and dawn on a planet's edge below;
+    soft, because every page has words there."""
     rng = np.random.default_rng(seed)
     W, H = w * dense, h * dense
     y, x = np.mgrid[0:H, 0:W]
@@ -227,7 +228,7 @@ def night(w, h, dense, seed, horizon=True):
         air = np.where(d > 0, np.exp(-d / 5.5), np.exp(d / 2.2))
         far = np.exp(-np.clip(d, 0, None) / 26) * (d > 0)
         sky = sky + (air * (0.10 + 0.24 * dawn))[..., None] * np.array([0.42, 0.60, 1.0]) + (far * dawn * 0.11)[..., None] * AMBER * np.array([1, 0.82, 0.72])
-        sky = sky + (np.exp(-np.abs(d) / 0.7) * (0.10 + 0.55 * dawn ** 3))[..., None] * np.array([1.0, 0.90, 0.78])
+        sky = sky + (np.exp(-np.abs(d) / 1.6) * (0.05 + 0.09 * dawn ** 3))[..., None] * np.array([1.0, 0.90, 0.78])
     return np.clip(sky, 0, 1)
 
 
