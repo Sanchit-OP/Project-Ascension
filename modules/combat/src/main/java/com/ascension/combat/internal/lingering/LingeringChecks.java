@@ -44,8 +44,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LingeringChecks {
 
-    private static final ResourceKey<LingeringKind> AFTERGLOW =
-            ResourceKey.create(LingeringKind.REGISTRY, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "afterglow"));
+    private static final ResourceKey<LingeringKind> SLOW_BURN =
+            ResourceKey.create(LingeringKind.REGISTRY, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "slow_burn"));
     private static final float HEALTH = 6000.0f;
     /** One percent of {@link #HEALTH} over six beats. */
     private static final float BEAT = 10.0f;
@@ -103,10 +103,10 @@ public final class LingeringChecks {
         }
         ALL.forEach(watched -> watched.look(now));
         if (now <= 60 && now % 4 == 0) {
-            Lingering.set(fast.mob, player, AFTERGLOW, 1.0f, 0.0f);
+            Lingering.set(fast.mob, player, SLOW_BURN, 1.0f, 0.0f);
         }
         if (now == 5) {
-            expect.accept("a weaker one from somebody else changes nothing", !Lingering.set(stolen.mob, other, AFTERGLOW, 1.0f, 0.0f));
+            expect.accept("a weaker one from somebody else changes nothing", !Lingering.set(stolen.mob, other, SLOW_BURN, 1.0f, 0.0f));
             Lingering.setHeld(level, stack.mob, player, stackKind, 1.0f, 0.0f);
             Lingering.setHeld(level, stack.mob, player, stackKind, 1.0f, 0.0f);
             Lingering.setHeld(level, stack.mob, player, stackKind, 1.0f, 0.0f);
@@ -149,10 +149,10 @@ public final class LingeringChecks {
         dies.before = dies.mob.getHealth();
 
         for (Watched watched : List.of(fast, once, resists, leaves)) {
-            expect.accept("it can be set", Lingering.set(watched.mob, player, AFTERGLOW, 1.0f, 0.0f));
+            expect.accept("it can be set", Lingering.set(watched.mob, player, SLOW_BURN, 1.0f, 0.0f));
         }
-        Lingering.set(dies.mob, player, AFTERGLOW, 0.0f, 6.0f * BEAT);
-        Lingering.set(stolen.mob, player, AFTERGLOW, 2.0f, 0.0f);
+        Lingering.set(dies.mob, player, SLOW_BURN, 0.0f, 6.0f * BEAT);
+        Lingering.set(stolen.mob, player, SLOW_BURN, 2.0f, 0.0f);
         Lingering.setHeld(level, armoured.mob, player, steelKind, 1.0f, 0.0f);
         Lingering.setHeld(level, each.mob, player, eachKind, 1.0f, 0.0f);
         Lingering.setHeld(level, each.mob, other, eachKind, 1.0f, 0.0f);
@@ -167,7 +167,7 @@ public final class LingeringChecks {
             if (BuiltInRegistries.ENTITY_TYPE.containsKey(id) && BuiltInRegistries.ENTITY_TYPE.get(id).create(level) instanceof Mob boss) {
                 Watched watched = add(level, boss, came.add(30.0 + 30.0 * BOSSES.size(), 60.0, 60.0));
                 BOSSES.add(watched);
-                Lingering.set(boss, player, AFTERGLOW, 1.0f, 0.0f);
+                Lingering.set(boss, player, SLOW_BURN, 1.0f, 0.0f);
             }
         }
     }
@@ -316,7 +316,7 @@ public final class LingeringChecks {
     }
 
     private static float beat(ServerLevel level, LivingEntity target, LivingEntity by) {
-        Holder<LingeringKind> kind = Lingering.kind(level, AFTERGLOW).orElseThrow();
+        Holder<LingeringKind> kind = Lingering.kind(level, SLOW_BURN).orElseThrow();
         float before = target.getHealth() + target.getAbsorptionAmount();
         Lingering.deal(level, target, new LingeringLedger.Beat(target.getUUID(), kind, by.getUUID(), BEAT));
         return before - target.getHealth() - target.getAbsorptionAmount();

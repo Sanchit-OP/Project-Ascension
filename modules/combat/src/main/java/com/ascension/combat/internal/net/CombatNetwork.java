@@ -32,7 +32,7 @@ public final class CombatNetwork {
      * Protocol version. Bump when the set of payloads or any payload's shape changes, so
      * mismatched clients are rejected at handshake rather than silently misreading a packet.
      */
-    private static final String VERSION = "12";
+    private static final String VERSION = "13";
 
     private CombatNetwork() {
     }

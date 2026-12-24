@@ -1,7 +1,5 @@
 {
-  "path": "aetherwright",
-  "slot": "minor",
-  "row": 0,
+  "slot": "world",
   "position": 2,
   "icon": "ascension_combat:rune/cloudstep",
   "effect": "ascension_combat:cloudstep",

@@ -439,16 +439,17 @@ def k_cadence():
     return s
 
 
-def k_vein_breaker():
-    """A pick striking a block of ore, the block splitting: the vein comes with it."""
+def k_not_yet():
+    """A sword hanging by its thread over a heart: the blow that waits."""
     s = Shape(20)
-    s.stroke([(1.8, 18.2), (8.6, 11.4)], 2.0)
-    s.poly(taper([(3.8, 6.0), (7.6, 7.6), (10.4, 10.4), (12.0, 14.2)], [0.3, 1.8, 1.8, 0.3]))
-    s.poly([(12.0, 4.0), (19.2, 4.0), (19.2, 11.2), (12.0, 11.2)])
-    s.cut_stroke([(15.6, 3.4), (14.6, 7.6), (16.2, 11.8)], 0.9)
-    s.shine([(13.4, 5.6), (13.8, 5.6)], 1.1)
-    s.shine([(17.6, 8.6), (18.0, 8.6)], 1.1)
-    s.shine([(5.0, 6.2), (7.6, 7.4)], 0.8)
+    s.stroke([(10, 0.4), (10, 3.0)], 1.0)
+    s.stroke([(6.0, 4.0), (14.0, 4.0)], 1.7)
+    s.poly([(8.4, 4.8), (11.6, 4.8), (11.6, 8.8), (10, 11.6), (8.4, 8.8)])
+    s.ellipse(7.4, 14.0, 2.7, 2.5)
+    s.ellipse(12.6, 14.0, 2.7, 2.5)
+    s.poly([(4.9, 14.8), (15.1, 14.8), (10, 19.6)])
+    s.cut_poly([(8.4, 11.4), (11.6, 11.4), (10, 13.4)])
+    s.shine([(6.4, 13.6), (7.2, 12.8)], 0.9)
     return s
 
 
@@ -509,18 +510,14 @@ def k_arc():
     return s
 
 
-def k_scholar():
-    """An open book, its pages lined, a bright orb of experience above it."""
+def k_slow_burn():
+    """A globe going to motes: its upper side lifts off, piece by piece."""
     s = Shape(20)
-    s.poly([(0.6, 7.8), (5.2, 7.4), (9.4, 9.6), (9.4, 18.8), (5.2, 16.6), (0.6, 17.0)])
-    s.poly([(10.6, 9.6), (14.8, 7.4), (19.4, 7.8), (19.4, 17.0), (14.8, 16.6), (10.6, 18.8)])
-    s.shine([(2.6, 12.4), (7.6, 13.6)], 4.4)
-    s.shine([(12.4, 13.6), (17.4, 12.4)], 4.4)
-    for dy in (0.0, 2.6, 5.2):
-        s.groove([(2.2, 10.4 + dy), (8.0, 12.0 + dy)], 0.6)
-        s.groove([(12.0, 12.0 + dy), (17.8, 10.4 + dy)], 0.6)
-    s.ellipse(10.0, 3.4, 2.9)
-    s.shine([(9.0, 2.6), (9.4, 2.2)], 1.1)
+    s.ellipse(8.6, 12.4, 6.6)
+    s.cut_poly([(9.0, 5.0), (20.0, 5.0), (20.0, 15.0), (13.4, 13.4), (11.8, 9.4)])
+    for x, y, r in ((13.6, 10.6, 1.5), (12.0, 6.4, 1.3), (16.6, 7.6, 1.2), (15.2, 3.4, 1.0), (18.4, 2.2, 0.8)):
+        s.ellipse(x, y, r)
+    s.shine([(4.8, 10.4), (6.6, 8.4)], 1.0)
     return s
 
 
@@ -726,6 +723,40 @@ def m_cloudstep():
     return s
 
 
+def m_heavy_sky():
+    """A heavy star sinking into a line that sags under it."""
+    s = Shape(14)
+    s.ellipse(7.0, 6.2, 3.4)
+    s.stroke([(0.6, 6.6), (2.8, 8.6), (4.8, 11.4), (7.0, 12.4), (9.2, 11.4), (11.2, 8.6), (13.4, 6.6)], 1.3)
+    s.stroke([(2.8, 1.0), (2.8, 4.2)], 1.0)
+    s.stroke([(11.2, 1.0), (11.2, 4.2)], 1.0)
+    s.stroke([(7.0, 0.2), (7.0, 1.6)], 1.0)
+    s.shine([(5.6, 5.4), (6.4, 4.6)], 0.9)
+    return s
+
+
+def m_vein_breaker():
+    """A pick over a lump of ore."""
+    s = Shape(14)
+    s.stroke([(1.2, 12.8), (6.6, 7.4)], 1.6)
+    s.poly(taper([(1.6, 3.6), (5.2, 4.8), (8.6, 8.2), (9.8, 12.0)], [0.3, 1.5, 1.5, 0.3]))
+    s.poly([(8.6, 1.0), (13.4, 1.0), (13.4, 6.4), (10.6, 6.8), (7.8, 3.8)])
+    s.shine([(11.0, 3.2), (11.4, 3.2)], 1.2)
+    return s
+
+
+def m_scholar():
+    """An open book under an orb of experience."""
+    s = Shape(14)
+    s.poly([(0.4, 5.8), (3.6, 5.4), (6.5, 7.0), (6.5, 13.4), (3.6, 11.8), (0.4, 12.2)])
+    s.poly([(7.5, 7.0), (10.4, 5.4), (13.6, 5.8), (13.6, 12.2), (10.4, 11.8), (7.5, 13.4)])
+    s.groove([(1.6, 8.6), (5.4, 9.8)], 0.7)
+    s.groove([(8.6, 9.8), (12.4, 8.6)], 0.7)
+    s.ellipse(7.0, 2.4, 2.1)
+    s.shine([(6.4, 1.8), (6.6, 1.6)], 0.9)
+    return s
+
+
 def m_siphon():
     """A goblet, drinking the magic back."""
     s = Shape(14)
@@ -829,19 +860,20 @@ def m_challenge():
 
 
 GLYPHS = {
-    'conquerors_resolve': k_conquerors_resolve, 'cadence': k_cadence, 'vein_breaker': k_vein_breaker,
+    'conquerors_resolve': k_conquerors_resolve, 'cadence': k_cadence, 'not_yet': k_not_yet,
     'ambush': k_ambush, 'deadeye': k_deadeye, 'predator': k_predator,
-    'starfall': k_starfall, 'arc': k_arc, 'scholar': k_scholar,
+    'starfall': k_starfall, 'arc': k_arc, 'slow_burn': k_slow_burn,
     'brace': k_brace, 'pack_leader': k_pack_leader, 'overheal': k_overheal,
     'second_wind': m_second_wind, 'momentum': m_momentum, 'blooded': m_blooded,
     'relentless_strikes': m_relentless_strikes, 'killing_surge': m_killing_surge,
     'giant_slayer': m_giant_slayer,
     'pounce': m_pounce, 'drop_in': m_drop_in, 'vanish': m_vanish,
     'finishing_blow': m_finishing_blow, 'overkill': m_overkill, 'trophy_hunter': m_trophy_hunter,
-    'attunement': m_attunement, 'unweave': m_unweave, 'cloudstep': m_cloudstep,
+    'attunement': m_attunement, 'unweave': m_unweave, 'heavy_sky': m_heavy_sky,
     'siphon': m_siphon, 'quickening': m_quickening, 'gathering_charge': m_gathering_charge,
     'plating': m_plating, 'unbowed': m_unbowed, 'deep_roots': m_deep_roots,
     'riposte': m_riposte, 'revitalize': m_revitalize, 'challenge': m_challenge,
+    'vein_breaker': m_vein_breaker, 'scholar': m_scholar, 'cloudstep': m_cloudstep,
 }
 
 
@@ -1064,7 +1096,7 @@ def wrap(s, width):
 RUNES = {
     'vanguard': {
         'keystones': [('conquerors_resolve', "Conqueror's Resolve"), ('cadence', 'Cadence'),
-                      ('vein_breaker', 'Vein Breaker')],
+                      ('not_yet', 'Not Yet')],
         'rows': [[('second_wind', 'Second Wind'), ('momentum', 'Momentum'), ('blooded', 'Blooded')],
                  [('relentless_strikes', 'Relentless Strikes'), ('killing_surge', 'Killing Surge'),
                   ('giant_slayer', 'Giant Slayer')]],
@@ -1076,8 +1108,8 @@ RUNES = {
                   ('trophy_hunter', 'Trophy Hunter')]],
     },
     'aetherwright': {
-        'keystones': [('starfall', 'Starfall'), ('arc', 'Arc'), ('scholar', 'Scholar')],
-        'rows': [[('attunement', 'Attunement'), ('unweave', 'Unweave'), ('cloudstep', 'Cloudstep')],
+        'keystones': [('starfall', 'Starfall'), ('arc', 'Arc'), ('slow_burn', 'Slow Burn')],
+        'rows': [[('attunement', 'Attunement'), ('unweave', 'Unweave'), ('heavy_sky', 'Heavy Sky')],
                  [('siphon', 'Siphon'), ('quickening', 'Quickening'), ('gathering_charge', 'Gathering Charge')]],
     },
     'bulwark': {
@@ -1086,6 +1118,11 @@ RUNES = {
                  [('riposte', 'Riposte'), ('revitalize', 'Revitalize'), ('challenge', 'Challenge')]],
     },
 }
+
+# The world runes belong to no path: every page has one place for one of them, in the keystone box.
+WORLD_RUNES = [('vein_breaker', 'Vein Breaker'), ('scholar', 'Scholar'), ('cloudstep', 'Cloudstep')]
+WORLD_RAMP = [hexc('#16240c'), hexc('#34541c'), hexc('#5c8a2e'), hexc('#9ccc58'), hexc('#e6ffbe')]
+WORLD_X, WORLD_Y, WORLD_STEP = 357, 197, 24
 
 SHARD_ROWS = [('Offence', ['ad', 'as', 'ms']), ('Flex', ['ad', 'armor', 'mr']), ('Defence', ['hp', 'armor', 'mr'])]
 
@@ -1097,13 +1134,13 @@ RUNE_PATH = {rid: path for path, d in RUNES.items()
 BLURB = {
     'conquerors_resolve': 'Every second in a fight: more Attack Damage and healing, up to 10 stacks.',
     'cadence': 'Three charged hits on one enemy: the third hits hard and Exposes it.',
-    'vein_breaker': 'Sneak and mine: the connected ore or logs break with it.',
-    'ambush': 'Your first hit after a quiet spell, or after you move in, hits far harder and cuts through armour.',
+    'not_yet': 'A third of every blow waits. Keep hitting and much of it never comes.',
+    'ambush': 'Your first hit after a quiet spell, or after moving in, hits far harder.',
     'deadeye': 'An arrow near the head is a headshot, stronger from afar.',
     'predator': 'Lethality is damage: every point sharpens every hit, and every kill feeds it.',
     'starfall': 'Charged hits and magic call a falling star down on the target.',
     'arc': 'Every fourth hit throws lightning that jumps between enemies.',
-    'scholar': 'More experience from everything; enchanting costs a level less.',
+    'slow_burn': 'What you hit burns away slowly, and your magic grows while you fight.',
     'brace': 'Block or take a big hit: huge defences, then a shockwave.',
     'pack_leader': 'Your pets share your defences, hit harder, and heal with you.',
     'overheal': 'Healing becomes a shield: what you heal past full, and a share of the rest.',
@@ -1215,9 +1252,8 @@ def nebula(img, x0, y0, x1, y1, ramp, strength, rng, count=7):
                 put(img, x, y, with_alpha(ramp[2], min(1.0, v) * 46 * strength))
 
 
-def star_socket(size, ramp, state, shape='round'):
-    """Open: a thin ring of starlight. Chosen: a bright star in a halo. World: a planet with its
-    orbit. Barred or locked: a ring of dust."""
+def star_socket(size, ramp, state):
+    """Open: a thin ring of starlight. Chosen: a bright star in a halo. Barred or locked: a ring of dust."""
     img = new(size, size)
     r = size / 2
     if state == 'chosen':
@@ -1237,19 +1273,12 @@ def star_socket(size, ramp, state, shape='round'):
             put(img, x, y, with_alpha(mix(ramp[2], (150, 160, 190, 255), 0.5), 170))
         for (x, y) in disc(r, r, r - 2.6):
             put(img, x, y, (6, 9, 18, 220))
-    if shape == 'world':
-        for i in range(0, 360, 3):
-            a = math.radians(i)
-            ox, oy = r + (r + 1.5) * math.cos(a), r + (r * 0.34) * math.sin(a) - 1
-            if math.sin(a) < 0 and abs(ox - r) < r - 2:
-                continue
-            put(img, int(ox), int(oy), ramp[3] if state == 'chosen' else (130, 140, 160, 170))
     return img
 
 
-def place_rune(img, rid, ramp, state, x, y, size, world=False):
+def place_rune(img, rid, ramp, state, x, y, size):
     """A socket and its glyph, centred in a size x size box at (x, y). A locked socket is empty."""
-    blit(img, star_socket(size, ramp, state, 'world' if world else 'round'), x, y)
+    blit(img, star_socket(size, ramp, state), x, y)
     if state == 'locked':
         return
     g = glyph(rid, ramp, state)
@@ -1310,16 +1339,16 @@ def title_bar(img, cost=True):
 
 
 def blurb_box(img, x0, y0, x1, y1):
-    """The chosen keystone, in words."""
+    """The chosen keystone's name, and the world runes."""
     hline(img, x0, x1, y0, with_alpha(STAR_BRASS[1], 160))
     rect(img, x0, y0 + 1, x1, y1, with_alpha((4, 6, 14, 255), 120))
-    rid, name = chosen_keystone()
-    world = PAGE['keystone'] == 2
+    _, name = chosen_keystone()
     draw_text(img, x0 + 5, y0 + 5, name, pr()[4], bold=True)
-    draw_text(img, x0 + 9 + text_width(name, True), y0 + 5, '· world keystone' if world else '· keystone', TEXT_FAINT)
-    for i, ln in enumerate(wrap(BLURB[rid], x1 - x0 - 10)):
-        if y0 + 17 + i * 10 + 8 <= y1:
-            draw_text(img, x0 + 5, y0 + 17 + i * 10, ln, TEXT_BODY)
+    draw_text(img, x0 + 5, y0 + 17, '· keystone', TEXT_FAINT)
+    draw_centred(img, WORLD_X, y0 + 1, 'WORLD', TEXT_DIM)
+    for i, (world, _) in enumerate(WORLD_RUNES):
+        place_rune(img, world, WORLD_RAMP, 'chosen' if i == PAGE.get('world', 0) else 'open',
+                   WORLD_X + (i - 1) * WORLD_STEP - 11, WORLD_Y - 11, 22)
 
 
 def draw_card(img, rid, ramp, x, y, w=168):
@@ -1374,7 +1403,7 @@ def cursor(img, x, y):
 # on its outer ring, one row to each half; the secondary path a smaller dial of minors only.
 # ---------------------------------------------------------------------------------------------
 
-KEY_ANGLES = [210, 330, 90]                     # two combat keystones above the hub, the world one below
+KEY_ANGLES = [210, 330, 90]                     # two keystones above the hub, the third below
 PRIMARY_ROWS = [[150, 180, 210], [330, 0, 30]]  # row 1 on the left half of the ring, row 2 the right
 SECONDARY_ROWS = [[140, 180, 220], [320, 0, 40]]
 
@@ -1447,8 +1476,7 @@ def render_orrery(hover=None):
     dial_hub(img, P_CX, P_CY, P_HUB, p, pr())
     for k, (rid, name) in enumerate(RUNES[p]['keystones']):
         x, y = polar(P_CX, P_CY, P_KEY, KEY_ANGLES[k])
-        place_rune(img, rid, pr(), 'chosen' if k == PAGE['keystone'] else 'open', int(x - 15), int(y - 15), 30,
-                   world=k == 2)
+        place_rune(img, rid, pr(), 'chosen' if k == PAGE['keystone'] else 'open', int(x - 15), int(y - 15), 30)
     minor_ring(img, P_CX, P_CY, P_MINOR, PRIMARY_ROWS, p, PAGE['primary_minors'], pr())
     # the four paths sit in the dial's corners; choosing one turns the dial to it
     for path, (x, y) in zip(PATH_ORDER, CORNERS):
@@ -1560,21 +1588,24 @@ def icon_sheet():
     y = 6
     for path in PATH_ORDER:
         ramp = PATHS[path]['ramp']
-        ids = [(rid, i < 3, i == 2) for i, (rid, _) in enumerate(RUNES[path]['keystones'])]
-        ids += [(rid, False, False) for row in RUNES[path]['rows'] for rid, _ in row]
+        ids = [(rid, True) for rid, _ in RUNES[path]['keystones']]
+        ids += [(rid, False) for row in RUNES[path]['rows'] for rid, _ in row]
         for state in ('chosen', 'open'):
             draw_text(sheet, 4, y + 12, path[:5] if state == 'chosen' else '', ramp[3])
             blit(sheet, emblem(path, state), 40, y + 7)
             x = 70
-            for rid, key, world in ids:
+            for rid, key in ids:
                 size = 30 if key else 22
-                place_rune(sheet, rid, ramp, state, x + (30 - size) // 2, y + (30 - size) // 2, size, world=world)
+                place_rune(sheet, rid, ramp, state, x + (30 - size) // 2, y + (30 - size) // 2, size)
                 x += cell
             y += cell
     x = 70
     for st in SHARD_MAPS:
         blit(sheet, star_socket(16, stat_ramp(st), 'chosen'), x + 7, y + 7)
         blit(sheet, shard_glyph(st), x + 11, y + 11)
+        x += cell
+    for rid, _ in WORLD_RUNES:
+        place_rune(sheet, rid, WORLD_RAMP, 'chosen', x + 4, y + 4, 22)
         x += cell
     return scaled(sheet, k)
 
@@ -1744,7 +1775,6 @@ def sprite_set():
         ramp = PATHS[path]['ramp']
         for state in ('open', 'chosen'):
             add('socket/%s_key_%s' % (path, state), star_socket(KEY_SOCKET, ramp, state))
-            add('socket/%s_world_%s' % (path, state), star_socket(KEY_SOCKET, ramp, state, 'world'))
             add('socket/%s_minor_%s' % (path, state), star_socket(MINOR_SOCKET, ramp, state))
         add('path/%s_small' % path, emblem(path, 'chosen', 14))
         add('path/%s_small_open' % path, emblem(path, 'open', 14))
@@ -1762,6 +1792,12 @@ def sprite_set():
             if p == path:
                 add('rune/%s' % rid, glyph(rid, ramp, 'chosen'))
                 add('rune/%s_open' % rid, glyph(rid, ramp, 'open'))
+
+    for state in ('open', 'chosen'):
+        add('socket/world_minor_%s' % state, star_socket(MINOR_SOCKET, WORLD_RAMP, state))
+    for rid, _ in WORLD_RUNES:
+        add('rune/%s' % rid, glyph(rid, WORLD_RAMP, 'chosen'))
+        add('rune/%s_open' % rid, glyph(rid, WORLD_RAMP, 'open'))
 
     add('card/neutral', card_sprite(NEUTRAL),
         {'gui': {'scaling': {'type': 'nine_slice', 'width': 10, 'height': 10, 'border': 2}}})

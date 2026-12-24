@@ -877,6 +877,10 @@ public final class DamageChecks {
                         keystone == null ? java.util.Optional.empty() : java.util.Optional.of(com.ascension.combat.internal.rune.Runes.id(keystone)),
                         java.util.Arrays.stream(minors).map(com.ascension.combat.internal.rune.Runes::id).toList(),
                         java.util.Optional.empty(), List.of(), List.of());
+        setPage(page);
+    }
+
+    private static void setPage(com.ascension.combat.internal.rune.RunePage page) {
         standIn.getData(com.ascension.combat.internal.CombatAttachments.RUNE_PAGE).set(page);
         com.ascension.combat.internal.rune.RuneModifiers.refresh(standIn);
         tickStandIn();
@@ -898,7 +902,7 @@ public final class DamageChecks {
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100000.0);
         target.getAttribute(CombatAttributes.ARMOR).setBaseValue(0.0);
 
-        setPage(com.ascension.combat.api.rune.RunePath.AETHERWRIGHT, null, "cloudstep");
+        setPage(com.ascension.combat.internal.rune.RunePage.EMPTY.withWorld(com.ascension.combat.internal.rune.Runes.id("cloudstep")));
         expectNear("with the rune, the ground jump is the push that clears 2 blocks",
                 (float) standIn.getAttributeValue(Attributes.JUMP_STRENGTH), (float) com.ascension.combat.internal.rune.aetherwright.JumpPhysics.pushToClear(2.0));
         expectNear("and a fall hurts 3 blocks later (6 instead of 3)", (float) standIn.getAttributeValue(Attributes.SAFE_FALL_DISTANCE), 6.0f);
@@ -952,7 +956,7 @@ public final class DamageChecks {
     }
 
     private static void checkVeinBreaker(ServerLevel level) {
-        setPage(com.ascension.combat.api.rune.RunePath.VANGUARD, "vein_breaker");
+        setPage(com.ascension.combat.internal.rune.RunePage.EMPTY.withWorld(com.ascension.combat.internal.rune.Runes.id("vein_breaker")));
         net.minecraft.core.BlockPos origin = net.minecraft.core.BlockPos.containing(standIn.getX() + 8.0, standIn.getY() + 2.0, standIn.getZ());
         List<net.minecraft.core.BlockPos> vein = new java.util.ArrayList<>();
         for (int x = 0; x < 6; x++) {

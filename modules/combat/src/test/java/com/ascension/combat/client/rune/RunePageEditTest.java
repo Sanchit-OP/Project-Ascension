@@ -27,10 +27,11 @@ class RunePageEditTest {
     private static final ResourceLocation V_ROW1 = rune("v_row1", RunePath.VANGUARD, RuneSlot.MINOR, 1);
     private static final ResourceLocation B_ROW0 = rune("b_row0", RunePath.BULWARK, RuneSlot.MINOR, 0);
     private static final ResourceLocation SHARD = rune("shard", null, RuneSlot.SHARD, 1);
+    private static final ResourceLocation WORLD = rune("world", null, RuneSlot.WORLD, 0);
 
     private static ResourceLocation rune(String name, RunePath path, RuneSlot slot, int row) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", name);
-        RUNES.put(id, new RuneDefinition(Optional.ofNullable(path), slot, row, 0, false, id, id, Map.of(), Optional.empty()));
+        RUNES.put(id, new RuneDefinition(Optional.ofNullable(path), slot, row, 0, id, id, Map.of(), Optional.empty()));
         return id;
     }
 
@@ -62,6 +63,18 @@ class RunePageEditTest {
         assertTrue(edit.choosePrimary(RunePath.REAVER));
         assertEquals(Optional.empty(), edit.keystone());
         assertEquals(Optional.empty(), edit.minor(true, 0));
+    }
+
+    @Test
+    void theWorldRuneStaysWhateverPathIsChosen() {
+        RunePageEdit edit = fresh();
+        edit.toggleWorld(WORLD);
+        edit.choosePrimary(RunePath.VANGUARD);
+        edit.choosePrimary(RunePath.REAVER);
+        assertEquals(Optional.of(WORLD), edit.toPage().world());
+        assertEquals(Optional.of(WORLD), edit(edit.toPage()).world());
+        edit.toggleWorld(WORLD);
+        assertEquals(Optional.empty(), edit.world());
     }
 
     @Test

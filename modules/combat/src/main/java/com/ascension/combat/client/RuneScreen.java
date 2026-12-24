@@ -1,5 +1,6 @@
 package com.ascension.combat.client;
 
+import static com.ascension.combat.client.rune.OrreryLayout.BLURB_TEXT_X1;
 import static com.ascension.combat.client.rune.OrreryLayout.BLURB_X0;
 import static com.ascension.combat.client.rune.OrreryLayout.BLURB_X1;
 import static com.ascension.combat.client.rune.OrreryLayout.BLURB_Y0;
@@ -76,7 +77,7 @@ public final class RuneScreen extends Screen {
     private static final long STATUS_MS = 4500L;
     private static final long LONG_AGO = Long.MIN_VALUE / 4;
 
-    enum Kind { PRIMARY_TAB, SECONDARY_TAB, KEYSTONE, MINOR, SHARD }
+    enum Kind { PRIMARY_TAB, SECONDARY_TAB, KEYSTONE, MINOR, SHARD, WORLD }
 
     /** Chosen: in the unsaved page. Open: can be chosen. Barred: not allowed. Locked: not opened yet. */
     enum State { CHOSEN, OPEN, BARRED, LOCKED }
@@ -99,6 +100,11 @@ public final class RuneScreen extends Screen {
 
         boolean chosen() {
             return state == State.CHOSEN;
+        }
+
+        /** Colour {@code index} of what it belongs to: its path's ramp, or the world runes'. */
+        int ramp(int index) {
+            return kind == Kind.WORLD ? RuneKit.world(index) : RuneKit.ramp(path, index);
         }
     }
 
@@ -216,14 +222,8 @@ public final class RuneScreen extends Screen {
         }
 
         if (primary != null) {
-            int combat = 0;
             for (Entry e : of(runes, r -> ofPath(r, RuneSlot.KEYSTONE, primary))) {
-                if (!e.rune().world() && combat > 1) {
-                    continue;
-                }
-
-                Point p = OrreryLayout.primaryKeystone(e.rune().world() ? 0 : combat, e.rune().world(), turn);
-                combat += e.rune().world() ? 0 : 1;
+                Point p = OrreryLayout.primaryKeystone(e.rune().position(), turn);
                 nodes.add(new Node(Kind.KEYSTONE, p.x(), p.y(), chosen(edit.keystone(), e.id()), primary, e.id(), e.rune(), true, 0, null));
             }
             for (Entry e : of(runes, r -> ofPath(r, RuneSlot.MINOR, primary))) {
@@ -272,6 +272,10 @@ public final class RuneScreen extends Screen {
                 Point p = OrreryLayout.shardMoon(row, e.rune().position());
                 nodes.add(new Node(Kind.SHARD, p.x(), p.y(), chosen(edit.shard(row), e.id()), null, e.id(), e.rune(), true, row, null));
             }
+        }
+        for (Entry e : of(runes, r -> r.slot() == RuneSlot.WORLD)) {
+            Point p = OrreryLayout.worldRune(e.rune().position());
+            nodes.add(new Node(Kind.WORLD, p.x(), p.y(), chosen(edit.world(), e.id()), null, e.id(), e.rune(), true, 0, null));
         }
         return nodes;
     }
@@ -343,6 +347,7 @@ public final class RuneScreen extends Screen {
         drawSecondary(graphics, nodes, now);
         drawShards(graphics, nodes);
         drawKeystoneBox(graphics, runes, now);
+        drawWorld(graphics, nodes);
         for (Node node : nodes) {
             if (node == hovered) {
                 drawHoverRing(graphics, node);
@@ -507,7 +512,7 @@ public final class RuneScreen extends Screen {
         g.fill(BLURB_X0, BLURB_Y0, BLURB_X1, BLURB_Y0 + 1, RuneKit.withAlpha(RuneKit.BRASS_LOW, 160));
         g.fill(BLURB_X0, BLURB_Y0 + 1, BLURB_X1, BLURB_Y1, 0x78040610);
         int x = BLURB_X0 + 5;
-        int width = BLURB_X1 - BLURB_X0 - 10;
+        int width = BLURB_TEXT_X1 - x;
         if (now < statusUntil) {
             paragraph(g, status, x, BLURB_Y0 + 5, width, statusBad ? RuneKit.BAD : RuneKit.GOOD, BLURB_Y1);
             return;
@@ -525,11 +530,18 @@ public final class RuneScreen extends Screen {
         RunePath path = rune.path().orElse(null);
         Component name = Component.translatable(RuneCards.nameKey(keystone.get())).withStyle(ChatFormatting.BOLD);
         g.drawString(this.font, name, x, BLURB_Y0 + 5, RuneKit.ramp(path, 4), true);
-        g.drawString(this.font, Component.translatable(rune.world() ? "gui.ascension_combat.blurb_world" : "gui.ascension_combat.blurb_keystone"),
-                x + 4 + this.font.width(name), BLURB_Y0 + 5, RuneKit.TEXT_FAINT, true);
-        String blurb = RuneCards.nameKey(keystone.get()) + ".blurb";
-        paragraph(g, Component.translatable(I18n.exists(blurb) ? blurb : RuneCards.nameKey(keystone.get()) + ".desc"),
-                x, BLURB_Y0 + 17, width, RuneKit.TEXT_BODY, BLURB_Y1);
+        // The game's own font is too wide for the sentence as well; the card beside the socket has it.
+        g.drawString(this.font, Component.translatable("gui.ascension_combat.blurb_keystone"), x, BLURB_Y0 + 17, RuneKit.TEXT_FAINT, true);
+    }
+
+    private void drawWorld(GuiGraphics g, List<Node> nodes) {
+        Component label = Component.translatable("gui.ascension_combat.rune_world_label");
+        g.drawString(this.font, label, OrreryLayout.WORLD_X - this.font.width(label) / 2, BLURB_Y0 + 1, RuneKit.TEXT_DIM, true);
+        for (Node node : nodes) {
+            if (node.kind() == Kind.WORLD) {
+                drawNode(g, node, 0L);
+            }
+        }
     }
 
     private int paragraph(GuiGraphics g, Component text, int x, int y, int width, int colour, int maxY) {
@@ -606,7 +618,7 @@ public final class RuneScreen extends Screen {
                     RuneKit.blit(g, RuneKit.sprite("socket/halo_key"), node.cx() - 19, node.cy() - 19, 38, 38);
                     g.setColor(1f, 1f, 1f, 1f);
                 }
-                RuneKit.blit(g, RuneKit.keystoneSocket(node.path(), node.rune().world(), node.chosen()), x, y, size, size);
+                RuneKit.blit(g, RuneKit.keystoneSocket(node.path(), node.chosen()), x, y, size, size);
                 RuneKit.blit(g, RuneKit.glyph(node.rune().icon(), node.chosen()), node.cx() - 10, node.cy() - 10, 20, 20);
             }
             case MINOR -> {
@@ -619,6 +631,10 @@ public final class RuneScreen extends Screen {
                 if (node.chosen() && node.rune().grows()) {
                     drawGrowthRing(g, node);
                 }
+            }
+            case WORLD -> {
+                RuneKit.blit(g, RuneKit.worldSocket(node.chosen()), x, y, size, size);
+                RuneKit.blit(g, RuneKit.glyph(node.rune().icon(), node.chosen()), node.cx() - 7, node.cy() - 7, 14, 14);
             }
             case SHARD -> {
                 if (node.state() == State.LOCKED) {
@@ -675,7 +691,7 @@ public final class RuneScreen extends Screen {
     /** What the card beside a hovered socket says. */
     Card cardFor(Registry<RuneDefinition> runes, Node node) {
         List<List<Component>> blocks = new ArrayList<>();
-        int colour = RuneKit.ramp(node.path(), 3);
+        int colour = node.ramp(3);
         if (node.kind() == Kind.PRIMARY_TAB || node.kind() == Kind.SECONDARY_TAB) {
             String key = "rune_path.ascension_combat." + node.path().getSerializedName();
             blocks.add(List.of(Component.translatable(key + ".promise")));
@@ -808,6 +824,10 @@ public final class RuneScreen extends Screen {
                     edit.toggleMinor(node.primarySide(), node.rune().row(), node.id());
                     RuneSounds.choose(node.path(), false);
                 }
+            }
+            case WORLD -> {
+                edit.toggleWorld(node.id());
+                RuneSounds.choose(RunePath.VANGUARD, false);
             }
             case SHARD -> {
                 if (node.state() == State.LOCKED) {

@@ -126,7 +126,7 @@ public final class RuneHudProbes {
             if (rune.isEmpty()) {
                 continue;
             }
-            int path = rune.get().path().map(RunePath::ordinal).orElse(0);
+            int path = rune.get().path().map(RunePath::ordinal).orElse(RuneHudEntry.NO_PATH);
             if (out == null) {
                 out = new ArrayList<>(4);
             }

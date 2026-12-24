@@ -41,11 +41,9 @@ public final class OrreryLayout {
     public static final int SHARD_GLYPH = 8;
 
     /**
-     * Degrees on the dial, 0 to the right, clockwise on screen. The two combat keystones sit above
-     * the hub, the world keystone below it.
+     * Degrees on the dial, 0 to the right, clockwise on screen: two keystones above the hub, the third below it.
      */
     private static final int[] KEY_ANGLES = {210, 330, 90};
-    private static final int WORLD_KEY = 2;
 
     /** Row 1 of the minors on the left half of the outer ring, row 2 on the right. */
     private static final int[][] PRIMARY_ROWS = {{150, 180, 210}, {330, 0, 30}};
@@ -72,6 +70,13 @@ public final class OrreryLayout {
     public static final int BLURB_X1 = PANEL_W - 8;
     public static final int BLURB_Y1 = PANEL_H - 6;
 
+    /** The world runes, at the right end of the keystone box: three sockets, their label above and the chosen one's name below. */
+    public static final int WORLD_X = 357;
+    public static final int WORLD_Y = 197;
+    public static final int WORLD_STEP = 24;
+    /** Where the keystone's words end, short of them. */
+    public static final int BLURB_TEXT_X1 = WORLD_X - WORLD_STEP - MINOR_SOCKET / 2 - 5;
+
     /** A point in panel pixels. */
     public record Point(int x, int y) {
     }
@@ -85,12 +90,16 @@ public final class OrreryLayout {
     }
 
     /**
-     * The centre of a keystone socket on the primary dial. {@code combatIndex} 0 and 1 are the two
-     * combat keystones; {@code world} puts the world keystone below the hub. {@code turn} is the
+     * The centre of a keystone socket on the primary dial, by the keystone's position, 0 to 2. {@code turn} is the
      * dial's turn in degrees while it spins to a new path, 0 at rest.
      */
-    public static Point primaryKeystone(int combatIndex, boolean world, double turn) {
-        return polar(P_CX, P_CY, P_KEY, KEY_ANGLES[world ? WORLD_KEY : Math.min(combatIndex, 1)] + turn);
+    public static Point primaryKeystone(int position, double turn) {
+        return polar(P_CX, P_CY, P_KEY, KEY_ANGLES[position] + turn);
+    }
+
+    /** The centre of a world rune's socket, by its position, 0 to 2. */
+    public static Point worldRune(int position) {
+        return new Point(WORLD_X + (position - 1) * WORLD_STEP, WORLD_Y);
     }
 
     /** The centre of a minor's socket on the primary dial: row 0 or 1, place 0 to 2 in the row. */

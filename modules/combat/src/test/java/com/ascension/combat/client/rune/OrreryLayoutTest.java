@@ -11,20 +11,20 @@ import org.junit.jupiter.api.Test;
 class OrreryLayoutTest {
 
     @Test
-    void theTwoCombatKeystonesSitAboveTheHubAndTheWorldKeystoneBelow() {
-        Point left = OrreryLayout.primaryKeystone(0, false, 0);
-        Point right = OrreryLayout.primaryKeystone(1, false, 0);
-        Point world = OrreryLayout.primaryKeystone(2, true, 0);
+    void twoKeystonesSitAboveTheHubAndTheThirdBelow() {
+        Point left = OrreryLayout.primaryKeystone(0, 0);
+        Point right = OrreryLayout.primaryKeystone(1, 0);
+        Point third = OrreryLayout.primaryKeystone(2, 0);
         assertTrue(left.y() < OrreryLayout.P_CY && right.y() < OrreryLayout.P_CY);
         assertTrue(left.x() < OrreryLayout.P_CX && right.x() > OrreryLayout.P_CX);
-        assertTrue(world.y() > OrreryLayout.P_CY);
-        assertEquals(OrreryLayout.P_CX, world.x());
+        assertTrue(third.y() > OrreryLayout.P_CY);
+        assertEquals(OrreryLayout.P_CX, third.x());
     }
 
     @Test
     void theKeystonesSitOnTheirRing() {
-        for (Point p : new Point[] {OrreryLayout.primaryKeystone(0, false, 0), OrreryLayout.primaryKeystone(1, false, 0),
-                OrreryLayout.primaryKeystone(0, true, 0)}) {
+        for (int position = 0; position < 3; position++) {
+            Point p = OrreryLayout.primaryKeystone(position, 0);
             assertEquals(OrreryLayout.P_KEY, Math.hypot(p.x() - OrreryLayout.P_CX, p.y() - OrreryLayout.P_CY), 0.8);
         }
     }
@@ -46,6 +46,16 @@ class OrreryLayoutTest {
         assertFalse(rest.equals(turned));
         assertEquals(rest, OrreryLayout.primaryMinor(0, 1, 360));
         assertEquals(OrreryLayout.P_MINOR, Math.hypot(turned.x() - OrreryLayout.P_CX, turned.y() - OrreryLayout.P_CY), 0.8);
+    }
+
+    @Test
+    void theWorldRunesStandClearOfEachOtherOfTheWordsAndOfTheShards() {
+        int half = OrreryLayout.MINOR_SOCKET / 2;
+        assertTrue(OrreryLayout.worldRune(1).x() - OrreryLayout.worldRune(0).x() > 2 * half);
+        assertTrue(OrreryLayout.worldRune(0).x() - half > OrreryLayout.BLURB_TEXT_X1);
+        assertTrue(OrreryLayout.worldRune(2).x() + half < OrreryLayout.PANEL_W - 6);
+        assertTrue(OrreryLayout.worldRune(0).y() - half > OrreryLayout.BLURB_Y0);
+        assertTrue(OrreryLayout.worldRune(0).y() + half < OrreryLayout.BLURB_Y1);
     }
 
     @Test

@@ -21,7 +21,7 @@ final class LingeringFilm {
     private static final int PER_TICK = 2;
     /** Ticks a second while a film is taken. */
     private static final int RATE = 4;
-    private static final String KIND = "ascension_combat:afterglow";
+    private static final String KIND = "ascension_combat:slow_burn";
     private static DevScript script;
 
     private LingeringFilm() {

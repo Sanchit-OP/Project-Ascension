@@ -76,11 +76,9 @@ class ShippedRunesTest {
             String path = entry.getKey().getSerializedName();
             List<RuneDefinition> runes = entry.getValue();
             long keystones = runes.stream().filter(r -> r.slot() == RuneSlot.KEYSTONE).count();
-            long world = runes.stream().filter(r -> r.slot() == RuneSlot.KEYSTONE && r.world()).count();
             long minors = runes.stream().filter(r -> r.slot() == RuneSlot.MINOR).count();
             long growing = runes.stream().filter(RuneDefinition::grows).count();
             assertEquals(3, keystones, path + " has three keystones");
-            assertEquals(1, world, path + " has one world keystone");
             assertEquals(6, minors, path + " has six minors");
             assertEquals(1, growing, path + " has one growing rune");
             for (int row = 0; row < RuneDefinition.MINOR_ROWS; row++) {
@@ -91,12 +89,17 @@ class ShippedRunesTest {
     }
 
     @Test
+    void theWorldPlaceHasThreeToChooseFrom() throws Exception {
+        assertEquals(3, shipped().stream().filter(s -> s.rune().slot() == RuneSlot.WORLD).count());
+    }
+
+    @Test
     void noTwoRunesShareAPlace() throws Exception {
         Set<String> places = new HashSet<>();
         for (Shipped s : shipped()) {
             RuneDefinition r = s.rune();
             String place = r.path().map(RunePath::getSerializedName).orElse("shard") + "/" + r.slot() + "/"
-                    + (r.world() ? "world" : r.row()) + "/" + r.position();
+                    + r.row() + "/" + r.position();
             assertTrue(places.add(place), s.id() + " shares the place " + place);
         }
     }
