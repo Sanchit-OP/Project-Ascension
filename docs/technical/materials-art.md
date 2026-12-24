@@ -77,7 +77,7 @@ the Warden's tendril, the one liked least. The gate, its keystone and gatestones
 | Raw titanium | A smooth pebble | A broken lump of rock with hard metal faces | `generate-worlds-item-art.py`, 32 x 32 |
 | Titanium ingot | A plain box | A cast bar with sloping sides and the metal's own rainbow | the same |
 | Tablet | A white card | A slab of the Archive's stone, one corner lost, some of its words gone dark | the same |
-| Warden's tendril | A curved horn, "a chilli" | What a blind guard hears with: a bent stem with rows of barbs, alight at the tips and cut at the root | the same |
+| Warden's tendril | A curved horn, "a chilli" | What a blind guard hears with: one bent beam like an antler's, points on its outer side only, soul lights in dark hide, cut at the root | the same |
 
 - **Nothing but pictures changed.** Ids, recipes, drops, worldgen and numbers are what they were.
 - **No tile of one ground is brighter than another**, or neighbours would show as a chessboard from afar.
@@ -88,7 +88,8 @@ the Warden's tendril, the one liked least. The gate, its keystone and gatestones
 **Seen in a client, 2026-12-24:** the Moon's ground from eye height, looking down and from a hill, in high sun, in low sun and without
 shaders. The old rows and columns are gone in all of them, and no new pattern shows. An ore wall with the game's own ores beside ours; both
 basalts in a row. Raw titanium, the ingot, the tablet, the tendril and raw helium in the hand by day, and all of them in the inventory.
-**Not seen:** a whole mare of basalt from a hill (none was found near the test ground).
+A plain of lunar basalt 96 blocks wide
+(laid by command, since none was found near the test ground) from a hill, in high sun, low sun and without shaders: the old grid shows, the new ground has none.
 
 ![The second round, old and new](materials/second-round.jpg)
 
@@ -96,7 +97,10 @@ basalts in a row. Raw titanium, the ingot, the tablet, the tendril and raw heliu
 
 **Decided in the night for Sanchit (2026-12-24), to be changed in the morning if wished:**
 
-- **All eight stay as drawn.** The faults named are gone in a running game: the ground shows no rows, the ores lie in the rock, and the tablet and
+- **The tendril was drawn a second time** (6 am). The first new one, a stem with two rows of barbs, was no longer a chilli but read as a sprig of fern. Of six
+  shapes tried (a hand of blunt fingers, a curling feeler, a ribbed fan, a broad palm, two antlers) the antler with points on one side only is the one that still says "Warden"
+  at the size of a slot. Seen in the hand under Film, without shaders, and in the inventory.
+- **The other seven stay as drawn.** The faults named are gone in a running game: the ground shows no rows, the ores lie in the rock, and the tablet and
   the tendril can be told apart at the size of a slot. To take one back, restore its picture from `main`, or change its drawing in the script.
 - **Tiny craters and stones in the regolith are rare** (3 pictures of 6, each seldom laid). More of them would be prettier close by, and would show as
   dots from a hill.
