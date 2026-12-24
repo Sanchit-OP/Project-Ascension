@@ -284,6 +284,11 @@ public final class WeaponShape {
 
     // --- drawing ---
 
+    /** Whether it is an ordinary item, made of its little picture: it has no light of its own, and dark on dark it is only a black shape. */
+    public boolean ofPicture() {
+        return !layers.isEmpty() && layers.getFirst().picture != null;
+    }
+
     public boolean isEmpty() {
         return layers.isEmpty();
     }

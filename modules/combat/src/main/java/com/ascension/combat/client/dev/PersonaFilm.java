@@ -48,12 +48,23 @@ final class PersonaFilm {
             take("divine_sunderer", "mainhand", "divine_sunderer", -1.6, 70, 34, -1, 8);
             worn("gargoyle_stoneplate", "chest", 50, player -> { }, AbilitySlot.CHEST, 10);
             worn("unending_despair", "legs", 70, PersonaFilm::longFight, null, 4);
-            worn("steraks_harness", "steraks", 100, player -> player.hurt(player.damageSources().generic(), player.getHealth() - player.getMaxHealth() * 0.42f), null, 14);
+            worn("steraks_harness", "steraks", 100, player -> {
+                player.setHealth(player.getMaxHealth() * 0.55f);
+                player.invulnerableTime = 0;
+                player.hurt(player.damageSources().generic(), player.getMaxHealth() * 0.3f);
+            }, null, 14);
             worn("edge_of_night", "head", 50, player -> foe(player)
                     .ifPresent(zombie -> player.hurt(player.damageSources().mobAttack(zombie), 8.0f)), null, 14);
             take("spear_of_shojin", "mainhand", "spear_of_shojin", -1.6, 76, 6, 24, 42);
             take("collectors_pants", "legs", "collectors_pants", -1.4, 50, 10, -1, -1);
             axe();
+            hunger();
+        }
+        if (words.contains("personafilm") || words.contains("personafilm-mask")) {
+            mask();
+        }
+        if (words.contains("personafilm-mask")) {
+            finisher("thrust-behind", RunePath.VANGUARD, "minecraft:diamond_sword", 1.0f, CameraType.THIRD_PERSON_BACK);
         }
     }
 
@@ -176,6 +187,46 @@ final class PersonaFilm {
         script.add(4, () -> cut("persona-" + item));
     }
 
+    /** Two blades, and a player near death: a drink at every hit, but no oftener than once a second. */
+    private static void hunger() {
+        script.add(26, () -> {
+            stage(-1.6, 8.0f, "item replace entity @s hotbar.0 with ascension_combat:endless_hunger");
+            zombie(0.5, 0.6, 900.0f);
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        script.add(20, () -> { });
+        script.add(4, () -> GalleryShots.command("tick rate " + RATE));
+        script.add(2, () -> {
+            onServer(player -> player.setHealth(player.getMaxHealth() * 0.3f));
+            roll("persona-endless_hunger");
+        });
+        for (int i = 0; i < 3; i++) {
+            script.add(24, () -> hit(false));
+        }
+        script.add(4, () -> cut("persona-endless_hunger"));
+    }
+
+    /** The mask is full after eight seconds of a fight; the first six are not filmed. */
+    private static void mask() {
+        Consumer<ServerPlayer> fight = player -> foe(player).ifPresent(zombie -> {
+            player.invulnerableTime = 0;
+            player.hurt(player.damageSources().mobAttack(zombie), 1.0f);
+        });
+        script.add(30, () -> {
+            stage(-3.0, 14.0f, "item replace entity @s armor.head with ascension_combat:protean_mask");
+            zombie(-0.9, 0.0, 900.0f);
+            zombie(1.9, 0.2, 900.0f);
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        script.add(20, () -> { });
+        script.add(60, () -> onServer(fight));
+        script.add(60, () -> onServer(fight));
+        script.add(4, () -> GalleryShots.command("tick rate " + RATE));
+        script.add(2, () -> roll("persona-protean_mask"));
+        script.add(70, () -> onServer(fight));
+        script.add(4, () -> cut("persona-protean_mask"));
+    }
+
     /** Twelve plates: the dents at four and eight and the last with its rivets, with the blows between them left out. */
     private static void axe() {
         script.add(26, () -> {
@@ -209,6 +260,9 @@ final class PersonaFilm {
         Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND);
         onServer(player -> foe(player).ifPresent(zombie -> {
             zombie.invulnerableTime = 0;
+            if (weakly) {
+                zombie.setHealth(30.0f); // it was given its world's health, and all of it, as it came
+            }
             zombie.hurt(player.damageSources().playerAttack(player), weakly ? 1.0f : 8.0f);
         }));
     }

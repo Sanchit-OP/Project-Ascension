@@ -23,6 +23,7 @@ final class FinishShow extends Show {
     private static final int LENGTH = 40;
     private static final int PIECES = 11;
     private static final int DARK = 0xFF24242C;
+    private static final int PLAIN = 0xFF74747E;
     static final int THRUST = 0;
     static final int SPLIT = 1;
     static final int UNMAKE = 2;
@@ -144,7 +145,7 @@ final class FinishShow extends Show {
         if (seen > 0.03f) {
             float hot = 0.12f + 0.30f * ramp(age, 6.0f, KILL);
             shape.draw(f.buffers(), f.pose(), tip, along, side, long_,
-                    new WeaponShape.Look(light(f.level(), middle.add(0.0, 1.0, 0.0), 0.35f), 1.0f - seen, DARK, colour, 0.06f, hot, 0.7f));
+                    new WeaponShape.Look(light(f.level(), middle.add(0.0, 1.0, 0.0), 0.35f), 1.0f - seen, shape.ofPicture() ? PLAIN : DARK, colour, 0.06f, hot, 0.7f));
         }
         float cut = ramp(age, KILL - 1.0f, KILL) * (1.0f - ramp(age, KILL + 2.0f, KILL + 13.0f));
         if (cut > 0.0f) {

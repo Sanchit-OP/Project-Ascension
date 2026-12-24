@@ -103,7 +103,7 @@ public final class RadianceShots {
                 UltimateFilm.steps(SCRIPT, worn);
                 asked = true;
             }
-            if (worn.contains("finisherfilm") || worn.contains("personafilm")) {
+            if (worn.contains("finisherfilm") || worn.stream().anyMatch(word -> word.startsWith("personafilm"))) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 PersonaFilm.steps(SCRIPT, worn);
                 asked = true;
