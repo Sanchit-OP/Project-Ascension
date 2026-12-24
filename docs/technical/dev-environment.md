@@ -546,6 +546,10 @@ origin=0,200,0        the ship's lowest corner (a stone pad is laid under it)
 fuel=petrochem:kerosene   fill=1000      the fluid and the mB each tank takes
 throttle=9  main=15    the levers' levels, 0 to 15 (lift, main engines)
 seconds=40             how long it flies after the levers are set
+trip=true              instead: the whole trip to the Moon and back, about 9 minutes (FlightTrip), with a table of legs at the end
+careless=true          with trip: the lift stays on all the way to the Moon, and the flight ends there
+thrifty=true           with trip: whole buckets into empty tanks only, no hover, no waiting
+floor=0                with trip: another floor for the ship's gravity sensors than the schematic's (0 to 3)
 ```
 
 Run it with `./gradlew runDevServer` after setting `level-name` to a throwaway name in `run/server/server.properties` (and putting it back). What it checks: 17 thrusters took their fuel, the assembler's lever made one

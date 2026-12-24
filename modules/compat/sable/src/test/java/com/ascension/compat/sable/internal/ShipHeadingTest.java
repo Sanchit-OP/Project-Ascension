@@ -34,6 +34,11 @@ class ShipHeadingTest {
     }
 
     @Test
+    void aShipDriftingWhileItClimbsUsesTheFallback() {
+        assertEquals(123.0, ShipHeading.yaw(-2.34, 0.1, 123.0F), DELTA);
+    }
+
+    @Test
     void aShipClimbingStraightUpUsesTheFallback() {
         assertEquals(123.0, ShipHeading.yaw(0.3, -0.4, 123.0F), DELTA);
     }

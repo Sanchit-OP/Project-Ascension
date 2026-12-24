@@ -123,7 +123,7 @@ setblock 14 108 7 minecraft:polished_andesite
 fill 15 108 7 19 108 7 minecraft:birch_slab[type=top,waterlogged=false]
 setblock 0 108 8 createpropulsion:thruster[facing=east,multi=false]
 fill 1 108 8 13 108 8 minecraft:birch_slab[type=top,waterlogged=false]
-setblock 14 108 8 minecraft:comparator[facing=south,mode=compare,powered=false]
+setblock 14 108 8 ascension_compat_sable:gravity_sensor[facing=south,mode=scale,powered=false,weight=3]{floor:1}
 fill 15 108 8 19 108 8 minecraft:birch_slab[type=top,waterlogged=false]
 fill 20 108 8 22 108 8 minecraft:white_concrete
 setblock 0 108 9 minecraft:polished_andesite
@@ -146,7 +146,7 @@ fill 20 108 9 22 108 9 minecraft:white_concrete
 setblock 23 108 9 minecraft:quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
 setblock 0 108 10 createpropulsion:thruster[facing=east,multi=false]
 fill 1 108 10 13 108 10 minecraft:birch_slab[type=top,waterlogged=false]
-setblock 14 108 10 minecraft:comparator[facing=north,mode=compare,powered=false]
+setblock 14 108 10 ascension_compat_sable:gravity_sensor[facing=north,mode=scale,powered=false,weight=3]{floor:1}
 fill 15 108 10 19 108 10 minecraft:birch_slab[type=top,waterlogged=false]
 fill 20 108 10 22 108 10 minecraft:white_concrete
 fill 0 108 11 3 108 11 minecraft:birch_slab[type=top,waterlogged=false]

@@ -341,6 +341,9 @@
 	"quest.1BDE03F9CDA7B3B0.title": "A joystick"
 	"quest.1BDE03F9CDA7B3B0.quest_subtitle": "Two axes, one hand"
 	"quest.1BDE03F9CDA7B3B0.quest_desc": ["Brass, a redstone link, a precision mechanism and a shaft, built on a mechanical crafter. Push it and it signals 0 to 15 in each direction.", "It has a keyboard mode for steering without the mouse, and a button that locks it where it is."]
+	"quest.4DEBEDEC4080ABF0.title": "One lever for every sky"
+	"quest.4DEBEDEC4080ABF0.quest_subtitle": "A gravity sensor and a gyroscope"
+	"quest.4DEBEDEC4080ABF0.quest_desc": ["Iron nuggets, a chain, redstone, a compass and stone. Click it once and it passes on the signal behind it: all of it on Earth, a fifth on the Moon.", "Lay it like a repeater between your lift lever and the thrusters that carry you. In space it lets nothing through; sneak and click to set a least.", "Put the gyroscope anywhere on the same ship and keep its shaft turning, best at 256 rpm. If it says Underpowered, turn it faster or add a second one."]
 	"quest.52C066015E7F0C3E.title": "Thrusters"
 	"quest.52C066015E7F0C3E.quest_subtitle": "A block that pushes"
 	"quest.52C066015E7F0C3E.quest_desc": ["A propeller pushes against air. A thruster is a block that pushes along the way it faces, in air or out of it.", "Create Propulsion adds several: one that burns solid fuel, one that burns a liquid, and an ion thruster that runs on electricity."]
@@ -358,7 +361,7 @@
 	"quest.5CA14F7691533EF9.quest_desc": ["Needs redstone parts from Simulated, brass and sturdy sheets, a precision mechanism and a chute. It pushes gently for as long as it has power.", "It never runs dry, so it is what a ship uses to keep station in space."]
 	"quest.434CD0B103EC38BE.title": "The starter ship"
 	"quest.434CD0B103EC38BE.quest_subtitle": "A ship already drawn"
-	"quest.434CD0B103EC38BE.quest_desc": ["A ship has been drawn for you: a glass cockpit, delta wings, four legs, twelve lift thrusters, three main engines, two nose jets and a gyroscope.", "Claim it and a Create schematic goes in your pack. Hold it to see the ship, or load it into a Schematicannon with a Super Glue: the glue holds it as one.", "Fill each thruster with a bucket of kerosene and the portable engine with coal, then pull the Physics Assembler lever.", "The first lever is the lift: about 9 of 15 climbs gently, 15 climbs hard. The second is the main engines. Build it on level ground."]
+	"quest.434CD0B103EC38BE.quest_desc": ["A ship has been drawn for you: a glass cockpit, delta wings, four legs, seventeen thrusters, a gyroscope and two gravity sensors.", "Claim it and a Create schematic goes in your pack. Hold it to see the ship, or load it into a Schematicannon with a Super Glue: the glue holds it as one.", "Fill each thruster with a bucket of kerosene and the portable engine with coal, then pull the Physics Assembler lever.", "The first lever is the lift: about 9 of 15 climbs gently, 15 climbs hard. The second is the main engines. Build it on level ground."]
 	"quest.272ABB61913682E8.title": "A ship that obeys"
 	"quest.272ABB61913682E8.quest_subtitle": "Level, steered and fuelled"
 	"quest.272ABB61913682E8.quest_desc": ["A gyroscope to keep it level, a stand to steer from, thrusters that answer. This is the ship the Moon is reached in.", "Take it up a little and bring it back before the long climb: the Skyline page says how."]

@@ -90,7 +90,7 @@ source and no job is a bug (`resource-economy.md` principle 1).
 | Brass | 7 | Three burners (a gift, ADR-0032), brass, a deployer, crafters, an electron tube (quartz from diorite, gold or soul sand); finale **a precision mechanism** |
 | Current | 5 | Power aboard: an alternator, an accumulator, wires, an electric motor; finale **an accumulator** (pays no point) |
 | Crude | 8 | Oil for the rocket: steel, a pumpjack, an electrolyzer, the tower, bronze, kerosene, a platinum tank; finale **a bucket of kerosene** |
-| Wings | 26 | A ship is a contraption: glue, weight, a balloon and burner, propellers, a helm, a gyroscope, a control stand, thrusters; finale **a ship that obeys** |
+| Wings | 28 | A ship is a contraption: glue, weight, a balloon and burner, propellers, a helm, a gyroscope, a control stand, thrusters; finale **a ship that obeys** |
 | Breath | 5 | A compressor, how far you can go, a room of air, a bigger breath, what holds air; finale **a room that holds air** |
 | Skyline | 8 | Air pressure, the altitude and velocity sensors, goggles, a navigation table, thin air, a first hop; finale **where the sky ends** |
 | The Moon | 18 | How a ship gets there (the chart, coming down, a rocket), packing, landing, no air, dust, the Archive, the fortress and its two guardians, the ring; finale **the Moon's gate lit** |
@@ -172,7 +172,8 @@ Ascension Dev client, record its climb, top speed and fuel use, fly it to the Mo
 on a dedicated server by a stand-in pilot** (`FlightChecks`, `dev-environment.md`): placed from the real file, fuelled with kerosene and coal, made one ship by its own
 Physics Assembler, it climbs level (tilt under 3 degrees), is carried past y 320 to space in 7 to 20 seconds depending on the lift lever, and reaches 39 blocks a second in the air on its three main engines (127 in space after 40
 seconds), burning about 150 mB a second of a 17,000 mB load. That answers the numbers asked above for this ship (speed, climb, fuel); the flight found three faults in the
-schematic and fixed them. **Still open:** a person flying it in a client (seat, levers, steering, landing), a Schematicannon printing it, and a ship of players' own design.
+schematic and fixed them. **2026-12-24: the same ship, with two Gravity Sensors behind its lift lever, flew to the Moon, hovered, landed, and came home** (the table of legs is in `starter-spaceship.md`).
+**Still open:** a person flying it in a client (seat, levers, steering, landing), a Schematicannon printing it, and a ship of players' own design.
 
 ### 5.2 Range and air: tune the tank, or build the cabin
 
