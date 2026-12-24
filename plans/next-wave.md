@@ -249,6 +249,9 @@ Still with that session: distance 16, Distant Horizons 2.4.5 loading and loaded,
 **Sanchit on the first pictures of the new space, 12:25 pm:** the planets are "clean and high res so thats good". The red belt between day and night on Earth "doesnt look that good": it goes, a soft edge instead. Still to repair before the
 merge: with shaders off, space is black.
 
+**The next release is 1.0, without Planet 5 (Sanchit, 2026-12-24, about 12:25 pm; ADR-0038).** Planet 5, the hunters and all new mobs are parked until nothing else is left: job 3 below does not run. The list is
+[`version-1.0.md`](version-1.0.md).
+
 **The jobs:**
 
 1. Combat: the first-person films of the dash.

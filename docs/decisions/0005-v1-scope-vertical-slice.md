@@ -1,6 +1,6 @@
 # ADR-0005: v1 scope is a three-world vertical slice
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0038](0038-version-1-is-four-worlds.md) (the scope; the reasoning stands)
 - **Date:** 2026-09-05
 
 ## Context
