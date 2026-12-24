@@ -524,3 +524,16 @@ middle of 400 frames of our own space drawing on the processor and on the graphi
 
 - **Why it is faster with pictures sixteen times as wide:** a world that is not on the screen is no longer drawn, and the End's 1,400 rocks were, whichever way one looked. There are also a third as many stars.
 - **Not measured:** a first look at a world (its face is worked out in the background for a moment), other graphics cards, and Distant Horizons drawing.
+
+## 2026-12-25: what the server's journal costs
+
+`ascension-journal` (ADR-0045) on a dedicated dev server: 134 mods (135 after main was merged in), view distance 8, simulation distance 6, a Ryzen 7 7435HS, two stand-in players in two worlds, three minutes a run.
+
+| Run | Journal's own time per tick | Middle tick | Lines dropped |
+|---|---|---|---|
+| Its own branch, looks at the stack not yet counted | 0.0078 ms | 10 to 12 ms | 0 |
+| Its own branch, looks counted in full | **0.0095 ms** | | 0 |
+| With main merged in, looks counted in full | **0.0093 ms** | | 0 |
+
+- **The rule was 0.05 ms.** The number is the journal's own count (`own_ms`, in every file), not a comparison of a server with it against one without: a difference this small would drown in the spread between two runs.
+- **Not counted:** the clock being read twice for each world and each tick. **Not measured:** more than two players, a long evening, its memory.

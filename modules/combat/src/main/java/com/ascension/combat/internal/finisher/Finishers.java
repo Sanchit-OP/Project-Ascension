@@ -14,6 +14,7 @@ import com.ascension.combat.internal.rune.RuneTargets;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import com.ascension.combat.internal.ultimate.UltimateConfig;
 import com.ascension.combat.internal.ultimate.Ultimates;
+import com.ascension.core.api.journal.Journal;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -172,6 +173,7 @@ public final class Finishers {
         if (mob.getBoundingBox().distanceToSqr(player.getEyePosition()) > reach * reach || !player.hasLineOfSight(mob)) {
             return false;
         }
+        Journal.entry(Journal.Mark.PLAY, "finisher").who(player).put("on", EntityType.getKey(mob.getType())).put("magic", magic).write();
         state.hold = new FinisherState.Hold(mob.getId(), player.level().dimension(), magic);
         state.readyAt = player.level().getGameTime() + WAIT;
         mob.getData(FinisherContent.HELD.get()).until = player.level().getGameTime() + state.hold.length();

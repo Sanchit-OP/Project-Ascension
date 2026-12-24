@@ -120,6 +120,12 @@ Both flags together — generational ZGC is opt-in on Java 21, and the non-gener
 is markedly worse here. Same collector as the dev runs (`jvm_gc` in `gradle.properties`) so the
 two are comparable.
 
+## The journal
+
+The server writes one small compressed file for each session of play into `logs/ascension-journal/`: speed, pauses and what caused them, each error once, connections, bosses, deaths. **After an evening that went badly, send that one file**; it is
+read with `tools/read-journal.py` ([`server-journal.md`](../docs/technical/server-journal.md)). It holds player names, places and what they did, so tell your players that it is kept. It holds no IP address, uuid, password or chat, and nothing is sent
+anywhere by itself. `enabled = false` in `config/ascension_journal-common.toml` turns it off. In the game, `/journal note it lagged here` marks a moment.
+
 ## Locking the Nether and the End
 
 Superseded: `ascension-worlds` makes vanilla's Nether and End portals dormant on its own

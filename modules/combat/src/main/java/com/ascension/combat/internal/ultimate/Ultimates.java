@@ -11,9 +11,11 @@ import com.ascension.combat.internal.mechanics.TeamFire;
 import com.ascension.combat.internal.rune.RuneConfig;
 import com.ascension.combat.internal.rune.RuneTargets;
 import com.ascension.core.api.TeamRegistry;
+import com.ascension.core.api.journal.Journal;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.net.UltimateStatusPayload;
@@ -308,6 +310,7 @@ public final class Ultimates {
             case HOLD_HERE -> {
             }
         }
+        Journal.entry(Journal.Mark.PLAY, "ultimate").who(player).put("move", move.name().toLowerCase(Locale.ROOT)).write();
         state(player).cast = cast;
         Rooting.set(player, ROOTED, move == UltimateMove.LAST_WORD);
         new SpectaclePayload(SpectacleCue.ULTIMATE, player.getId(), cast.target, cast.centre, player.getLookAngle(), 1.0f, move.ordinal()).sendAround(player);

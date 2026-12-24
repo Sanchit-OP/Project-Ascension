@@ -3,9 +3,11 @@ package com.ascension.compat.ftbquests;
 import com.ascension.compat.ftbquests.client.ChartOverlay;
 import com.ascension.compat.ftbquests.client.dev.QuestScreenChecks;
 import com.ascension.compat.ftbquests.internal.QuestBookWelcome;
+import com.ascension.compat.ftbquests.internal.QuestJournal;
 import com.ascension.compat.ftbquests.internal.dev.QuestChecks;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
@@ -37,6 +39,9 @@ public final class AscensionCompatFtbQuests {
         }
         QuestChecks.register(NeoForge.EVENT_BUS);
         QuestBookWelcome.register(modBus, NeoForge.EVENT_BUS);
+        if (ModList.get().isLoaded("ascension_core")) {
+            QuestJournal.register();
+        }
         LOGGER.info("Ascension Compat: FTB Quests loaded");
     }
 }

@@ -3,6 +3,7 @@ package com.ascension.combat.internal.growth;
 import com.ascension.combat.internal.rune.RuneUnlocks;
 import com.ascension.core.api.PlayerTeamChangedEvent;
 import com.ascension.core.api.TeamRegistry;
+import com.ascension.core.api.journal.Journal;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.advancements.AdvancementHolder;
@@ -78,6 +79,7 @@ final class GrowthEvents {
         }
         int points = worth.stream().mapToInt(GrowthMilestone::points).sum();
         if (points > 0) {
+            Journal.entry(Journal.Mark.GOOD, "skill_points").who(player).put("points", points).put("for", advancement.id()).write();
             player.sendSystemMessage(Component.translatable(
                     "growth.ascension_combat.points_gained", points, PlayerGrowth.title(advancement)));
         }
