@@ -121,6 +121,15 @@ public final class GravitySensorBlock extends DiodeBlock implements EntityBlock 
         return InteractionResult.CONSUME;
     }
 
+    /** A block that is moved (a ship put together, or carried to another world) skips this in {@link DiodeBlock}, and would leave its memory behind. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state, level, pos, next, moved);
+        if (!next.is(this)) {
+            level.removeBlockEntity(pos);
+        }
+    }
+
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         refresh(level, pos, state);

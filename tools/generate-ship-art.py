@@ -33,8 +33,9 @@ from instrument_kit import (BRASS, DARK, KEY, SILVER, STEEL, Mesh, Relief, arc, 
 ASSETS = pathlib.Path(__file__).resolve().parent.parent / 'modules/compat/sable/src/main/resources/assets/ascension_compat_sable'
 SPACE, NAME = 'ascension_compat_sable', 'gravity_sensor'
 GAME = 'quicksilver'                                       # the look the game uses
-PARTS, CLEAR = 256, 256                                    # pixels of the pictures for round parts and for what is seen through
-WHITE_HOT, HOT, EMBER = rgb('#ffe9c0'), rgb('#ff5a1e'), rgb('#e01208')
+PARTS, CLEAR = 256, 512                                    # pixels of the pictures for round parts and for what is seen through
+WHITE_HOT, HOT, EMBER = rgb('#ffc79a'), rgb('#ff3a16'), rgb('#cf0d08')
+LUME = rgb('#f3e6c0')                                      # the paint on a pilot's instruments that can be read in the dark
 
 
 # ---------------------------------------------------------------- pictures both looks share
@@ -257,7 +258,7 @@ def bar(mesh, group, at, length, wide, low, high, turn):
 
 
 # ---------------------------------------------------------------- quicksilver: what the renderer draws, in one place for the preview
-BALL, POOL = 1.25, 2.55                                    # the drop's radius with no pull, and what Earth's pull adds
+BALL, POOL = 1.25, 2.30                                    # the drop's radius with no pull, and what Earth's pull adds
 
 
 def drop_shape(gravity):
@@ -267,13 +268,13 @@ def drop_shape(gravity):
 
 
 class Quicksilver:
-    CX, CZ, BIG, TIP, SMALL, HOLE = 8, 7.0, 4.9, 1.35, .55, 3.95
+    CX, CZ, BIG, TIP, SMALL, HOLE = 8, 7.45, 4.6, 1.3, .5, 3.7
     PLATE, BEZEL, DISH = 1.7, 2.75, 1.15
     JOINT, LENGTH, WIDE = (8, 12.75), 3.0, .95
     HORN = (3.0, 0.0, 13.0, 7.0)                           # the piece of the top that the arrow's light covers
 
     def __init__(self):
-        self.arrow = lambda x, z: np.maximum.reduce([drop(x, z, self.CX, self.CZ, self.BIG, self.TIP, self.SMALL) + .46, -circle(x, z, self.CX, self.CZ + .62, 4.98), (z - 5.2) * .7])
+        self.arrow = lambda x, z: np.maximum.reduce([drop(x, z, self.CX, self.CZ, self.BIG, self.TIP, self.SMALL) + .46, -circle(x, z, self.CX, self.CZ + .62, 4.70), (z - 5.4) * .7])
 
     def top(self):
         r = Relief(512)
@@ -282,7 +283,7 @@ class Quicksilver:
         r.lay(plate, self.PLATE, metal(BRASS, .95, ('along', 0)), .3)
         r.inlay(panel, enamel('#1b2943', rays=(cx, cz)))
         r.engrave(np.abs(panel) - .05, .05)
-        r.inlay(np.abs(box(x, z, 8, 8, 6.72, 6.72, .7)) - .045, metal(BRASS, 1.05))
+        r.inlay(np.abs(box(x, z, 8, 8, 6.7, 6.7, .7)) - .07, metal(BRASS, 1.05))
         for px, pz, turn in self.screws():
             r.lay(circle(x, z, px, pz, .62), 1.95, metal(BRASS, 1.05, ('round', px, pz)), .22, self.PLATE)
             r.engrave(box(x, z, px, pz, .55, .09, 0, turn), .16)
@@ -295,18 +296,21 @@ class Quicksilver:
         r.sink(horn, 2.5, garnet(), .1)
         r.lay(horn + .06, 2.72, garnet(shine=1.0), .32, 2.5)
         r.sink(circle(x, z, cx, cz, self.HOLE), self.DISH, enamel('#0b1220', .6), .22)
-        for i in range(1, 6):
-            rr = drop_shape(i / 5)[0]
-            r.inlay(np.abs(circle(x, z, cx, cz, rr)) - (.075 if i in (1, 5) else .035), metal(BRASS, 1.2))
-        for text, i, a in (('3', 1, 50), ('15', 5, 50)):
-            rr = drop_shape(i / 5)[0] - (.40 if i > 1 else -.42)
-            px, pz = cx + rr * math.cos(math.radians(a)), cz + rr * math.sin(math.radians(a))
-            r.inlay(circle(x, z, px, pz, .38 if len(text) > 1 else .3), enamel('#0b1220', .6))
-            for line in number(text, px, pz, .5):
-                r.inlay(stroke(x, z, line, .09), metal(BRASS, 1.25))
+        r.inlay(self.marks(x, z), metal(BRASS, 1.3))
         r.lay(circle(x, z, *self.JOINT, .62), 2.3, metal(BRASS, 1.0, ('round', *self.JOINT)), .2, self.PLATE)
         r.lay(box(x, z, 8, 14.9, .62, .3, .1), 2.3, metal(BRASS, 1.0, ('along', 0)), .15, self.PLATE)
         return r.draw()
+
+    def marks(self, x, z):
+        """How far the drop spreads under a pull of 3, 9 and 15: three rings, broken by their numbers."""
+        d, cx, cz = np.full(x.shape, 1e9), self.CX, self.CZ
+        for text, angle, back, size in (('3', 80, .12, .56), ('9', 50, .12, .56), ('15', 22, .43, .46)):
+            r, a = drop_shape(int(text) / 15)[0], math.radians(angle)
+            px, pz = cx + (r - back) * math.cos(a), cz + (r - back) * math.sin(a)
+            d = np.minimum(d, np.maximum(np.abs(circle(x, z, cx, cz, r)) - .055, -circle(x, z, px, pz, .36)))
+            for line in number(text, px, pz, size):
+                d = np.minimum(d, stroke(x, z, line, .10 if size > .5 else .085))
+        return d
 
     @staticmethod
     def screws():
@@ -315,7 +319,8 @@ class Quicksilver:
     def parts(self):
         return parts(bar_picture(self.LENGTH, self.WIDE, (1.52, .5625, .66, .22), metal(BRASS, 1.0, ('along', 0))))
 
-    GLASS, GLOW, SHADOW, SLIT = cell(0, 0, 128, 128, CLEAR), cell(0, 128, 160, 112, CLEAR), cell(128, 0, 64, 64, CLEAR), cell(128, 64, 96, 32, CLEAR)
+    GLASS, GLOW, SHADOW, SLIT, DIAL = (cell(0, 0, 128, 128, CLEAR), cell(0, 128, 160, 112, CLEAR), cell(128, 0, 64, 64, CLEAR), cell(128, 64, 96, 32, CLEAR),
+                                       cell(256, 0, 256, 256, CLEAR))
 
     def clear(self):
         sheet = np.zeros((CLEAR, CLEAR, 4))
@@ -337,6 +342,9 @@ class Quicksilver:
         soft = lambda x, z: np.dstack([np.zeros((*x.shape, 3)), .62 * np.clip(1 - np.hypot(x, z), 0, 1) ** 1.4])
         sheet[0:64, 128:192] = patch(soft, -1, -1, 1, 1, 64, 64)
         sheet[64:96, 128:224] = patch(lambda x, z: lit(box(x, z, 0, 0, .66, .22, .14), .45, .6), -1.35, -.45, 1.35, .45, 96, 32)
+        h = self.HOLE
+        sheet[0:256, 256:512] = patch(lambda x, z: np.dstack([np.broadcast_to(LUME, (*x.shape, 3)), np.clip(.5 - self.marks(x, z) * 34, 0, 1) * .62]),
+                                      self.CX - h, self.CZ - h, self.CX + h, self.CZ + h, 256, 256)
         return spill(sheet)
 
     def body(self):
@@ -381,7 +389,8 @@ class Quicksilver:
         return out, line
 
     def glass(self):
-        m, rim, (u0, v0, u1, v1) = Mesh(), self.HOLE + .1, self.GLASS
+        m, h, rim, (u0, v0, u1, v1) = Mesh(), self.HOLE, self.HOLE + .1, self.GLASS
+        m.sheet('glass', 'light', self.CX - h, self.CZ - h, self.CX + h, self.CZ + h, self.DISH + .008, self.DIAL)
         high, sides = 2.35, 32
         rows = [(rim * math.cos(a), self.BEZEL - .1 + high * math.sin(a)) for a in np.radians([0, 14, 30, 48, 68, 90])]
         for (r0, y0), (r1, y1) in zip(rows, rows[1:]):
@@ -424,6 +433,7 @@ class Plumb:
     LAMPS = [(8 + 5.27 * math.cos(math.radians(-90 + (i - 7) * 21.4)), 7.0 + 5.27 * math.sin(math.radians(-90 + (i - 7) * 21.4))) for i in range(15)]
     GLOW, SHAFT, SHADOW, LAMP, SLIT = (cell(0, 0, 140, 100, CLEAR), cell(0, 104, 160, 40, CLEAR), cell(192, 0, 64, 64, CLEAR), cell(192, 64, 48, 48, CLEAR),
                                        cell(0, 150, 112, 32, CLEAR))
+    PAINT = cell(256, 0, 256, 256, CLEAR)
     ITEM = 1.0
 
     @staticmethod
@@ -434,12 +444,26 @@ class Plumb:
     def shaft(x, z):
         return np.maximum(box(x, z, 8, 9.85, .5, 1.6, .1), -circle(x, z, 8, 7.0, 1.2))
 
+    def ink(self, x, z):
+        """Fifteen parts from lamp to lamp, five steps each, and the numbers."""
+        d, cx, cz = np.abs(circle(x, z, self.CX, self.CZ, 1.45)) - .04, self.CX, self.CZ
+        for k in range(71):
+            a = math.radians(-90 - 7 * 21.4 + k * 21.4 / 5)
+            if abs(math.cos(a)) >= .16:
+                long = k % 5 == 0
+                d = np.minimum(d, stroke(x, z, [(cx + 4.38 * math.cos(a), cz + 4.38 * math.sin(a)), (cx + (3.85 if long else 4.12) * math.cos(a), cz + (3.85 if long else 4.12) * math.sin(a))], .10 if long else .055))
+        for text, i in (('3', 2), ('6', 5), ('9', 8.15), ('12', 11), ('15', 14)):
+            a = math.radians(-90 + (i - 7) * 21.4)
+            for line in number(text, cx + 3.38 * math.cos(a), cz + 3.38 * math.sin(a), .72):
+                d = np.minimum(d, stroke(x, z, line, .13))
+        return d
+
     def top(self):
         r = Relief(512)
         x, z, cx, cz = r.x, r.z, self.CX, self.CZ
         plate = box(x, z, 8, 8, 7.7, 7.7, 1.1)
         r.lay(plate, self.PLATE, wood(), .35)
-        r.inlay(np.abs(box(x, z, 8, 8, 7.0, 7.0, .5)) - .04, metal(BRASS, 1.05))
+        r.inlay(np.abs(box(x, z, 8, 8, 7.0, 7.0, .5)) - .06, metal(BRASS, 1.05))
         for sx in (-1, 1):
             for sz in (-1, 1):
                 r.lay(np.maximum(plate, np.abs(x - 8 - sx * 7.7) + np.abs(z - 8 - sz * 7.7) - 3.0), 1.9, metal(BRASS, 1.0, ('along', 45 * sx * sz)), .3)
@@ -457,20 +481,7 @@ class Plumb:
             r.lay(circle(x, z, px, pz, .58), 2.85, metal(BRASS, 1.1), .16, self.BEZEL)
             r.sink(circle(x, z, px, pz, .43), 2.6, garnet(), .05)
             r.lay(circle(x, z, px, pz, .42), 2.78, garnet(shine=1.1), .30, 2.6)
-        ink = plain('#1a1714')
-        for k in range(75):                                # fifteen parts from lamp to lamp, five steps each
-            a = math.radians(-90 - 7 * 21.4 + k * 21.4 / 5)
-            if k > 70 or abs(math.cos(a)) < .16:
-                continue
-            long = k % 5 == 0
-            r.inlay(stroke(x, z, [(cx + 4.38 * math.cos(a), cz + 4.38 * math.sin(a)), (cx + (3.85 if long else 4.12) * math.cos(a), cz + (3.85 if long else 4.12) * math.sin(a))], .075 if long else .045), ink)
-        for text, i in (('3', 2), ('6', 5), ('9', 8), ('12', 11), ('15', 14)):
-            a = math.radians(-90 + (i - 7) * 21.4)
-            if text == '9':
-                a = math.radians(-90 + (i - 7) * 21.4 + 3)
-            for line in number(text, cx + 3.42 * math.cos(a), cz + 3.42 * math.sin(a), .62):
-                r.inlay(stroke(x, z, line, .10), ink)
-        r.inlay(np.abs(circle(x, z, cx, cz, 1.45)) - .03, ink)
+        r.inlay(self.ink(x, z), plain('#1a1714'))
         for shape in (self.head(x, z), self.shaft(x, z)):
             r.sink(shape, 2.0, garnet(), .07)
             r.lay(shape + .05, 2.18, garnet(shine=1.0), .26, 2.0)
@@ -487,6 +498,9 @@ class Plumb:
         sheet[0:64, 192:256] = patch(soft, -1, -1, 1, 1, 64, 64)
         sheet[64:112, 192:240] = patch(lambda x, z: lit(circle(x, z, 0, 0, .42), .75, .75), -1.2, -1.2, 1.2, 1.2, 48, 48)
         sheet[150:182, 0:112] = patch(lambda x, z: lit(box(x, z, 0, 0, 1.0, .15, .12), .45, .6), -1.6, -.45, 1.6, .45, 112, 32)
+        h = self.HOLE
+        lamp = lambda x, z: np.dstack([np.broadcast_to(LUME, (*x.shape, 3)), .26 * (np.minimum.reduce([-circle(x, z, self.CX, self.CZ, h - .05) * 20, self.head(x, z) * 20, self.shaft(x, z) * 20, self.ink(x, z) * 20]).clip(0, 1))])
+        sheet[0:256, 256:512] = patch(lamp, self.CX - h, self.CZ - h, self.CX + h, self.CZ + h, 256, 256)
         return spill(sheet)
 
     def body(self):
@@ -547,7 +561,9 @@ class Plumb:
         return out, line
 
     def glass(self):
-        return Mesh()
+        """No glass here: the paint on the dial that shines by itself."""
+        h = self.HOLE
+        return Mesh().sheet('glass', 'light', self.CX - h, self.CZ - h, self.CX + h, self.CZ + h, self.DIAL + .008, self.PAINT)
 
     WEIGHT = [(0, 0), (.16, .22), (.62, 1.25), (1.02, 2.05), (1.22, 2.5), (1.25, 2.85), (1.16, 3.05), (.80, 3.15), (.66, 3.3), (.66, 3.45), (.30, 3.55), (.22, 3.8), (0, 3.9)]
 
@@ -634,19 +650,38 @@ def files(look):
             if name in pieces:
                 many.append({'when': {'facing': facing, **when}, 'apply': {'model': f'{SPACE}:block/{NAME}_{name}', **({'y': turn} if turn else {})}})
     out[f'blockstates/{NAME}.json'] = {'multipart': many}
+    m = Mesh().add(made.body()).add(made.switch(False)).add(made.moving(made.ITEM, unit([0, .84, .54]))).add(made.lights()[0]).add(made.glass())
+    out[f'textures/item/{NAME}.png'] = icon(m, {'top': np.dstack([colour, np.ones(colour.shape[:2])]), 'parts': np.dstack([made.parts(), np.ones((PARTS, PARTS))]), 'clear': sheet, 'light': sheet})
+    out[f'models/item/{NAME}_flat.json'] = {'gui_light': 'front', 'textures': {'particle': f'{SPACE}:item/{NAME}', 'layer0': f'{SPACE}:item/{NAME}'}, 'elements': [
+        {'from': [0, 0, 7.5], 'to': [16, 16, 8.5], 'faces': {'south': {'uv': [0, 0, 16, 16], 'texture': '#layer0'}}}]}
     child = lambda name: {'parent': f'{SPACE}:block/{NAME}_{name}'}
     names = ['body', 'read', 'moving_parts', 'arrow', 'moving_clear'] + (['glass'] if 'glass' in pieces else [])
-    slot = {'rotation': [52, 0, 0], 'translation': [0, 4, 0], 'scale': [.98, .98, .98]}
-    out[f'models/item/{NAME}.json'] = {
+    out[f'models/item/{NAME}.json'] = {'loader': 'neoforge:separate_transforms', 'gui_light': 'front', 'base': {'parent': f'{SPACE}:item/{NAME}_3d'},
+                                      'perspectives': {'gui': {'parent': f'{SPACE}:item/{NAME}_flat'}}}
+    out[f'models/item/{NAME}_3d.json'] = {
         'loader': 'neoforge:composite', 'gui_light': 'front', 'textures': {'particle': f'{SPACE}:block/{NAME}_top'},
         'children': {n: child(n) for n in names}, 'item_render_order': names,
         'display': {
-            'gui': slot, 'fixed': {'rotation': [-90, 0, 0], 'translation': [0, 0, -5], 'scale': [.9] * 3},
+            'fixed': {'rotation': [-90, 0, 0], 'translation': [0, 0, -5], 'scale': [.9] * 3},
             'ground': {'translation': [0, 3, 0], 'scale': [.4] * 3},
-            'thirdperson_righthand': {'rotation': [72, 0, 0], 'translation': [0, 2.8, 1.5], 'scale': [.42] * 3},
-            'firstperson_righthand': {'rotation': [38, 8, 0], 'translation': [1.0, 3.6, 0], 'scale': [.52] * 3},
-            'firstperson_lefthand': {'rotation': [38, -8, 0], 'translation': [1.0, 3.6, 0], 'scale': [.52] * 3}}}
+            'thirdperson_righthand': {'rotation': [72, 0, 0], 'translation': [0, 2.8, 1.5], 'scale': [.38] * 3},
+            'firstperson_righthand': {'rotation': [32, 6, 0], 'translation': [.6, 3.4, 0], 'scale': [.38] * 3},
+            'firstperson_lefthand': {'rotation': [32, -6, 0], 'translation': [.6, 3.4, 0], 'scale': [.38] * 3}}}
     return out
+
+
+def icon(mesh, pictures, size=64):
+    """What a slot shows: the thing from above and in front, with a dark line round it."""
+    a = math.radians(57)
+    eye, low, high = np.array([8, 3.4, 8]) + 200 * np.array([0, math.sin(a), math.cos(a)]), *(np.array([[c] * 3 for c in (0.0, 1.0)]))
+    dark, pale = (np.asarray(photograph(mesh, pictures, eye, (8, 3.4, 8), (size, size), 2 * math.degrees(math.atan(8.45 / 200)), 8, tuple(g)), float) / 255 for g in (low, high))
+    cover = np.clip(1 - (pale - dark).mean(-1), 0, 1)
+    colour = np.clip(dark / np.maximum(cover, 1e-3)[..., None] * 1.12, 0, 1)
+    solid = cover > .45
+    wide = np.pad(solid, 1)
+    near = wide[:-2, 1:-1] | wide[2:, 1:-1] | wide[1:-1, :-2] | wide[1:-1, 2:]
+    colour[near & ~solid] = rgb('#160d08')
+    return picture(colour, (solid | near).astype(float))
 
 
 def data(content):
@@ -669,6 +704,7 @@ def preview(folder):
         colour, _ = made.top()
         solid = lambda c: np.dstack([c, np.ones(c.shape[:2])])
         pictures = {'top': solid(colour), 'parts': solid(made.parts()), 'clear': made.clear()}
+        pictures['light'] = pictures['clear']
         light, line = made.lights()
         shots = []
         for gravity, closed, eye in ((1, False, (8, 40, 14)), (.2, True, (8, 40, 14)), (0, True, (8, 40, 14)), (1, True, (24, 15, 26)), (.2, False, (24, 15, 26)), (0, False, (-6, 9, 24))):

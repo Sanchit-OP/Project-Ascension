@@ -44,29 +44,31 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
     /** Beyond this many blocks the dish is a few pixels wide. */
     private static final int SEEN_FROM = 40;
     private static final double NEAR = 7.0;
+    private static final int PAINT = 7;
 
     // the instrument
     private static final float CX = 8.0F;
-    private static final float CZ = 7.0F;
 
     // quicksilver
     private static final float DISH = 1.15F;
-    private static final float HOLE = 3.95F;
+    private static final float DISH_Z = 7.45F;
+    private static final float HOLE = 3.7F;
     private static final float BALL = 1.25F;
-    private static final float POOL = 2.55F;
+    private static final float POOL = 2.30F;
     private static final float FLOATS_AT = 3.2F;
     private static final float[] MERCURY = {0.5F, 0.4375F, 0.5F};
-    private static final float[] DISH_SHADOW = {0.5F, 0.0F, 0.25F};
+    private static final float[] DISH_SHADOW = {0.25F, 0.0F, 0.125F};
 
     // the plumb weight
     private static final float DIAL = 2.2F;
+    private static final float DIAL_Z = 7.0F;
     private static final float HOOK = 12.05F;
     private static final float[][] WEIGHT = {{0, 0}, {.16F, .22F}, {.62F, 1.25F}, {1.02F, 2.05F}, {1.22F, 2.5F}, {1.25F, 2.85F}, {1.16F, 3.05F}, {.80F, 3.15F},
             {.66F, 3.3F}, {.66F, 3.45F}, {.30F, 3.55F}, {.22F, 3.8F}, {0, 3.9F}};
     private static final float[] BRASS = {0.75F, 0.0F, 0.25F};
     private static final float[] STEEL = {0.25F, 0.0F, 0.25F};
-    private static final float[] DIAL_SHADOW = {0.75F, 0.0F, 0.25F};
-    private static final float[] LAMP = {0.75F, 0.25F, 0.1875F};
+    private static final float[] DIAL_SHADOW = {0.375F, 0.0F, 0.125F};
+    private static final float[] LAMP = {0.375F, 0.125F, 0.09375F};
 
     private final boolean plumb;
     // worked with from picture to picture, on the render thread only, so that drawing makes no garbage
@@ -118,9 +120,11 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
         pose.mulPose(turn.rotationY(facing * Mth.DEG_TO_RAD));
         pose.translate(-0.5F, 0.0F, -0.5F);
         pose.scale(0.0625F, 0.0625F, 0.0625F);
-        Sheet solid = new Sheet(buffers, RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS), PARTS, light);
+        // the shining paint under it is mirrored too, so it is never quite dark
+        int lit = LightTexture.pack(Math.max(PAINT, LightTexture.block(light)), LightTexture.sky(light));
+        Sheet solid = new Sheet(buffers, RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS), PARTS, lit);
         PoseStack.Pose last = pose.last();
-        last.pose().transformPosition(at.set(CX, plumb ? 7.0F : 2.0F, CZ));
+        last.pose().transformPosition(at.set(CX, plumb ? 7.0F : 2.0F, plumb ? DIAL_Z : DISH_Z));
         boolean near = at.lengthSquared() < NEAR * NEAR;
         look();
         if (plumb) {
@@ -141,7 +145,7 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
         int rings = near ? 12 : 7;
         int sides = near ? 28 : 14;
         float x = CX;
-        float z = CZ;
+        float z = DISH_Z;
         if (gravity <= 0.0F) {
             float y = FLOATS_AT + 0.22F * Mth.sin(time * 0.53F);
             x += 0.75F * Mth.sin(time * 0.31F) + 0.25F * Mth.sin(time * 0.83F);
@@ -186,7 +190,7 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
         if (gravity <= 0.0F) {
             x = CX + 1.0F * Mth.sin(time * 0.31F) + 0.3F * Mth.sin(time * 0.83F);
             y = 5.6F + 0.5F * Mth.sin(time * 0.43F);
-            z = CZ + 1.0F * Mth.sin(time * 0.27F + 1.3F) + 0.3F * Mth.sin(time * 0.71F);
+            z = DIAL_Z + 1.0F * Mth.sin(time * 0.27F + 1.3F) + 0.3F * Mth.sin(time * 0.71F);
             turn.rotationXYZ(0.45F * Mth.sin(time * 0.37F), time * 0.2F, 0.45F * Mth.sin(time * 0.29F + 0.8F));
         } else {
             // it hangs the way the world pulls, whatever the ship's deck does, and is never quite still
@@ -201,7 +205,7 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
             float reach = HOOK - 2.75F - 3.6F * (float) Math.pow(1.0F - gravity, 1.3);
             x = CX + down.x * reach;
             y = HOOK + down.y * reach;
-            z = CZ + down.z * reach;
+            z = DIAL_Z + down.z * reach;
             turn.rotationTo(0.0F, -1.0F, 0.0F, down.x, down.y, down.z);
         }
         turn.get(spin);
@@ -233,7 +237,7 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
             float side = Mth.sin(wind);
             float px = Mth.lerp(k, CX, bx) + bow + wide * out;
             float py = Mth.lerp(k, HOOK, by);
-            float pz = Mth.lerp(k, CZ, bz) + bow * 0.7F + wide * side;
+            float pz = Mth.lerp(k, DIAL_Z, bz) + bow * 0.7F + wide * side;
             for (int j = 0; j <= 4; j++) {
                 float a = Mth.HALF_PI * j;
                 float flat = Mth.cos(a);
@@ -247,7 +251,7 @@ public final class GravitySensorRenderer implements BlockEntityRenderer<GravityS
     private void lamps(PoseStack.Pose pose, Sheet to, int burning) {
         for (int i = 0; i < burning; i++) {
             float a = (-90.0F + (i - 7) * 21.4F) * Mth.DEG_TO_RAD;
-            sheet(pose, to, CX + 5.27F * Mth.cos(a), 2.93F, CZ + 5.27F * Mth.sin(a), 1.2F, LAMP, LightTexture.FULL_BRIGHT);
+            sheet(pose, to, CX + 5.27F * Mth.cos(a), 2.93F, DIAL_Z + 5.27F * Mth.sin(a), 1.2F, LAMP, LightTexture.FULL_BRIGHT);
         }
     }
 

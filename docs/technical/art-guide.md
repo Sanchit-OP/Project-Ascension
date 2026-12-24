@@ -227,6 +227,8 @@ Items may be larger than 16 pixels; ours are 32 (raw materials) or 64 (combat it
   apart. Colour is the last thing to differ by, not the first.
 - **Always look at it at 32 pixels as well**, the size it has in a slot.
 - **Blocks stay at 16.** A machine's face should say what the block does (a fan, a nozzle, a pipe's flange), not decorate a square.
+  The exception is a small instrument that is looked at from close by, such as the Gravity Sensor: smooth, with 512 pixels to its top, real edges and
+  its own renderer for what moves. Sanchit asked for that ("low res" was the complaint, 2026-12-24). It is drawn with `tools/instrument_kit.py`.
 
 **Looks to compare are resource packs**, kept out of the repository: the game's own menu switches them, nothing is added to the mod, and one scripted client
 run can photograph each from the same spot.
@@ -348,6 +350,7 @@ A block item's model parents its block model.
 | `tools/generate-worlds-item-art.py` | titanium lump and bar, the tablet, the tendril, at 32 x 32 |
 | `tools/render-structure-preview.py` | `python tools/render-structure-preview.py <frame.json> [--site <site.json>] [--out <dir>]`: isometric front-left and back-right plus a front elevation, coloured from each block's own texture |
 | `tools/generate-combat-models.py` | `Part` (`box`, `centred`, `bar`, `arc`): a held weapon modelled as parts turned to any angle; `Mat`: a painted material (ramp, bevel, grain, bands, glow); writes the `weapon_models` format `WeaponRenderer` draws, its texture and glow layer; `upright_handheld()`: vanilla's hand transforms for a model drawn upright |
+| `tools/instrument_kit.py` | small machined, inlaid and glazed things: `Relief` (outlines with a height, a bevel and a material, lit under one sky: brass, steel, enamel, walnut, redstone glass), `ball` (how a polished ball looks, looked up by the way a mesh part faces), `Mesh` (bands, lids, turned parts and wires, written as an OBJ file, which NeoForge reads by itself), `photograph` (the mesh from anywhere, without the game). Worked example: `tools/generate-ship-art.py --preview DIR` |
 | `tools/render-item-model.py` | `python tools/render-item-model.py <ns:item/id> [--out <dir>]`: an item model in hand, first person day and night, third person, turntable, and a weapon's hold and attacks in both views (or vanilla's swing), through the game's own transforms and item lighting; `--fit` solves a first-person display |
 | `tools/render-structure-preview.py`, `.nbt` previews | `load_nbt` reads a structure template (states and block-entity tags); `render_plan` (a floor plan, plinths numbered with a tick toward their reader), `render_iso_states` (cut-aways coloured per block *state*, with stairs, slabs and the plinth drawn in rough shape) and `render_perspective` (a player's-eye view on a black sky, e.g. a marker from 64 blocks). `archive_previews()` is the Archive's set |
 | `render_block_model(model_ref)` (same file) | one block model drawn from its own elements, uvs, rotations and textures, glow layers full-bright. Use it for any model that isn't a cube: it shows a face upside down or a uv wrong before the game does |

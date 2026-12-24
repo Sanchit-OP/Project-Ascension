@@ -24,7 +24,7 @@ public final class SableContent {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, AscensionCompatSable.MOD_ID);
 
     public static final Supplier<Block> GRAVITY_SENSOR = BLOCKS.register("gravity_sensor",
-            () -> new GravitySensorBlock(BlockBehaviour.Properties.of().instabreak().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)));
+            () -> new GravitySensorBlock(BlockBehaviour.Properties.of().instabreak().noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)));
 
     static final Supplier<Item> GRAVITY_SENSOR_ITEM = ITEMS.register("gravity_sensor",
             () -> new BlockItem(GRAVITY_SENSOR.get(), new Item.Properties()));
