@@ -86,6 +86,15 @@ One flight, `trip=true` in `flight-checks.txt`, 13 checks, none failed. Mass 367
 - **Look where you want to come out.** A ship that hardly moves sideways as it leaves a planet comes out in space on the side its pilot is looking to; from 4 blocks a second its own course decides. Height in space does not matter for finding a planet.
 - **Turn the lift to 0 before you reach a planet.** You come out 40 blocks under its ceiling. With the lift left at 9 the ship was carried back to space after 3.3 seconds with the sensors' floor at 1, and after 21.5 with the floor at 0 (one flight each).
 
+### Fuel for the way home (2026-12-24)
+
+**Bring three more buckets of kerosene, and do not hover for long.** The three main engines burn a whole tank each on the way to the Moon, so they need one bucket each before the ship can fly home. A thruster takes a bucket only when its
+tank is quite empty (read in Create Propulsion's code), so leave the main lever on until they go out. The lift thrusters are half full on the Moon, so buckets cannot top them up: their first twelve must last there and back.
+
+One flight like that (`thrifty=true`: 20 buckets in all, no hover, no waiting, quicker down) came home with 233 mB left in the emptiest lift thruster, about 25 seconds of hovering on Earth. The trip in the table above, with its hover, its
+minute in space and its slower landing, burned about 13,400 mB of lift fuel, more than the 12,000 aboard; there the check had poured part-buckets in on the Moon.
+**That thrifty flight failed one check of 13:** it came down softly, but on a mountainside, and stood there leaning 30 degrees. The stand-in pilot does not choose its ground; a person must.
+
 ## Faults the first flights found, fixed in the generator
 
 - **Eighteen comparators and the assembler vanished** when the schematic was placed block by block. A comparator, like a lever, needs a full block under it; in the first design they stood over air,
