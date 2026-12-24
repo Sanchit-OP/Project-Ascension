@@ -466,3 +466,27 @@ In every reading all the land the server owed the player had come (1,021, 609 an
 - The pack's second Nether reading at 16 is thrown out (another program was busy); the number is its first.
 - **A trap:** `options.renderDistance().set(16)` alone draws at 16 but the game's own server goes on sending land for 12. The first readings at 16 were wrong for that reason. Every reading now says how
   much land had come (`land 1021 of 1021`).
+
+### 2026-12-24, 12:30 to 13:05: what a player gets with the settings we ship
+
+**The settings:** render distance 12, Distant Horizons 2.4.5-b as the pack configures it, no FTB Chunks, G1, 6 GB. "New world" is a save Distant Horizons has never seen. "Finished" is read from its own list of land
+to bring in (its lines on the F3 screen): empty, and unchanged for ten seconds. One reading each, average fps / average of the slowest 1%.
+
+| Scene | Plain | New world, loading, Film | Finished, Film | Finished, no shaders | For comparison: without Distant Horizons |
+|---|---|---|---|---|---|
+| Forest | 213/98 | 93/27 | 228/131, 207/80 | 227/105 | 467/202, with Film 255/136 |
+| Village | 181/95 | 84/21 | 171/89 | 176/92 | 350/164 |
+| Nether | 234/109 | 130/23 | 274/146 | 232/69 | 425/171 |
+
+- **Loading a new world takes about seven and a half minutes** at the first place, with six of the eight processor cores' worth of work; then its list is empty (25,084 pieces). New land a few hundred blocks on is a
+  shorter load: 40 seconds for the village, 540 blocks away. The Nether loads on its own, once, a minute or more.
+- **It remembers.** The same world started a second time was finished within a minute and a half (3,470 pieces), and gave 150/67 and 139/59 meanwhile.
+- **Finished, the pack is level with plain Minecraft,** with Film or without: between 6% below and 17% above. It still costs half of what the pack gives without it, about 2 ms a frame, and that is work of the
+  processor: Film on top changes little, and the graphics card is at 40 to 56%.
+- **The saves here hold little land** (about 33 by 33 chunks round each scene). More land in sight is more for it to draw, so a well-travelled world may be slower: not measured.
+- The loading readings of forest and village had other programs at 13% of the processor, a little over the limit; some of that may be Windows looking at the files Distant Horizons writes.
+
+**The freezes have not come back since the laptop was restarted at 07:17.** Before it, 41 silences of the graphics driver in the logs of this night's runs, all with Distant Horizons (and 31 more in the shader session's
+two runs without it). Since then none in more than 50 minutes of play, 22 of them with Distant Horizons, 17 with Film. What is different, by the load files and the list of running programs: **Overwolf, Wallpaper Engine,
+Discord and Steam ran before the restart and have not run since.** The NVIDIA overlay runs in both. So the cause may be one of those programs, or a graphics driver that a restart put right; neither is proven. The
+test is to start them again, one at a time, and play the same scenes. Those are the owner's programs, so it is his to do or allow.

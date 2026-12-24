@@ -63,7 +63,7 @@ import org.lwjgl.glfw.GLFW;
  * {@code scene NAME SECONDS PITCH [every TICKS COMMAND]}; {@code still NAME SECONDS} (camera left alone, for riding or flying);
  * {@code shot NAME}; {@code hide} (no HUD, no hand, for pictures); {@code shown on|off} (the game's own window);
  * {@code vsync on|off}; {@code shaders PACK|off} (a pack in {@code shaderpacks/}); {@code dh on|off} (Distant Horizons' drawing);
- * {@code dhquiet SECONDS} (wait until its threads have done next to nothing for ten seconds, or so long at most); {@code render CHUNKS}; {@code quit}.
+ * {@code dhquiet SECONDS} (wait until it has nothing left on its list of land to bring in for ten seconds, or so long at most); {@code render CHUNKS}; {@code quit}.
  */
 @Mod("framerate_check")
 @EventBusSubscriber(modid = "framerate_check", value = Dist.CLIENT)
@@ -87,6 +87,7 @@ public final class FramerateCheck {
     private static int quietSeconds;
     private static int quietSince;
     private static int quietTick;
+    private static String lastList = "";
     private static final Map<Long, Long> threadTimes = new HashMap<>();
     private static int quietTicks;
     private static int lastSections;
@@ -447,21 +448,23 @@ public final class FramerateCheck {
             counted++;
         }
         quietSeconds++;
-        boolean first = quietSeconds == 1;
-        quietSince = !first && took < 50_000_000L ? quietSince + 1 : 0;
+        List<String> lines = new java.util.ArrayList<>();
+        try {
+            Class.forName("com.seibel.distanthorizons.core.logging.f3.F3Screen").getMethod("addStringToDisplay", List.class).invoke(null, lines);
+        } catch (ReflectiveOperationException e) {
+            lines.add("no F3 lines: " + e);
+        }
+        // Its own list, not its threads: they never stop, because every block that changes is a little work (2026-12-24: 10 to 40% of one core for good).
+        String list = lines.stream().filter(l -> l.contains("World Gen")).findFirst().orElse("").replaceAll("\u00a7.", "").replaceAll(", Active.*", "");
+        quietSince = list.contains("Tasks: 0,") && list.equals(lastList) ? quietSince + 1 : 0;
+        lastList = list;
         boolean over = quietSince >= 10 || quietSeconds >= quietLimit;
         if (quietSeconds % 10 == 0 || over) {
-            List<String> lines = new java.util.ArrayList<>();
-            try {
-                Class.forName("com.seibel.distanthorizons.core.logging.f3.F3Screen").getMethod("addStringToDisplay", List.class).invoke(null, lines);
-            } catch (ReflectiveOperationException e) {
-                lines.add("no F3 lines: " + e);
-            }
             log(String.format(Locale.ROOT, "DH after %d s: %d threads used %.0f%% of one core in the last second; %s", quietSeconds, counted, took / 1e7,
                     String.join(" | ", lines).replaceAll("\u00a7.", "")));
         }
         if (over) {
-            log("DH " + (quietSince >= 10 ? "FINISHED, quiet for ten seconds after " + quietSeconds + " s" : "NOT FINISHED after " + quietSeconds + " s"));
+            log("DH " + (quietSince >= 10 ? "FINISHED, nothing on its list for ten seconds, after " + quietSeconds + " s" : "NOT FINISHED after " + quietSeconds + " s"));
             quietLimit = 0;
         }
     }
