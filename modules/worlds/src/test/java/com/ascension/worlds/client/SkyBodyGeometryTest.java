@@ -68,7 +68,7 @@ class SkyBodyGeometryTest {
         double[] sunToTheRight = basis[0];
         double litEdge = SkyBodyGeometry.daylight(0.9, 0, direction, basis[0], basis[1], sunToTheRight);
         double darkEdge = SkyBodyGeometry.daylight(-0.9, 0, direction, basis[0], basis[1], sunToTheRight);
-        assertTrue(litEdge > 0.9);
+        assertEquals(0.9, litEdge, EPSILON);
         assertEquals(0.0, darkEdge, EPSILON);
     }
 
