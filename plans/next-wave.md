@@ -244,7 +244,10 @@ Still with that session: distance 16, Distant Horizons 2.4.5 loading and loaded,
 - **A dash goes through mobs**, as now. Into a wall it stops half a body in front of it (checked: 3.20 blocks run where the wall stands at 3.50), so nobody is stuck in it.
 - **Both dash sounds are rejected:** Galeforce plays the game's own firework launch, Rocketbelt its firework blast. "Take help from league if you can or we need to think better for the persona of these weapons." So: first who the item is,
   then its sound; learn from how League stages them, copy nothing. Three versions each, under the real film, for him to pick.
-- **Endless Hunger** exists in the new look (pictures sent); he wants to see it in the hand and two at once. Films ordered, Ragefang too. A table of all legendaries that still play an ordinary Minecraft sound follows, for him to decide.
+- **Endless Hunger** exists in the new look (pictures sent); he likes them, and wants **no film** of it (12:25 pm). A table of all legendaries that still play an ordinary Minecraft sound follows, for him to decide.
+
+**Sanchit on the first pictures of the new space, 12:25 pm:** the planets are "clean and high res so thats good". The red belt between day and night on Earth "doesnt look that good": it goes, a soft edge instead. Still to repair before the
+merge: with shaders off, space is black.
 
 **The jobs:**
 
