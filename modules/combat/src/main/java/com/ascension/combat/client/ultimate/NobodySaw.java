@@ -464,7 +464,8 @@ final class NobodySaw extends Show {
             return new UltimateCamera.Shot(feet.add(face.scale(near)).add(right.scale(1.25)).add(0.0, 0.62 + 0.4 * smooth(ramp(now, LOOSE, DONE)), 0.0),
                     feet.add(face.scale(-0.6)).add(right.scale(-0.25)).add(0.0, 1.38, 0.0));
         }
-        Vec3 right = across.scale(side);
+        // On the side away from the weapon, which is drawn back beside them: from the other it would be in the picture and nothing else.
+        Vec3 right = across.scale(leftHanded ? 1.0 : -1.0);
         Vec3 behind = start.add(way.scale(-2.35 - 0.02 * now)).add(right.scale(1.45)).add(0.0, 0.85, 0.0);
         Vec3 behindTo = start.add(way.scale(2.2)).add(0.0, 0.95, 0.0);
         double aside = 0.0;

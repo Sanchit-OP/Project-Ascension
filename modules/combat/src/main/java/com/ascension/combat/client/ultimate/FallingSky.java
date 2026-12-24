@@ -288,7 +288,7 @@ final class FallingSky extends Show {
             broken.deep(since, age, ramp(age, LOOSEN - 0.5f, LOOSEN + 0.5f) * (1.0f - healed));
             // It gives way in three jerks.
             float reach = 0.42f * ramp(age, CRACK, CRACK + 0.5f) + 0.24f * ramp(age, CRACK + 2.6f, CRACK + 3.0f) + 0.34f * ramp(age, CRACK + 5.2f, CRACK + 5.8f);
-            broken.cracks(since, reach, 1.0f - healed);
+            broken.cracks(since, reach, 1.0f - healed, 1.0f - ramp(age, LOOSEN + 0.5f, LOOSEN + 3.5f));
         }
         mark(f, middle, age);
         if (broken != null) {
@@ -449,13 +449,13 @@ final class FallingSky extends Show {
         Vec3 near = feet.add(way.scale(-2.6 - 0.03 * now)).add(right.scale(1.5)).add(0.0, 0.75, 0.0);
         Vec3 nearTo = feet.add(way.scale(1.2)).add(0.0, 1.55 + 0.75 * smooth(ramp(now, 3, 12)), 0.0);
         double creep = 0.7 * smooth(ramp(now, CRACK + 2, PULL));
-        Vec3 under = feet.add(way.scale(-3.7 + creep)).add(right.scale(2.0)).add(0.0, 0.55, 0.0);
+        Vec3 under = feet.add(way.scale(-3.2 + creep)).add(right.scale(1.75)).add(0.0, 0.55, 0.0);
         double high = broken == null ? 9.0 : broken.middle().y - feet.y;
         Vec3 underTo = feet.add(way.scale(Math.max(4.0, far))).add(0.0, 0.52 * high + 0.4, 0.0);
         float up = smooth(ramp(now, CRACK - 2.5f, CRACK + 4.0f));
         // Everything comes down, the view with it.
         float down = smooth(ramp(now, PULL + 2, FIRST + 6));
-        Vec3 watch = feet.add(way.scale(-3.9)).add(right.scale(2.1)).add(0.0, 1.25, 0.0);
+        Vec3 watch = feet.add(way.scale(-3.3)).add(right.scale(1.85)).add(0.0, 1.25, 0.0);
         Vec3 watchTo = feet.add(way.scale(Math.max(3.5, far))).add(0.0, 1.5 + 0.06 * far, 0.0);
         return new UltimateCamera.Shot(near.lerp(under, up).lerp(watch, down), nearTo.lerp(underTo, up).lerp(watchTo, down));
     }

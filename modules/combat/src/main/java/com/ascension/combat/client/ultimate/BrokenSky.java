@@ -310,8 +310,8 @@ final class BrokenSky {
 
     // --- the hole ---
 
-    /** The cracks, from the middle out: {@code reach} is how far they have got, 0 to 1. */
-    void cracks(Show.Frame f, float reach, float solid) {
+    /** The cracks, from the middle out: {@code reach} is how far they have got, 0 to 1. {@code pane}: what is left of the pane they run through, 0 once it is a hole. */
+    void cracks(Show.Frame f, float reach, float solid, float pane) {
         if (reach <= 0.0f || solid <= 0.02f) {
             return;
         }
@@ -329,9 +329,14 @@ final class BrokenSky {
                     Vec3 p = place(a[0], a[1]).add(up).subtract(f.eye());
                     Vec3 q = place(Mth.lerp(part, a[0], b[0]), Mth.lerp(part, a[1], b[1])).add(up).subtract(f.eye());
                     // Finer and fainter the further out.
-                    float far = Mth.clamp(((float) Math.hypot(a[0], a[1]) / wide - 0.9f) / 1.3f, 0.0f, 1.0f);
+                    float out = (float) Math.hypot(a[0], a[1]) / wide;
+                    float left = out < 0.93f ? solid * pane : solid;
+                    if (left <= 0.02f) {
+                        continue;
+                    }
+                    float far = Mth.clamp((out - 0.9f) / 1.3f, 0.0f, 1.0f);
                     double thick = (0.050 - 0.030 * far) * Mth.clamp(p.length() / 12.0, 0.7, 2.2) * wide / 4.6;
-                    int alpha = Math.round(255.0f * solid * (1.0f - 0.55f * far));
+                    int alpha = Math.round(255.0f * left * (1.0f - 0.55f * far));
                     if (pass == 0) {
                         line(to, f, p, q, thick * 2.4, Math.round(alpha * 0.75f) << 24 | 0x140C26);
                     } else {
