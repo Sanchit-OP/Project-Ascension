@@ -1,26 +1,22 @@
 {
-  "item.heartwood_of_pallas.creak": {
-    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.creak",
+  "item.heartwood_of_pallas.draw": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.draw",
     "sounds": [
       {
-        "name": "ascension_combat:item/heartwood_of_pallas/creak1",
+        "name": "ascension_combat:item/heartwood_of_pallas/draw1",
         "attenuation_distance": 16
       },
       {
-        "name": "ascension_combat:item/heartwood_of_pallas/creak2",
-        "attenuation_distance": 16
-      },
-      {
-        "name": "ascension_combat:item/heartwood_of_pallas/creak3",
+        "name": "ascension_combat:item/heartwood_of_pallas/draw2",
         "attenuation_distance": 16
       }
     ]
   },
-  "item.heartwood_of_pallas.ready": {
-    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.ready",
+  "item.heartwood_of_pallas.hold": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.hold",
     "sounds": [
       {
-        "name": "ascension_combat:item/heartwood_of_pallas/ready1",
+        "name": "ascension_combat:item/heartwood_of_pallas/hold1",
         "attenuation_distance": 16
       }
     ]
@@ -35,6 +31,25 @@
       {
         "name": "ascension_combat:item/heartwood_of_pallas/loose2",
         "attenuation_distance": 32
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.flight": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.flight",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/flight1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "item.heartwood_of_pallas.hit": {
+    "subtitle": "subtitles.ascension_combat.heartwood_of_pallas.hit",
+    "sounds": [
+      {
+        "name": "ascension_combat:item/heartwood_of_pallas/hit1",
+        "attenuation_distance": 48,
+        "pitch": 0.83
       }
     ]
   },

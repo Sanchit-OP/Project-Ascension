@@ -11,6 +11,7 @@ import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.net.AbilityCooldownSyncPayload;
 import com.ascension.combat.internal.net.AbilityKey;
 import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -225,6 +226,7 @@ public final class HeartwoodOfPallasEffects {
         if (shooter.getData(CombatAttachments.HEARTWOOD_CHARGE_PENDING).consume()) {
             arrow.getData(CombatAttachments.HEARTWOOD_CHARGED_ARROW).arm();
             pierce(arrow);
+            arrow.setSoundEvent(SpectacleContent.HEARTWOOD_HIT.get());
             // Reaches the client a moment before the arrow itself does, since the arrow is not tracked yet: the client waits for its id.
             new SpectaclePayload(SpectacleCue.HUNT_LOOSE, arrow.getId(), shooter.getId(), arrow.position(), direction(arrow), 1.0f, 0)
                     .sendAround(shooter);

@@ -51,6 +51,7 @@ public final class SpectacleClient {
         gameBus.addListener(SpectacleClient::onRender);
         gameBus.addListener(HeartwoodDraw::narrowView);
         gameBus.addListener(HeartwoodDraw::kickCamera);
+        gameBus.addListener(HeartwoodSounds::inPlaceOfTheGames);
         gameBus.addListener(EventPriority.HIGH, false, RenderLivingEvent.Pre.class, Statues::beforeDrawn);
         gameBus.addListener(EventPriority.NORMAL, false, RenderLivingEvent.Post.class, Statues::afterDrawn);
         gameBus.addListener(StasisView::cameraDistance);
@@ -98,12 +99,13 @@ public final class SpectacleClient {
         switch (cue.cue()) {
             case HUNT_READY -> {
                 if (subject != null) {
-                    HeartwoodDraw.ready(level, subject);
+                    HeartwoodDraw.ready(subject);
                 }
             }
             case HUNT_LOOSE -> {
                 HuntBolts.loose(cue.subjectId(), cue.position(), cue.direction(), now);
                 play(level, cue.position(), SpectacleContent.HEARTWOOD_LOOSE.get(), 1.0f, 1.0f);
+                HeartwoodSounds.fly(cue.subjectId(), cue.position(), mine);
                 if (mine) {
                     HeartwoodDraw.kick(now);
                 }
@@ -151,6 +153,7 @@ public final class SpectacleClient {
         }
         clock++;
         HeartwoodDraw.tick(mc.level, mc.player);
+        HeartwoodSounds.tick(mc.level, mc.player);
         CorruptionMarks.tick(mc.level, clock);
         HuntBolts.tick(mc.level, clock);
         ThornBursts.tick(mc.level, clock);

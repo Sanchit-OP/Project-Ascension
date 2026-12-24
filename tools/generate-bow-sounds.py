@@ -1,7 +1,9 @@
-"""Heartwood of Pallas, its bow sounds made anew (docs/progression/combat-spectacle.md): three directions to choose from, made here from nothing.
+"""Heartwood of Pallas, the sounds of its wood and string (docs/progression/combat-spectacle.md, section 12): a war bow of old dry yew, close by. Made here from
+nothing.
 
-    python tools/generate-bow-sounds.py --listen D            write each direction as one whole shot, and in parts, as .mp3 files to D
-    python tools/generate-bow-sounds.py --listen D --picture P    also draw what they look like (time across, pitch up) to P
+    python tools/generate-combat-sounds.py              writes these into the game, with every other combat sound
+    python tools/generate-bow-sounds.py --listen D      one whole shot, and each part, as .mp3 files in D
+    python tools/generate-bow-sounds.py --listen D --picture P    also draw what the shot looks like (time across, pitch up) to P
 
 The first Heartwood sounds were the same small click repeated at an even pace, and Sanchit heard at once that it was not a bow. Bent wood does not click
 evenly. It sticks, the strain builds, and it slips: the longer it held, the harder it lets go. So here the strain is worked out first and the sound follows:
@@ -11,10 +13,10 @@ evenly. It sticks, the strain builds, and it slips: the longer it held, the hard
  - {Body} is what those knocks are heard through: the ringing of one piece of wood (or cord), tightening as it is bent.
  - {string} is a heavy cord stopped dead at the end of its travel, sharp for a moment and falling back to its own pitch.
 
-Directions: "yew", a war bow of old dry wood, close by; "bough", the limb of a living tree bent by something strong; "sinew", a cord as thick as a thumb, where
-the string is heard more than the wood. None of them is in the game until one is chosen; the thorn, burst and miss sounds are those of generate-combat-sounds.py.
+Sanchit picked this one on 2026-12-24 out of three. The other two, a living limb and a cord of sinew, are in this file's history (commit 407e7dc). The thorn, the
+burst and the miss are in generate-combat-sounds.py.
 
-Needs numpy, scipy and ffmpeg. Nobody has heard them until a person says so.
+Needs numpy, scipy and ffmpeg.
 """
 
 import argparse
@@ -224,16 +226,12 @@ def knock(body, rng, width, rough, seconds=0.4, force=1.0):
     return body.heard(soft(hit, width, rough, rng))
 
 
-# ---- three bows
+# ---- the bow
 
 # seed, lowest and highest pitch, how many, how long they ring, how much the high ones fall off
 YEW_LIMB = Body(11, 330, 7200, 32, 15, 0.05)
 YEW_BELLY = Body(12, 170, 3800, 26, 13, 0.25)
 YEW_CORD = Body(13, 850, 7800, 26, 9, 0.15, 0.12)
-BOUGH_TRUNK = Body(21, 88, 3200, 38, 13, 0.18, 0.5)
-BOUGH_BARK = Body(22, 260, 5600, 30, 10, 0.15)
-SINEW_CORD = Body(31, 520, 7600, 34, 12, 0.10, 0.2)
-SINEW_HORN = Body(32, 260, 4600, 24, 20, 0.25)
 FLESH = Body(41, 110, 1900, 22, 5, 0.45)
 SHAFT = Body(42, 310, 4800, 18, 16, 0.4)
 
@@ -281,141 +279,73 @@ def yew_loose(rng):
     return outdoors(rng, warm(track, 1.7), 0.22, 0.42)
 
 
-def bough_draw(rng):
-    bent, speed = bending()
-    track = np.zeros(len(bent))
-    # Slips so even and so close that they run together: the groan of a trunk in a storm.
-    groan = soft(slips(rng, phrases(rng, speed, 2.2, 0.22) * (34 + 44 * bent), 1.0, 0.28, 0.045, keep=0.12, snag=0.008), 0.0009, 0.40, rng)
-    bark = soft(slips(rng, phrases(rng, speed, 3.2, 0.40) * (12 + 16 * bent), 1.0, 0.5, 0.35), 0.00035, 0.7, rng)
-    split = soft(fibres(rng, bent, 40, 60, 1.35), 0.00025, 0.6, rng)
-    leaves = band(noise(rng, DRAW), 2600, 8500) * np.abs(smooth_noise(rng, DRAW, 38)) ** 1.8 * speed
-    track += level_to(BOUGH_TRUNK.heard(groan, bent), 0.21) * (0.3 + 0.7 * bent)
-    track += level_to(BOUGH_BARK.heard(bark, bent), 0.11) * (0.25 + 0.75 * bent)
-    track += level_to(BOUGH_BARK.heard(split, bent), 0.12)
-    track += level_to(leaves, 0.02)
-    return outdoors(rng, warm(track, 1.4), 0.20, 0.5)
-
-
-def bough_loose(rng):
-    track = np.zeros(int(1.5 * RATE))
-    put(track, air(rng, 0.06, 260, 1500, 0.042, 120), 0.0, 1.5)               # a whole limb swinging back
-    stop = 0.036
-    put(track, knock(BOUGH_TRUNK, rng, 0.0006, 0.7, 0.7), stop, 7.0)
-    put(track, knock(BOUGH_BARK, rng, 0.0002, 1.0), stop, 5.5)
-    put(track, thud(rng, 0.5, 58, 1.9, 13), stop, 0.85)
-    put(track, thud(rng, 0.3, 118, 0.9, 19), stop, 0.6)
-    put(track, string(rng, 0.7, 78, 0.4, 9, 0.55, buzz=1.2), stop, 0.18)
-    put(track, band(noise(rng, 0.05), 500, 5200) * np.exp(-time(0.05) * 90), stop, 1.6)
-    put(track, air(rng, 0.55, 1700, 420, 0.05, 8, 0.35, 38), stop, 0.7)
-    for at, gain in ((0.085, 0.9), (0.16, 0.6), (0.27, 0.35)):                # it swings, and swings back
-        put(track, knock(BOUGH_BARK, rng, 0.0008, 0.5, 0.6), stop + at, 1.7 * gain)
-    settle = np.exp(-time(0.95) * 4.2)
-    leaves = band(noise(rng, 0.95), 2400, 7800) * np.abs(smooth_noise(rng, 0.95, 46)) ** 1.7 * settle * np.minimum(1, time(0.95) / 0.09)
-    put(track, leaves, 0.09, 0.22)
-    return outdoors(rng, warm(track, 1.9), 0.30, 0.65)
-
-
-def sinew_draw(rng):
-    bent, speed = bending()
-    track = np.zeros(len(bent))
-    # Strands of one cord grinding over each other as it tightens; fast enough to have a pitch, and that pitch climbs with the strain.
-    twist = soft(slips(rng, phrases(rng, speed ** 0.6, 2.8, 0.25) * (60 + 130 * bent ** 1.4), 1.0, 0.18, 0.035, keep=0.1, snag=0.006), 0.00018, 0.5, rng)
-    strands = soft(slips(rng, phrases(rng, speed, 6, 0.4) * (28 + 30 * bent), 1.0, 0.5, 0.3), 0.0001, 0.9, rng)
-    horn = soft(slips(rng, phrases(rng, speed, 2.5, 0.4) * (5 + 8 * bent), 1.0, 0.6, 0.4, snag=0.08), 0.0006, 0.4, rng)
-    split = soft(fibres(rng, bent, 45, 22, 1.8), 0.0001, 0.6, rng)
-    track += level_to(SINEW_CORD.heard(twist, bent), 0.17) * (0.22 + 0.78 * bent)
-    track += level_to(SINEW_CORD.heard(strands, bent), 0.07) * (0.3 + 0.7 * bent)
-    track += level_to(SINEW_HORN.heard(horn, bent), 0.12) * (0.2 + 0.8 * bent)
-    track += level_to(SINEW_CORD.heard(split, bent), 0.05)
-    put(track, knock(SINEW_HORN, rng, 0.0007, 0.4, 0.3), 0.015, 0.45)
-    return outdoors(rng, track, 0.10)
-
-
-def sinew_loose(rng):
-    track = np.zeros(int(1.5 * RATE))
-    put(track, air(rng, 0.035, 700, 2600, 0.02, 230), 0.0, 1.0)
-    stop = 0.02
-    put(track, knock(SINEW_HORN, rng, 0.0003, 0.8), stop, 4.2)
-    put(track, knock(SINEW_CORD, rng, 0.0002, 1.0, 0.25), stop, 3.2)
-    put(track, thud(rng, 0.4, 72, 1.6, 20), stop, 0.7)
-    put(track, string(rng, 1.3, 98, 0.5, 4.6, 0.40, buzz=2.2), stop, 0.27)    # the cord itself, long and heavy
-    put(track, string(rng, 1.1, 98.8, 0.5, 5.4, 0.5), stop + 0.0006, 0.15)
-    put(track, band(noise(rng, 0.03), 800, 6500) * np.exp(-time(0.03) * 160), stop, 1.7)
-    put(track, air(rng, 0.4, 2800, 700, 0.035, 11, 0.5), stop + 0.004, 0.42)
-    return outdoors(rng, warm(track, 1.8), 0.22, 0.45)
-
-
-def holder(limb, cord, trunk_width, pace, depth):
+def yew_hold(rng):
     """The bow at full draw. Nothing moves far any more: a slip here and there, single fibres, and the small shake of an arm under weight."""
-    def hold(rng):
-        n = int(HOLD * RATE)
-        strain = np.full(n, 0.93)
-        shake = np.maximum(0, smooth_noise(rng, HOLD, 7) - 0.12) * np.maximum(0, smooth_noise(rng, HOLD, 1.7) + 0.25)
-        slow = soft(slips(rng, shake * pace, 0.9, 0.5, 0.3, snag=0.06), trunk_width, 0.35, rng)
-        fine = soft(slips(rng, np.maximum(0, smooth_noise(rng, HOLD, 9)) * pace * 2.2, 1.0, 0.4, 0.25), 0.0001, 0.8, rng)
-        split = soft(fibres(rng, strain * 0.8, 22, 24), 0.00015, 0.5, rng)
-        track = level_to(limb.heard(slow), 0.11 * depth) + level_to(cord.heard(fine), 0.030) + level_to(limb.heard(split), 0.035)
-        track = outdoors(rng, track)
-        over = int(0.12 * RATE)                                               # its end runs into its start
-        ramp = np.sqrt(np.linspace(0, 1, over))
-        track[:over] = track[:over] * ramp + track[-over:] * ramp[::-1]
-        return track[:-over]
-    return hold
+    strain = np.full(int(HOLD * RATE), 0.93)
+    shake = np.maximum(0, smooth_noise(rng, HOLD, 7) - 0.12) * np.maximum(0, smooth_noise(rng, HOLD, 1.7) + 0.25)
+    slow = soft(slips(rng, shake * 13, 0.9, 0.5, 0.3, snag=0.06), 0.0004, 0.35, rng)
+    fine = soft(slips(rng, np.maximum(0, smooth_noise(rng, HOLD, 9)) * 13 * 2.2, 1.0, 0.4, 0.25), 0.0001, 0.8, rng)
+    split = soft(fibres(rng, strain * 0.8, 22, 24), 0.00015, 0.5, rng)
+    track = level_to(YEW_LIMB.heard(slow), 0.11) + level_to(YEW_CORD.heard(fine), 0.030) + level_to(YEW_LIMB.heard(split), 0.035)
+    track = outdoors(rng, track)
+    over = int(0.12 * RATE)                                                   # its end runs into its start
+    ramp = np.sqrt(np.linspace(0, 1, over))
+    track[:over] = track[:over] * ramp + track[-over:] * ramp[::-1]
+    return track[:-over]
 
 
-def struck(body_gain, shaft_gain, deep):
+def yew_flight(rng):
+    """The shot going by."""
+    return air(rng, 0.5, 2300, 900, 0.5 * 0.42, 9, 0.35, 41)
+
+
+def yew_hit(rng):
     """The bolt going home: wood stopped by something soft and heavy."""
-    def hit(rng):
-        track = np.zeros(int(0.6 * RATE))
-        put(track, knock(FLESH, rng, 0.0009, 0.8), 0.0, 5.5 * body_gain)
-        put(track, knock(SHAFT, rng, 0.0003, 0.6), 0.0008, 2.6 * shaft_gain)
-        put(track, thud(rng, 0.25, 84 * deep, 1.4, 28), 0.0, 0.7)
-        put(track, low(noise(rng, 0.09), 1500) * np.exp(-time(0.09) * 60), 0.0, 0.9)
-        t = time(0.3)                                                         # the shaft goes on shaking in it
-        put(track, np.sin(2 * np.pi * 47 * deep * t) * band(noise(rng, 0.3), 260, 1200) * np.exp(-t * 15), 0.006, 0.5 * shaft_gain)
-        return outdoors(rng, warm(track, 1.8), 0.18, 0.35)
-    return hit
+    track = np.zeros(int(0.6 * RATE))
+    put(track, knock(FLESH, rng, 0.0009, 0.8), 0.0, 5.5)
+    put(track, knock(SHAFT, rng, 0.0003, 0.6), 0.0008, 2.6)
+    put(track, thud(rng, 0.25, 84, 1.4, 28), 0.0, 0.7)
+    put(track, low(noise(rng, 0.09), 1500) * np.exp(-time(0.09) * 60), 0.0, 0.9)
+    t = time(0.3)                                                             # the shaft goes on shaking in it
+    put(track, np.sin(2 * np.pi * 47 * t) * band(noise(rng, 0.3), 260, 1200) * np.exp(-t * 15), 0.006, 0.5)
+    return outdoors(rng, warm(track, 1.8), 0.18, 0.35)
 
 
-def passing(start, end, seconds):
-    def flight(rng):
-        return air(rng, seconds, start, end, seconds * 0.42, 9, 0.35, 41)
-    return flight
-
-
-BOWS = {
-    # letter: name, then each part's maker and its peak
-    "A-yew": {"draw": (yew_draw, 0.62), "hold": (holder(YEW_LIMB, YEW_CORD, 0.0004, 13, 1.0), 0.30), "loose": (yew_loose, 0.95),
-              "flight": (passing(2300, 900, 0.5), 0.22), "hit": (struck(1.0, 1.0, 1.0), 0.85)},
-    "B-bough": {"draw": (bough_draw, 0.78), "hold": (holder(BOUGH_TRUNK, BOUGH_BARK, 0.002, 7, 1.5), 0.42), "loose": (bough_loose, 0.97),
-                "flight": (passing(1300, 480, 0.55), 0.30), "hit": (struck(1.4, 0.7, 0.8), 0.92)},
-    "C-sinew": {"draw": (sinew_draw, 0.66), "hold": (holder(SINEW_CORD, SINEW_CORD, 0.0004, 15, 0.9), 0.30), "loose": (sinew_loose, 0.97),
-                "flight": (passing(2600, 800, 0.5), 0.24), "hit": (struck(1.0, 1.2, 0.95), 0.88)},
+# name: (maker, how many versions, how far it is heard in blocks, peak)
+YEW = {
+    "draw": (yew_draw, 2, 16, 0.62),
+    "hold": (yew_hold, 1, 16, 0.30),
+    "loose": (yew_loose, 2, 32, 0.95),
+    "flight": (yew_flight, 1, 48, 0.22),
+    "hit": (yew_hit, 1, 48, 0.85),
 }
-TAKES = {"draw": 2, "hold": 1, "loose": 2, "flight": 1, "hit": 1}
 
 
-def made(bow, part, take):
-    maker, peak = BOWS[bow][part]
-    rng = np.random.default_rng([sum(map(ord, bow + part)), take])
+def made(name, maker, version, peak):
+    rng = np.random.default_rng([sum(map(ord, "A-yew" + name)), version])     # the name it had when it was picked: another name, another take
     track = high(maker(rng), 28)
-    if part != "hold":
+    if name != "hold":
         end = int(0.03 * RATE)
         track[-end:] *= np.linspace(1, 0, end)
     return track * peak / np.max(np.abs(track))
 
 
-def whole(bow, burst):
+def part(name, version=1):
+    maker, _, _, peak = YEW[name]
+    return made(name, maker, version, peak)
+
+
+def whole(burst):
     """Draw, a moment held, loose, flight, hit and the burst, as one shot in the game would run."""
     track = np.zeros(int(5.6 * RATE))
-    put(track, made(bow, "draw", 1), 0.25)
-    held = made(bow, "hold", 1)[:int(0.95 * RATE)]
+    put(track, part("draw"), 0.25)
+    held = part("hold")[:int(0.95 * RATE)]
     held = held * np.minimum(1, time(0.95) / 0.12) * np.minimum(1, (0.95 - time(0.95)) / 0.02)
     put(track, held, 0.25 + DRAW - 0.1)
     loose = 0.25 + DRAW + 0.85
-    put(track, made(bow, "loose", 1), loose)
-    put(track, made(bow, "flight", 1), loose + 0.05)
-    put(track, made(bow, "hit", 1), loose + 0.62)
+    put(track, part("loose"), loose)
+    put(track, part("flight"), loose + 0.05)
+    put(track, part("hit"), loose + 0.62)
     put(track, burst, loose + 0.66, 0.62)
     return np.clip(track, -1, 1)
 
@@ -453,20 +383,16 @@ def main():
     args.listen.mkdir(parents=True, exist_ok=True)
     mp3 = ("-c:a", "libmp3lame", "-b:a", "192k")
     maker, _, _, peak = base.HEARTWOOD["burst"]
-    burst = base.made("burst", maker, 1, peak)
-    seen = []
-    for bow, parts in BOWS.items():
-        shot = whole(bow, burst)
-        base.describe(f"{bow} whole", shot)
-        seen.append((f"{bow} whole", shot))
-        base.write(shot, args.listen / f"{bow}-1-whole-shot.mp3", *mp3)
-        for i, part in enumerate(parts, 2):
-            takes = [made(bow, part, take) for take in range(1, TAKES[part] + 1)]
-            base.describe(f"{bow} {part}", takes[0])
-            gap = np.zeros(int(0.5 * RATE))
-            base.write(np.concatenate([np.concatenate([take, gap]) for take in takes]), args.listen / f"{bow}-{i}-{part}.mp3", *mp3)
+    shot = whole(base.made("burst", maker, 1, peak))
+    base.describe("whole", shot)
+    base.write(shot, args.listen / "1-whole-shot.mp3", *mp3)
+    for i, (name, (_, versions, _, _)) in enumerate(YEW.items(), 2):
+        takes = [part(name, version) for version in range(1, versions + 1)]
+        base.describe(name, takes[0])
+        gap = np.zeros(int(0.5 * RATE))
+        base.write(np.concatenate([np.concatenate([take, gap]) for take in takes]), args.listen / f"{i}-{name}.mp3", *mp3)
     if args.picture:
-        picture(args.picture, seen)
+        picture(args.picture, [("whole", shot)])
 
 
 if __name__ == "__main__":

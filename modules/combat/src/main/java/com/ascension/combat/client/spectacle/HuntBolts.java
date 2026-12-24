@@ -41,6 +41,7 @@ final class HuntBolts {
 
     private static final class Bolt {
         private final float bornAt;
+        private final Vec3 from;
         private final List<Vec3> tail = new ArrayList<>(TAIL_POINTS);
         private boolean seen;
         /** When the arrow stopped being a Hunt in the air, or -1. */
@@ -48,6 +49,7 @@ final class HuntBolts {
 
         private Bolt(float bornAt, Vec3 from) {
             this.bornAt = bornAt;
+            this.from = from;
             this.tail.add(from);
         }
 
@@ -84,6 +86,23 @@ final class HuntBolts {
             BOLTS.put(arrowId, new Bolt(now, position));
             RINGS.add(new Ring(position.add(direction.scale(1.3)), direction, now));
         }
+    }
+
+    /** Whether this arrow is a Hunt that has met nothing yet that stops it. */
+    static boolean inTheAir(int arrowId) {
+        Bolt bolt = BOLTS.get(arrowId);
+        return bolt != null && bolt.goneAt < 0.0f;
+    }
+
+    /** Whether a Hunt left from near here a moment ago. */
+    static boolean justLoosed(Vec3 at, double reach) {
+        float now = SpectacleClient.now(0.0f);
+        for (Bolt bolt : BOLTS.values()) {
+            if (now - bolt.bornAt <= 1.0f && bolt.from.distanceToSqr(at) < reach * reach) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The arrow is in the ground: it is an ordinary arrow again, and only its tail is left to fade. */

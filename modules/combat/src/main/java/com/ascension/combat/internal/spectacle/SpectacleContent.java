@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * This module's own particles and sounds. The pictures come from {@code tools/generate-combat-effects.py} and the sounds from
- * {@code tools/generate-combat-sounds.py}; both are ours from nothing.
+ * {@code tools/generate-combat-sounds.py} and {@code tools/generate-bow-sounds.py}; all of them are ours from nothing.
  */
 public final class SpectacleContent {
 
@@ -35,9 +35,13 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> STASIS_HOLD = sound("item.stasis.hold");
     public static final Supplier<SoundEvent> STASIS_END = sound("item.stasis.end");
 
-    public static final Supplier<SoundEvent> HEARTWOOD_CREAK = sound("item.heartwood_of_pallas.creak");
-    public static final Supplier<SoundEvent> HEARTWOOD_READY = sound("item.heartwood_of_pallas.ready");
+    /** The whole pull, as long as the draw to a Hunt. */
+    public static final Supplier<SoundEvent> HEARTWOOD_DRAW = sound("item.heartwood_of_pallas.draw");
+    /** One turn of the bow kept drawn; it joins up with itself. */
+    public static final Supplier<SoundEvent> HEARTWOOD_HOLD = sound("item.heartwood_of_pallas.hold");
     public static final Supplier<SoundEvent> HEARTWOOD_LOOSE = sound("item.heartwood_of_pallas.loose");
+    public static final Supplier<SoundEvent> HEARTWOOD_FLIGHT = sound("item.heartwood_of_pallas.flight");
+    public static final Supplier<SoundEvent> HEARTWOOD_HIT = sound("item.heartwood_of_pallas.hit");
     public static final Supplier<SoundEvent> HEARTWOOD_THORN = sound("item.heartwood_of_pallas.thorn");
     public static final Supplier<SoundEvent> HEARTWOOD_BURST = sound("item.heartwood_of_pallas.burst");
     public static final Supplier<SoundEvent> HEARTWOOD_MISS = sound("item.heartwood_of_pallas.miss");

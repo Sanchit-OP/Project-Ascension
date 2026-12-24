@@ -1,4 +1,5 @@
 """Sounds for combat effects (docs/progression/combat-spectacle.md): Heartwood of Pallas, and stasis. Made from noise and sine waves here, from nothing.
+Heartwood's draw, hold, loose, flight and hit come from generate-bow-sounds.py, and are written into the game from here.
 
     python tools/generate-combat-sounds.py             write them
     python tools/generate-combat-sounds.py --report    also print each one's length, peak, loudness and where its energy sits
@@ -11,6 +12,7 @@ shows they are not silent, not clipped and not longer than their moment.
 """
 
 import argparse
+import importlib.util
 import json
 import subprocess
 from pathlib import Path
@@ -58,44 +60,6 @@ def crack(rng, seconds, centre, sharp):
     snap = band(noise(rng, seconds), centre * 0.6, min(centre * 2.2, 18000)) * np.exp(-t * sharp)
     ring = np.sin(2 * np.pi * centre * 0.42 * t) * np.exp(-t * sharp * 0.45) * 0.35
     return snap + ring
-
-
-def creak(rng):
-    """Bent wood: hundreds of tiny slips that come faster as it tightens, heard through the hollow of the bow."""
-    length = 0.55
-    track = np.zeros(int(length * RATE))
-    at, gap = 0.0, 0.017
-    while at < length - 0.06:
-        put(track, crack(rng, 0.03, rng.uniform(700, 1100), 260), at, rng.uniform(0.4, 1.0) * np.sin(np.pi * at / length) ** 0.7)
-        gap *= 0.985
-        at += gap * rng.uniform(0.75, 1.3)
-    return band(track, 180, 3200) + 0.5 * band(track, 260, 520)
-
-
-def ready(rng):
-    """One heartbeat, two beats close together, with a faint high note that stays: the core has lit."""
-    track = np.zeros(int(0.9 * RATE))
-    for at, gain, pitch in ((0.0, 1.0, 74), (0.17, 0.72, 62)):
-        t = time(0.32)
-        beat = glide(0.32, pitch * 1.9, pitch, 0.35) * np.exp(-t * 13) + low(noise(rng, 0.32), 240) * np.exp(-t * 55) * 1.2
-        beat += glide(0.32, pitch * 5.2, pitch * 3.1, 0.35) * np.exp(-t * 22) * 0.5  # what a small speaker can still play
-        put(track, beat, at, gain)
-    t = time(0.75)
-    glow = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((392, 1.0), (587.3, 0.6), (1174.7, 0.22)))
-    put(track, glow * np.minimum(1, t / 0.05) * np.exp(-t * 5), 0.14, 0.11)
-    return track
-
-
-def loose(rng):
-    """A deep snap: the string, then the weight of it, then air closing behind the bolt."""
-    track = np.zeros(int(0.85 * RATE))
-    put(track, crack(rng, 0.12, 1500, 70), 0.0, 3.0)
-    t = time(0.45)
-    put(track, glide(0.45, 190, 48, 0.4) * np.exp(-t * 9), 0.004, 0.7)
-    put(track, np.sin(2 * np.pi * 146 * t + 3 * np.sin(2 * np.pi * 31 * t)) * np.exp(-t * 15), 0.01, 0.35)
-    t = time(0.6)
-    put(track, band(noise(rng, 0.6), 500, 2600) * np.minimum(1, t / 0.04) * np.exp(-t * 8), 0.03, 0.4)
-    return track
 
 
 def thorn(rng):
@@ -223,16 +187,22 @@ STASIS = {
 
 HEARTWOOD = {
     # name: (maker, how many versions, how far it is heard in blocks, peak)
-    "creak": (creak, 3, 16, 0.55),
-    "ready": (ready, 1, 16, 0.85),
-    "loose": (loose, 2, 32, 0.9),
     "thorn": (thorn, 4, 24, 0.7),
     "burst": (burst, 3, 48, 0.95),
     "miss": (miss, 2, 24, 0.75),
 }
 
 
-ITEMS = {"heartwood_of_pallas": HEARTWOOD, "stasis": STASIS}
+def bow_sounds():
+    """generate-bow-sounds.py, which is built out of what is above."""
+    spec = importlib.util.spec_from_file_location("bow_sounds", Path(__file__).resolve().parent / "generate-bow-sounds.py")
+    bow = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bow)
+    return bow
+
+
+# The game plays an arrow's hit up to a third higher than it was made: this takes that back.
+SLOWER = {"hit": 0.83}
 
 
 def made(name, maker, version, peak, turns=False):
@@ -271,19 +241,9 @@ def listen(folder):
     put(track, held, 0.2)
     put(track, made("end", bell_end, 1, 0.75), 3.2)
     write(np.clip(track, -1, 1), folder / "stasis.mp3", *mp3)
-    sounds = {name: [made(name, maker, v, peak) for v in range(1, versions + 1)] for name, (maker, versions, _, peak) in HEARTWOOD.items()}
-    for name, takes in sounds.items():
+    for name, (maker, versions, _, peak) in HEARTWOOD.items():
+        takes = [made(name, maker, v, peak) for v in range(1, versions + 1)]
         write(np.concatenate([np.concatenate([take, np.zeros(int(0.5 * RATE))]) for take in takes]), folder / f"heartwood-{name}.mp3", *mp3)
-    # A whole fight with the bow: three thorns, a held draw, ready, the shot, and what it does.
-    fight = np.zeros(int(8.5 * RATE))
-    for i in range(3):
-        put(fight, sounds["thorn"][i], 0.2 + 0.7 * i, 0.6)
-    put(fight, sounds["creak"][0], 2.6, 0.8)
-    put(fight, sounds["creak"][1], 3.3, 0.8)
-    put(fight, sounds["ready"][0], 4.1)
-    put(fight, sounds["loose"][0], 5.3)
-    put(fight, sounds["burst"][0], 5.6)
-    write(np.clip(fight, -1, 1), folder / "heartwood-a-whole-hunt.mp3", *mp3)
 
 
 def main():
@@ -291,20 +251,28 @@ def main():
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--listen", type=Path)
     args = parser.parse_args()
+    bow = bow_sounds()
+    made_by = [("heartwood_of_pallas", bow.YEW, bow.made), ("heartwood_of_pallas", HEARTWOOD, made),
+               ("stasis", STASIS, lambda name, maker, version, peak: made(name, maker, version, peak, turns=name == "hold"))]
     events = {}
-    for item, sounds in ITEMS.items():
+    count = 0
+    for item, sounds, maker_of in made_by:
         (OUT / item).mkdir(parents=True, exist_ok=True)
         for name, (maker, versions, distance, peak) in sounds.items():
             entries = []
             for version in range(1, versions + 1):
-                track = made(name, maker, version, peak, turns=name == "hold")
+                track = maker_of(name, maker, version, peak)
                 write(track, OUT / item / f"{name}{version}.ogg", "-c:a", "libvorbis", "-q:a", "4")
-                entries.append({"name": f"ascension_combat:item/{item}/{name}{version}", "attenuation_distance": distance})
+                entry = {"name": f"ascension_combat:item/{item}/{name}{version}", "attenuation_distance": distance}
+                if item == "heartwood_of_pallas" and name in SLOWER:
+                    entry["pitch"] = SLOWER[name]
+                entries.append(entry)
+                count += 1
                 if args.report:
                     describe(f"{item} {name}{version}", track)
             events[f"item.{item}.{name}"] = {"subtitle": f"subtitles.ascension_combat.{item}.{name}", "sounds": entries}
     (ASSETS / "sounds.json").write_text(json.dumps(events, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"{sum(versions for sounds in ITEMS.values() for _, versions, _, _ in sounds.values())} sounds for {len(events)} events")
+    print(f"{count} sounds for {len(events)} events")
     if args.listen:
         listen(args.listen)
 
