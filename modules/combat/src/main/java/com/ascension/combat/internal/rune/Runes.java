@@ -33,7 +33,7 @@ public final class Runes {
     /**
      * The rune on {@code player}'s page that runs {@code effect}, with its numbers; empty when the
      * page doesn't hold one. Every rune behaviour starts here. Cheap enough per event: the page is
-     * resolved once per registry and holds at most eight runes.
+     * resolved once per registry and holds at most nine runes.
      */
     public static Optional<RuneDefinition> active(Player player, ResourceLocation effect) {
         return player.getData(CombatAttachments.RUNE_PAGE).active(registry(player), effect);

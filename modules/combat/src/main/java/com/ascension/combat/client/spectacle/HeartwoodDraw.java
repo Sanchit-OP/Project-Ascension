@@ -15,6 +15,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import com.ascension.combat.client.weapon.WeaponClient;
 import com.ascension.combat.client.weapon.WeaponRenderer;
+import com.ascension.combat.client.weapon.WeaponWake;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.commands.Commands;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -67,6 +68,7 @@ public final class HeartwoodDraw {
         for (Item weapon : WeaponClient.smooth()) {
             ItemProperties.register(weapon, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "classic"), (stack, level, holder, seed) -> {
                 WeaponRenderer.holdBow(isDrawing(holder, stack) ? smoothPull(holder) : 0.0f, isReady(holder, stack));
+                WeaponRenderer.wake(WeaponWake.of(holder, stack));
                 return classic ? 1.0f : 0.0f;
             });
         }

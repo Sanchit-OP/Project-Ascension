@@ -1,8 +1,6 @@
 {
-  "path": "vanguard",
-  "slot": "keystone",
-  "world": true,
-  "position": 2,
+  "slot": "world",
+  "position": 0,
   "icon": "ascension_combat:rune/vein_breaker",
   "effect": "ascension_combat:vein_breaker",
   "values": {

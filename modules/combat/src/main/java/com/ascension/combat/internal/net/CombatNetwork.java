@@ -32,7 +32,7 @@ public final class CombatNetwork {
      * Protocol version. Bump when the set of payloads or any payload's shape changes, so
      * mismatched clients are rejected at handshake rather than silently misreading a packet.
      */
-    private static final String VERSION = "11";
+    private static final String VERSION = "13";
 
     private CombatNetwork() {
     }
@@ -85,8 +85,18 @@ public final class CombatNetwork {
                     UltimateStatusPayload.TYPE,
                     UltimateStatusPayload.STREAM_CODEC,
                     com.ascension.combat.client.ClientNetworkHandlers::onUltimateStatus);
+            registrar.playToClient(LingeringBeatPayload.TYPE, LingeringBeatPayload.STREAM_CODEC,
+                    com.ascension.combat.client.ClientNetworkHandlers::onLingeringBeat);
+            registrar.playToClient(StarCallPayload.TYPE, StarCallPayload.STREAM_CODEC, com.ascension.combat.client.ClientNetworkHandlers::onStarCall);
+            registrar.playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC, com.ascension.combat.client.ClientNetworkHandlers::onArc);
         } else {
             // Registered so the server can encode and send; never received here.
+            registrar.playToClient(StarCallPayload.TYPE, StarCallPayload.STREAM_CODEC, (payload, context) -> {
+            });
+            registrar.playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC, (payload, context) -> {
+            });
+            registrar.playToClient(LingeringBeatPayload.TYPE, LingeringBeatPayload.STREAM_CODEC, (payload, context) -> {
+            });
             registrar.playToClient(StasisSyncPayload.TYPE, StasisSyncPayload.STREAM_CODEC, (payload, context) -> {
             });
             registrar.playToClient(RunePageSyncPayload.TYPE, RunePageSyncPayload.STREAM_CODEC, (payload, context) -> {
@@ -133,7 +143,7 @@ public final class CombatNetwork {
     private static void onUseUltimate(UseUltimatePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                com.ascension.combat.internal.ultimate.Ultimates.tryUse(player);
+                com.ascension.combat.internal.ultimate.Ultimates.tryUse(player, payload);
             }
         });
     }

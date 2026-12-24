@@ -33,10 +33,12 @@ class RunePageRulesTest {
     private static final ResourceLocation OFFENCE = rune("offence", null, RuneSlot.SHARD, 0);
     private static final ResourceLocation OFFENCE_2 = rune("offence_2", null, RuneSlot.SHARD, 0);
     private static final ResourceLocation DEFENCE = rune("defence", null, RuneSlot.SHARD, 2);
+    private static final ResourceLocation WORLD = rune("world", null, RuneSlot.WORLD, 0);
+    private static final ResourceLocation WORLD_2 = rune("world_2", null, RuneSlot.WORLD, 0);
 
     private static ResourceLocation rune(String name, RunePath path, RuneSlot slot, int row) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath("test", name);
-        RUNES.put(id, new RuneDefinition(Optional.ofNullable(path), slot, row, 0, false, id, id, Map.of(), Optional.empty()));
+        RUNES.put(id, new RuneDefinition(Optional.ofNullable(path), slot, row, 0, id, id, Map.of(), Optional.empty()));
         return id;
     }
 
@@ -132,6 +134,29 @@ class RunePageRulesTest {
     void aShardSlotTakesOnlyShards() {
         assertEquals(Optional.of(Refusal.WRONG_SHARD),
                 check(page(RunePath.VANGUARD, V_KEY, List.of(), null, List.of(), List.of(V_ROW1))));
+    }
+
+    @Test
+    void theWorldRuneNeedsNoPathAndNoMilestone() {
+        assertEquals(Optional.empty(), check(RunePage.EMPTY.withWorld(WORLD), OpenSlots.atMilestones(0)));
+        assertEquals(Optional.empty(), check(FULL.withWorld(WORLD)));
+    }
+
+    @Test
+    void aWorldRuneFitsNowhereElseAndNothingElseFitsThere() {
+        assertEquals(Optional.of(Refusal.WRONG_WORLD), check(FULL.withWorld(V_ROW1)));
+        assertEquals(Optional.of(Refusal.WRONG_WORLD), check(RunePage.EMPTY.withWorld(OFFENCE)));
+        assertEquals(Optional.of(Refusal.WRONG_KEYSTONE),
+                check(page(RunePath.VANGUARD, WORLD, List.of(), null, List.of(), List.of())));
+        assertEquals(Optional.of(Refusal.WRONG_MINOR),
+                check(page(RunePath.VANGUARD, V_KEY, List.of(WORLD), null, List.of(), List.of())));
+    }
+
+    @Test
+    void theWorldPlaceCostsLikeAnyOther() {
+        assertFalse(RunePageRules.costsToChange(FULL, FULL.withWorld(WORLD)));
+        assertTrue(RunePageRules.costsToChange(FULL.withWorld(WORLD), FULL.withWorld(WORLD_2)));
+        assertFalse(FULL.sameAs(FULL.withWorld(WORLD)));
     }
 
     @Test

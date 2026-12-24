@@ -1,0 +1,32 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "particle": "ascension_compat_sable:item/gravity_sensor",
+    "layer0": "ascension_compat_sable:item/gravity_sensor"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#layer0"
+        }
+      }
+    }
+  ]
+}

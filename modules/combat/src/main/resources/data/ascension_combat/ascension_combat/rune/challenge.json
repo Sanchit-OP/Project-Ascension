@@ -6,7 +6,8 @@
   "icon": "ascension_combat:rune/challenge",
   "effect": "ascension_combat:challenge",
   "values": {
-    "seconds": 4
+    "seconds": 4,
+    "softer": 0.1
   },
   "numbers": [
     {
@@ -14,6 +15,15 @@
       "parts": [
         {
           "value": "seconds"
+        }
+      ]
+    },
+    {
+      "text": "rune.ascension_combat.challenge.n1",
+      "parts": [
+        {
+          "value": "softer",
+          "format": "percent"
         }
       ]
     }

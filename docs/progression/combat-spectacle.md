@@ -52,9 +52,10 @@ The other six items are boots with stats only: nothing to draw.
 
 | Path | Draws something in the world | Only a chip or a message | Nothing at all |
 |---|---|---|---|
-| **Vanguard** | Cadence | Conqueror's Resolve, Second Wind, Momentum, Relentless Strikes, Killing Surge, Blooded | Giant Slayer, Vein Breaker (the blocks break) |
+| **Vanguard** | Cadence | Conqueror's Resolve, Second Wind, Momentum, Relentless Strikes, Killing Surge, Blooded | Giant Slayer |
 | **Reaver** | Ambush, Deadeye (headshots), Vanish | Predator, Drop In, Trophy Hunter | Pounce, Finishing Blow, Overkill |
-| **Aetherwright** | Starfall, Arc, Cloudstep | Gathering Charge | Scholar, Attunement, Unweave, Siphon, Quickening |
+| **Aetherwright** | Starfall, Arc | Gathering Charge | Slow Burn, Heavy Sky, Attunement, Unweave, Siphon, Quickening |
+| **World** (since 2026-12-24) | Cloudstep |  | Scholar, Vein Breaker (the blocks break) |
 | **Bulwark** | Brace, Pack Leader (only the save), Riposte | Plating, Deep Roots | Unbowed, Revitalize, Challenge, Overheal (golden hearts) |
 
 **Different things look the same.** The crit spark is Stone Skin, Brace, Ambush, Deadeye and an ordinary critical hit. The totem burst is both stases and a saved pet. The white rod is Sunder and Starfall.
@@ -599,7 +600,7 @@ A mob that your next swing would kill shows a jagged crack of light on its breas
 
 - **The mark is only sent when something is hurt,** never on a timer. It goes when the mob heals, when you change weapon, or after twenty seconds.
 - **Tags for pack makers:** `ascension_combat:finisher_immune` (mobs), `ascension_combat:unmaking` and `ascension_combat:finisher_two_handed` (weapons).
-- **Your body does not move yet.** The weapon, the light and the sound are there; an animation of the arms needs player-animation-lib, and belongs in an optional jar of its own (section 8).
+- **Your body does not move yet.** It does since the same evening, for Last Word and the sword: section 14.
 - **The view leans in a little** while you stand still. The game took the standing still for a great slowness and zoomed to half.
 
 ### What has been seen
@@ -615,3 +616,92 @@ A mob that your next swing would kill shows a jagged crack of light on its breas
 
 **Cost** in the middle frame (dev client, 1280x720, shaders off, RTX 4060 laptop): Hold Here, eight weapons for five seconds, 0.6 to 0.7 ms of the processor's time; Last Word 0.17 to 0.32; the other two 0.12 to 0.15; at most 0.06 ms of the graphics card's.
 Nothing at all while none is shown.
+
+## 14. The character acts (from the evening of 2026-12-24)
+
+Sanchit's review of section 13 (`plans/combat-review-2026-12-24.md`): the ideas stay, but the player has to do something. A copy of a weapon that acts by itself beside somebody who stands still "looks very odd".
+**Last Word and one finisher, the sword's, are done over whole. The other three ultimates and the other weapons' finishers wait for his word on these two**, and still look as in section 13.
+
+### Aiming
+
+| What you do | What happens |
+|---|---|
+| **Tap G** (up to a fifth of a second) | The ultimate starts at once: on what you look at; or else, of the enemies in front of you, on the one with the most others round it; or else on the nearest |
+| **Hold G** | The view draws back over your right shoulder. A mark on the ground shows where it lands and how wide, and everybody it will hit has a red ring underfoot and a sign overhead. Grey means nobody. It locks on to an enemy you look at |
+| **Let go** | It happens there. With nobody in it nothing happens, and nothing is spent |
+| **Right-click or Escape** | It is let be. Nothing is spent, no menu opens, and letting go of G afterwards does nothing |
+
+- The client only says where it aimed. **The server decides:** within 24 blocks, in sight, somebody hostile there. Checked: through a wall, too far, a cow, a place that is no place.
+- After the move the view glides back to what you had, first person or third, front or back. In a tight place it is drawn in, and it chooses the side that has room.
+- `ultimateCamera` in `ascension_combat-client.toml` switches the drawn-back view off; `cameraMotion` turns the shaking down, up to 5 degrees for an ultimate and 2 for everything else.
+
+### Last Word
+
+| Tick | You | The world |
+|---|---|---|
+| 0 to 10 | Raise your weapon in both hands, point down, and arch back | The mark on the ground |
+| 14 | **Drive it into the ground** | Small slabs break up round it, dust, and a crack of glowing iron runs from it to the mark |
+| 16 | Hold on to it with both hands | What stands on the mark is pressed down and cannot leave. The sky opens over it |
+| 18 to 26 | Hold on, straining | The great weapon slides out of the sky, and stops |
+| 30 | | **It comes down.** For three ticks nothing in the whole move is moving. The server's blow falls at 31, when it is seen |
+| 33 | Are pushed back by it | The wave, slabs, dust, a little blood; everything small is thrown |
+| 42 to 54 | Stand up and pull your weapon out | The great one cools, and burns away until tick 88 |
+
+- The player **stands still for 2.7 seconds** ("rooted"), **takes half damage, and nothing pushes them.** They cannot strike meanwhile. It needs firm ground: not in the air and not from a saddle.
+- **The mark goes along with whom it was laid on** until just before the blow, so that nobody walks out of it by chance. Something big gets a bigger weapon out of a higher sky (10 blocks long for a zombie, up to 19).
+- **Aboard a ship** the mark lies on the deck and all of it goes along with the ship; under a roof the hole opens in the roof. Sable answers a ray with the place where the ship's blocks are kept, so `Sight` asks again with half the line until it knows how far away the deck is; nothing here depends on Sable.
+- Everybody near sees all of it, and within 16 blocks their view shakes a little too, half as much as yours at most.
+
+### The sword's finisher
+
+You stop, bring the blade up before your face, and light runs along its edge. One step through the enemy, and one cut. You stand with your back to it. It does not know yet. You shake the blade off, and it falls.
+
+- 1.9 seconds instead of 1.2; the kill comes at 1.6. Until the cut a hard blow still breaks it, as before; after the cut nothing does.
+- Two-handed weapons use the same move until Sanchit has chosen theirs. Unmaking is as it was.
+- The game shows another player's steps a few ticks late, so for a bystander the cut is drawn two ticks later than for the one who makes it.
+- The cut leaves its light where the real blade passes, so without the library that moves the body there is a line of light and no arc.
+
+### What has been seen, and what it costs
+
+Films in the notes folder `combat-window-8/` (night of 2026-12-24 to 25), taken in a running client on a meadow made level, with a stand-in as the second player.
+
+| | |
+|---|---|
+| **Seen in a client** | Both moves on the player's own screen and from a bystander's eyes, by day and at dusk with Film on, against seven mobs, the Netherite Monstrosity and a Ravager; Last Word on the deck of a ship that lies on the ground and under a roof three blocks high |
+| **Tried in a client** | The key, 11 checks: nothing is spent on nobody, by a right-click or by Escape; the view goes back to what it was; a short tap |
+| **Tried on a dedicated server** | Where one may aim, the stance (rooted, half damage, no push), nothing hurt before the blow lands, the throw, bosses not thrown, the cut that nothing saves from |
+| **Not seen yet** | Two real clients; a ship in motion; a left-handed player; the game without the library that moves bodies; other shader packs |
+
+Cost of a frame while it is on the screen (`Meter`, the dev machine): Last Word 0.15 to 0.22 ms of the processor and at most 0.02 ms of the card, with Film up to 0.66 ms and 0.10 ms; the finisher 0.04 to 0.06 ms and 0.001 ms, with Film up to 0.16 ms and 0.02 ms.
+
+Two rules for whoever draws the next one: a dark shape goes through `AddedLight.shade` (Iris turns whatever is drawn as eyes into light), and a picture of light has alpha 0 where it is black (Film lays haze on it).
+
+### Ideas for the others, to choose from
+
+**Swords**
+1. *Already dead.* The one that is built.
+2. *Arm's length.* You catch it by the throat with your free hand, hold it off for a breath, push the blade through slowly, and look past it while it slides off.
+3. *Kneel.* One low cut and it is on its knees. You walk round it without hurry, lay the blade on its shoulder, and then the stroke.
+4. *Not worth turning round.* It swings, you turn your back, spin the sword in your hand and drive it backwards under your own arm without looking.
+
+**Two-handed axes and maces**
+1. *Headsman.* The axe hooks its leg away. Your foot on its back, the axe goes up slowly and comes down, and stays standing in the ground until you come back for it.
+2. *Drag.* You walk up with the axe trailing through the earth, sparks behind it. One swing from below lifts it off the ground, and over your shoulder it goes down behind you.
+3. *On the shoulder.* The axe rests on your shoulder. You let it come, stop it with one hand on its head, swing once from the side, and it leaves the picture. The axe goes back on the shoulder.
+4. *Nail* (mace). You put your foot on it, hold the mace out over it in one hand, and open the hand.
+
+**Bows**
+1. *Point blank.* The arrow at its brow, fully drawn, and you wait until it stops moving. You have turned away before it hits the ground.
+2. *Without looking.* You shoot straight up, turn round and walk. Three steps later the arrow comes down through it behind you.
+3. *Three.* One arrow nails its foot down, the second the other. The third you take your time with.
+
+**Spears**
+1. *Lifted.* You run it through, lift it on the spear against the sky, hold it there, and swing it off.
+2. *Pinned.* You throw it, and it hangs on the spear in the ground. You walk up without hurry, set a foot against it and pull your spear out.
+3. *The point at the throat.* The spear goes round your body once, the butt takes its knees, the point comes to rest under its chin. A breath. Then a push with one hand.
+
+**Sickles**
+1. *From behind.* The hook pulls it close and turns it round, you stand behind it with an arm round it, one draw across, and you lay it down almost gently.
+2. *Shears.* Both blades crossed at its neck, forehead to forehead, and then you pull them apart.
+3. *Three more steps.* You pass low beside it with one cut and hold the blade out flat while it drips. It walks three more steps before it comes apart.
+

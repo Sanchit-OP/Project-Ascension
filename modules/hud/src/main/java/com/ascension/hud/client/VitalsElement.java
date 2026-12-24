@@ -1,5 +1,6 @@
 package com.ascension.hud.client;
 
+import com.ascension.core.api.client.HealthOwed;
 import com.ascension.core.api.client.HudAnchor;
 import com.ascension.core.api.client.HudElement;
 import com.ascension.core.api.client.HudTheme;
@@ -40,6 +41,7 @@ public final class VitalsElement implements HudElement {
     private static final int WHITE = 0xFFFFFF;
     private static final int GREY = 0x7E8798;
     private static final int RED = 0xE8505A;
+    private static final int OWED = 0x7A1B2C;
     private static final int LEVEL = 0xA6F058;
     private static final int FOOD_OK = 0xFFB04A;
     private static final int FOOD_HEALING = 0x6FE08A;
@@ -99,6 +101,7 @@ public final class VitalsElement implements HudElement {
         float forecast = regen == null ? 0.0f : RegenForecast.pending(regen.getDuration(), regen.getAmplifier());
         model.update(player.getHealth(), player.getMaxHealth(), player.getAbsorptionAmount(), forecast,
                 player.level().getGameTime());
+        model.owe(HealthOwed.total());
 
         int barX = BADGE + 2;
         int barW = WIDTH - 2 * (BADGE + 2);
@@ -109,12 +112,15 @@ public final class VitalsElement implements HudElement {
         drawCentred(g, font, levelText(player.experienceLevel), BADGE / 2, ROW_Y + (BADGE - font.lineHeight) / 2 + 1,
                 withAlpha(0xD8FFB0, opacity));
 
-        // The bar: track, then green, white, grey and red parts, then the rim.
+        // The bar: track, then red, grey, white, what is owed and green, each over the last, then the rim.
         HudSprites.barTrack(g, barX, barY, barW, BAR_H, opacity);
         HudSprites.barFill(g, barX, barY, barW, BAR_H, 0.0f, model.redEnd(), RED, opacity);
         HudSprites.barFill(g, barX, barY, barW, BAR_H, 0.0f, model.greyEnd(), GREY, opacity);
         HudSprites.barFill(g, barX, barY, barW, BAR_H, 0.0f, model.whiteEnd(), WHITE, opacity);
-        HudSprites.barFill(g, barX, barY, barW, BAR_H, 0.0f, model.greenEnd(), GREEN, opacity);
+        if (model.paidEnd() < model.greenEnd()) {
+            HudSprites.barFill(g, barX, barY, barW, BAR_H, 0.0f, model.greenEnd(), OWED, opacity);
+        }
+        HudSprites.barFill(g, barX, barY, barW, BAR_H, 0.0f, model.paidEnd(), GREEN, opacity);
         HudSprites.barFrame(g, barX, barY, barW, BAR_H, opacity);
 
         // Numbers above the bar, so no coloured part is ever under text.

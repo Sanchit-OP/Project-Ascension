@@ -93,9 +93,23 @@ public final class RadianceShots {
                 DashFilm.steps(SCRIPT, bus, worn.contains("dashfilm-short"));
                 asked = true;
             }
+            if (worn.contains("film-on")) {
+                // The films after this word are taken through our own shader pack.
+                add(300, () -> pack("Ascension"));
+            }
+            if (worn.contains("lingerfilm") || worn.contains("lingerboss")) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                LingeringFilm.steps(SCRIPT, worn.contains("lingerboss"));
+                asked = true;
+            }
             if (worn.contains("runefilm")) {
                 add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
                 RuneFilm.steps(SCRIPT);
+                asked = true;
+            }
+            if (worn.stream().anyMatch(word -> word.startsWith("act-") || word.equals("aimchecks"))) {
+                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                ActFilm.steps(SCRIPT, worn);
                 asked = true;
             }
             if (worn.stream().anyMatch(word -> word.startsWith("ultimate"))) {
@@ -779,7 +793,7 @@ public final class RadianceShots {
     }
 
     /** Chooses Iris's shader pack by its name in the shaderpacks folder, or "off". */
-    private static void pack(String name) {
+    static void pack(String name) {
         try {
             Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
             Object config = iris.getMethod("getIrisConfig").invoke(null);

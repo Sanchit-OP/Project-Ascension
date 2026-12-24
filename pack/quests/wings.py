@@ -361,6 +361,7 @@ CHAPTER = Chapter(
                 'A ship has been drawn for you: a glass cockpit, delta wings, four legs, seventeen thrusters, a gyroscope and two gravity sensors.',
                 'Claim it and a Create schematic goes in your pack. Hold it to see the ship, or load it into a Schematicannon with a Super Glue: the glue holds it as one.',
                 'Fill each thruster with a bucket of kerosene and the portable engine with coal, then pull the Physics Assembler lever.',
+                'The Moon and back takes three buckets more, one for each main engine. A thruster takes a bucket only when its tank is empty.',
                 'The first lever is the lift: about 9 of 15 climbs gently, 15 climbs hard. The second is the main engines. Build it on level ground.',
             ],
             tasks=[checkmark()],

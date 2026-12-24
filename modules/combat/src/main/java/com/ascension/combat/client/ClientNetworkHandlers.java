@@ -55,6 +55,10 @@ public final class ClientNetworkHandlers {
         context.enqueueWork(() -> com.ascension.combat.client.ultimate.ClientUltimate.accept(payload));
     }
 
+    public static void onLingeringBeat(com.ascension.combat.internal.net.LingeringBeatPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.lingering.LingeringLook.receive(payload));
+    }
+
     public static void onSpectacle(com.ascension.combat.internal.net.SpectaclePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> com.ascension.combat.client.spectacle.SpectacleClient.receive(payload));
     }
@@ -62,5 +66,13 @@ public final class ClientNetworkHandlers {
     public static void onAbilityCooldownSync(AbilityCooldownSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> ClientAbilityCooldowns.update(
                 payload.key(), payload.endsAtGameTime(), payload.durationTicks()));
+    }
+
+    public static void onStarCall(com.ascension.combat.internal.net.StarCallPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.magic.MagicLooks.receive(payload));
+    }
+
+    public static void onArc(com.ascension.combat.internal.net.ArcPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.ascension.combat.client.magic.MagicLooks.receive(payload));
     }
 }

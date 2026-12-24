@@ -5,7 +5,7 @@ import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.MagicDamage;
-import com.ascension.combat.internal.ultimate.Ultimates;
+import com.ascension.combat.internal.mechanics.NoHit;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,12 +33,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *       total from the last hit to fully cold.
  *   <li>Every hit also deals flat bonus magic damage (the real Rageblade identity is on-hit
  *       effects, not a big periodic burst), and every third hit applies that on-hit magic twice
- *       &mdash; physical once, magic twice on the same swing, so it reads as two hits landing at
+ *       &mdash; the blow once, the on-hit magic twice on the same swing, so it reads as two hits landing at
  *       once.
  * </ul>
  *
- * <p>Same single-event shape as {@link DarkenBladeEffects}: the base hit stays plain physical, and
- * every magic addition goes through {@link MagicDamage} post-armor, so it all lives in one
+ * <p>Same single-event shape as {@link DarkenBladeEffects}, but the blow itself is magic too: the item is in the tag
+ * {@code #ascension_combat:magic_weapon}, which {@link com.ascension.combat.internal.mechanics.DamageKinds} reads. Every addition goes
+ * through {@link MagicDamage} after the defence, so it all lives in one
  * {@link LivingDamageEvent.Pre} listener. The attack-speed decay needs {@link #onPlayerTick} on
  * top of that, since it has to visibly ramp down over several seconds rather than jump straight
  * to zero the next time the wielder happens to land a hit.
@@ -59,7 +60,7 @@ public final class RagefangEffects {
     private static final double ATTACK_SPEED_SHADOW_LIMIT = 7.5;
     private static final long DECAY_GRACE_TICKS = 20L;
     private static final long DECAY_RAMP_TICKS = 60L;
-    private static final float ON_HIT_MAGIC_DAMAGE = 4.5f;
+    private static final float ON_HIT_MAGIC_DAMAGE = 4.0f;
 
     private static final ResourceLocation ATTACK_SPEED_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "ragefang_attack_speed");
@@ -73,7 +74,7 @@ public final class RagefangEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f) {
             return;
         }
 
@@ -99,7 +100,7 @@ public final class RagefangEffects {
         int procs = state.everyThirdHit() ? 2 : 1;
         for (int i = 0; i < procs; i++) {
             MagicDamage.apply(event,
-                    ON_HIT_MAGIC_DAMAGE + AbilityScaling.RAGEFANG_ON_HIT_PER_AD * AbilityScaling.attackDamage(attacker));
+                    ON_HIT_MAGIC_DAMAGE + AbilityScaling.RAGEFANG_ON_HIT_PER_MP * AbilityScaling.magicPower(attacker));
         }
     }
 

@@ -42,7 +42,7 @@ Riot's images. The reference screenshots live in `design/reference/league/`, whi
 | Item | League source | What the sprite keeps |
 |---|---|---|
 | `veigos_blade` | Viego's sword | long narrow jade blade, the two crescent guard arms, crescent pommel, diamond socket; glows |
-| `darken_blade` | Aatrox's Darkin Blade | broad dark blade, saw teeth on both edges, a glowing crimson channel, swept guard |
+| `darken_blade` | Aatrox's Darkin Blade | "the Prisoner": a red body between black grown plates, a caged heart over the grip, a split head with light in it; wakes when it strikes (`combat-art-reference.md`, last section on it) |
 | `darius_axe` | Black Cleaver | a huge near-black double-bit head, spiked edges, cracked plates, polished lower edge, wooden haft |
 | `endless_hunger` | Endless Hunger | one of the icon's black crescent sickles: gold outer edge, glowing crimson inner edge |
 | `ragefang` | Guinsoo's Rageblade | flame-tongued orange-gold blade with a red core; the tongue tips glow |

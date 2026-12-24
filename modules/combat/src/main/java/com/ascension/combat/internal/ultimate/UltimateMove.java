@@ -6,23 +6,34 @@ import net.minecraft.util.StringRepresentable;
 /** The four moves, one for each rune path. Times are in ticks from the key press. */
 public enum UltimateMove implements StringRepresentable {
 
-    /** Vanguard: a giant copy of the weapon falls on the target. */
-    LAST_WORD("last_word", 1.0f, 50),
+    /** Vanguard: they drive their weapon into the ground, and a giant copy of it falls on the target. */
+    LAST_WORD("last_word", 1.0f, 54, 3.5),
     /** Reaver: gone, and up to five enemies are cut in turn. */
-    NOBODY_SAW("nobody_saw", 1.0f, 50),
+    NOBODY_SAW("nobody_saw", 1.0f, 50, 8.0),
     /** Aetherwright: eight lights come down one by one. */
-    FALLING_SKY("falling_sky", 1.0f, 50),
+    FALLING_SKY("falling_sky", 1.0f, 50, 4.0),
     /** Bulwark: a ring that halves what allies inside it take, and closes with a shockwave. Half the damage, because it also protects. */
-    HOLD_HERE("hold_here", 0.5f, 100);
+    HOLD_HERE("hold_here", 0.5f, 100, 5.0);
+
+    /** How far off the ones that are laid on a place may be laid. */
+    public static final double SIGHT = 24.0;
 
     private final String id;
     final float strength;
     final int length;
+    /** How far from its middle it reaches. */
+    public final double reach;
 
-    UltimateMove(String id, float strength, int length) {
+    UltimateMove(String id, float strength, int length, double reach) {
         this.id = id;
         this.strength = strength;
         this.length = length;
+        this.reach = reach;
+    }
+
+    /** Whether it is laid on a place, rather than round whoever uses it. */
+    public boolean isPlaced() {
+        return this == LAST_WORD || this == FALLING_SKY;
     }
 
     public static UltimateMove of(RunePath path) {

@@ -25,11 +25,10 @@ import net.minecraft.resources.ResourceLocation;
  * <p>The rune's name and sentence are lang keys built from its id: {@code rune.<namespace>.<path>}
  * and {@code rune.<namespace>.<path>.desc}.
  *
- * @param path      the path a keystone or minor belongs to; shards belong to none
- * @param slot      keystone, minor or shard
- * @param row       a minor's row (0 or 1) or a shard's (0 offence, 1 flex, 2 defence); 0 for keystones
- * @param position  its place in its row or among the keystones, 0 to 2, for the screen
- * @param world     a world keystone: a behaviour for living in Minecraft rather than fighting
+ * @param path      the path a keystone or minor belongs to; shards and world runes belong to none
+ * @param slot      keystone, minor, shard or world
+ * @param row       a minor's row (0 or 1) or a shard's (0 offence, 1 flex, 2 defence); 0 for the others
+ * @param position  its place in its row, among the keystones or among the world runes, 0 to 2, for the screen
  * @param icon      the icon, a GUI sprite: {@code ascension_combat:rune/cadence} is
  *                  {@code textures/gui/sprites/rune/cadence.png}
  * @param effect    the behaviour that runs it
@@ -42,7 +41,6 @@ public record RuneDefinition(
         RuneSlot slot,
         int row,
         int position,
-        boolean world,
         ResourceLocation icon,
         ResourceLocation effect,
         Map<String, Double> values,
@@ -53,9 +51,9 @@ public record RuneDefinition(
     public static final int MINOR_ROWS = 2;
 
     /** A rune with no hover-card numbers. */
-    public RuneDefinition(Optional<RunePath> path, RuneSlot slot, int row, int position, boolean world,
+    public RuneDefinition(Optional<RunePath> path, RuneSlot slot, int row, int position,
             ResourceLocation icon, ResourceLocation effect, Map<String, Double> values, Optional<Integer> growthCap) {
-        this(path, slot, row, position, world, icon, effect, values, growthCap, List.of());
+        this(path, slot, row, position, icon, effect, values, growthCap, List.of());
     }
 
     private static final Codec<RuneDefinition> UNCHECKED = RecordCodecBuilder.create(instance -> instance
@@ -64,7 +62,6 @@ public record RuneDefinition(
                     RuneSlot.CODEC.fieldOf("slot").forGetter(RuneDefinition::slot),
                     Codec.INT.optionalFieldOf("row", 0).forGetter(RuneDefinition::row),
                     Codec.INT.optionalFieldOf("position", 0).forGetter(RuneDefinition::position),
-                    Codec.BOOL.optionalFieldOf("world", false).forGetter(RuneDefinition::world),
                     ResourceLocation.CODEC.fieldOf("icon").forGetter(RuneDefinition::icon),
                     ResourceLocation.CODEC.fieldOf("effect").forGetter(RuneDefinition::effect),
                     Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("values", Map.of())
@@ -81,11 +78,12 @@ public record RuneDefinition(
     public static final Codec<RuneDefinition> CODEC = UNCHECKED.validate(RuneDefinition::check);
 
     private static DataResult<RuneDefinition> check(RuneDefinition rune) {
-        if (rune.slot != RuneSlot.SHARD && rune.path.isEmpty()) {
+        boolean ofPath = rune.slot == RuneSlot.KEYSTONE || rune.slot == RuneSlot.MINOR;
+        if (ofPath && rune.path.isEmpty()) {
             return DataResult.error(() -> "A " + rune.slot.getSerializedName() + " needs a path");
         }
-        if (rune.slot == RuneSlot.SHARD && rune.path.isPresent()) {
-            return DataResult.error(() -> "A shard belongs to no path");
+        if (!ofPath && rune.path.isPresent()) {
+            return DataResult.error(() -> "A " + rune.slot.getSerializedName() + " rune belongs to no path");
         }
         int rows = rune.slot == RuneSlot.MINOR ? MINOR_ROWS : rune.slot == RuneSlot.SHARD ? SHARD_ROWS : 1;
         if (rune.row < 0 || rune.row >= rows) {
@@ -93,9 +91,6 @@ public record RuneDefinition(
         }
         if (rune.position < 0 || rune.position > 2) {
             return DataResult.error(() -> "position must be 0, 1 or 2, got " + rune.position);
-        }
-        if (rune.world && rune.slot != RuneSlot.KEYSTONE) {
-            return DataResult.error(() -> "Only a keystone can be a world keystone");
         }
         if (rune.growthCap.isPresent() && rune.growthCap.get() <= 0) {
             return DataResult.error(() -> "growth_cap must be positive");

@@ -18,7 +18,7 @@ from netherite may not be under it. Cataclysm's boss weapons take about 130 seco
 standard boss, never under twice the slowest legendary, so none passes a legendary.
 
 Also rules a number cannot say: melee damage is one figure in `weapon`, bows carry damage only, Penetration
-only on Wizard's Agony, Omnivamp on five items.
+only on Wizard's Agony, Omnivamp on five items, Magic Power on five.
 
 Run:  python tools/check-balance.py            (prints the tables)
       python tools/check-balance.py --check    (exits 1 on a violation; the build runs this)
@@ -75,6 +75,7 @@ WITHER = (4225.0, 180.0, 110.0)
 WEIGHTS = {
     'health': 1.0, 'armor': 0.5, 'magic_resist': 0.5, 'attack_damage': 4.0, 'attack_speed': 0.8,
     'move_speed': 1.5, 'lethality': 1.2, 'omnivamp': 0.0, 'armor_penetration': 0.0, 'magic_penetration': 0.0,
+    'magic_power': 0.6,
 }
 BUDGETS = {'helmet': 37, 'chest': 57, 'legs': 47, 'boots': 30, 'offhand': 37}
 TOLERANCE = 3.0
@@ -88,7 +89,7 @@ SLOTS = {
     'offhand': ['zonias_hourglass', 'steraks_harness'],
 }
 # Written by hand: the two defensive boots sit below their slot (they felt strong), and the two
-# identity boots have no scored stats at all (Wizard's Agony: Penetration; Tasted Blood: Omnivamp).
+# identity boots are not scored (Wizard's Agony: Magic Power and Penetration; Tasted Blood: Omnivamp).
 TARGET = {'ninja_tabi': 24, 'mercury_treads': 24}
 HAND_SET = {'wizards_agony', 'tasted_blood'}
 
@@ -97,7 +98,9 @@ BOWS = ttk.BOWS
 OMNIVAMP = {'veigos_blade': 4, 'endless_hunger': 7, 'spear_of_shojin': 3, 'divine_sunderer': 3, 'tasted_blood': 8}
 PENETRATION = {'wizards_agony': 12}
 NO_PENETRATION = ('armor_penetration', 'magic_penetration')
-BOW_STATS = {'attack_damage', 'move_speed'}
+# Magic Power (docs/progression/power-rework.md): these five carry it and no other legendary does.
+MAGIC_POWER = {'ragefang': 12, 'darken_blade': 12, 'heartwood_of_pallas': 12, 'zonias_hourglass': 12, 'wizards_agony': 12}
+BOW_STATS = {'attack_damage', 'move_speed', 'magic_power'}
 MELEE_NOT_IN_STATS = {'attack_damage', 'attack_speed'}
 
 # Cataclysm armour as the mod made it, measured 2026-10-16 (item-stats.md section 8): slot, Armor, Magic Resist, Health.
@@ -138,8 +141,8 @@ CATACLYSM_FLOOR = 2.0   # times the slowest legendary alone
 # more damage.
 GROWTH = os.path.join(BASE, 'combat', 'src', 'main', 'resources', 'data', 'ascension_combat', 'ascension_combat', 'growth_node', 'web')
 WEB_TOTAL = {
-    'max_health': 44, 'armor': 30, 'magic_resist': 25, 'attack_damage': 13.5, 'lethality': 12, 'armor_penetration_percent': 0.13,
-    'magic_penetration_percent': 0.10, 'attack_speed': 0.54, 'omnivamp': 0.19, 'movement_speed': 0.43,
+    'max_health': 44, 'armor': 30, 'magic_resist': 25, 'attack_damage': 11.5, 'magic_power': 19, 'lethality': 9, 'armor_penetration_percent': 0.08,
+    'magic_penetration_percent': 0.10, 'attack_speed': 0.39, 'omnivamp': 0.19, 'movement_speed': 0.40,
 }
 GROWTH_POINTS = 41
 
@@ -250,6 +253,8 @@ def main():
         for stat in NO_PENETRATION:
             if stat in stats and PENETRATION.get(name) != stats[stat]:
                 problems.append('%s has %s: Penetration is only on %s' % (name, stat, sorted(PENETRATION)))
+        if stats.get('magic_power', 0) != MAGIC_POWER.get(name, 0):
+            problems.append('%s has %s Magic Power, written %s' % (name, stats.get('magic_power', 0), MAGIC_POWER.get(name, 0)))
         if 'omnivamp' in stats and OMNIVAMP.get(name) != stats['omnivamp']:
             problems.append('%s has omnivamp %s; only %s may' % (name, stats['omnivamp'], OMNIVAMP))
         if name in OMNIVAMP and stats.get('omnivamp') != OMNIVAMP[name]:

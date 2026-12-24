@@ -3,9 +3,9 @@ package com.ascension.combat.internal.weapons;
 import com.ascension.combat.internal.mechanics.AbilityScaling;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatContent;
+import com.ascension.combat.internal.mechanics.NoHit;
 import com.ascension.combat.internal.mechanics.StackingChargeState;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
-import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -57,7 +57,7 @@ public final class SpearOfShojinEffects {
     }
 
     private static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (Ultimates.isStriking() || event.getNewDamage() <= 0.0f) {
+        if (NoHit.now() || event.getNewDamage() <= 0.0f) {
             return;
         }
 

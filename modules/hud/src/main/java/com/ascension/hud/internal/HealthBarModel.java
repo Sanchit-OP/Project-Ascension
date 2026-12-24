@@ -4,7 +4,7 @@ package com.ascension.hud.internal;
  * What the health bar shows, worked out from health, absorption and a regeneration forecast.
  * Pure arithmetic with no Minecraft types, so a unit test can decide it (ADR-0008).
  *
- * <p>Left to right along the bar: green is health now, white is the shield (absorption), grey is
+ * <p>Left to right along the bar: green is health now, its end dark red when that part is already owed, white is the shield (absorption), grey is
  * health about to regenerate, red is health just lost. The red part is remembered here: when
  * health drops it holds for a moment, then drains away.
  *
@@ -23,6 +23,7 @@ public final class HealthBarModel {
     private float current;
     private float shield;
     private float regen;
+    private float owed;
     private float lostTop;
 
     private float previous = -1.0f;
@@ -55,6 +56,11 @@ public final class HealthBarModel {
             lostTop = current;
         }
         previous = current;
+    }
+
+    /** Health that is still there and will be taken: the end of the green part is drawn dark. Call before drawing, after {@link #update}. */
+    public void owe(double healthPoints) {
+        owed = clamp((float) healthPoints, 0.0f, current);
     }
 
     /** Forget any red part, for a respawn or a new world. */
@@ -90,6 +96,11 @@ public final class HealthBarModel {
 
     public float greenEnd() {
         return current / max;
+    }
+
+    /** Where the part that is truly yours ends: {@link #greenEnd} unless something is owed. */
+    public float paidEnd() {
+        return (current - owed) / max;
     }
 
     public float whiteEnd() {

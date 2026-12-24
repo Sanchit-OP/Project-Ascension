@@ -1,0 +1,9 @@
+newmtl top
+map_Kd ascension_compat_sable:block/gravity_sensor_top
+newmtl parts
+map_Kd ascension_compat_sable:block/gravity_sensor_parts
+newmtl clear
+map_Kd ascension_compat_sable:block/gravity_sensor_clear
+newmtl light
+Ka 1 1 1
+map_Kd ascension_compat_sable:block/gravity_sensor_clear

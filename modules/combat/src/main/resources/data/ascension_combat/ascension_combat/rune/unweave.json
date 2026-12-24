@@ -6,15 +6,29 @@
   "icon": "ascension_combat:rune/unweave",
   "effect": "ascension_combat:unweave",
   "values": {
-    "penetration": 15
+    "resist_per_hit": 3,
+    "resist_most": 30,
+    "seconds": 5
   },
   "numbers": [
     {
       "text": "rune.ascension_combat.unweave.n0",
       "parts": [
         {
-          "value": "penetration",
-          "stat": "magic_penetration"
+          "value": "resist_per_hit",
+          "stat": "magic_resist"
+        },
+        {
+          "value": "resist_most",
+          "stat": "magic_resist"
+        }
+      ]
+    },
+    {
+      "text": "rune.ascension_combat.unweave.n1",
+      "parts": [
+        {
+          "value": "seconds"
         }
       ]
     }

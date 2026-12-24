@@ -29,6 +29,7 @@ public final class RunePageEdit {
     private RunePath secondary;
     private final Map<Integer, ResourceLocation> secondaryMinors = new HashMap<>();
     private final Map<Integer, ResourceLocation> shards = new HashMap<>();
+    private ResourceLocation world;
 
     /** Starts from {@code saved}. {@code lookup} says which row a minor or shard sits in. */
     public RunePageEdit(RunePage saved, Function<ResourceLocation, RuneDefinition> lookup) {
@@ -40,6 +41,7 @@ public final class RunePageEdit {
         primary = saved.primary().orElse(null);
         keystone = saved.keystone().orElse(null);
         secondary = saved.secondary().orElse(null);
+        world = saved.world().orElse(null);
         primaryMinors.clear();
         secondaryMinors.clear();
         shards.clear();
@@ -79,8 +81,12 @@ public final class RunePageEdit {
         return Optional.ofNullable(shards.get(row));
     }
 
+    public Optional<ResourceLocation> world() {
+        return Optional.ofNullable(world);
+    }
+
     public boolean has(ResourceLocation id) {
-        return id.equals(keystone) || primaryMinors.containsValue(id) || secondaryMinors.containsValue(id)
+        return id.equals(keystone) || id.equals(world) || primaryMinors.containsValue(id) || secondaryMinors.containsValue(id)
                 || shards.containsValue(id);
     }
 
@@ -125,6 +131,11 @@ public final class RunePageEdit {
         keystone = id.equals(keystone) ? null : id;
     }
 
+    /** The world rune belongs to no path, so choosing another path never takes it off. */
+    public void toggleWorld(ResourceLocation id) {
+        world = id.equals(world) ? null : id;
+    }
+
     /** Chooses a minor for its row, replacing the row's choice; a click on the chosen one takes it off. */
     public void toggleMinor(boolean primarySide, int row, ResourceLocation id) {
         toggle(primarySide ? primaryMinors : secondaryMinors, row, id);
@@ -149,7 +160,8 @@ public final class RunePageEdit {
                 byRow(primaryMinors),
                 Optional.ofNullable(secondary),
                 byRow(secondaryMinors),
-                byRow(shards));
+                byRow(shards),
+                Optional.ofNullable(world));
     }
 
     private static List<ResourceLocation> byRow(Map<Integer, ResourceLocation> rows) {

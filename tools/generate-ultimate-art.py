@@ -189,18 +189,17 @@ def shade(light, thick=1.0):
 
 def rift():
     """One thin crack of light, standing upright, wide in its middle and jagged."""
-    rng = np.random.default_rng(3)
     im, d = canvas(128)
-    s, points = SS, []
+    s = SS
     ys = np.linspace(8, 120, 12)
-    xs = 64 + np.array([0, 4, -3, 5, -6, 2, 6, -2, -5, 3, -1, 0]) * 0.95
+    xs = 64 + np.array([0, 6.56, -9.19, 8.75, -6.75, 10.62, -8.56, 6.5, -10.38, 5.31, -3.94, 0])
     left, right = [], []
     for i, (x, y) in enumerate(zip(xs, ys)):
-        w = 0.4 + 4.6 * math.sin(math.pi * i / 11) ** 1.4
+        w = 0.29 + 7.62 * math.sin(math.pi * i / 11) ** 1.4
         left.append(((x - w) * s, y * s))
         right.append(((x + w) * s, y * s))
     d.polygon(left + right[::-1], fill=255)
-    for i, way in ((3, 1), (6, -1), (8, 1)):
+    for i, way in ((3, 1), (6, -1)):
         x, y = xs[i], ys[i]
         d.polygon([(x * s, (y - 3) * s), ((x + way * 17) * s, (y - 12) * s), ((x + way * 2) * s, (y + 2) * s)], fill=235)
     return glow(im, 128, 2.0, 0.8)
@@ -219,6 +218,134 @@ def night():
         sx, sy = rng.integers(8, 248), rng.integers(6, 122)
         colour[sy, sx] += rng.uniform(40, 150)
     return np.dstack([colour.clip(0, 255), solid * 255]).astype("uint8")
+
+
+def smoke(seed, size, first=4, octaves=5):
+    """Soft cloud, 0 to 1: noise laid over finer noise. Goes round at its edges."""
+    rng, out, all_ = np.random.default_rng(seed), np.zeros((size, size)), 0.0
+    for o in range(octaves):
+        n = first * 2 ** o
+        grid = rng.random((n, n))
+        grid = np.pad(grid, 2, mode="wrap")
+        big = Image.fromarray((grid * 255).astype("uint8")).resize((size * (n + 4) // n,) * 2, Image.BICUBIC)
+        cut = size * 2 // n
+        out += np.asarray(big, float)[cut:cut + size, cut:cut + size] / 255 * 0.55 ** o
+        all_ += 0.55 ** o
+    return out / all_
+
+
+def round_and_out(seed, size, wind, turns, reach):
+    """Cloud drawn out into arms round a middle: noise read by its angle and distance, wound up more the nearer it is."""
+    y, x = np.mgrid[-1:1:size * 1j, -1:1:size * 1j]
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    field = smoke(seed, 512)
+    u = ((a / (2 * np.pi) * turns + wind * np.log(r + 0.12)) % 1 * 511).astype(int)
+    v = ((r * reach) % 1 * 511).astype(int)
+    # Read a little way in both directions and blended, so that where the angle comes round there is no seam.
+    return r, a, field[v, u]
+
+
+def cloud():
+    """The sky turned aside: dark cloud in slow arms, thickest at the rim of a clear middle, thin and torn outside. White, for its colour; the shape is how solid it is."""
+    size = 256
+    r, a, wisps = round_and_out(8, size, 0.55, 3, 0.9)
+    fine = round_and_out(19, size, 0.8, 5, 1.7)[2]
+    ragged = 0.30 + 0.07 * np.sin(a * 3 + 1) + 0.04 * np.sin(a * 7)
+    inner = np.clip((r - ragged) / 0.13, 0, 1)
+    outer = np.clip((1.0 - r) / 0.62, 0, 1) ** 1.15
+    body = np.clip((wisps * 0.75 + fine * 0.45 - 0.33) * 2.3, 0, 1)
+    solid = inner * outer * np.clip(0.30 * np.exp(-((r - 0.40) / 0.16) ** 2) + body, 0, 1)
+    tone = 150 + 105 * np.clip(fine * 1.2 - 0.1, 0, 1)
+    return np.dstack([tone] * 3 + [np.clip(solid, 0, 1) * 255]).astype("uint8")
+
+
+def hole():
+    """The hole in it, full of light: burning at the torn rim, softer inside, with rays that lean out over the cloud."""
+    size = 256
+    y, x = np.mgrid[-1:1:size * 1j, -1:1:size * 1j]
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    rim = 0.50 + 0.035 * np.sin(a * 3 + 1) + 0.025 * np.sin(a * 7) + 0.015 * np.sin(a * 17 + 2)
+    inside = np.clip((rim - r) / 0.05, 0, 1) * (0.42 + 0.35 * (r / rim) ** 3)
+    edge = np.exp(-((r - rim) / 0.030) ** 2) * 0.9
+    rays = np.clip(0.5 + 0.5 * np.sin(a * 11 + 3 * np.sin(a * 2)), 0, 1) ** 3 * 0.45 + 0.25
+    out = np.where(r > rim, np.exp(-(r - rim) / 0.13) * rays, 0) * np.clip((1 - r) / 0.15, 0, 1)
+    return np.clip(inside + edge + out, 0, 1)
+
+
+def shaft():
+    """Light falling through a hole: u runs from the ground to the sky; soft at its sides, in a few strands."""
+    v, u = np.mgrid[-1:1:64j, 0:1:128j]
+    strands = 0.72 + 0.16 * np.cos(v * 9 + 0.6) + 0.12 * np.cos(v * 21 + u * 1.5)
+    return np.clip(np.exp(-(v / 0.42) ** 2) * strands * (0.45 + 0.55 * u) * np.clip(u / 0.05, 0, 1) * np.clip((1 - u) / 0.14, 0, 1) * np.clip((1 - np.abs(v)) / 0.2, 0, 1), 0, 1)
+
+
+def mark():
+    """What lies dark under a mark on the ground, so that it is seen on bright grass: darkest at its edge."""
+    y, x = np.mgrid[-1:1:128j, -1:1:128j]
+    r = np.hypot(x, y)
+    return np.clip((0.99 - r) / 0.05, 0, 1) * (0.45 + 0.55 * np.clip(r, 0, 1) ** 4)
+
+
+def seam():
+    """One piece of a crack that runs along the ground: its two ends meet the next piece's."""
+    v, u = np.mgrid[-1:1:64j, 0:1:64j]
+    mid = 0.10 * np.sin(u * 2 * np.pi) + 0.05 * np.sin(u * 6 * np.pi)
+    wide = 0.10 + 0.04 * np.cos(u * 4 * np.pi) + 0.02 * np.cos(u * 10 * np.pi)
+    d = np.abs(v - mid)
+    return np.clip(np.clip((wide - d) / 0.05, 0, 1) + 0.55 * np.exp(-(d / 0.22) ** 2) * np.clip((1 - np.abs(v)) / 0.25, 0, 1), 0, 1)
+
+
+def dust():
+    """Four puffs of dust, lit from above: billows with a shaded underside."""
+    out = np.zeros((128, 128, 4))
+    for i in range(4):
+        size = 64
+        y, x = np.mgrid[-1:1:size * 1j, -1:1:size * 1j]
+        rng = np.random.default_rng(60 + i)
+        solid, light = np.zeros((size, size)), np.zeros((size, size))
+        for _ in range(15):
+            turn, far = rng.uniform(0, 2 * np.pi), rng.uniform(0, 0.50) ** 0.8
+            cx, cy, big = math.cos(turn) * far, math.sin(turn) * far * 0.85, rng.uniform(0.24, 0.42)
+            d = np.hypot(x - cx, y - cy) / big
+            ball = np.clip(1 - d ** 2, 0, 1) ** 0.8
+            lit = np.clip(0.62 - 0.45 * (y - cy) / big, 0.2, 1.1)
+            light = np.where(ball > solid * 0.8, light * 0.4 + lit * 0.6, light)
+            solid = 1 - (1 - solid) * (1 - ball * 0.62)
+        grain = smoke(90 + i, size, 5, 4)
+        solid = np.clip(solid * (0.65 + 0.7 * grain) - 0.08, 0, 1) * np.clip((1 - np.hypot(x, y)) / 0.22, 0, 1)
+        tone = np.clip(150 + 105 * light * (0.75 + 0.5 * grain), 0, 255)
+        tone, solid = (np.asarray(Image.fromarray(c.astype("uint8")).filter(ImageFilter.GaussianBlur(1.7)), float) for c in (tone, solid * 255))
+        cell = np.dstack([tone] * 3 + [solid])
+        out[(i // 2) * 64:(i // 2 + 1) * 64, (i % 2) * 64:(i % 2 + 1) * 64] = cell
+    return out.astype("uint8")
+
+
+def blood():
+    """Three stains and, in the last corner, one drop. Paler where it is thin, so that the game's one dark red has some life in it."""
+    out = Image.new("RGBA", (128, 128), (255, 255, 255, 0))
+    for i in range(3):
+        rng = np.random.default_rng(200 + i)
+        im, d = canvas(64)
+        n = 26
+        pts = []
+        for k in range(n):
+            r = 0.40 + 0.10 * rng.standard_normal() * 0.6 + (0.28 if rng.random() < 0.16 else 0)
+            pts.append(at(64, 2 * np.pi * k / n, min(0.9, max(0.22, r))))
+        d.polygon(pts, fill=255)
+        for _ in range(7):
+            x, y = at(64, rng.uniform(0, 2 * np.pi), rng.uniform(0.55, 0.9))
+            r = rng.uniform(0.7, 2.6) * SS
+            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+        im = im.filter(ImageFilter.GaussianBlur(1.6 * SS)).point(lambda v: max(0, min(255, (v - 105) * 5)))
+        a = np.asarray(im.resize((64, 64), Image.LANCZOS), float)
+        thick = np.asarray(im.filter(ImageFilter.GaussianBlur(5 * SS)).resize((64, 64), Image.LANCZOS), float) / 255
+        tone = np.clip(255 - 95 * thick, 0, 255)
+        out.paste(Image.fromarray(np.dstack([tone] * 3 + [a]).astype("uint8"), "RGBA"), (i % 2 * 64, i // 2 * 64))
+    y, x = np.mgrid[-1:1:64j, -1:1:64j]
+    drop = np.clip((1 - np.hypot(x / 0.8, y / 0.95)) * 4, 0, 1)
+    tone = np.clip(190 + 110 * np.exp(-((x + 0.25) ** 2 + (y + 0.3) ** 2) / 0.08), 0, 255)
+    out.paste(Image.fromarray(np.dstack([tone] * 3 + [drop * 255]).astype("uint8"), "RGBA"), (64, 64))
+    return np.asarray(out)
 
 
 # --- the four signs by the hotbar, in the order of the paths ---
@@ -257,7 +384,7 @@ def sign(name):
 
 SIGNS = ["last_word", "nobody_saw", "falling_sky", "hold_here"]
 LIGHTS = dict(halo=halo, streak=streak, star=star, ring=thin_ring, shock=shock, cracks=cracks, slash=slash, forge_mark=forge_mark, chart_mark=chart_mark,
-              plate_mark=plate_mark, curtain=curtain, rift=rift)
+              plate_mark=plate_mark, curtain=curtain, rift=rift, hole=hole, shaft=shaft, seam=seam)
 
 
 def save(im, path):
@@ -273,7 +400,8 @@ def main():
     made = {}
     for name, draw in LIGHTS.items():
         a = (np.clip(draw(), 0, 1) * 255).round().astype("uint8")
-        made[name] = Image.fromarray(np.dstack([a, a, a, np.full_like(a, 255)]), "RGBA")
+        # The game adds the colour and asks nothing of the alpha. A shader pack may lay haze upon it first, the black round a light too: it has to be nothing there.
+        made[name] = Image.fromarray(np.dstack([a, a, a, np.clip(a.astype(int) * 8, 0, 255).astype("uint8")]), "RGBA")
         save(made[name], EFFECT / f"{name}.png")
     save(Image.new("RGBA", (8, 8), (255, 255, 255, 255)), EFFECT / "white.png")
     save(Image.fromarray(star_stone(), "RGBA"), EFFECT / "star_stone.png")
@@ -281,11 +409,14 @@ def main():
     save(Image.fromarray(shade(slash(), 1.3), "RGBA"), EFFECT / "slash_shade.png")
     save(Image.fromarray(night(), "RGBA"), EFFECT / "night.png")
     save(Image.fromarray(shade(rift(), 1.4), "RGBA"), EFFECT / "rift_shade.png")
+    save(Image.fromarray(shade(mark()), "RGBA"), EFFECT / "mark_shade.png")
+    for name, solid in dict(cloud=cloud, dust=dust, blood=blood).items():
+        save(Image.fromarray(solid(), "RGBA"), EFFECT / f"{name}.png")
     sheet = Image.new("RGBA", (256, 64), (255, 255, 255, 0))
     for i, name in enumerate(SIGNS):
         sheet.paste(sign(name), (64 * i, 0))
     save(sheet, HUD / "ultimate_signs.png")
-    print(f"{len(LIGHTS) + 7} pictures")
+    print(f"{len(LIGHTS) + 11} pictures")
     if args.preview:
         out = Image.new("RGB", (6 * 262, 3 * 262), (20, 22, 28))
         tints = dict(forge_mark=(255, 138, 42), cracks=(255, 138, 42), shock=(255, 217, 160), slash=(255, 58, 72), chart_mark=(168, 124, 240), star=(234, 216, 255), plate_mark=(110, 160, 220), curtain=(110, 160, 220))

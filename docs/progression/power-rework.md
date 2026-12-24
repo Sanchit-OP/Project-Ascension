@@ -1,6 +1,10 @@
 # Runes, growth and magic: what I would change
 
-**A proposal, second round, 2026-12-24. Nothing here is built.** This first page is all you need; the rest is the evidence.
+**Accepted by Sanchit on 2026-12-24 at 5:30 pm ("I like the decisions you can build them as you metioned") and built the same evening** (ADR-0044; what each rune does now is in `docs/technical/rune-system.md`, the numbers as built in
+`balance.md` section 3c). Below is the proposal as he read it. Two things came out differently: the burn is called **Slow Burn**, because Wax and Wane was named after a look he rejected at 5:15, and it has the quiet look of all damage over
+time (`docs/technical/lingering-damage.md`) instead of the drawing below; and Ragefang does not come out even, as the proposal said (0.93 and 0.91 of the time sword and bow need): with the web's Attack Damage
+counted in it needs 0.84 in the middle game and 0.71 late, about what it needed before, as long as nothing interrupts its hits (`balance.md` 3c). Measured
+in a client: one star costs 0.05 ms a frame as it lands and four players' at once 0.11 to 0.27 ms, where the estimate below says 0.2 and 0.7.
 
 ## The two-minute version
 

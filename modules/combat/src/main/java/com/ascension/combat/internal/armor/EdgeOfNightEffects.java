@@ -4,6 +4,7 @@ import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.mechanics.ArmedState;
 import com.ascension.combat.internal.mechanics.DurationState;
 import com.ascension.combat.internal.mechanics.Presence;
@@ -82,6 +83,9 @@ public final class EdgeOfNightEffects {
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getAmount() <= 0.0f) {
             return;
         }

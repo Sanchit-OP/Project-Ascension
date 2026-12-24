@@ -34,6 +34,7 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     private static final float FAR = 7.0f;
     private static float bowPull;
     private static boolean bowReady;
+    private static float awake;
 
     /** Working space for one weapon at a time, kept so that nothing is made each frame. Only the render thread draws. */
     private float[] placed = new float[0];
@@ -63,6 +64,11 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         bowReady = ready;
     }
 
+    /** How awake the weapon about to be drawn is, 0 to 1: its quiet light gives way to its strong one, if it has one ({@link WeaponWake}). */
+    public static void wake(float amount) {
+        awake = amount;
+    }
+
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                              int light, int overlay) {
@@ -90,10 +96,14 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
     private void drawMesh(WeaponModel model, ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         place(model, pose.last(), bowPull);
         RenderType body = RenderType.entityCutoutNoCull(model.texture());
-        send(model, ItemRenderer.getFoilBuffer(buffers, body, true, stack.hasFoil()), light, overlay, false);
+        send(model, ItemRenderer.getFoilBuffer(buffers, body, true, stack.hasFoil()), light, overlay, false, 1.0f);
         ResourceLocation glow = bowReady ? model.readyGlowTexture() : model.glowTexture();
+        ResourceLocation strong = awake > 0.0f ? model.awakeGlowTexture() : null;
         if (glow != null) {
-            send(model, buffers.getBuffer(AddedLight.of(glow)), LightTexture.FULL_BRIGHT, overlay, true);
+            send(model, buffers.getBuffer(AddedLight.of(glow)), LightTexture.FULL_BRIGHT, overlay, true, strong == null ? 1.0f : 1.0f - awake);
+        }
+        if (strong != null) {
+            send(model, buffers.getBuffer(AddedLight.of(strong)), LightTexture.FULL_BRIGHT, overlay, true, awake);
         }
     }
 
@@ -130,15 +140,16 @@ public final class WeaponRenderer extends BlockEntityWithoutLevelRenderer {
         }
     }
 
-    private void send(WeaponModel model, VertexConsumer out, int light, int overlay, boolean onlyLit) {
+    private void send(WeaponModel model, VertexConsumer out, int light, int overlay, boolean onlyLit, float strength) {
         float[] uv = model.quads();
+        int colour = 0xFF000000 | Math.round(strength * 255.0f) * 0x010101;
         boolean atRest = bowPull <= 0.0f;
         for (int quad = 0, i = 0; i < uv.length; quad++, i += WeaponModel.QUAD_FLOATS) {
             if (onlyLit && model.isUnlit(quad) || atRest && model.isOnlyDrawn(quad)) {
                 continue;
             }
             for (int o = i; o < i + 20; o += 5) {
-                out.addVertex(placed[o], placed[o + 1], placed[o + 2], -1, uv[o + 3], uv[o + 4], overlay, light,
+                out.addVertex(placed[o], placed[o + 1], placed[o + 2], colour, uv[o + 3], uv[o + 4], overlay, light,
                         placed[i + 20], placed[i + 21], placed[i + 22]);
             }
         }

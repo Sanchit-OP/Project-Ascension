@@ -118,6 +118,15 @@ public final class CombatAttributes {
             () -> new RangedAttribute("attribute.ascension_combat.magic_penetration_percent", 0.0, 0.0, 1.0)
                     .setSyncable(true));
 
+    /**
+     * Magic Power: the strength of everything of ours that deals magic (docs/progression/power-rework.md). Attack Damage is for steel; nothing physical
+     * reads this. What each thing makes of it is its own number ({@link com.ascension.combat.internal.mechanics.AbilityScaling}, the runes' data).
+     */
+    public static final DeferredHolder<Attribute, Attribute> MAGIC_POWER = ATTRIBUTES.register(
+            "magic_power",
+            () -> new RangedAttribute("attribute.ascension_combat.magic_power", 0.0, 0.0, 1024.0)
+                    .setSyncable(true));
+
     private CombatAttributes() {
     }
 
@@ -134,6 +143,7 @@ public final class CombatAttributes {
             event.add(entityType, LETHALITY);
             event.add(entityType, ARMOR_PENETRATION_PERCENT);
             event.add(entityType, MAGIC_PENETRATION_PERCENT);
+            event.add(entityType, MAGIC_POWER);
         });
     }
 }

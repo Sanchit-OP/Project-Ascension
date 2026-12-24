@@ -1,3 +1,12 @@
 {
-  "parent": "ascension_compat_sable:block/gravity_sensor_read_3"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ascension_compat_sable:item/gravity_sensor_3d"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ascension_compat_sable:item/gravity_sensor_flat"
+    }
+  }
 }

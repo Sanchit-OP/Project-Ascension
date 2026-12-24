@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.rune.hud;
 
+import com.ascension.combat.api.rune.RunePath;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -13,13 +14,16 @@ import net.minecraft.resources.ResourceLocation;
  * server only sends when an entry actually changes (ADR-0007: never a packet per tick).
  *
  * @param rune    the rune's effect id; its glyph is {@code <namespace>:rune/<path>}
- * @param path    the rune's path, as a {@code RunePath} ordinal, for its colour
+ * @param path    the rune's path, as a {@code RunePath} ordinal, or {@link #NO_PATH}, for its colour
  * @param kind    what {@code value} and {@code endTick} mean
  * @param value   STACKS: stacks held; CHARGE: hits counted; WINDOW: hits left when it counts them
  * @param max     STACKS and CHARGE: the most there can be; otherwise 0
  * @param endTick game tick it ends or becomes ready; 0 when it does not
  */
 public record RuneHudEntry(ResourceLocation rune, int path, Kind kind, int value, int max, long endTick) {
+
+    /** A world rune's: it belongs to no path. */
+    public static final int NO_PATH = RunePath.values().length;
 
     /** What an entry measures. */
     public enum Kind {

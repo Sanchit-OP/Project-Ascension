@@ -2,6 +2,7 @@ package com.ascension.combat.internal.rune.aetherwright;
 
 import com.ascension.combat.api.rune.DoubleJumpGuards;
 import com.ascension.combat.api.stat.CombatStats;
+import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.rune.RuneAttachments;
 import com.ascension.combat.internal.rune.RuneDefinition;
 import com.ascension.combat.internal.rune.RuneModifiers;
@@ -128,6 +129,9 @@ public final class CloudstepEffects {
 
     /** All the damage the player deals, from a sword to a star, is a little more while the bonus runs. */
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Lingering.isBeat()) {
+            return;
+        }
         if (event.getAmount() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer attacker)
                 || attacker == event.getEntity()) {
             return;

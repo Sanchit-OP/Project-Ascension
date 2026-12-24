@@ -62,6 +62,7 @@ evaluationDependsOn(":modules:soundtrack")
 // What a dedicated server writes down about itself (ADR-0045), so `runDevServer` is where it is exercised.
 evaluationDependsOn(":modules:journal")
 evaluationDependsOn(":modules:startscreens")
+evaluationDependsOn(":modules:compat:playeranimator")
 
 neoForge {
     mods {
@@ -100,6 +101,9 @@ neoForge {
         }
         register("ascension_soundtrack") {
             sourceSet(project(":modules:soundtrack").sourceSets["main"])
+        }
+        register("ascension_compat_playeranimator") {
+            sourceSet(project(":modules:compat:playeranimator").sourceSets["main"])
         }
         register("ascension_startscreens") {
             sourceSet(project(":modules:startscreens").sourceSets["main"])

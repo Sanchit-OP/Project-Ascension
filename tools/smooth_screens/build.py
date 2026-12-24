@@ -49,6 +49,8 @@ def jobs():
         for size, names in ((21.5, g.KEYSTONES[path]), (15.5, g.MINORS[path])):
             for name in names:
                 out['rune/' + name] = (icon, g.FUNCTIONS[name], ramp, size)
+    for name in g.WORLD:
+        out['rune/' + name] = (icon, g.FUNCTIONS[name], g.LEAF, 15.5)
     for stat, colour in g.STAT.items():
         out['shard/' + stat] = (icon, g.SHARDS[stat], g.shades(colour), 9, EVERY)
     out['padlock'] = (icon, g.padlock, g.SLATE, 11, ('',))

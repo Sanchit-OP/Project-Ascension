@@ -50,6 +50,7 @@ public final class RuneCommands {
                     + " | secondary " + page.secondary().map(p -> p.getSerializedName()).orElse("-")
                     + " minors " + ids(page.secondaryMinors())
                     + " | shards " + ids(page.shards())
+                    + " | world " + page.world().map(ResourceLocation::getPath).orElse("-")
                     + " | growth " + state.growthCounts();
             source.sendSuccess(() -> Component.literal(line), false);
         }
@@ -63,9 +64,8 @@ public final class RuneCommands {
                 .forEach(e -> {
                     RuneDefinition rune = e.getValue();
                     String line = e.getKey().location() + ": "
-                            + rune.path().map(p -> p.getSerializedName()).orElse("shard")
-                            + " " + rune.slot().getSerializedName() + " row " + rune.row()
-                            + (rune.world() ? " (world)" : "") + (rune.grows() ? " (grows)" : "");
+                            + rune.path().map(p -> p.getSerializedName()).orElse("no path")
+                            + " " + rune.slot().getSerializedName() + " row " + rune.row() + (rune.grows() ? " (grows)" : "");
                     source.sendSuccess(() -> Component.literal(line), false);
                 });
         return runes.size();

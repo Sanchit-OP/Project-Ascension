@@ -2,7 +2,7 @@
   "arm": "power",
   "start": true,
   "name": {
-    "translate": "growth.ascension_combat.node.edge"
+    "translate": "growth.ascension_combat.node.spark"
   },
   "position": [
     0.0,
@@ -13,8 +13,8 @@
   ],
   "stats": [
     {
-      "attribute": "ascension_combat:lethality",
-      "amount": 3
+      "attribute": "ascension_combat:magic_power",
+      "amount": 1.5
     }
   ]
 }

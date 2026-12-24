@@ -44,6 +44,7 @@ public final class WeaponModel {
     private final ResourceLocation texture;
     private final ResourceLocation glowTexture;
     private final ResourceLocation readyGlowTexture;
+    private ResourceLocation awakeGlowTexture;
     private final float[] quads;
     /** The same quads with the bow fully drawn; the same array when nothing moves. */
     private final float[] drawnQuads;
@@ -70,6 +71,11 @@ public final class WeaponModel {
     /** The emissive layer while a charged shot is ready; the usual one if the model has no other. */
     public ResourceLocation readyGlowTexture() {
         return readyGlowTexture;
+    }
+
+    /** The emissive layer right after a blow, which dies down to the usual one, or null if the weapon has none ({@link WeaponWake}). */
+    ResourceLocation awakeGlowTexture() {
+        return awakeGlowTexture;
     }
 
     /** Whether this is a smooth weapon, made of free quads, rather than of boxes. */
@@ -151,6 +157,9 @@ public final class WeaponModel {
         float[] flat = flatten(out);
         WeaponModel model = new WeaponModel(texture, glow, readyGlow, flat, mesh.isEmpty() ? flat : flatten(drawn), unlit, onlyDrawn);
         model.mesh = !mesh.isEmpty();
+        if (json.has("awake_glow_texture")) {
+            model.awakeGlowTexture = ResourceLocation.parse(GsonHelper.getAsString(json, "awake_glow_texture"));
+        }
         if (json.has("far_mesh")) {
             JsonObject simple = json.deepCopy();
             simple.remove("parts");
