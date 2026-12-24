@@ -164,6 +164,12 @@ A job that ends early takes the next one in its row at once. What is not reached
 **Combat, done 2026-12-24, about 7:40 am** (`claude/combat-spectacle-0370c0`, `f4fc0f2`, not merged or pushed): the yew bow in the game (20 of 20 sound checks), the real dash, the freeze in full gold, twelve brighter drops from
 0.60 down to 0.06 ms a frame. Films and sounds sent to Sanchit; he has not answered yet. Left: from the side the gauntlet's claws poke through a shield, and the body jumps out of its pose when the freeze ends.
 
+**Start screens, done 2026-12-24, 7:42 am** (`claude/start-screens-f9eaf6`, `f874101`, not merged or pushed): the Mojang Studios logo stands for about two seconds in First Light, seen in a client at 1280 x 720; both pack builders
+count our jars from the build, and the server pack leaves out the seven that are only for the client. Merge order: start screens, `claude/hd-screens`, `claude/no-ftb-chunks` (`start-screens.md` section 10). Not seen: other window
+sizes, and the start without the logo's file. Euphoria Patches put a link on the clipboard in a test run at 7:38.
+
+**After 10:40 am, one at a time:** shaders (Colorwheel); MixAuth on the local server (main session); world leak when Sanchit has left the PC (Distant Horizons 3.0.3, the freezes).
+
 **Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
 freezes; window hidden, then ZGC), combat (its game run: yew, dash, grip), shaders (what it still owes) and start screens (the pack builders and First Light's two jars) **one after the other, not all at once**, and
 set the limit checks again. Mobs waits for the pick of the hunters. The pictures and the film for him are in the shared notes folder.
