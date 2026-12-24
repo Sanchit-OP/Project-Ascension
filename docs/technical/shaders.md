@@ -102,8 +102,9 @@ pack; the last column compares the median frame, because a freeze ruins an avera
 - **The freezes** (4.1, 4.1 and 6.1 seconds, in three of our fourteen readings) are not our pack's: the graphics driver stops answering everybody for 3 to 8 seconds, and it did
   so 14 times in Complementary's 12 minutes too, each time between two scenes. It never happened in 352 readings of the shader lab. See `freezes-not-only-distant-horizons.md`
   in the sessions' notes; the world leak session is looking for the cause.
-- **No shader pack beats plain Minecraft** (forest 211, village 190 to 195, fight 187 to 224 in that session's plain readings), but ours comes level with it in the village and in the
-  fight, and in the forest by its median frame.
+- **Against plain Minecraft without shaders** (that session's plain readings): with our pack on, the game is ahead in the Nether (262 and 311 against 241 and 260) and in the forest
+  (255 with the freeze left out, against 211), level in the village (187 and 200 against 190 and 195) and in the fight (199 and 187 against 224 and 187), and far behind in
+  the End (293 against 789), where plain Minecraft has almost nothing to draw. All of this holds only without Distant Horizons.
 - Both ran with this branch's modules, one launch each. A different order of the two was not tried.
 
 ## 4. Flywheel, Distant Horizons and ships
