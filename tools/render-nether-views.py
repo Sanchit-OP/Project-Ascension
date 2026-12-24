@@ -9,7 +9,7 @@ colour, the dimension's block light and its ambient light, so a design can be ju
 stand: the view down from a ship at y 216, the view up from a plateau, the gate ruin and the colony
 ruins pasted onto the real ground.
 
-Used as a module by tools/generate-sky-art.py and tools/generate-nether-colony.py (their previews);
+Used as a module by tools/generate-nether-colony.py (its previews);
 run directly it renders one view:
 
     python tools/render-nether-views.py <DIM-1/region dir> --eye x y z --target x y z [--out p.png]
