@@ -24,9 +24,6 @@ final class FinishShow extends Show {
     private static final ResourceLocation SWORD = Bodies.Act.named("finish_sword");
     /** When it comes apart, unmade from afar. */
     private static final int KILL = Finishers.UNMADE;
-    /** By hand: when the edge starts to move, and when it has passed. */
-    private static final float SWING = 17.5f;
-    private static final float SWUNG = 20.0f;
     /** The tick in which the blade is shaken off, and it dies: the server says so a tick later, since a blow is seen as soon as its news is here. */
     private static final int FALLS = Finishers.KILL - 1;
     private static final int LENGTH = 46;
@@ -43,6 +40,13 @@ final class FinishShow extends Show {
     private final float tall;
     private final Piece[] pieces = new Piece[PIECES];
     private final boolean bleeds;
+    /**
+     * By hand: when the edge starts to move, when it meets the mob, and when it has passed. The game shows another player's steps a few ticks after they are
+     * made, so for them it swings later, or the cut would be over before they are there.
+     */
+    private final float swing;
+    private final int cuts;
+    private final float swung;
     private boolean dead;
 
     FinishShow(int caster, Entity mob, boolean mine, float amount, WeaponShape shape, Vec3 from, Vec3 look, int style, int path) {
@@ -52,6 +56,9 @@ final class FinishShow extends Show {
         this.wide = mob.getBbWidth();
         this.tall = mob.getBbHeight();
         this.bleeds = Blood.has(mob);
+        this.swing = mine ? 17.5f : 18.5f;
+        this.cuts = mine ? 18 : 20;
+        this.swung = mine ? 20.0f : 22.3f;
         for (int i = 0; i < PIECES; i++) {
             double turn = random.nextDouble() * 2.0 * Math.PI;
             double high = tall * (0.08 + 0.86 * (i + random.nextDouble() * 0.6) / PIECES);
@@ -75,6 +82,15 @@ final class FinishShow extends Show {
     @Override
     ResourceLocation motion() {
         return style == UNMAKE ? null : SWORD;
+    }
+
+    @Override
+    Bodies.Act act(float now, float around) {
+        float time = now;
+        if (!mine && now > 16.5f && now < 31.0f) {
+            time = now < 21.5f ? 16.5f + 0.5f * (now - 16.5f) : 19.0f + (now - 21.5f) * 12.0f / 9.5f;
+        }
+        return super.act(time, around);
     }
 
     @Override
@@ -118,7 +134,7 @@ final class FinishShow extends Show {
         }
         if (age == 1) {
             SpectacleClient.play(level, heart, SpectacleContent.FINISH_GRAB.get(), 1.0f, 1.0f);
-        } else if (age == 18) {
+        } else if (age == cuts) {
             SpectacleClient.play(level, heart, SpectacleContent.FINISH_THRUST.get(), 1.0f, 1.0f);
             for (int i = 0; i < count(16); i++) {
                 sparks.add(heart, across.scale(0.10 + 0.20 * random.nextDouble()).add(random.nextGaussian() * 0.07, random.nextGaussian() * 0.06, random.nextGaussian() * 0.07),
@@ -203,19 +219,19 @@ final class FinishShow extends Show {
             Lights.facing(f.buffers(), f.pose(), f.camera(), Lights.STAR, at.scale(0.985), 0.42f * star, age * 0.03f, WeaponShape.hot(colour, 1.2f * shine));
         }
         // The edge, and what it leaves in the air.
-        if (age > SWING && age < SWUNG + 3.0f) {
-            float fade = 1.0f - ramp(age, SWUNG, SWUNG + 3.0f);
-            sweep(f, Math.max(SWING, age - 3.0f), Math.min(age, SWUNG), colour, 1.25f * fade);
+        if (age > swing && age < swung + 3.0f) {
+            float fade = 1.0f - ramp(age, swung, swung + 3.0f);
+            sweep(f, Math.max(swing, age - 3.0f), Math.min(age, swung), colour, 1.3f * fade, ramp(age, swung, swung + 1.0f));
         }
         // A thin line across it that it does not know of yet; it opens when the blade is shaken off.
-        float line = ramp(age, 18.3f, 19.0f) * (1.0f - ramp(age, FALLS + 2.0f, FALLS + 9.0f));
+        float line = ramp(age, cuts + 0.3f, cuts + 1.0f) * (1.0f - ramp(age, FALLS + 2.0f, FALLS + 9.0f));
         if (line > 0.0f) {
             Vec3 heart = heart(f.partial()).subtract(f.eye());
             Vec3 toEye = heart.scale(-1.0).multiply(1.0, 0.0, 1.0).normalize();
             Vec3 aside = new Vec3(-toEye.z, 0.0, toEye.x);
             float open = ramp(age, FALLS - 0.5f, FALLS + 1.0f);
-            float strong = 0.40f + 0.75f * (1.0f - ramp(age, 19.0f, 23.0f)) + 0.6f * open * (1.0f - ramp(age, FALLS + 1.0f, FALLS + 6.0f));
-            Vec3 lean = aside.scale(0.985).add(0.0, -0.17, 0.0).scale(wide * (0.95 + 0.7 * open));
+            float strong = 0.40f + 0.75f * (1.0f - ramp(age, cuts + 1.0f, cuts + 5.0f)) + 0.6f * open * (1.0f - ramp(age, FALLS + 1.0f, FALLS + 6.0f));
+            Vec3 lean = aside.scale(0.985).add(0.0, -0.17, 0.0).scale(Math.min(wide, 1.0f) * (0.95 + 0.7 * open));
             Vec3 at = heart.add(toEye.scale(wide * 0.62));
             Lights.shade(f.buffers(), f.pose(), Lights.SLASH_SHADE, at, lean, new Vec3(0.0, 0.10 + 0.16 * open, 0.0), 0x060508, 0.85f * line);
             Lights.sheet(f.buffers(), f.pose(), Lights.SLASH, at, lean, new Vec3(0.0, 0.055 + 0.13 * open, 0.0), WeaponShape.hot(colour, strong * line));
@@ -253,7 +269,7 @@ final class FinishShow extends Show {
         Vec3 to = poseTo.lerp(asideTo, t);
         if (past) {
             // Round to their front: they walk out of it, and it falls behind them.
-            Vec3 front = feet.add(way.scale(2.35)).add(right.scale(1.15)).add(0.0, 0.75, 0.0);
+            Vec3 front = feet.add(way.scale(2.35)).add(right.scale(1.15)).add(0.0, 1.10, 0.0);
             float u = smooth(ramp(now, 21.0f, 29.0f));
             // On a bow, not straight through them.
             from = from.lerp(front, u).add(right.scale(0.9 * Math.sin(Math.PI * u)));

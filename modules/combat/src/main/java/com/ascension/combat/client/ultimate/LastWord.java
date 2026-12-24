@@ -43,10 +43,7 @@ final class LastWord extends Show {
     private static final int BURN = 50;
     private static final int LENGTH = 88;
     private static final float REACH = 3.5f;
-    private static final float LONG = 10.0f;
     private static final float DEEP = 1.3f;
-    /** How high over the ground the sky opens, unless there is a roof. */
-    private static final double HIGH = 15.0;
     /** Its butt leans away from the caster, so that its flat side is seen and it comes from over the enemy and not from behind the caster. */
     private static final double LEAN = 0.20;
     private static final int HOT = 0xFF6E1C;
@@ -64,6 +61,9 @@ final class LastWord extends Show {
     private Vec3 planted;
     /** The crack, from there to the mark: places on the ground, and how far along each is. */
     private Vec3[] seam;
+    /** How long the great weapon is, and how high over the ground the sky opens for it unless there is a roof: more of both for something big. */
+    private float great = 10.0f;
+    private double high = 15.0;
     private double roof = Double.NaN;
     private int earth = 0xB0A898;
 
@@ -100,13 +100,18 @@ final class LastWord extends Show {
         } else {
             before = centre;
         }
+        if (age == 1 && level.getEntity(target) instanceof LivingEntity foe) {
+            float more = Mth.clamp(1.5f * (Math.max(foe.getBbHeight(), 0.8f * foe.getBbWidth()) - 3.0f), 0.0f, 9.0f);
+            great += more;
+            high += 0.9 * more;
+        }
         if (ground == null || age < STRIKE && age % 2 == 0 && ground.middle.distanceToSqr(centre) > 0.02) {
             ground = new Ground(level, centre, 9.0);
         }
         if (Double.isNaN(roof) || age < OUT && age % 4 == 0) {
-            HitResult over = level.clip(new ClipContext(centre.add(0.0, 1.2, 0.0), centre.add(0.0, HIGH + 1.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+            HitResult over = level.clip(new ClipContext(centre.add(0.0, 1.2, 0.0), centre.add(0.0, high + 1.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
                     net.minecraft.world.phys.shapes.CollisionContext.empty()));
-            roof = over.getType() == HitResult.Type.MISS ? floor() + HIGH : Math.min(floor() + HIGH, over.getLocation().y - 0.06);
+            roof = over.getType() == HitResult.Type.MISS ? floor() + high : Math.min(floor() + high, over.getLocation().y - 0.06);
         }
         if (mine) {
             face(level);
@@ -148,7 +153,7 @@ final class LastWord extends Show {
         if (age > LOOSE && age < LENGTH - 14) {
             float gone = ramp(age, BURN, LENGTH - 20);
             for (int i = 0; i < count(age < BURN ? 1 : 4); i++) {
-                Vec3 at = tip(age, centre).subtract(axis().scale(LONG * (1.0f - gone) * (age < BURN ? random.nextFloat() * 0.4f : 0.97f + 0.05f * random.nextFloat())));
+                Vec3 at = tip(age, centre).subtract(axis().scale(great * (1.0f - gone) * (age < BURN ? random.nextFloat() * 0.4f : 0.97f + 0.05f * random.nextFloat())));
                 sparks.add(at.add(random.nextGaussian() * 0.2, 0.0, random.nextGaussian() * 0.2), new Vec3(random.nextGaussian() * 0.02, 0.03 + 0.06 * random.nextDouble(),
                         random.nextGaussian() * 0.02), 12 + random.nextInt(14), 0.03f, HOT, -0.002f);
             }
@@ -294,7 +299,7 @@ final class LastWord extends Show {
     /** How much of its way is still before it, in blocks: it slides out slowly, stops, draws back a hand's breadth, and falls. */
     private double left(float age) {
         double all = fall();
-        double shown = Math.min(6.6, all * 0.55);
+        double shown = Math.min(0.66 * great, all * 0.55);
         float slide = ramp(age, OUT, 25.0f);
         double out = shown * (1.0f - (1.0f - slide) * (1.0f - slide)) - 0.55 * smooth(ramp(age, 24.8f, FALL));
         return (all - out) * (1.0 - Math.pow(ramp(age, FALL, STRIKE), 2.4));
@@ -335,6 +340,7 @@ final class LastWord extends Show {
         sky(f, middle, age);
         if (!struck) {
             float seen = ramp(age, 0, 5);
+            ground.shade(f.buffers(), f.pose(), eye, Lights.MARK_SHADE, REACH, 0.5f * seen);
             ground.lay(f.buffers(), f.pose(), eye, Lights.FORGE_MARK, REACH, 0.0f, Lights.faint(HOT, seen * (0.40f + 0.60f * ramp(age, 20, STRIKE))));
             float shut = 1.0f - ramp(age, 2, STRIKE);
             ground.lay(f.buffers(), f.pose(), eye, Lights.RING, 0.4f + (REACH + 1.6f) * shut, 0.0f, Lights.faint(GOLD, seen * 0.9f));
@@ -356,7 +362,7 @@ final class LastWord extends Show {
         crack(f, age);
         great(f, middle, age);
         if (age > 11.6f && age < PLANT + 1.6f) {
-            sweep(f, Math.max(12.0f, age - 1.6f), Math.min(age, PLANT), HOT, 0.8f * (1.0f - ramp(age, PLANT, PLANT + 1.6f)));
+            sweep(f, Math.max(12.0f, age - 1.6f), Math.min(age, PLANT), HOT, 0.8f * (1.0f - ramp(age, PLANT, PLANT + 1.6f)), 0.0f);
         }
         if (struck) {
             flash(f, age);
@@ -372,7 +378,7 @@ final class LastWord extends Show {
             return;
         }
         Vec3 mouth = mouth(middle).subtract(f.eye());
-        boolean low = roof - floor() < HIGH - 0.5;
+        boolean low = roof - floor() < high - 0.5;
         float wide = low ? 4.2f : 13.0f;
         for (int layer = 0; layer < 4; layer++) {
             float size = wide * (0.62f + 0.16f * layer) * (0.55f + 0.45f * open);
@@ -424,7 +430,7 @@ final class LastWord extends Show {
         Vec3 along = axis();
         Vec3 tip = tip(age, middle);
         double out = fall() - left(age);
-        float hidden = Mth.clamp(1.0f - (float) out / LONG, 0.0f, 1.0f);
+        float hidden = Mth.clamp(1.0f - (float) out / great, 0.0f, 1.0f);
         float after = age - STRIKE;
         float gone = smooth(ramp(age, BURN, LENGTH - 20));
         float from = Math.max(hidden, gone);
@@ -432,18 +438,18 @@ final class LastWord extends Show {
             return;
         }
         float cool = ramp(after, 2, 18);
-        float butt = after < 0.0f ? 0.16f : Mth.lerp(cool, 0.34f, 0.0f);
-        float hot = after < 0.0f ? 0.44f + 0.20f * ramp(age, FALL, STRIKE) : Mth.lerp(cool, 0.95f, 0.16f);
+        float butt = after < 0.0f ? 0.05f : Mth.lerp(cool, 0.34f, 0.0f);
+        float hot = after < 0.0f ? 0.24f + 0.45f * ramp(age, FALL, STRIKE) : Mth.lerp(cool, 0.95f, 0.16f);
         float edge = after < 0.0f ? Math.min(1.0f, hidden * 10.0f) : Math.max(gone > 0.0f ? Math.min(1.0f, gone * 12.0f) : 0.0f, hidden > 0.0f ? 0.5f * (1.0f - cool) : 0.0f);
         WeaponShape.Look look = new WeaponShape.Look(light(f.level(), tip.add(0.0, 2.0, 0.0), 0.5f), from, -1, HOT, butt, hot, edge);
-        shape.draw(f.buffers(), f.pose(), tip.subtract(f.eye()), along, across, LONG, look);
+        shape.draw(f.buffers(), f.pose(), tip.subtract(f.eye()), along, across, great, look);
         if (age > FALL + 0.6f && after < 1.0f) {
             // Where it was a moment ago, still glowing in the air.
             for (int i = 1; i <= 4; i++) {
                 float then = age - 0.42f * i;
                 float faint = (0.24f - 0.05f * i) * (1.0f - ramp(after, 0, 1.0f));
-                float cut = Mth.clamp(1.0f - (float) (fall() - left(then)) / LONG, 0.0f, 1.0f);
-                shape.draw(f.buffers(), f.pose(), tip(then, middle).subtract(f.eye()), along, across, LONG, new WeaponShape.Look(0, cut, 0, HOT, faint, faint, 0.0f));
+                float cut = Mth.clamp(1.0f - (float) (fall() - left(then)) / great, 0.0f, 1.0f);
+                shape.draw(f.buffers(), f.pose(), tip(then, middle).subtract(f.eye()), along, across, great, new WeaponShape.Look(0, cut, 0, HOT, faint, faint, 0.0f));
             }
         }
         if (after > -2.0f && after < 8.0f) {
@@ -501,13 +507,13 @@ final class LastWord extends Show {
         double far = centre.subtract(feet).horizontalDistance();
         Vec3 right = across.scale(side);
         // Low behind them while they raise it; then back and up, so that they, the enemy and the sky are in one picture.
-        Vec3 near = feet.add(way.scale(-2.5 - 0.35 * ramp(now, 0, 14))).add(right.scale(1.9)).add(0.0, 0.85, 0.0);
+        Vec3 near = feet.add(way.scale(-2.5 - 0.35 * ramp(now, 0, 14))).add(right.scale(1.9)).add(0.0, 1.30, 0.0);
         Vec3 nearTo = feet.add(way.scale(1.4)).add(0.0, 1.75, 0.0);
         // Low and near, so that it stands over them; and slowly nearer still until it falls.
         double creep = 0.9 * smooth(ramp(now, 18, STRIKE));
-        Vec3 wide = feet.add(way.scale(-3.5 + creep)).add(right.scale(2.0 - 0.2 * creep)).add(0.0, 0.95 + 0.9 * smooth(ramp(now, LOOSE, DONE)), 0.0);
+        Vec3 wide = feet.add(way.scale(-3.9 + creep)).add(right.scale(2.1 - 0.2 * creep)).add(0.0, 1.50 + 0.6 * smooth(ramp(now, LOOSE, DONE)), 0.0);
         double height = Mth.lerp(0.7, feet.y, floor());
-        Vec3 wideTo = feet.add(way.scale(Math.max(4.5, far))).multiply(1.0, 0.0, 1.0).add(0.0, height + 4.0 + 0.16 * far - 2.4 * smooth(ramp(now, LOOSE + 2, DONE - 6)), 0.0);
+        Vec3 wideTo = feet.add(way.scale(Math.max(4.5, far))).multiply(1.0, 0.0, 1.0).add(0.0, height + 3.7 + 0.16 * far + 0.3 * (great - 10.0) - 2.4 * smooth(ramp(now, LOOSE + 2, DONE - 6)), 0.0);
         float t = smooth(ramp(now, 13.5f, 21.0f));
         return new UltimateCamera.Shot(near.lerp(wide, t), nearTo.lerp(wideTo, t));
     }

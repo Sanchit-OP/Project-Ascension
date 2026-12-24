@@ -72,10 +72,22 @@ final class Ground {
 
     /** Lays a picture on it: its middle on this ground's middle, {@code radius} from there to its edge, turned by {@code turn}. */
     void lay(MultiBufferSource buffers, PoseStack.Pose pose, Vec3 camera, ResourceLocation picture, float radius, float turn, int colour) {
-        if (Lights.isDark(colour) || radius <= 0.05f) {
-            return;
+        if (!Lights.isDark(colour) && radius > 0.05f) {
+            lay(buffers.getBuffer(AddedLight.of(picture)), pose, camera, radius, turn, colour);
         }
-        VertexConsumer out = buffers.getBuffer(AddedLight.of(picture));
+    }
+
+    /** Lays something dark on it, under a light that comes after ({@link Lights#shade}). */
+    void shade(MultiBufferSource buffers, PoseStack.Pose pose, Vec3 camera, ResourceLocation picture, float radius, float strength) {
+        if (strength > 0.02f && radius > 0.05f) {
+            lay(buffers.getBuffer(AddedLight.shade(picture)), pose, camera, radius, 0.0f, Math.round(Math.min(1.0f, strength) * 255.0f) << 24 | 0x08070A);
+            if (buffers instanceof MultiBufferSource.BufferSource kept) {
+                kept.endBatch();
+            }
+        }
+    }
+
+    private void lay(VertexConsumer out, PoseStack.Pose pose, Vec3 camera, float radius, float turn, int colour) {
         double wide = Math.min(reach, radius);
         float cos = Mth.cos(turn) / (2.0f * radius);
         float sin = Mth.sin(turn) / (2.0f * radius);

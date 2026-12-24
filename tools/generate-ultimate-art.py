@@ -277,7 +277,14 @@ def shaft():
     """Light falling through a hole: u runs from the ground to the sky; soft at its sides, in a few strands."""
     v, u = np.mgrid[-1:1:64j, 0:1:128j]
     strands = 0.72 + 0.16 * np.cos(v * 9 + 0.6) + 0.12 * np.cos(v * 21 + u * 1.5)
-    return np.clip(np.exp(-(v / 0.42) ** 2) * strands * (0.45 + 0.55 * u) * np.clip(u / 0.05, 0, 1) * np.clip((1 - np.abs(v)) / 0.2, 0, 1), 0, 1)
+    return np.clip(np.exp(-(v / 0.42) ** 2) * strands * (0.45 + 0.55 * u) * np.clip(u / 0.05, 0, 1) * np.clip((1 - u) / 0.14, 0, 1) * np.clip((1 - np.abs(v)) / 0.2, 0, 1), 0, 1)
+
+
+def mark():
+    """What lies dark under a mark on the ground, so that it is seen on bright grass: darkest at its edge."""
+    y, x = np.mgrid[-1:1:128j, -1:1:128j]
+    r = np.hypot(x, y)
+    return np.clip((0.99 - r) / 0.05, 0, 1) * (0.45 + 0.55 * np.clip(r, 0, 1) ** 4)
 
 
 def seam():
@@ -402,13 +409,14 @@ def main():
     save(Image.fromarray(shade(slash(), 1.3), "RGBA"), EFFECT / "slash_shade.png")
     save(Image.fromarray(night(), "RGBA"), EFFECT / "night.png")
     save(Image.fromarray(shade(rift(), 1.4), "RGBA"), EFFECT / "rift_shade.png")
+    save(Image.fromarray(shade(mark()), "RGBA"), EFFECT / "mark_shade.png")
     for name, solid in dict(cloud=cloud, dust=dust, blood=blood).items():
         save(Image.fromarray(solid(), "RGBA"), EFFECT / f"{name}.png")
     sheet = Image.new("RGBA", (256, 64), (255, 255, 255, 0))
     for i, name in enumerate(SIGNS):
         sheet.paste(sign(name), (64 * i, 0))
     save(sheet, HUD / "ultimate_signs.png")
-    print(f"{len(LIGHTS) + 10} pictures")
+    print(f"{len(LIGHTS) + 11} pictures")
     if args.preview:
         out = Image.new("RGB", (6 * 262, 3 * 262), (20, 22, 28))
         tints = dict(forge_mark=(255, 138, 42), cracks=(255, 138, 42), shock=(255, 217, 160), slash=(255, 58, 72), chart_mark=(168, 124, 240), star=(234, 216, 255), plate_mark=(110, 160, 220), curtain=(110, 160, 220))

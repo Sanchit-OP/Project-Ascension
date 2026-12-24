@@ -147,12 +147,16 @@ abstract class Show {
         return held == null ? null : new Bodies.Held(held.grip().add(feet), held.point().add(feet));
     }
 
-    /** What an edge leaves in the air: a band of light from where the weapon was up to where it is, brightest at its newest, upon a darker one that is seen against the day. */
-    void sweep(Frame f, float from, float to, int colour, float strength) {
+    /**
+     * What an edge leaves in the air: a band of light from where the weapon was up to where it is, brightest at its newest, upon a darker one that is seen against the day.
+     *
+     * @param settled 0 while the edge is moving, 1 once it has come to rest: then the light goes out at that end too
+     */
+    void sweep(Frame f, float from, float to, int colour, float strength, float settled) {
         if (to <= from || strength <= 0.02f) {
             return;
         }
-        int bits = 14;
+        int bits = 24;
         Bodies.Held[] arc = new Bodies.Held[bits + 1];
         for (int i = 0; i <= bits; i++) {
             arc[i] = held(Mth.lerp((float) i / bits, from, to));
@@ -162,20 +166,25 @@ abstract class Show {
         }
         VertexConsumer dark = f.buffers().getBuffer(AddedLight.shade(WHITE));
         for (int i = 0; i < bits; i++) {
-            band(dark, f, arc[i], arc[i + 1], 0.45, 1.16, shade(strength, i, bits), shade(strength, i + 1, bits), colour & 0xFFFFFF);
+            band(dark, f, arc[i], arc[i + 1], 0.45, 1.16, shade(strength * along(i, bits, settled)), shade(strength * along(i + 1, bits, settled)), colour & 0xFFFFFF);
         }
         if (f.buffers() instanceof MultiBufferSource.BufferSource kept) {
             kept.endBatch(); // as Lights.shade does, and for the same reason
         }
         VertexConsumer light = f.buffers().getBuffer(AddedLight.of(WHITE));
         for (int i = 0; i < bits; i++) {
-            band(light, f, arc[i], arc[i + 1], 0.35, 1.08, WeaponShape.hot(colour, strength * (float) Math.pow((double) i / bits, 1.5)),
-                    WeaponShape.hot(colour, strength * (float) Math.pow((i + 1.0) / bits, 1.5)), 0xFF000000);
+            band(light, f, arc[i], arc[i + 1], 0.35, 1.08, WeaponShape.hot(colour, strength * along(i, bits, settled)),
+                    WeaponShape.hot(colour, strength * along(i + 1, bits, settled)), 0xFF000000);
         }
     }
 
-    private static int shade(float strength, int i, int bits) {
-        return Math.round(Mth.clamp(0.75f * strength * (float) i / bits, 0.0f, 0.8f) * 255.0f) << 24 | 0x08060A;
+    private static float along(int i, int bits, float settled) {
+        float t = (float) i / bits;
+        return (float) Math.pow(t, 1.5) * (1.0f - settled * ramp(t, 0.62f, 1.0f));
+    }
+
+    private static int shade(float strength) {
+        return Math.round(Mth.clamp(0.75f * strength, 0.0f, 0.8f) * 255.0f) << 24 | 0x08060A;
     }
 
     /** One piece of it, between two moments: nothing at the inner end, full at the outer. */

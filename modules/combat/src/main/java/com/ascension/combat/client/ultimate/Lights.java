@@ -36,6 +36,7 @@ final class Lights {
     static final ResourceLocation SHAFT = picture("shaft");
     static final ResourceLocation SEAM = picture("seam");
     static final ResourceLocation RIFT_SHADE = picture("rift_shade");
+    static final ResourceLocation MARK_SHADE = picture("mark_shade");
 
     private Lights() {
     }

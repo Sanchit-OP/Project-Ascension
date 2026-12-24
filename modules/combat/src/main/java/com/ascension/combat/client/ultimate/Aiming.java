@@ -258,6 +258,7 @@ public final class Aiming {
         float strong = seen * (any ? 0.85f + 0.15f * Mth.sin((age + partial) * 0.35f) : 0.30f);
         int colour = any ? RuneKit.ramp(path, 2) & 0xFFFFFF : 0x9AA0AC;
         float reach = (float) move.reach;
+        ground.shade(buffers, pose, eye, Lights.MARK_SHADE, reach / 0.95f, 0.55f * seen);
         ground.lay(buffers, pose, eye, Lights.RING, reach / 0.95f, 0.0f, Lights.faint(colour, strong));
         // Tall grass hides what lies on the ground: a low wall of light stands on the edge of it.
         Lights.curtain(buffers, pose, new Vec3(spot.x - eye.x, spot.y - eye.y, spot.z - eye.z), reach, 1.15f, (age + partial) * 0.006f, Lights.faint(colour, 0.75f * strong));

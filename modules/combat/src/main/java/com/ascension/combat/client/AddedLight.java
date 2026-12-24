@@ -15,6 +15,19 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class AddedLight {
 
+    /**
+     * Not a spider's eyes: Iris adds whatever is drawn as those to the screen, no matter what it is asked for, and under every shader pack the dark was not
+     * there. A beacon's beam is see-through in the game too, and is let through however faint it is.
+     */
+    private static final java.util.function.Function<ResourceLocation, RenderType> SHADE = Util.memoize(
+            picture -> RenderType.create("combat_shade", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 1536, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RenderStateShard.RENDERTYPE_BEACON_BEAM_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(picture, false, false))
+                            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)));
+
     private static final BiFunction<ResourceLocation, RenderStateShard.TransparencyStateShard, RenderType> TYPE = Util.memoize(
             (picture, blending) -> RenderType.create("combat_eyes", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false,
                     RenderType.CompositeState.builder()
@@ -51,7 +64,7 @@ public final class AddedLight {
 
     /** The one thing here that takes light away: a shape laid under a light, so that its colour is still seen against a bright sky. */
     public static RenderType shade(ResourceLocation picture) {
-        return TYPE.apply(picture, RenderStateShard.TRANSLUCENT_TRANSPARENCY);
+        return SHADE.apply(picture);
     }
 
     /** A picture with holes in it, such as an item's: nothing where it is empty. */
