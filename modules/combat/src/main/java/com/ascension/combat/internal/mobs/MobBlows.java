@@ -1,6 +1,7 @@
 package com.ascension.combat.internal.mobs;
 
 import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.api.lingering.LingeringDamage;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -22,8 +23,9 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * put on the hit before Armor and Magic Resist. A mob written there with a share on its hits has none on its attribute, so nothing counts twice. What has
  * no attacker any more when it hurts (the Wither's decay, fire, lava) is not touched, and neither are tamed animals.
  *
- * <p>Some bosses also take a share of your health with a hit, and that grows along with the rest. So a boss may have a most: after Armor, one hit never
- * takes more than {@code most_health_percent_a_hit} of a player's maximum health.
+ * <p>A boss that is met with 70 health and with 200 may add a share of the struck player's own maximum health to each hit ({@code
+ * player_health_percent_a_hit}), which Armor and Magic Resist cut like the rest. And because Cataclysm's bosses do the same by themselves, a boss may have a
+ * most: after Armor, one hit never takes more than {@code most_health_percent_a_hit} of a player's maximum health.
  */
 public final class MobBlows {
 
@@ -39,10 +41,14 @@ public final class MobBlows {
     }
 
     private static void onHit(LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof Mob mob && mob != event.getEntity()) {
-            float times = (float) times(mob);
-            if (times != 1.0f) {
-                event.setAmount(event.getAmount() * times);
+        // A beat of damage over time was worth its full number when it was set: what Not Yet still owes comes in the boss's name and must not grow twice.
+        if (event.getSource().getEntity() instanceof Mob mob && mob != event.getEntity() && !LingeringDamage.isBeat()) {
+            float amount = event.getAmount() * (float) times(mob);
+            if (event.getEntity() instanceof Player player && amount > 0.0f) {
+                amount += (float) (scaleOf(mob).playerHealthPercentAHit() / 100.0 * dial(mob, scaleOf(mob)) * player.getMaxHealth());
+            }
+            if (amount != event.getAmount()) {
+                event.setAmount(amount);
             }
         }
     }
@@ -54,13 +60,18 @@ public final class MobBlows {
         }
         DifficultyScaling.Scale scale = scaleOf(mob);
         double times = 1.0 + scale.damageDealtPercent() / 100.0;
-        if (scale.hasHealthTotal() || mob.getType().is(BOSS)) {
-            return times * MobConfig.INSTANCE.bossDamage.get();
-        }
-        if (mob instanceof Enemy && !scale.sameInEveryWorld()) {
+        if (!isBoss(mob, scale) && mob instanceof Enemy && !scale.sameInEveryWorld()) {
             times *= 1.0 + DifficultyScaling.INSTANCE.worldDamagePercent(mob.level().dimension(), mob.level().getDifficulty()) / 100.0;
         }
-        return times * MobConfig.INSTANCE.mobDamage.get();
+        return times * dial(mob, scale);
+    }
+
+    private static boolean isBoss(Mob mob, DifficultyScaling.Scale scale) {
+        return scale.hasHealthTotal() || mob.getType().is(BOSS);
+    }
+
+    private static double dial(Mob mob, DifficultyScaling.Scale scale) {
+        return (isBoss(mob, scale) ? MobConfig.INSTANCE.bossDamage : MobConfig.INSTANCE.mobDamage).get();
     }
 
     private static void onDamage(LivingDamageEvent.Pre event) {

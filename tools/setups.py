@@ -74,7 +74,7 @@ def blow_of(boss, heavy=False, data=None):
     damage, attribute, share, magic, gap = blows[1 if heavy else 0]
     own = (data or NORMAL)['types'].get(mob, {})
     dealt = 1 + own.get('damage_dealt_percent', 0) / 100
-    return (damage * (1 + own.get('attack_damage_percent', 0) / 100 if attribute else 1) * dealt, share * dealt, magic, gap, own.get('most_health_percent_a_hit', 1e9) / 100)
+    return (damage * (1 + own.get('attack_damage_percent', 0) / 100 if attribute else 1) * dealt, share * dealt + own.get('player_health_percent_a_hit', 0) / 100, magic, gap, own.get('most_health_percent_a_hit', 1e9) / 100)
 
 
 NORMAL = difficulty()
@@ -148,7 +148,7 @@ def web(goals, points):
     for goal in goals:
         if goal in have:
             continue
-        paths, seen = [[n] for n in WEB if WEB[n]['start'] and n not in have] + [[n] for h in have for n in WEB[h]['links'] if n not in have], set()
+        paths, seen = [[n] for n in WEB if WEB[n]['start'] and n not in have] + [[n] for h in have for n in sorted(WEB[h]['links']) if n not in have], set()
         while paths:
             path = paths.pop(0)
             if path[-1] == goal:
@@ -469,6 +469,8 @@ def fight(p, foes, blow=None, tell=False, idle=False, revive=True):
     while t < LIMIT and any(f.hp > 0 for f in foes):
         if not idle:
             attack(p, foes, t)
+        elif 'unending_despair' in p.worn and t > 10 and p.off('despair', t, 2.0):  # it hurts and heals by itself, whether its wearer strikes or not
+            p.heal((12 + 0.1 * p.hp_max) * ttk.mult(foes[0].mr))
         if blow:
             for i, (amount, end) in enumerate(p.owed):                          # what waits under Not Yet is paid evenly until its end
                 if end > t:
@@ -555,9 +557,9 @@ def swap(stage='late'):
         print('%-19s' % s['key'] + ' '.join('%7.0f%s' % (c, '*' if c == best else ' ') for c in cells))
 
 
-def in_a_row(p, blow):
+def in_a_row(p, blow, resist=90):
     """Clean blows from full health that the player survives without striking back, and the largest share of its health one of them takes."""
-    survived = fight(p, [Foe(1e6, 0, 0, True)], blow, idle=True)['blows'] - 1
+    survived = fight(p, [Foe(1e6, 0, resist, True)], blow, idle=True)['blows'] - 1
     return survived, p.hardest
 
 
@@ -617,10 +619,10 @@ def worth():
 
 def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader'), only=''):
     """What SetupChecks plays: four setups against bosses that stand still and bosses that strike back, and every setup taking clean blows in a row."""
-    ids = {'Warden': 'minecraft:warden', 'Ignis': 'cataclysm:ignis', 'Wither': 'minecraft:wither', 'Ender Dragon': 'minecraft:ender_dragon'}
-    row = {'Warden': (0, 1, 0, 0.9), 'Ignis': (0, 1, 0.05, 2.5), 'Wither': (8, 0, 0, 1.0), 'Ender Dragon': (10, 0, 0, 1.5)}     # fixed damage, or times its Attack Damage; a share of your health; seconds
-    plays = [('kill', 'late', b, k) for b in ('Ignis', 'Wither', 'Ender Dragon') for k in keys] + [('awake', s, b, k) for s, b in (('middle', 'Warden'), ('late', 'Ignis'), ('late', 'Wither'))
-             for k in keys] + [('row', s, b, k) for s, b in (('middle', 'Ignis'), ('middle', 'Wither'), ('late', 'Ignis'), ('late', 'Wither'), ('late', 'Ender Dragon')) for k in KEYSTONES]
+    ids = {boss: numbers[0] for boss, numbers in BLOWS.items()}
+    row = {'Warden': (0, 1, 0, 0.9), 'Ender Golem': (0, 1, 0, 2.0), 'Ender Guardian': (0, 1, 0.05, 2.0), 'Monstrosity': (0, 1, 0, 2.5), 'Ignis': (0, 1, 0.05, 2.5), 'Wither': (8, 0, 0, 1.0), 'Ender Dragon': (10, 0, 0, 1.5)}     # fixed damage, or times its Attack Damage; a share of your health; seconds
+    plays = [('row', s, b, k) for s, b in [('middle', b) for b in ids if b != 'Ender Dragon'] + [('late', 'Ignis'), ('late', 'Wither'), ('late', 'Ender Dragon')] for k in KEYSTONES] + [
+        ('kill', 'late', b, k) for b in ('Wither', 'Ender Dragon') for k in keys] + [('awake', s, b, k) for s, b in (('middle', 'Warden'), ('late', 'Ignis'), ('late', 'Wither')) for k in keys]
     fights = []
     for mode, stage, boss, key in [play for play in plays if play[0] in (only or play[0])]:
         setup = next(s for s in SETUPS if s['key'] == key)

@@ -1696,6 +1696,15 @@ public final class DamageChecks {
         standIn.invulnerableTime = 0;
         standIn.hurt(level.damageSources().mobAttack(wither), 500.0f);
         expectNear("one hit of the Wither, however big, takes " + most + " of a player's health", 1.0f - standIn.getHealth() / standIn.getMaxHealth(), (float) most);
+        // A small hit of the Wither, which adds a share of the player's own health to it, whoever the player is; magic, so Magic Resist cuts both parts.
+        double share = DifficultyScaling.INSTANCE.scaleFor(wither.getType(), level.getDifficulty()).playerHealthPercentAHit() / 100.0;
+        double kept = Math.pow(0.5, com.ascension.combat.api.stat.StatReader.value(standIn, com.ascension.combat.api.stat.CombatStats.MAGIC_RESIST) / 100.0);
+        standIn.setHealth(standIn.getMaxHealth());
+        standIn.invulnerableTime = 0;
+        standIn.hurt(level.damageSources().indirectMagic(wither, wither), 1.0f);
+        expect("the Wither has a share of your health in its hits", share > 0.0, true);
+        expectNear("a small hit of the Wither takes itself and " + share + " of a player's health", standIn.getMaxHealth() - standIn.getHealth(),
+                (float) ((1.0 * com.ascension.combat.internal.mobs.MobBlows.times(wither) + share * standIn.getMaxHealth()) * kept));
         standIn.setHealth(standIn.getMaxHealth());
         standIn.invulnerableTime = 0;
     }

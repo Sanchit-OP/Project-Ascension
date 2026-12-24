@@ -29,7 +29,7 @@
     },
     "minecraft:wither": {
       "health_total": 4225,
-      "damage_dealt_percent": 330,
+      "player_health_percent_a_hit": 22,
       "most_health_percent_a_hit": 60
     },
     "minecraft:piglin_brute": {

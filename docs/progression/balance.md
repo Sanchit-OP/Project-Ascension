@@ -362,7 +362,9 @@ Tooltips state each base number and what it scales with.
 
 > **Bosses hit harder since 2026-12-25** (his words are in section 2). Before, a full set survived about 11 clean blows of Ignis, 38 of the Wither and 36 of the
 > Dragon, because the damage percent sat on the Attack Damage attribute: skulls, breath and blasts never felt it, and the Wither and the Dragon have no such attribute at
-> all. Now each boss has `damage_dealt_percent`, put on **every hit it deals**, before Armor (`MobBlows`), and nothing on the attribute any more, so nothing counts twice.
+> all. Now each boss has `damage_dealt_percent`, put on **every hit it deals**, before Armor (`MobBlows`), and nothing on the attribute any more, so nothing counts twice. The Wither instead takes **a share of the health of
+> whoever it hits** (`player_health_percent_a_hit`, before Magic Resist), and Ignis a little of it: both are met with 70 health after the Nether and with 200 at the
+> End, and one plain number was either deadly early or nothing late.
 
 Each later boss has more of everything, written per boss. HP is the first draft cut by 35% (2026-10-19). These are the **Normal** numbers; Easy is 15% less
 health, Hard 25% more. Armor and Magic Resist do not change with difficulty. The damage is a percent on the boss's own hits. The game itself nearly halves a mob's hits on
@@ -374,8 +376,8 @@ Easy and makes them half again as hard on Hard, on top of this; so the Easy numb
 | The Ender Golem | 1381 / 1625 / 2031 | 100 | 50 | +270% / +220% / +250% | 32 to 52 |
 | The Ender Guardian | 1768 / 2080 / 2600 | 120 | 60 | +75% / +50% / +65% | 38 to 68 |
 | The Netherite Monstrosity | 2321 / 2730 / 3413 | 140 | 80 | +85% / +60% / +75% | 48 to 93 |
-| Ignis | 2873 / 3380 / 4225 | 160 | 90 | +210% / +170% / +200% | 58 to 127 |
-| The Wither | 3591 / 4225 / 5281 | 180 | 110 | +395% / +330% / +375% | 75 to 182 |
+| Ignis | 2873 / 3380 / 4225 | 160 | 90 | +150% / +120% / +145%, and 5% / 8% / 13% of your health | 58 to 127 |
+| The Wither | 3591 / 4225 / 5281 | 180 | 110 | +15% / 0 / +10%, and 15% / 22% / 36% of your health | 75 to 182 |
 | The Ender Dragon (5a) | 3868 / 4550 / 5688 | 190 | 90 | +590% / +500% / +560% | 78 to 211, up to x3 on her body |
 
 Written into `mob_stats` (Armor, Magic Resist) and `mob_difficulty` (`health_total` and the damage percent, per
@@ -389,16 +391,21 @@ with no growth points or runes. A later world's boss goes below the Wither.
 | Boss | After the Nether, before | now | Full set, before | now | A plain blow takes at most | Its hardest |
 |---|---|---|---|---|---|---|
 | Warden | 3 / 5 / 16 | the same | | | 33% of the health | 33% |
-| Ender Golem | 7 / 14 / over 60 | 2 / 5 / 13 | | | 35% | 53% |
-| Ender Guardian | 3 / 6 / 15 | 3 / 5 / 12 | | | 31% | 36% |
+| Ender Golem | 7 / 14 / over 60 (5 / 9 / 52 in the pack) | 2 / 5 / 13 | | | 35% | 53% |
+| Ender Guardian | 3 / 6 / 15 (2 / 4 / 11 in the pack) | 3 / 5 / 12 | | | 31% | 36% |
 | Netherite Monstrosity | 2 / 4 / 10 | the same | | | 44% | 52% |
-| Ignis | 3 / 5 / 14 | 1 / 3 / 7 | 6 / 11 / over 60 | 4 / 6 / 27 | 50%, full set 32% | 60% (the most) |
-| Wither | 10 / 17 / 47 | 2 / 3 / 9 | 22 / 38 / over 60 | 5 / 9 / 24 | 43%, full set 22% | 60% (the most) |
-| Ender Dragon | | | 17 / 35 / over 60 | 3 / 6 / 15 | full set 37% | 37% |
+| Ignis | 3 / 5 / 14 | 2 / 3 / 7 | 6 / 12 / over 60 | 4 / 7 / over 60 | 46%, full set 31% | 60% (the most), full set 54% |
+| Wither | 10 / 17 / 44 | 3 / 4 / 8 | 22 / 38 / over 60 | 6 / 8 / 47 | 26%, full set 21% | 35% |
+| Ender Dragon | | | 17 / 38 / over 60 | 3 / 6 / over 60 | full set 37% | 37% |
+
+"Over 60" is who heals more between two blows than one takes: a set with Unending Despair, and Brace behind its shield.
 
 - **The most of a hit.** Cataclysm's bosses add 5 to 15% of your own health to a blow, and that grows along. So after Armor **one hit of these bosses never takes more than
   60%** of a player's full health (Easy 40%, Hard 80%): `most_health_percent_a_hit`. From full health nobody dies in one blow. The Warden has no such line; he is as he was.
-- **Not touched:** what has no attacker any more when it hurts: the Wither's decay, fire, lava on the ground.
+- **Not touched:** what has no attacker any more when it hurts: the Wither's decay, fire, lava on the ground. What Not Yet still owes of a blow was raised when the blow
+  landed and is not raised again.
+- **One place for the numbers.** Until 2026-12-25 the pack's copy of Cataclysm's config (`pack/config/cataclysm-common.toml`) also made the Ender Golem and the Ender
+  Guardian hit 1.5 times as hard, on top of ours and unseen on the dev server. It is 1.0 now, and `check-balance.py` fails on anything else.
 
 ### 5a. The Ender Dragon (applied 2026-10-20, Sanchit approved the proposal)
 

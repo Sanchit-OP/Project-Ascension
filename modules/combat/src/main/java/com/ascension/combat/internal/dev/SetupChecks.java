@@ -54,6 +54,8 @@ public final class SetupChecks {
     private static final String TRIGGER = "setup-checks.json";
     private static final int SETTLE = 90;       // a player who just joined cannot be hurt for sixty ticks
     private static final int LIMIT = 20 * 240;
+    private static final int LIMIT_AWAKE = 20 * 120;
+    private static final int FLOOR = 24;
     private static final Map<String, CombatStat> STATS = Map.of("health", CombatStats.HEALTH, "attack_damage", CombatStats.ATTACK_DAMAGE, "attack_speed", CombatStats.ATTACK_SPEED,
             "armor", CombatStats.ARMOR, "magic_resist", CombatStats.MAGIC_RESIST, "omnivamp", CombatStats.OMNIVAMP, "lethality", CombatStats.LETHALITY, "magic_power", CombatStats.MAGIC_POWER,
             "armor_penetration", CombatStats.ARMOR_PENETRATION, "magic_penetration", CombatStats.MAGIC_PENETRATION);
@@ -106,6 +108,9 @@ public final class SetupChecks {
             clock = -100;
         }
         standIn.doTick();
+        if (clock < SETTLE && !level.isPositionEntityTicking(new BlockPos(0, 200, 0))) {
+            return;     // the ground there is still loading
+        }
         clock++;
         if (clock < 0) {
             return;
@@ -138,8 +143,14 @@ public final class SetupChecks {
     }
 
     private static void clear(ServerLevel level) {
-        for (BlockPos pos : BlockPos.betweenClosed(-12, 199, -12, 12, 199, 12)) {
+        for (BlockPos pos : BlockPos.betweenClosed(-FLOOR, 199, -FLOOR, FLOOR, 199, FLOOR)) {
             level.setBlockAndUpdate(pos, Blocks.BEDROCK.defaultBlockState());
+        }
+        // Only the chunks around the world's spawn tick by themselves, and that may be far from here: a boss would stand frozen, and nobody could hurt the player.
+        for (int x = -3; x <= 2; x++) {
+            for (int z = -3; z <= 2; z++) {
+                level.setChunkForced(x, z, true);
+            }
         }
     }
 
@@ -203,33 +214,50 @@ public final class SetupChecks {
 
     private static void fight(ServerLevel level, JsonObject fight) {
         int ticks = clock - SETTLE;
+        if (!mode(fight).equals("awake") && standIn.distanceToSqr(0.5, 200.0, 0.5) > 1.0) {
+            log("pushed to " + standIn.position() + ", put back");
+            standIn.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            standIn.moveTo(0.5, 200.0, 0.5);
+        }
         if (mode(fight).equals("row")) {
             row(level, fight, ticks);
             return;
         }
         if (mode(fight).equals("awake")) {
             ((Mob) boss).setTarget(standIn);
+            follow();
         }
         if (boss instanceof Warden warden && ticks % 20 == 1) {
             warden.increaseAngerAt(standIn, 150, false);
         }
         level.getEntitiesOfClass(Wolf.class, standIn.getBoundingBox().inflate(32.0)).forEach(wolf -> wolf.setTarget(boss));
-        boolean over = boss.isDeadOrDying() || boss.isRemoved();
+        boolean over = boss.isDeadOrDying() || boss.isRemoved() || boss.getHealth() <= 1.0f;      // the Dragon stops at 1 and dies in her own time
         if (!over && !died && standIn.distanceTo(boss) < 5.0f + boss.getBbWidth() / 2.0f && standIn.getAttackStrengthScale(0.5f) >= 1.0f) {
             boss.invulnerableTime = 0;      // Better Combat lets a fast weapon's next blow through; between a player's blows the pause stands, for the wolves too
             standIn.attack(boss instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon ? dragon.head : boss);
             swings++;
         }
         lowest = Math.min(lowest, standIn.getHealth() / standIn.getMaxHealth());
-        if (over || died || ticks >= LIMIT) {
+        if (over || died || ticks >= (mode(fight).equals("awake") ? LIMIT_AWAKE : LIMIT)) {
             float seconds = ticks / 20.0f;
             log(fight.get("name").getAsString() + (over ? ": KILLED it in " : died ? ": DIED after " : ": NOT DONE after ") + seconds + " s; " + swings + " swings, " + dealt / seconds
                     + " damage a second (wolves " + bitten / seconds + "), healed " + healed / seconds + " a second, " + blows + " blows of " + (blows == 0 ? 0 : taken / blows) + ", the biggest " + biggest + ", lowest health "
-                    + Math.round(lowest * 100) + "%, boss left with " + Math.round(boss.getHealth()));
+                    + Math.round(lowest * 100) + "%, boss left with " + Math.round(boss.getHealth())
+                    + (boss instanceof Warden warden ? "; the Warden is " + warden.getAngerLevel() + ", " + warden.getPose() + ", doing " + warden.getBrain().getActiveActivities() + ", after " + warden.getTarget() : ""));
             boss.discard();
             next++;
             clock = -20;
         }
+    }
+
+    /** Walks after a boss that left, at a sprinter's pace, as far as the floor goes; never out of a blow's way. */
+    private static void follow() {
+        net.minecraft.world.phys.Vec3 way = new net.minecraft.world.phys.Vec3(boss.getX() - standIn.getX(), 0.0, boss.getZ() - standIn.getZ());
+        if (way.length() > 2.5 + boss.getBbWidth() / 2.0) {
+            net.minecraft.world.phys.Vec3 to = standIn.position().add(way.normalize().scale(0.28));
+            standIn.moveTo(net.minecraft.util.Mth.clamp(to.x, -FLOOR, FLOOR), 200.0, net.minecraft.util.Mth.clamp(to.z, -FLOOR, FLOOR));
+        }
+        standIn.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, boss.getBoundingBox().getCenter());
     }
 
     private static String mode(JsonObject fight) {
@@ -238,7 +266,7 @@ public final class SetupChecks {
 
     /** The boss's own clean blows, as strong as it deals them: a fist by its Attack Damage, a skull or a dragon's head by the game's fixed number. */
     private static void row(ServerLevel level, JsonObject fight, int ticks) {
-        if (!died && blows < 60) {
+        if (!died && blows < 60 && ticks < LIMIT) {
             if (ticks % Math.max(1, Math.round(20.0f * fight.get("gap").getAsFloat())) == 1) {
                 float fixed = fight.get("damage").getAsFloat();
                 float damage = (fixed > 0.0f ? fixed : (float) boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * fight.get("times").getAsFloat())
@@ -264,9 +292,12 @@ public final class SetupChecks {
             }
         } else if (event.getEntity() == standIn && event.getSource().getEntity() == boss && boss != null) {
             float whole = event.getNewDamage() + event.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION);
+            taken += whole;
+            if (com.ascension.combat.internal.lingering.Lingering.isBeat()) {
+                return;     // Not Yet paying off an earlier blow: it hurts, but it is no blow
+            }
             first = blows == 0 ? whole : first;
             blows++;
-            taken += whole;
             biggest = Math.max(biggest, whole);
         }
     }

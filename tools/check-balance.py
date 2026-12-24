@@ -27,6 +27,7 @@ Run:  python tools/check-balance.py            (prints the tables)
 import importlib.util
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -309,6 +310,12 @@ def main():
             problems.append('%s: %.0f s plain, written %d (%s)%s' % (name, seconds, target, tier, flag.replace('<--', '').strip()))
 
     check_growth(problems)
+
+    # How hard Cataclysm's bosses hit is written in mob_difficulty; a multiplier in the pack's copy of Cataclysm's own config would come on top of it.
+    with open(os.path.join(ROOT, 'pack', 'config', 'cataclysm-common.toml'), encoding='utf-8') as f:
+        for number in re.findall(r'^\s*attack_multiplier\s*=\s*([\d.]+)', f.read(), re.M):
+            if float(number) != 1.0:
+                problems.append('pack/config/cataclysm-common.toml has attack_multiplier = %s: bosses would hit that much harder than mob_difficulty says' % number)
 
     for p in problems:
         print('balance: ' + p)

@@ -4,11 +4,13 @@
 			# Default: 1.0. Sanchit's call 2026-09-21: the Moon's boss "should not be easy" --
 			# this is a first pass to tune from after a live fight, not a final number.
 			health_multiplier = 2.5
-			attack_multiplier = 1.5
+			# How hard it hits is in our own data since 2026-12-25 (mob_difficulty, `damage_dealt_percent`, docs/progression/balance.md section 5): 1.5 here would
+			# come on top of that, and tools/check-balance.py fails on it. The health above is replaced by our `health_total` and does nothing.
+			attack_multiplier = 1.0
 
 	[mobs.ender_guardian]
 		[mobs.ender_guardian.combat_config]
 			# Same reasoning as ender_golem above -- the true final boss of the two should hit
 			# at least as hard, relative to its own out-of-the-box numbers.
 			health_multiplier = 2.5
-			attack_multiplier = 1.5
+			attack_multiplier = 1.0

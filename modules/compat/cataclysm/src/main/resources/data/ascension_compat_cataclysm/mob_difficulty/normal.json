@@ -18,7 +18,8 @@
     },
     "cataclysm:ignis": {
       "health_total": 3380,
-      "damage_dealt_percent": 170,
+      "damage_dealt_percent": 120,
+      "player_health_percent_a_hit": 8,
       "most_health_percent_a_hit": 60
     }
   }

@@ -28,12 +28,13 @@ import org.slf4j.Logger;
  *
  * <pre>
  * { "tiers": { "boss": { "health_percent": 75, "attack_damage_percent": 25 } },
- *   "types": { "minecraft:wither": { "health_total": 4225, "damage_dealt_percent": 330, "most_health_percent_a_hit": 60 } },
+ *   "types": { "minecraft:wither": { "health_total": 4225, "player_health_percent_a_hit": 22, "most_health_percent_a_hit": 60 } },
  *   "worlds": { "minecraft:the_end": { "damage_dealt_percent": 170 } } }
  * </pre>
  *
  * <p>Two levers for damage, never both on one mob: {@code attack_damage_percent} raises the attribute, so fists alone; {@code damage_dealt_percent} is put on
- * every hit, whatever it is made with ({@link MobBlows}). {@code worlds} is a second share for every hostile mob that is no boss, by where it fights; a type
+ * every hit, whatever it is made with ({@link MobBlows}). {@code player_health_percent_a_hit} adds a share of the struck player's own health to it, for a boss that
+ * met both early and late: plain damage alone is either deadly early or nothing late. {@code worlds} is a second share for every hostile mob that is no boss, by where it fights; a type
  * with {@code "same_in_every_world": true} is left out of it.
  *
  * <p>A mob is scaled by its entry in {@code types}, else by its tier ({@code
@@ -46,15 +47,15 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
 
     public static final DifficultyScaling INSTANCE = new DifficultyScaling();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Scale NONE = new Scale(0.0, 0.0, Double.NaN, 0.0, Double.NaN, false);
+    private static final Scale NONE = new Scale(0.0, 0.0, Double.NaN, 0.0, 0.0, Double.NaN, false);
 
     /**
      * What a difficulty does to a mob: percent changes to its own base health and attack damage, and
      * optionally a total health that replaces the mob's own ({@code health_total}, for bosses whose
-     * health is written down as a number; NaN when absent, and then the percent applies). The last three are {@link MobBlows}'s: the share on every hit,
-     * the most of a player's health one hit may take (NaN: no limit), and whether the world's share passes it by.
+     * health is written down as a number; NaN when absent, and then the percent applies). The last four are {@link MobBlows}'s: the share on every hit,
+     * the part of the struck player's own maximum health that comes on top, the most of a player's health one hit may take (NaN: no limit), and whether the world's share passes it by.
      */
-    public record Scale(double healthPercent, double attackDamagePercent, double healthTotal, double damageDealtPercent, double mostHealthPercentAHit,
+    public record Scale(double healthPercent, double attackDamagePercent, double healthTotal, double damageDealtPercent, double playerHealthPercentAHit, double mostHealthPercentAHit,
             boolean sameInEveryWorld) {
         public boolean hasHealthTotal() {
             return !Double.isNaN(healthTotal);
@@ -133,6 +134,7 @@ public final class DifficultyScaling extends SimpleJsonResourceReloadListener {
                 GsonHelper.getAsDouble(object, "attack_damage_percent", 0.0),
                 GsonHelper.getAsDouble(object, "health_total", Double.NaN),
                 GsonHelper.getAsDouble(object, "damage_dealt_percent", 0.0),
+                GsonHelper.getAsDouble(object, "player_health_percent_a_hit", 0.0),
                 GsonHelper.getAsDouble(object, "most_health_percent_a_hit", Double.NaN),
                 GsonHelper.getAsBoolean(object, "same_in_every_world", false));
     }
