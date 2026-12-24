@@ -168,6 +168,9 @@ A job that ends early takes the next one in its row at once. What is not reached
 count our jars from the build, and the server pack leaves out the seven that are only for the client. Merge order: start screens, `claude/hd-screens`, `claude/no-ftb-chunks` (`start-screens.md` section 10). Not seen: other window
 sizes, and the start without the logo's file. Euphoria Patches put a link on the clipboard in a test run at 7:38.
 
+**Shaders, builds done 2026-12-24, about 7:45 am:** the full builds of `claude/own-shaders-dd12f9` (`5feaf35`, 624 unit tests) and `claude/materials` (`d4ce5ff`, 616 unit tests) pass in their final state; not merged or pushed.
+Everything rests from here until the limit resets at 10:40 am.
+
 **After 10:40 am, one at a time:** shaders (Colorwheel); MixAuth on the local server (main session); world leak when Sanchit has left the PC (Distant Horizons 3.0.3, the freezes).
 
 **Paused 2026-12-24, 07:15 am, by Sanchit: the laptop hung and is restarted.** All timers die with it; nothing restarts by itself. When he writes "continue": see that the lock is free, start world leak (the cause of the
