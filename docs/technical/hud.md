@@ -181,6 +181,10 @@ figure turns to red. The bar itself stays green, as decided.
 once, at 1920x1080 and 2560x1440 with GUI scale 2, 3 and 4 and an off hand on either side, and fails if two things meet, if one leaves the screen or if one
 covers the crosshair. The host tells vanilla how high its stack is (`Gui.leftHeight`), so the line of words over the hotbar goes above it.
 
+**Seen in a dev client on 2026-12-25**, both looks: calm, a fight on snow (Film off and on), the Nether, an owed blow, little health, on a horse, space with nine seconds
+of air, GUI scales 2, 3 and 4, and with the HUD switched off (all of vanilla's is back, with the plain air gauge and the plain name in space). In a fight it takes
+0.27 ms a frame, the plain drawing 0.58. Not seen: a camel's rest, the second page of the settings, a real fight by a person.
+
 **How it is drawn.**
 
 - `tools/hud_looks/` draws every piece and every letter once for each GUI scale (2 to 6) onto one sheet, `textures/gui/hud/<look>_<scale>.png`, with a

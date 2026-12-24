@@ -537,3 +537,17 @@ middle of 400 frames of our own space drawing on the processor and on the graphi
 
 - **The rule was 0.05 ms.** The number is the journal's own count (`own_ms`, in every file), not a comparison of a server with it against one without: a difference this small would drown in the spread between two runs.
 - **Not counted:** the clock being read twice for each world and each tick. **Not measured:** more than two players, a long evening, its memory.
+
+## 2026-12-25: what the new HUD costs
+
+`HudFrameCost` in a dev client (1920 x 1080, GUI scale 3, Create, Aeronautics, Sable, Sodium and Iris beside our modules): the HUD's own time on the processor, average over about 1,500 frames each.
+
+| Where | The plain drawing (what players had) | Forged | Clean |
+|---|---|---|---|
+| A fight on snow, everything shown | 580 µs | **269 µs** | **267 µs** |
+| Calm (before the mount, worn actives and names were added) | 603 µs | **317 µs** | **297 µs** |
+| Space with little air (the same) | 930 µs | **301 µs** | **314 µs** |
+
+- **Why it is faster:** one picture for every piece and letter, collected and drawn in two goes, in place of a draw for each piece and vanilla's font for each word.
+- **Memory:** one sheet at a time, of the look and GUI scale in use: its pixels are 6 MB at GUI scale 3, 10 MB at 4 and 24 MB at 6 (worked out from its size, not measured). **In the jar:** 6.9 MB for both looks.
+- **Not measured:** the graphics card's time, GUI scales 5 and 6, a screen of 1440 lines.
