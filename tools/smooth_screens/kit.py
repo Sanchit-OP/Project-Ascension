@@ -249,4 +249,4 @@ def rested(colour):
 
 def barred(colour):
     grey = (colour @ (0.3, 0.59, 0.11))[..., None]
-    return grey * np.array([0.44, 0.46, 0.55]) + 0.02
+    return grey * np.array([0.60, 0.63, 0.74]) + 0.03
