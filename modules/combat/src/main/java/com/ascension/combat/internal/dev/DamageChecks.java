@@ -1,5 +1,6 @@
 package com.ascension.combat.internal.dev;
 
+import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.internal.CombatAttributes;
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.mechanics.DamageKinds;
@@ -14,9 +15,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -163,6 +168,7 @@ public final class DamageChecks {
         Arrow arrow = EntityType.ARROW.create(level);
 
         checkBossHealth(level);
+        checkHealthAcrossUnload(level);
 
         log("--- the tags");
         var damageTypes = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
@@ -1613,6 +1619,73 @@ public final class DamageChecks {
                     + ", Attack Damage " + (attackDamage == null ? "none (fixed hits)" : String.valueOf(attackDamage.getValue())));
             living.discard();
         }
+    }
+
+    /**
+     * A mob keeps its health when its chunk unloads and loads again, or the server restarts. The game reads a mob's saved health before we
+     * give it its share for the difficulty, and cuts it down to the maximum it has at that moment: a share that is not saved with the mob
+     * let a boss at half of 3,000 come back with its bare 300.
+     */
+    private static void checkHealthAcrossUnload(ServerLevel level) {
+        log("--- health of a mob whose chunk unloads and loads again");
+        for (String name : List.of("minecraft:zombie", "minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "cataclysm:ender_golem",
+                "cataclysm:ender_guardian", "cataclysm:ignis", "cataclysm:netherite_monstrosity")) {
+            ResourceLocation id = ResourceLocation.parse(name);
+            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id) || !(BuiltInRegistries.ENTITY_TYPE.get(id).create(level) instanceof LivingEntity fresh)) {
+                log("SKIP " + name + " is not loaded");
+                continue;
+            }
+            fresh.moveTo(level.getSharedSpawnPos().getX() + 0.5, level.getSharedSpawnPos().getY() + 1.0, level.getSharedSpawnPos().getZ() + 0.5);
+            level.addFreshEntity(fresh);
+            float full = fresh.getMaxHealth();
+            LivingEntity mob = unloadAndLoad(level, fresh, saved -> { });
+            expectNear(name + " comes back full", mob.getHealth(), full);
+            mob.setHealth(full * 0.9f);
+            mob = unloadAndLoad(level, unloadAndLoad(level, mob, saved -> { }), saved -> { });
+            expectNear(name + " hurt a little comes back as it was, twice", mob.getHealth(), full * 0.9f);
+            expectNear(name + " still has the same most", mob.getMaxHealth(), full);
+
+            // Taken out and put in as somebody carried to another world is: not new, so not healed.
+            CompoundTag carried = new CompoundTag();
+            mob.save(carried);
+            mob.discard();
+            mob = (LivingEntity) EntityType.loadEntityRecursive(carried, level, entity -> entity);
+            level.addDuringTeleport(mob);
+            expectNear(name + " carried to another world hurt stays hurt", mob.getHealth(), full * 0.9f);
+
+            // As a world from before this was mended holds it: no share saved, and the health cut to the bare maximum.
+            float[] bare = new float[1];
+            Consumer<CompoundTag> old = saved -> {
+                for (Tag attribute : saved.getList("attributes", Tag.TAG_COMPOUND)) {
+                    ((CompoundTag) attribute).getList("modifiers", Tag.TAG_COMPOUND)
+                            .removeIf(modifier -> ((CompoundTag) modifier).getString("id").startsWith(AscensionCombat.MOD_ID + ":mob_stats/"));
+                }
+                saved.putFloat("Health", bare[0]);
+            };
+            bare[0] = full;
+            mob = unloadAndLoad(level, mob, old);
+            expectNear(name + " from an older world, cut to its bare maximum, is whole again", mob.getHealth(), full);
+            LivingEntity built = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.get(id).create(level);
+            built.moveTo(mob.position());
+            level.addWorldGenChunkEntities(Stream.of(built));
+            expectNear(name + " its structure was built with starts full", built.getHealth(), full);
+            built.discard();
+            bare[0] = 5.0f;
+            mob = unloadAndLoad(level, mob, old);
+            expectNear(name + " from an older world, badly hurt, stays hurt", mob.getHealth(), 5.0f);
+            mob.discard();
+        }
+    }
+
+    /** The mob as its chunk brings it back: written down, taken out of the world, read and put in again the way a chunk does it. */
+    private static LivingEntity unloadAndLoad(ServerLevel level, LivingEntity mob, Consumer<CompoundTag> change) {
+        CompoundTag saved = new CompoundTag();
+        mob.save(saved);
+        mob.discard();
+        change.accept(saved);
+        Entity back = EntityType.loadEntityRecursive(saved, level, entity -> entity);
+        level.addLegacyChunkEntities(Stream.of(back));
+        return (LivingEntity) back;
     }
 
     // ------------------------------------------------------------------------------------------

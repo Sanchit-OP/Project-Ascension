@@ -1,0 +1,40 @@
+# Version 1.0
+
+**Sanchit, 2026-12-24, about 12:25 pm:** "I want to release the next version not beta this wwill be version 1.0. I dont mind if we dont have planet in it 5. Its boss and full planet may take some time. As maybe this weekend me and my friends do
+the play test. But rest things can go and we can make them better still right so lets part the mobs and the planet 5 for now for good and once we dont have work on anything else then we start on that." (ADR-0038)
+
+## In it since beta.2, on `main`
+
+Our own start screens, the redrawn rune, skill, library and stat pages, our own shaders (Film is the default), new Moon rocks, titanium, tablet and helium, worlds let go of when you leave them, faster space, our HUD at half its cost, FTB Chunks
+gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its last check.
+
+## Being worked on now
+
+- [ ] The two dash sounds, three versions each; Sanchit picks.
+- [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off. The ship's jitter.
+- [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
+
+## To repair or settle before 1.0 (the main session's proposal)
+
+- [x] **Bosses lost most of their health** whenever their area unloaded or the server restarted (the Ender Dragon 200 of 4,550), and a boss its own structure was built with never had its full health at all (Ignis 450 of 3,380). Mended 2026-12-24,
+  proved on a dedicated server (628 checks, 0 failures; 24 failed before). **So nobody has yet fought most bosses at their real strength:** the play test decides whether that is too much.
+- [ ] **A player who logged out in space was found on Earth** at the next login. Not understood.
+- [ ] **MixAuth**, for friends without an official account: tested except for an official login, which needs Sanchit at the keyboard. Wanted before the play test if such friends join.
+- [ ] Which of the ordinary Minecraft sounds on our legendaries are replaced (the table comes from the combat session; Sanchit decides).
+- [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
+- [ ] A world from beta.2 loads in it, with a party, items, runes and growth kept.
+
+## For the play test with friends
+
+Nobody has seen these working with people, and a script cannot judge them:
+
+1. Two and more players at once: a party, a shared quest, sharing air, no harm between teammates, somebody who joins late.
+2. The starter ship with a person at the helm all the way to the Moon, landing, and back; air inside a ship under way.
+3. The strong weapons, runes and skill points against the real bosses: too easy, too hard, too slow?
+4. Mobs on Normal at the very start of the game.
+5. The oil chain (pumpjack, tower, kerosene in a thruster).
+6. How it runs on a friend's weaker computer, and with a graphics card that is not from NVIDIA.
+
+## Parked, until nothing else is left
+
+Planet 5, Pip and the hunters, every new mob, and the research for them. The voices for the world and the phone line rest as before.
