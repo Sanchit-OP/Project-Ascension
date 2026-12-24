@@ -211,6 +211,8 @@ public final class LoginChecks {
                 ServerPlayer friend = join(FRIEND, "LoginFriend");
                 Vec3 deck = middle(found);
                 friend.teleportTo(space, deck.x, deck.y, deck.z, 0.0F, 0.0F);
+                // The ship sinks and a stand-in hangs still: without this the one on the deck logs out two blocks above it.
+                standOnDeck(space);
                 logOut();
                 ShipCrossings.request(ShipTransfer.board(found), server.getLevel(MOON), new Vec3(300.0, 0.0, 300.0), ShipCrossings.Kind.MANUAL);
                 next(Phase.SHIP_WENT_ON, 800);
