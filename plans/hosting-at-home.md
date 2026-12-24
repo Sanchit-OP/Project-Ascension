@@ -41,13 +41,29 @@ An open port leads to one program, not to the PC: whoever comes in reaches the s
 1. **Official accounts and a whitelist** for the first play test (`online-mode=true`, `enforce-whitelist=true`, four names). Mojang checks who somebody is, and nobody else gets in. Nobody
    is an operator except the host; no RCON, no query.
 2. **One port, TCP and UDP, for one Java, for this PC only**, in the router and in the Windows firewall; if the friends' addresses are steady enough, only from their networks.
-3. **Open only while playing:** the start script opens the rule and the stop closes it again, also after a crash.
+3. **Open only while playing:** the rule names one Java in the server's own folder. While that Java is not running nothing answers on the port, so a stopped server is a closed door, also after a
+   crash, and no script needs administrator rights to open or close anything.
 4. **The server runs as a Windows user of its own** with no rights: its own folder and nothing else, no administrator, no documents, no browser, no keys.
 5. **A backup before every session**, in a folder that user cannot reach.
-6. **Old doors closed:** Windows had let several Javas and Node in from outside on every port, from "Allow" clicks of the past. They are to be narrowed or removed first; whatever Java
-   program listens is otherwise reachable. Remote desktop is off and unknown programs are refused, as it should be.
+6. **Old doors closed:** "Allow" clicks of the past leave Windows firewall rules that let a whole program in on every port. The host looks through them first and switches off what is not needed.
 
 Never: the router's "DMZ" or "firewall off", UPnP opening ports by itself, the server started as administrator, an address posted in public.
+
+### The ten minutes with Sanchit at the PC
+
+No Minecraft server yet: `tools/home-server/ReachCheck.java` listens on the server's port with the server's Java and hands out one page. Opened on a phone it says whether the game's traffic (TCP)
+and the ships' traffic (UDP) come through, and how even the line is. It reads no file and stops by itself after 15 minutes. Tried on this PC alone (2026-12-25, with `local`): both kinds arrive.
+Each step that changes something is asked for first.
+
+1. **Close the old doors.** Rules in the Windows firewall that let Java or Node in on every port are switched off, not deleted, and the list of them is kept, so it can be taken back. If
+   Windows asks about one of them again: Cancel.
+2. **The server's own Java:** a copy in `run/home-server/`, so that the new rule fits this one program and nothing else that runs on Java.
+3. **One rule** in the Windows firewall: that Java, port 25565, TCP and UDP.
+4. **One rule in the router**, for IPv6: this PC, port 25565, TCP and UDP. Only this one needs Sanchit's router password, which nobody else types or sees.
+5. Start the check, open the printed address on the phone **with Wi-Fi off**. The same address goes to each friend, who opens it in a browser: that tells at once who has IPv6 and who does not.
+6. Stop the check. If the page did not open on the phone, the router's rule comes out again.
+
+The address changes from time to time (the provider gives it out for a while only). If IPv6 works for all, a name that follows the address comes next.
 
 ## To do, in this order
 
