@@ -127,6 +127,12 @@ final class FlightTrip {
             FlightChecks.log("a lift tank is nearly empty: all filled again, " + leg.what);
             FlightChecks.labFuel(1000);
         }
+        if (leg == Leg.TO_THE_MOON && level.dimension() == Level.OVERWORLD || leg == Leg.TO_EARTH && level.dimension() == MOON
+                || (leg == Leg.MOON_HOVER || leg == Leg.MOON_DOWN) && level.dimension() == SpaceTravel.SPACE) {
+            FlightChecks.expect("the ship is not carried to " + level.dimension().location() + " by surprise, " + leg.what, false);
+            end();
+            return;
+        }
         if (ticks > leg.patience) {
             FlightChecks.expect("this leg ends in time: " + leg.what, false);
             end();
