@@ -154,6 +154,8 @@ until the next dawn, and it is your choice:
 - **Sound the horn called *Dream*,** and he lies down for good. In direction 3 he puts the leads down. You get the key and the same 3 points, and later the pup in place of the heart.
 - **Do neither,** and at dawn he is well again, and the whole fight starts from the beginning another time.
 
+**What you get** is worked out in [`mobs.md`](mobs.md#drops-for-the-legendaries-sanchit-2026-12-23): five pieces from the hunters whichever way it ends, and his heart or his lead, which do the same in a recipe. They lie on the step at the end, not where a hunter falls.
+
 **What is new here:** `planet-5.md` agreed on sparing him at the door at dawn, without a fight. That stays. The second way, after the fight, is my addition, because most players will only understand him once they have fought him.
 *Dream* is one of Minecraft's eight goat horns, and only screaming goats give it, so the planet needs a place where you find one.
 
@@ -378,6 +380,8 @@ Each step ends with something you can see in the game. Every third step is follo
 ---
 
 ## 6. Questions for Sanchit
+
+For 2, 3 and 4 the main session agrees with my picks and works with them for the night (2026-12-24, `plans/next-wave.md`). **Sanchit has not answered yet.**
 
 1. **Which direction?** 1, 2 or 3. My pick is 3, the empty leads. Nothing is built before this.
 2. **May the fight have a second way to spare him, at the end?** My pick is yes, beside the agreed one at the door.

@@ -128,6 +128,7 @@ wild and without a bell. The hunter is the same model a little larger, with the 
 5. **Pip and his four: which of the three directions?** My pick is 3, the empty leads. If it is 3: may the story have the three additions named there? Four more questions about the fight are in [`hunters-fight.md`](hunters-fight.md) section 6.
 6. **Which of the rest do you want?** Six are my order above. Cross out or add. With small mobs coming from mods, section 9 says which of mine they could replace.
 7. **Which mods, if any, may be added?** My three are in section 9. Each is a yes or no of its own.
+8. **Do the drops for the legendaries stand as proposed?** They are at the end of this page. The one real choice: Pip's heart finishes one item (my pick), or stands in for any boss's heart.
 
 ---
 
@@ -184,7 +185,7 @@ Health and damage are first guesses before our difficulty scaling; Armor and Mag
 **Gaunt.** A thin, long-headed animal, always alone, usually seen at the edge of the light.
 - *Behaves:* while you are healthy it only follows, far off. Below half health it comes. It tracks the places where you bled for a few minutes, so running wounded leads it to your door.
 - *You beat it:* heal, and it backs off. Cross water, and the trail ends. Turn on it at full health and it runs, which is the only time you see its back.
-- *Drops:* keeper hide, and a **scent gland**: crafted with meat into a thrown lure that pulls predators to a spot. It is the tool that lets a team set animals on each other.
+- *Drops:* keeper hide, and a **scent gland** (now called Blood Gland, see [the drops](#drops-for-the-legendaries-sanchit-2026-12-23)): crafted with meat into a thrown lure that pulls predators to a spot. It is the tool that lets a team set animals on each other.
 - *Story:* bred to find marked people who had been hurt and got away. It failed because it hunted the Sealers' own wounded first.
 
 **Kite.** A wide, silent glider with a pale underside.
@@ -576,9 +577,119 @@ It Takes a Pillage, Legendary Monsters, Mutant Monsters, Born in Chaos, ArPhEx, 
 
 ## Drops for the legendaries (Sanchit, 2026-12-23)
 
-Sanchit wants the drops of the new mobs to be used in the recipes of our legendary weapons and armour. To be settled with each mob when it is picked and built:
+**What Sanchit wants:** the drops of our new mobs are used in the recipes of our legendary weapons and armour. Each new mob gets one drop with a clear place in a build path; the recipes stay costly and are not locked;
+the six boss hearts stay the finishing piece; and a drop looks like it belongs to the item it makes, so that a player can guess it.
 
-- Each new mob gets one drop with a clear place in a build path (`build-paths.md`): inside a component, or as a second way to one, never a loose item without a use
-  (the ledger fails the build on those).
-- The recipes stay costly, not locked: no world becomes required (ADR-0018), and the six boss hearts keep their place as the finishing piece.
-- The drop should look like it belongs to the item it makes, so that a player can guess it.
+**What follows is my proposal (2026-12-24).** Nothing is built. No recipe file exists yet, because an item without a source or a use fails the build.
+
+**In short:** every drop is a **second way** to something you can already make. No old recipe changes, so nothing gets harder. 22 of the 26 items gain a second way. Pip gives a seventh heart, and sparing him gives a lead that does exactly the same.
+
+### The drops
+
+| From | Drop | Makes, in place of |
+|---|---|---|
+| **Wardhound** | Hound Fang | Serrated Dirk (quartz); Phage (blaze powder) |
+| **Stilt** | Stilt Sinew | Giant's Belt (helium) |
+| **Gaunt** | Blood Gland | Vampiric Scepter and Tasted Blood (ghast tears) |
+| **Kite** | Kite Skin | Noonquiver (helium) |
+| **Tallow** | Tallow | Kindlegem (magma cream) |
+| **Hearing hunter** | Listening Bone | Null-Magic Mantle (echo shard) |
+| **Movement hunter** | Great Shinbone | B. F. Sword (netherite ingot) |
+| **Blood hunter** | Old Skull | Executioner's Calling (wither skeleton skull) |
+| **Sight hunter** | Long Wing Bone | Guardian's Wing (Spectre's Cowl); Spear of Shojin (Hearthbound Axe) |
+| **Pip** | Pip's Heart, or **Pip's Lead** if you spare him | Protean Mask (Spectre's Cowl and Ruby Crystal) |
+
+The planet's hide comes on top, as agreed in `planet-5.md`: it is for armour and the glove, not for these recipes.
+
+### How each looks, and why you would guess it
+
+- **Hound Fang:** a curved white tooth, as long as a finger. A row of teeth along a blade is a serrated dirk. Phage is what Ragefang is made from, so the fang ends up in the fang.
+- **Stilt Sinew:** a pale cord as long as you are, that springs back when you let go. The giant gives the Giant's Belt.
+- **Blood Gland:** dark red and warm, the only one of these with a colour. The animal that hunts blood gives the two items that drink it. It is also the lure from section 1, which was called scent gland there.
+- **Kite Skin:** thin, grey, almost see-through. A quiver is a bag of skin. It also mends an Elytra, as section 1 says.
+- **Tallow:** a lump of white fat. It burns, so it goes into the gem that is named after kindling. It also makes candles.
+- **Listening Bone:** a small pale spiral from the inside of an ear, that hums when you hold it still. Echo shards come from the Warden's cities, and the hound is the Warden's cousin.
+- **Great Shinbone:** the longest bone you have ever seen, heavy as iron. The biggest animal gives the biggest sword its core.
+- **Old Skull:** long, narrow and yellow with age. A skull goes where a skull went.
+- **Long Wing Bone:** hollow, straight and light, taller than you. It is a wing for Guardian's Wing, and a shaft for a spear.
+- **Pip's Heart:** a dark heart with a dull metal shine, like the other six, with four notches.
+- **Pip's Lead:** a worn leather lead, bitten nearly through at one end.
+- **Why the Protean Mask:** it grows stronger with every second of a fight, as Pip does, and once it is full it can turn on its owner. That is Pip's story: the one guard that was given every sense, and it turned on the people who made him.
+
+### What it costs, beside today's way
+
+Averages without Looting. The chances of the new drops are my proposal, and today's are the game's own.
+
+| To make | Today | With the drop |
+|---|---|---|
+| Serrated Dirk | 2 quartz, a minute in the Nether | 4 fangs: **4 hounds**, one pack |
+| Phage | 4 blaze powder: 4 Blazes | 4 fangs: **4 hounds** |
+| Giant's Belt | 3 raw helium: one vein on the Moon | 3 sinews: **2 Stilts** |
+| Vampiric Scepter, Tasted Blood | 2 tears each: 4 Ghasts | 2 glands each: **4 Gaunts** |
+| Noonquiver | 3 raw helium: one vein | 2 skins: **2 Kites** |
+| Kindlegem | 2 magma cream: 8 medium or big Magma Cubes | 6 tallow: **4 Tallows**, one herd |
+| Null-Magic Mantle | 1 echo shard: 3 or 4 chests in an ancient city | 1 bone: **half a fight** |
+| Executioner's Calling | 1 skull: 40 Wither Skeletons (18 with Looting III) | **1 fight** |
+| B. F. Sword | 1 netherite ingot: 4 ancient debris and 4 gold | **1 fight** |
+| Guardian's Wing | a Spectre's Cowl. Its own heart is still needed | **1 fight** |
+| Spear of Shojin | a Hearthbound Axe: 4 Blazes and 5 titanium | **1 fight** |
+| Protean Mask | a Spectre's Cowl and a Ruby Crystal | **1 fight** |
+
+- **What the animals drop:** a hound 0 to 2 fangs, a Stilt 1 or 2 sinews, a Gaunt a gland half the time, a Kite one skin, a Tallow 1 or 2 lumps.
+- **"One fight" is the whole fight** against the four and Pip. It gives everything at once: 2 Listening Bones, a shinbone, a skull, a wing bone, and the heart or the lead. So a team has something to share.
+- **For somebody who is already on the Moon or in the Nether, today's way is often faster.** The drops help the player who went to Planet 5 instead.
+- **Three real shortcuts:** the skull, the netherite ingot and the echo shard. These are what players wait for longest today, and that is why only the hunters give them.
+
+### Which items get a second way
+
+Today every one of the 26 has a single recipe. Components also turn up in chests, by luck (`loot.md`).
+
+| Gains through | Items |
+|---|---|
+| Fangs | Veigo's Blade, Wraithblade, Ragefang, Darius's Axe |
+| Sinew | Endless Hunger, Sterak's Harness, Unending Despair, Rocketbelt |
+| Gland | Endless Hunger, Sterak's Harness, Darken Blade, Tasted Blood |
+| Skin | Galeforce, Heartwood of Pallas |
+| Tallow | Galeforce, Rocketbelt, Zonia's Hourglass |
+| Listening Bone | Edge of Night, Gargoyle Stoneplate, Mercury Treads, Heartwood of Pallas, Guardian's Wing, Unending Despair, Protean Mask |
+| Shinbone | Divine Sunderer, Darken Blade, Endless Hunger |
+| Skull | Mortal Reminder, Collector's Pants |
+| Wing bone | Guardian's Wing, Spear of Shojin |
+| Heart or lead | Protean Mask |
+
+- **The four that gain nothing** are Ninja Tabi, Swifty and Berserker's Greaves, which need only Earth, and Wizard's Agony, which needs the Moon's helium.
+- **What it does for "no world is required"** (ADR-0018): by their recipes, all 20 legendaries need both the Moon and the Nether today. With the drops, 14 of them no longer need the Nether, and two of those, Endless Hunger and Rocketbelt, do not need
+  the Moon either. Unending Despair no longer needs the Moon.
+- **The six boss hearts stay where they are.** No drop replaces one.
+
+### Pip: a seventh heart, and why kindness is not the poorer choice
+
+**Yes, a seventh heart.** You decided on 2026-10-12 that every boss has its own heart, later worlds' bosses included. It is different in one point: **the item it finishes can also be made without it.** So Planet 5 locks nothing.
+
+| | You kill him | You spare him after the fight | You spare him at the door, without a fight |
+|---|---|---|---|
+| For the Protean Mask | Pip's Heart | **Pip's Lead** | **Pip's Lead** |
+| The hunters' five pieces | yes | yes | **yes, they bring them** |
+| The key and 3 skill points | yes | yes | yes |
+| Later | | the pup | the pup |
+| What it asks of you | the last 15% of his health | the horn called *Dream* | the horn, and to understand him first |
+
+- **Heart and lead do exactly the same in the recipe.** So sparing him costs nothing on the day, even before the pup exists. When the pup is built, kindness is the richer choice.
+- **The lead is also the beginning of the pup.** It is what you will walk it home on.
+- **The hole I found:** if you spare him at the door without a fight, the four hunters never fall, and you would lose their five pieces. So when he lies down, the four come out of the trees and each lays down what it carries, as dogs do.
+  That is why all of them are old bones, which a dog can find and carry. Nothing has to be cut out of an animal.
+- **The pieces always lie on the step of the house at the end,** not where a hunter falls. Otherwise a team could down one hunter, leave, and do it again.
+- **You can spare Pip once.** What takes over the hunting after him has no name and waits for no order, so later fights end with a heart. Whoever spared Pip can still win one there.
+- **Still open:** on a server with several teams only the first one meets Pip himself, as `planet-5.md` has it. The others would get no lead and no pup.
+
+**What I am not sure about:** the heart saves you a Spectre's Cowl and a Ruby Crystal, which is not much for our longest fight. The reward is the whole pile. The other way is to let Pip's heart stand in for **any** of the six boss hearts,
+since he can do what all the others did. It would be the best drop in the game. I did not pick it, because you turned down one shared boss material on 2026-10-12: a weapon should mean hunting one particular boss.
+
+**Where the directions differ:** the drops hold for 1 and 3. In direction 2 all hunters are dogs, so the shinbone and the wing bone would need another shape and a new reason. The wild animals' drops hold for all three.
+
+### When it is built
+
+- **An animal, its drop and the drop's recipe arrive together,** so the ledger never sees an item without a use. The first is the Wardhound with its fang.
+- **The second recipes live beside the first ones** in `ascension-combat`, in a folder of their own, since the JEI page reads one recipe per item from the first. They ask for the drops by tag, as they do for helium, and switch themselves
+  off when `ascension-creatures` is not installed. So neither module needs the other (ADR-0011).
+- **The numbers follow the fight.** If the fight turns out shorter or easier than planned, the hunters give less.
