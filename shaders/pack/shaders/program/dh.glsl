@@ -42,15 +42,20 @@ in vec2 lamp;
 in vec3 normal;
 in vec3 playerPos;
 flat in int matter;
-// The height no open ground lies below. The End has none: its islands hang over nothing.
+// The height that open ground hardly ever lies below. The End has none: its islands hang over nothing.
 #if defined WORLD_EARTH
 #define GROUND 62.0
 #elif defined WORLD_NETHER
-#define GROUND 32.0
-#elif defined WORLD_MOON
-#define GROUND 30.0
+#define GROUND 60.0
 #endif
-#ifdef GROUND
+#ifdef WORLD_MOON
+// The Moon has no trees to stand out: whatever is seen looking down can stay.
+#define STANDS_IN
+bool standsIn() {
+    return playerPos.y < 0.0;
+}
+#elif defined GROUND
+#define STANDS_IN
 uniform vec3 cameraPosition;
 // Seen from above: on a way down that meets the ground within the near land's reach, or already below its height. Near land is sure to be
 // drawn over such a place, so the far copy can stay until it comes. Anywhere else its boxy trees would stand out against the sky.
@@ -65,7 +70,7 @@ layout(location = 0) out vec4 result;
 void main() {
     // Near land draws itself: the far copy starts just inside its edge, but fills in where near land has not come yet.
     if (length(playerPos) < far - 16.0) {
-    #ifdef GROUND
+    #ifdef STANDS_IN
         if (!standsIn())
     #endif
         discard;

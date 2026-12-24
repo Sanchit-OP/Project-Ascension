@@ -127,8 +127,10 @@ pack; the last column compares the median frame, because a freeze ruins an avera
   ours 286 and 240 frames, Complementary 148 and 113, shaders off 721 and 341.
 - **Far land stands in for near land that has not come yet (2026-12-24).** It used to cut itself away inside the render distance whether or not near land was there. A ship at 60 blocks a second
   100 blocks up flew behind a hole all the time: bare seabed and, inside that, the sky; at 200 blocks up only a sliver showed. It was so before the far sea was made clear too. Far land now stays where near
-  land is sure to cover it later (`standsIn` in `program/dh.glsl`), and the sea is whole in both flights and right after a teleport. Looking down costs about 2 frames in 100 (138 and 142 against 141 and 145).
-  Not looked at yet: the same on the Moon and in the Nether, whether boxy far trees show against the sky from the ground, and a build with it.
+  land is sure to cover it later (`standsIn` in `program/dh.glsl`), and the sea is whole in both flights and right after a teleport. The Moon and the Nether are mended by the same rule and were flown over
+  low; the End is left alone, its islands hang over nothing. Right after a teleport into the Nether some gaps still show. From the ground, before and after differ only in flames, lava and what walks about, so
+  no boxy far tree sticks out. It costs at most 3 frames in 100 (sea looking down 138 and 142 against 141 and 145, standing on the Moon 168 against 174; the Nether shows no loss). A first
+  reading of 139 against 213 on the Moon was the game still loading behind the camera: measure such things in both orders.
 - **Ships.** The starter ship (4,275 blocks) was built, assembled by Sable and sent to the Moon and to space by our own crossing. It is lit
   with the world and casts a shadow on Earth and the Moon, under both packs. No fault of its own was found. It was standing still
   then; since 2026-12-24 a ship in full climb and its flames have been photographed too (`shader-themes.md`, section 7). Ropes have not.
