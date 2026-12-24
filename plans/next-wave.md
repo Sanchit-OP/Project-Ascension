@@ -129,6 +129,8 @@ A job that ends early takes the next one in its row at once. What is not reached
 - *World leak:* the shipped Distant Horizons settings stay as they are for now. A half fix raises the average and keeps the freezes.
 - *Start screens:* behind a page the game is darkened, not blurred; the library page has a new layout; the stat sheet was redrawn with the other pages; the pages use First Light's letters
   (`rune-system.md` section 10, `claude/hd-screens`).
+- *Hunters* (`docs/progression/hunters-fight.md`, on paper only): a team may also spare Pip at the end of the fight; if everybody dies the fight starts from the beginning; it happens where Pip finds
+  you, not in a fixed arena. The mobs session and the main session both recommend these three.
 - *Shaders:* rain is clear and takes the light round it, snow is white (`shader-themes.md`).
 
 **Morning list: only he can say yes**
@@ -138,6 +140,8 @@ A job that ends early takes the next one in its row at once. What is not reached
 - **The login mod for friends without an official account:** may MixAuth 1.4.0 (3.1 MB, Modrinth) be downloaded and tested on the local server? The comparison is below.
 - **Which hunters:** `design/mobs/hunter-directions.png`, three directions, and the walk of one hound beside it. The mobs session and the main session both recommend the third, "the empty leads". It adds three things to
   the story: Pip was left holding the leads, the four come from his line, and each wears a bell, ribbons, a red rag or a glass.
+- **A possible fault in today's bosses** (read in the code by the mobs session, not tried in a game): a boss may come back with too little health after its chunk unloads or the server restarts. The
+  session put up a card to check and fix it; he starts it, or says to do it here.
 - The Mojang Studios logo while the game loads (start screens would show it briefly, read from the player's own game files, never shipped by us).
 - Colorwheel's download (shaders), and merging or pushing any of the branches.
 
