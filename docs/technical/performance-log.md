@@ -478,7 +478,7 @@ to bring in (its lines on the F3 screen): empty, and unchanged for ten seconds. 
 | Village | 181/95 | 84/21 | 171/89 | 176/92 | 350/164 |
 | Nether | 234/109 | 130/23 | 274/146 | 232/69 | 425/171 |
 
-- **Loading a new world takes about seven and a half minutes** at the first place, with six of the eight processor cores' worth of work; then its list is empty (25,084 pieces). New land a few hundred blocks on is a
+- **Loading a new world takes about seven and a half minutes** at the first place, with the work of about six of the processor's sixteen threads; then its list is empty (25,084 pieces). New land a few hundred blocks on is a
   shorter load: 40 seconds for the village, 540 blocks away. The Nether loads on its own, once, a minute or more.
 - **It remembers.** The same world started a second time was finished within a minute and a half (3,470 pieces), and gave 150/67 and 139/59 meanwhile.
 - **Finished, the pack is level with plain Minecraft,** with Film or without: between 6% below and 17% above. It still costs half of what the pack gives without it, about 2 ms a frame, and that is work of the
