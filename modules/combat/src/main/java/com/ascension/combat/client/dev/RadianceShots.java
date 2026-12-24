@@ -35,7 +35,7 @@ import org.lwjgl.glfw.GLFW;
  * off, with Complementary and with our own pack if it is there; {@code worn-shots.txt} takes the player in every worn legendary, front and back. Each
  * word in a trigger file leaves the others out: {@code drops}, {@code stasis}, {@code wing}, {@code lifeline}, {@code shaders}, {@code cost}; and for
  * {@code worn-shots.txt} {@code holding} (Sterak's gauntlet with things in its hand), {@code sounds} ({@link BowSounds}) and {@code film} ({@link Film}: the
- * dash and a whole stasis).
+ * dash and a whole stasis; {@code filmdash} for the dash alone).
  *
  * <p>Stasis is real: the ability's own packet starts it, and Guardian's Wing is woken by a killing blow. Files: {@code screenshots/glow-<pack>-*.png}.
  */
@@ -87,8 +87,8 @@ public final class RadianceShots {
                 holding();
                 asked = true;
             }
-            if (worn.contains("film")) {
-                film();
+            if (worn.contains("film") || worn.contains("filmdash")) {
+                film(worn.contains("filmdash"));
                 asked = true;
             }
             if (!asked) {
@@ -597,7 +597,7 @@ public final class RadianceShots {
     }
 
     /** The dash of Galeforce and of Rocketbelt, and one whole stasis: from outside, and through the player's own eyes. */
-    private static void film() {
+    private static void film(boolean onlyDashes) {
         add(20, () -> {
             GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720);
             GalleryShots.command("gamemode survival");
@@ -605,16 +605,20 @@ public final class RadianceShots {
             strip();
             dress("rocketbelt mercury_treads");
             GalleryShots.command("item replace entity @s hotbar.0 with ascension_combat:galeforce");
+            GalleryShots.command("item replace entity @s hotbar.8 with minecraft:arrow 9"); // it dashes only with something to shoot
             GalleryShots.command("kill @e[type=!player,distance=..90]");
         });
         for (AbilitySlot slot : new AbilitySlot[] {AbilitySlot.HELD, AbilitySlot.LEGS}) {
             for (boolean outside : new boolean[] {true, false}) {
                 stand(PLAYER);
                 add(slot == AbilitySlot.LEGS ? 320 : 190, RadianceShots::rested);
-                scene("dash-" + (slot == AbilitySlot.HELD ? "galeforce" : "rocketbelt"), outside, PLAYER.add(-6.6, 2.3, 3.2), PLAYER.add(0.0, 0.9, 3.2), 3);
+                scene("dash-" + (slot == AbilitySlot.HELD ? "galeforce" : "rocketbelt"), outside, PLAYER.add(-4.6, 1.7, 3.1), PLAYER.add(0.0, 0.8, 3.1), 3);
                 add(16, () -> PacketDistributor.sendToServer(new ActivateAbilityPayload(slot)));
                 cut();
             }
+        }
+        if (onlyDashes) {
+            return;
         }
         add(20, () -> {
             strip();
