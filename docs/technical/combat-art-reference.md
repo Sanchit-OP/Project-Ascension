@@ -172,14 +172,12 @@ it, just over the grip, and beats. The guard is his helmet's horns. Long, heavy,
 - **It is shut in.** Something holds the heart and the flesh down: claws, plates, ribs. That is the prison.
 - **Grown, not forged:** no screws, no straight bands, no two hooks alike; plates overlap like a beetle's.
 - **It wants to be swung:** the weight sits at the far end, the edge is ground pale, every hook leans the way the blow goes.
-- **It breathes.** Slow and dull at rest, awake after blows. Two light pictures are drawn, `rest` and `awake`; blending them over time is a few lines in `WeaponRenderer`.
+- **It wakes.** Quiet at rest, bright right after a blow has landed, and back to quiet over two seconds. `tools/generate-darken-blade.py` paints both lights;
+  `WeaponWake` works out how awake a weapon is and `WeaponRenderer` lets one light give way to the other. Any weapon gets it with an `awake_glow_texture` in its model.
 
-**Two designs** (`tools/generate-darken-blade.py`):
-
-| | Idea | Look |
-|---|---|---|
-| **A, the Prisoner** | The likeness | Aatrox's own shape: a red body between two black rails, narrow in the middle, a broad split spearhead at the end with light in the split, four horns round the caged heart |
-| **B, the Ribcage** | Ours | The sword is a chest: a backbone with thorns down the back, ribs over an open wound of light, and in place of the breastbone one great ground edge, nicked, toward the swing |
+**What it is: the Prisoner** (Sanchit, 2026-12-24, 11 pm, from pictures of the running game: "the prisonor buddy ... omg i love it too much"). Aatrox's own shape: a red body between two black rails,
+narrow in the middle, a broad split spearhead at the end with light in the split, four horns round the caged heart. A second design, a sword that is a chest with ribs
+over the wound, was dropped; it is in the history (commit `51121925`).
 
 ## Turning a League icon into a Minecraft item
 
