@@ -366,6 +366,15 @@
       }
     ]
   },
+  "ultimate.nobody_saw.stance": {
+    "subtitle": "subtitles.ascension_combat.ultimate.nobody_saw.stance",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_stance1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "ultimate.nobody_saw.gone": {
     "subtitle": "subtitles.ascension_combat.ultimate.nobody_saw.gone",
     "sounds": [
@@ -398,6 +407,19 @@
       {
         "name": "ascension_combat:ultimate/nobody_saw_back1",
         "attenuation_distance": 32
+      }
+    ]
+  },
+  "ultimate.nobody_saw.open": {
+    "subtitle": "subtitles.ascension_combat.ultimate.nobody_saw.open",
+    "sounds": [
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_open1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "ascension_combat:ultimate/nobody_saw_open2",
+        "attenuation_distance": 56
       }
     ]
   },

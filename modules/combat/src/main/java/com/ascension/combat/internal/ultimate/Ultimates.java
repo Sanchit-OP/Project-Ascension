@@ -17,15 +17,18 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.net.UltimateStatusPayload;
 import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.ascension.combat.internal.spectacle.SpectacleCue;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -50,6 +53,7 @@ import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Ultimates, on the server: how they charge, when one may be used, and what each does (docs/progression/combat-spectacle.md section 4, approved by Sanchit
@@ -66,8 +70,14 @@ public final class Ultimates {
     /** Room for what moved between the player's screen and the server. */
     private static final double SLACK = 2.0;
     private static final int REAVER_CUTS = 5;
-    /** How many ticks before a cut everybody is told of it, so that the blade arrives with the blow. */
-    private static final int CUT_LEAD = 4;
+    /**
+     * Nobody Saw: from when those who are cut stand still, when the Reaver is put down past them, when all the cuts open (a tick later than it is seen, as with
+     * Last Word), and when time goes on.
+     */
+    private static final int STILL = 6;
+    private static final int PAST = 29;
+    private static final int OPEN = 41;
+    private static final int LET_GO = 44;
     private static final int LIGHTS = 8;
     private static final double RING = UltimateMove.HOLD_HERE.reach;
     /**
@@ -211,7 +221,7 @@ public final class Ultimates {
             return;
         }
         UltimateMove move = UltimateMove.of(player.getData(CombatAttachments.RUNE_PAGE).page().primary().orElseThrow());
-        if (move == UltimateMove.LAST_WORD && (player.isPassenger() || !player.onGround())) {
+        if (move.isActed() && (player.isPassenger() || !player.onGround())) {
             player.displayClientMessage(Component.translatable("message.ascension_combat.ultimate.no_ground"), true);
             return;
         }
@@ -294,11 +304,17 @@ public final class Ultimates {
                 }
             }
             case NOBODY_SAW -> {
-                foes(player, player.position(), move.reach).stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(REAVER_CUTS)
-                        .forEach(foe -> cast.path.add(foe.getId()));
-                if (cast.path.isEmpty()) {
+                List<LivingEntity> near = foes(player, player.position(), move.reach).stream().filter(player::hasLineOfSight) // or a wall would be no wall
+                        .sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(REAVER_CUTS).toList();
+                if (near.isEmpty()) {
                     return false;
                 }
+                // Straight through them, the nearest first; where they stand all round, the way they look.
+                Vec3 middle = near.stream().map(Entity::position).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / near.size()).subtract(player.position()).multiply(1.0, 0.0, 1.0);
+                boolean before = middle.length() > 1.2;
+                cast.way = before ? middle.normalize() : Vec3.directionFromRotation(0.0f, player.getYRot());
+                cast.centre = player.position().add(before ? middle : cast.way);
+                near.stream().sorted(Comparator.comparingDouble(foe -> foe.position().subtract(player.position()).dot(cast.way))).forEach(foe -> cast.path.add(foe.getId()));
                 // With fewer than five about, round again: always five cuts, and each foe takes no more for being cut twice.
                 for (int i = 0; cast.path.size() < REAVER_CUTS; i++) {
                     cast.path.add(cast.path.get(i));
@@ -312,8 +328,16 @@ public final class Ultimates {
         }
         Journal.entry(Journal.Mark.PLAY, "ultimate").who(player).put("move", move.name().toLowerCase(Locale.ROOT)).write();
         state(player).cast = cast;
-        Rooting.set(player, ROOTED, move == UltimateMove.LAST_WORD);
+        Rooting.set(player, ROOTED, move.isActed());
         new SpectaclePayload(SpectacleCue.ULTIMATE, player.getId(), cast.target, cast.centre, player.getLookAngle(), 1.0f, move.ordinal()).sendAround(player);
+        if (move == UltimateMove.NOBODY_SAW) {
+            for (int i = 0; i < cast.path.size(); i++) {
+                Entity foe = player.level().getEntity(cast.path.get(i));
+                if (foe != null) {
+                    new SpectaclePayload(SpectacleCue.ULTIMATE_CUT, foe.getId(), player.getId(), foe.position(), cast.way, 1.0f, i + 1).sendAround(player);
+                }
+            }
+        }
         return true;
     }
 
@@ -360,24 +384,30 @@ public final class Ultimates {
                     strikeAll(player, cast, cast.move.reach, 1.0f);
                 }
                 if (cast.age >= PRESS && cast.age < THROW) {
-                    press(player, cast); // after the blow, whose own push would move them while everything holds still
+                    if (cast.age < LAND) {
+                        cast.path.clear();
+                        foes(player, cast.centre, cast.move.reach).forEach(foe -> cast.path.add(foe.getId()));
+                    }
+                    hold(player, cast); // after the blow, whose own push would move them while everything holds still
                 } else if (cast.age == THROW) {
-                    throwOut(player, cast);
+                    throwOut(player, cast, 1.0);
                 }
             }
             case NOBODY_SAW -> {
-                if (cast.age % 8 == 8 - CUT_LEAD && cast.age / 8 < cast.path.size() && player.level().getEntity(cast.path.get(cast.age / 8)) instanceof LivingEntity next) {
-                    new SpectaclePayload(SpectacleCue.ULTIMATE_CUT, next.getId(), player.getId(), next.position(), player.getLookAngle(), 1.0f, cast.age / 8 + 1)
-                            .sendAround(player);
+                if (cast.age == PAST) {
+                    stepPast(player, cast);
                 }
-                if (cast.age % 8 == 0 && cast.age / 8 <= cast.path.size()
-                        && player.level().getEntity(cast.path.get(cast.age / 8 - 1)) instanceof LivingEntity foe && mayHit(player, foe)) {
-                    cast.centre = foe.position();
-                    cast.target = foe.getId();
-                    strike(player, cast, foe, 1.0f / Collections.frequency(cast.path, foe.getId()));
+                if (cast.age == OPEN) {
+                    for (int id : Set.copyOf(cast.path)) {
+                        if (player.level().getEntity(id) instanceof LivingEntity foe && mayHit(player, foe)) {
+                            strike(player, cast, foe, 1.0f);
+                        }
+                    }
                 }
-                if (cast.age == cast.move.length - 2) {
-                    stepOutBehind(player, cast);
+                if (cast.age >= STILL && cast.age < LET_GO) {
+                    hold(player, cast);
+                } else if (cast.age == LET_GO) {
+                    throwOut(player, cast, 0.45);
                 }
             }
             case FALLING_SKY -> {
@@ -396,14 +426,10 @@ public final class Ultimates {
         }
     }
 
-    /** What stands on the mark cannot leave it any more, and stands still while everything does. Bosses do as they like. */
-    private static void press(ServerPlayer player, UltimateState.Cast cast) {
-        if (cast.age < LAND) {
-            cast.path.clear();
-            foes(player, cast.centre, cast.move.reach).stream().filter(foe -> foe instanceof Mob && !foe.getType().is(BOSSES)).forEach(foe -> cast.path.add(foe.getId()));
-        }
+    /** Whoever is about to be hit stands still until it is done. Bosses do as they like. */
+    private static void hold(ServerPlayer player, UltimateState.Cast cast) {
         for (int id : cast.path) {
-            if (player.level().getEntity(id) instanceof Mob mob) {
+            if (player.level().getEntity(id) instanceof Mob mob && !mob.getType().is(BOSSES)) {
                 mob.getNavigation().stop();
                 mob.setDeltaMovement(0.0, Math.min(0.0, mob.getDeltaMovement().y), 0.0);
                 if (mob instanceof Creeper creeper) {
@@ -414,13 +440,13 @@ public final class Ultimates {
     }
 
     /** The living and the dead alike, away from where it landed; the nearer, the harder. */
-    private static void throwOut(ServerPlayer player, UltimateState.Cast cast) {
+    private static void throwOut(ServerPlayer player, UltimateState.Cast cast, double strength) {
         for (int id : cast.path) {
-            if (player.level().getEntity(id) instanceof Mob mob) {
+            if (player.level().getEntity(id) instanceof Mob mob && !mob.getType().is(BOSSES)) {
                 Vec3 out = mob.position().subtract(cast.centre).multiply(1.0, 0.0, 1.0);
                 double far = out.length();
                 out = far < 0.1 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : out.scale(1.0 / far);
-                double hard = Math.max(0.0, 1.0 - mob.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * (1.0 - Math.min(0.6, far / 8.0));
+                double hard = strength * Math.max(0.0, 1.0 - mob.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) * (1.0 - Math.min(0.6, far / 8.0));
                 mob.setDeltaMovement(out.x * 0.75 * hard, 0.55 * hard, out.z * 0.75 * hard);
                 mob.hasImpulse = true;
                 mob.hurtMarked = true;
@@ -428,9 +454,9 @@ public final class Ultimates {
         }
     }
 
-    /** Whether they stand over their weapon in the ground: nothing moves them, and blows count half. */
+    /** Whether they are in the middle of a move that their own body does: nothing moves them, and blows count half. */
     private static boolean isBraced(ServerPlayer player) {
-        return player.getExistingData(UltimateContent.STATE.get()).map(state -> state.cast != null && state.cast.move == UltimateMove.LAST_WORD).orElse(false);
+        return player.getExistingData(UltimateContent.STATE.get()).map(state -> state.cast != null && state.cast.move.isActed()).orElse(false);
     }
 
     private static void onKnockBack(LivingKnockBackEvent event) {
@@ -439,18 +465,38 @@ public final class Ultimates {
         }
     }
 
-    /** Behind the last one cut, facing its back, if there is room to stand; otherwise the player stays where they are. */
-    private static void stepOutBehind(ServerPlayer player, UltimateState.Cast cast) {
-        if (!(player.level().getEntity(cast.target) instanceof LivingEntity last)) {
-            return;
+    /** Past the furthest of them, looking back at them, wherever there is room to stand and the way is free; or else they stay where they are. */
+    private static void stepPast(ServerPlayer player, UltimateState.Cast cast) {
+        List<LivingEntity> furthest = cast.path.stream().distinct().map(player.level()::getEntity).filter(LivingEntity.class::isInstance).map(LivingEntity.class::cast)
+                .sorted(Comparator.comparingDouble(foe -> -foe.position().dot(cast.way))).toList();
+        for (LivingEntity last : furthest) {
+            for (double room : new double[] {2.3, 1.5}) {
+                for (float turn : new float[] {0.0f, 0.45f, -0.45f, 0.95f, -0.95f, 1.6f, -1.6f}) {
+                    Vec3 out = cast.way.yRot(turn);
+                    Vec3 spot = footing(player, last, out.scale(0.5 * last.getBbWidth() + room));
+                    if (spot != null) {
+                        player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, (float) Math.toDegrees(Math.atan2(out.x, -out.z)), 0.0f);
+                        Movements.moved(player);
+                        return;
+                    }
+                }
+            }
         }
-        float back = last.getYRot() * (float) (Math.PI / 180.0);
-        double away = last.getBbWidth() / 2 + player.getBbWidth() / 2 + 0.6;
-        Vec3 spot = last.position().add(Math.sin(back) * away, 0.1, -Math.cos(back) * away);
-        if (player.level().noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(spot))) {
-            player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, last.getYRot(), player.getXRot());
-            Movements.moved(player);
+    }
+
+    /** Where the player can stand this far from somebody, a step higher or two lower at most; null if a wall is between, or there is nothing to stand on. */
+    private static @Nullable Vec3 footing(ServerPlayer player, LivingEntity by, Vec3 off) {
+        Vec3 from = by.position().add(0.0, 1.1, 0.0);
+        Vec3 over = from.add(off);
+        double deep = 3.2;
+        Sight down = Sight.along(player.level(), over, over.add(0.0, -deep, 0.0), ClipContext.Block.COLLIDER, player);
+        if (down.block() == null || Sight.along(player.level(), from, over, ClipContext.Block.COLLIDER, player).block() != null) {
+            return null;
         }
+        Vec3 spot = over.add(0.0, 0.01 - deep * down.share(), 0.0);
+        boolean free = player.level().noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(spot))
+                && !player.level().getFluidState(BlockPos.containing(spot)).is(FluidTags.LAVA);
+        return free ? spot : null;
     }
 
     private static void strikeAll(ServerPlayer player, UltimateState.Cast cast, double radius, float part) {

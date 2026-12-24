@@ -205,6 +205,38 @@ def rift():
     return glow(im, 128, 2.0, 0.8)
 
 
+def gash(light):
+    """A long cut torn open, lying from left to right: its lips broken into hard steps, burning where they broke and dark between them.
+
+    light: the burning lips, or else what lies between them, solid."""
+    wide, high, s = 512, 128, SS
+    rng = np.random.default_rng(31)
+    xs = np.concatenate([[6], np.sort(rng.uniform(14, wide - 14, 46)), [wide - 6]])
+    share = (xs - 6) / (wide - 12)
+    open_ = 26 * np.sin(np.pi * share) ** 0.75
+    bow = 64 - 9 * np.sin(np.pi * share)
+    lips = []
+    for way in (-1, 1):
+        lip = []
+        for x, o, b in zip(xs, open_, bow):
+            y = b + way * o * rng.uniform(0.62, 1.12)
+            lip += [(x * s, y * s)] if not lip or rng.random() < 0.45 else [(x * s, lip[-1][1]), (x * s, y * s)]
+        lips.append(lip)
+    im = Image.new("L", (wide * s, high * s), 0)
+    d = ImageDraw.Draw(im)
+    d.polygon(lips[0] + lips[1][::-1], fill=255)
+    for i in rng.choice(np.arange(8, 38), 9, replace=False):  # splinters that stand off from it
+        way = rng.choice([-1, 1])
+        x, y = xs[i] * s, (bow[i] + way * open_[i]) * s
+        d.polygon([(x - 5 * s, y), (x + rng.uniform(6, 16) * s * rng.choice([-1, 1]), y + way * rng.uniform(5, 14) * s), (x + 5 * s, y)], fill=255)
+    solid = np.asarray(im.resize((wide, high), Image.LANCZOS), float) / 255
+    if not light:
+        return np.dstack([np.full_like(solid, 255)] * 3 + [solid * 255]).astype("uint8")
+    deep = np.asarray(im.filter(ImageFilter.GaussianBlur(3.2 * s)).resize((wide, high), Image.LANCZOS), float) / 255
+    inside = solid * np.clip(1.95 - 1.9 * deep, 0, 1) ** 1.5
+    return np.clip(inside + (1 - solid) * deep ** 1.5 * 0.55, 0, 1)
+
+
 def night():
     """A piece of night sky, torn at its edges, with a few stars too faint to be part of any figure."""
     rng = np.random.default_rng(12)
@@ -384,7 +416,8 @@ def sign(name):
 
 SIGNS = ["last_word", "nobody_saw", "falling_sky", "hold_here"]
 LIGHTS = dict(halo=halo, streak=streak, star=star, ring=thin_ring, shock=shock, cracks=cracks, slash=slash, forge_mark=forge_mark, chart_mark=chart_mark,
-              plate_mark=plate_mark, curtain=curtain, rift=rift, hole=hole, shaft=shaft, seam=seam)
+              plate_mark=plate_mark, curtain=curtain, rift=rift, hole=hole, shaft=shaft, seam=seam,
+              gash=lambda: gash(True))
 
 
 def save(im, path):
@@ -410,13 +443,14 @@ def main():
     save(Image.fromarray(night(), "RGBA"), EFFECT / "night.png")
     save(Image.fromarray(shade(rift(), 1.4), "RGBA"), EFFECT / "rift_shade.png")
     save(Image.fromarray(shade(mark()), "RGBA"), EFFECT / "mark_shade.png")
+    save(Image.fromarray(gash(False), "RGBA"), EFFECT / "gash_shade.png")
     for name, solid in dict(cloud=cloud, dust=dust, blood=blood).items():
         save(Image.fromarray(solid(), "RGBA"), EFFECT / f"{name}.png")
     sheet = Image.new("RGBA", (256, 64), (255, 255, 255, 0))
     for i, name in enumerate(SIGNS):
         sheet.paste(sign(name), (64 * i, 0))
     save(sheet, HUD / "ultimate_signs.png")
-    print(f"{len(LIGHTS) + 11} pictures")
+    print(f"{len(LIGHTS) + 12} pictures")
     if args.preview:
         out = Image.new("RGB", (6 * 262, 3 * 262), (20, 22, 28))
         tints = dict(forge_mark=(255, 138, 42), cracks=(255, 138, 42), shock=(255, 217, 160), slash=(255, 58, 72), chart_mark=(168, 124, 240), star=(234, 216, 255), plate_mark=(110, 160, 220), curtain=(110, 160, 220))

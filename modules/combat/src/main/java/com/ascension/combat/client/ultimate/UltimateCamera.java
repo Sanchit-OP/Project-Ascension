@@ -1,6 +1,8 @@
 package com.ascension.combat.client.ultimate;
 
+import com.ascension.combat.client.spectacle.Likeness;
 import com.ascension.combat.internal.CombatClientConfig;
+import com.ascension.combat.internal.ultimate.Sight;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -204,7 +206,7 @@ public final class UltimateCamera {
     }
 
     private static void notFromInside(RenderPlayerEvent.Pre event) {
-        if (before != null && event.getEntity() == Minecraft.getInstance().player && offset.lengthSqr() < INSIDE * INSIDE) {
+        if (before != null && !Likeness.isTaking() && event.getEntity() == Minecraft.getInstance().player && offset.lengthSqr() < INSIDE * INSIDE) {
             event.setCanceled(true);
         }
     }

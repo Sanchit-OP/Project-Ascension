@@ -4,6 +4,7 @@ import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.ascension.combat.internal.rune.RuneTargets;
+import com.ascension.combat.internal.ultimate.Sight;
 import com.ascension.combat.internal.ultimate.UltimateMove;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;

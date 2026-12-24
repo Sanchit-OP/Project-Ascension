@@ -8,8 +8,8 @@ public enum UltimateMove implements StringRepresentable {
 
     /** Vanguard: they drive their weapon into the ground, and a giant copy of it falls on the target. */
     LAST_WORD("last_word", 1.0f, 54, 3.5),
-    /** Reaver: gone, and up to five enemies are cut in turn. */
-    NOBODY_SAW("nobody_saw", 1.0f, 50, 8.0),
+    /** Reaver: gone, up to five enemies are cut in turn, and all the cuts open at once when they stand past them. */
+    NOBODY_SAW("nobody_saw", 1.0f, 52, 8.0),
     /** Aetherwright: eight lights come down one by one. */
     FALLING_SKY("falling_sky", 1.0f, 50, 4.0),
     /** Bulwark: a ring that halves what allies inside it take, and closes with a shockwave. Half the damage, because it also protects. */
@@ -29,6 +29,11 @@ public enum UltimateMove implements StringRepresentable {
         this.strength = strength;
         this.length = length;
         this.reach = reach;
+    }
+
+    /** Whether the player's own body does it from its first tick to its last: they stand on firm ground, cannot walk, are not pushed, and blows count half. */
+    public boolean isActed() {
+        return this == LAST_WORD || this == NOBODY_SAW;
     }
 
     /** Whether it is laid on a place, rather than round whoever uses it. */

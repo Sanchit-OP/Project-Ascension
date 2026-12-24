@@ -76,9 +76,11 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> ULTIMATE_READY = sound("ultimate.ready");
     public static final Supplier<SoundEvent> LAST_WORD_RISE = sound("ultimate.last_word.rise");
     public static final Supplier<SoundEvent> LAST_WORD_LAND = sound("ultimate.last_word.land");
+    public static final Supplier<SoundEvent> NOBODY_SAW_STANCE = sound("ultimate.nobody_saw.stance");
     public static final Supplier<SoundEvent> NOBODY_SAW_GONE = sound("ultimate.nobody_saw.gone");
     public static final Supplier<SoundEvent> NOBODY_SAW_CUT = sound("ultimate.nobody_saw.cut");
     public static final Supplier<SoundEvent> NOBODY_SAW_BACK = sound("ultimate.nobody_saw.back");
+    public static final Supplier<SoundEvent> NOBODY_SAW_OPEN = sound("ultimate.nobody_saw.open");
     public static final Supplier<SoundEvent> FALLING_SKY_JOIN = sound("ultimate.falling_sky.join");
     public static final Supplier<SoundEvent> FALLING_SKY_STAR = sound("ultimate.falling_sky.star");
     public static final Supplier<SoundEvent> HOLD_HERE_RISE = sound("ultimate.hold_here.rise");

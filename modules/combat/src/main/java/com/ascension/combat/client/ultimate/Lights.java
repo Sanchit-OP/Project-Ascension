@@ -30,6 +30,10 @@ final class Lights {
     static final ResourceLocation SLASH_SHADE = picture("slash_shade");
     static final ResourceLocation NIGHT = picture("night");
     static final ResourceLocation RIFT = picture("rift");
+    /** A long cut torn open: its burning lips, and the dark between them. */
+    static final ResourceLocation GASH = picture("gash");
+    static final ResourceLocation GASH_SHADE = picture("gash_shade");
+    static final ResourceLocation WHITE = picture("white");
     /** The sky turned aside (dark), the hole in it, what falls through the hole, and a crack that runs along the ground. */
     static final ResourceLocation CLOUD = picture("cloud");
     static final ResourceLocation HOLE = picture("hole");

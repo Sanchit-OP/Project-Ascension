@@ -92,6 +92,16 @@ def last_word_land(rng):
     return hall(rng, track, 1.6, 0.30, 5000)
 
 
+def nobody_saw_stance(rng):
+    """Somebody goes low and the air tightens: a blade drawn back along the ground, nine ticks long."""
+    track = np.zeros(int(0.55 * RATE))
+    t = time(0.45)
+    put(track, band(noise(rng, 0.45), 260, 900) * (t / 0.45) ** 2, 0.0, 0.9)
+    put(track, band(noise(rng, 0.45), 2400, 5200) * (t / 0.45) ** 4 * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t) ** 2), 0.0, 0.5)
+    put(track, thump(0.30, 96, 44, 9), 0.02, 0.8)
+    return track
+
+
 def nobody_saw_gone(rng):
     """A blade out of its sheath, and then nothing at all."""
     track = np.zeros(int(0.50 * RATE))
@@ -128,6 +138,26 @@ def nobody_saw_back(rng):
     put(track, band(noise(rng, 0.05), 1200, 6000) * np.exp(-t * 110), 0.25, 1.5)
     put(track, thump(0.10, 260, 120, 32), 0.25, 0.7)
     return track
+
+
+def nobody_saw_open(rng):
+    """Five cuts open at once: each a hard crack and the tear after it, a hair apart, and under them the weight of all five."""
+    track = np.zeros(int(1.9 * RATE))
+    for i, at in enumerate((0.0, 0.016, 0.037, 0.052, 0.078)):
+        t = time(0.05)
+        put(track, band(noise(rng, 0.05), 1400 + 500 * i, 11000) * np.exp(-t * 75), at, 1.3)
+        t = time(0.34)
+        rip = band(noise(rng, 0.34), 700 + 260 * i, 3800 + 700 * i)
+        teeth = 0.45 + 0.55 * (np.sin(2 * np.pi * (74 + 13 * i) * t * (1 - 0.5 * t)) > 0)
+        put(track, rip * teeth * np.exp(-t * (8 + i)), at + 0.004, 0.75)
+        put(track, struck(1480 + 210 * i, 0.5, 11, ANVIL), at, 0.13)
+    put(track, thump(0.55, 150, 38, 7), 0.0, 2.1)
+    t = time(0.16)
+    put(track, low(noise(rng, 0.16), 900) * np.exp(-t * 26), 0.0, 1.7)
+    t = time(0.30)
+    put(track, band(noise(rng, 0.30), 240, 1300) * np.exp(-((t - 0.10) / 0.06) ** 2), 0.05, 0.9)
+    put(track, low(rubble(rng, 0.8, 26, 0.1), 1500), 0.22, 0.5)
+    return hall(rng, track, 1.5, 0.30, 2600)
 
 
 def falling_sky_join(rng):
@@ -249,9 +279,11 @@ SOUNDS = {
     "ready": (ready, 1, 16, 0.45),
     "last_word.rise": (last_word_rise, 1, 48, 0.72),
     "last_word.land": (last_word_land, 2, 64, 0.97),
+    "nobody_saw.stance": (nobody_saw_stance, 1, 24, 0.55),
     "nobody_saw.gone": (nobody_saw_gone, 1, 32, 0.75),
     "nobody_saw.cut": (nobody_saw_cut, 3, 32, 0.85),
     "nobody_saw.back": (nobody_saw_back, 1, 32, 0.65),
+    "nobody_saw.open": (nobody_saw_open, 2, 56, 0.96),
     "falling_sky.join": (falling_sky_join, 1, 48, 0.62),
     "falling_sky.star": (falling_sky_star, 3, 48, 0.88),
     "hold_here.rise": (hold_here_rise, 1, 48, 0.80),

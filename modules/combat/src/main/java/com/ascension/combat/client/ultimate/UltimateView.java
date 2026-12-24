@@ -3,6 +3,7 @@ package com.ascension.combat.client.ultimate;
 import com.ascension.combat.client.body.Bodies;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.client.spectacle.SpectacleClient;
+import com.ascension.combat.client.spectacle.Likeness;
 import com.ascension.combat.client.weapon.WeaponShape;
 import com.ascension.combat.internal.net.SpectaclePayload;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
@@ -88,7 +89,7 @@ public final class UltimateView {
                     return null;
                 }
                 float faces = Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot);
-                return show.act(show.age + partial, Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-show.way.x, show.way.z)) - faces));
+                return show.act(show.age + partial, Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-show.facing().x, show.facing().z)) - faces));
             }
         }
         return null;
@@ -211,9 +212,9 @@ public final class UltimateView {
         com.ascension.combat.client.dev.Meter.piece(null, buffers);
     }
 
-    private static boolean isGone(int id) {
+    private static boolean isGone(int id, float partial) {
         for (Show show : SHOWS) {
-            if (show.caster == id && show instanceof NobodySaw saw && saw.isGone()) {
+            if (show.caster == id && show instanceof NobodySaw saw && saw.isGone(show.age + partial)) {
                 return true;
             }
         }
@@ -241,13 +242,13 @@ public final class UltimateView {
     }
 
     private static void hidePlayer(RenderPlayerEvent.Pre event) {
-        if (!SHOWS.isEmpty() && isGone(event.getEntity().getId())) {
+        if (!SHOWS.isEmpty() && !Likeness.isTaking() && isGone(event.getEntity().getId(), event.getPartialTick())) {
             event.setCanceled(true);
         }
     }
 
     private static void hideHand(RenderHandEvent event) {
-        if (!SHOWS.isEmpty() && Minecraft.getInstance().player != null && isGone(Minecraft.getInstance().player.getId())) {
+        if (!SHOWS.isEmpty() && Minecraft.getInstance().player != null && isGone(Minecraft.getInstance().player.getId(), event.getPartialTick())) {
             event.setCanceled(true);
         }
     }

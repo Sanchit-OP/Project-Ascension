@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -244,6 +246,10 @@ public final class RuneChecks {
     /** Starfall: one star on one of three, the second within its reach and the third outside it. */
     private static void callStar(ServerLevel level, ServerPlayer player, Supplier<List<StarCallPayload>> stars) {
         page(player, RunePath.AETHERWRIGHT, "starfall", null);
+        // Level ground of its own: on a slope they stood inside the hill, and what they lost to that was put down to the star.
+        BlockPos feet = BlockPos.containing(player.getX(), player.getY(), player.getZ() + 12.0);
+        BlockPos.betweenClosed(feet.offset(-3, -1, -3), feet.offset(9, 3, 3)).forEach(at -> level.setBlock(at, at.getY() < feet.getY() ? Blocks.STONE.defaultBlockState()
+                : Blocks.AIR.defaultBlockState(), 2));
         for (int i = 0; i < 3; i++) {
             Mob one = husk(level, player, 0, 0.0);
             one.moveTo(player.getX() + new double[] {0.0, 2.5, 6.0}[i], player.getY(), player.getZ() + 12.0);

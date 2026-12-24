@@ -1,0 +1,29 @@
+{
+  "length": 62,
+  "in": 3,
+  "out": 6,
+  "moments": [
+    { "at": 0, "why": "the weight goes down and back",
+      "hips": [0, 0, 0], "chest": [4, 0, 0], "head": [0, 0, 0], "both": 0, "right_hand": [7, 12, 2], "left_hand": [-6.5, 11.5, 2],
+      "right_foot": [2.2, 0, 0], "left_foot": [-2.2, 0, 0], "blade": [-20, 30, 0] },
+    { "at": 6, "why": "low, one hand on the ground, the weapon behind", "ease": "out",
+      "hips": [0, -6.2, -1], "chest": [46, 20, 0], "head": [-34, -8, 0], "right_hand": [10, 12, -7.5], "left_hand": [-6, 2.5, 13],
+      "right_foot": [4, 0.6, -9], "left_foot": [-3.5, 0, 5], "blade": [18, 158, 30], "strain": 0.05 },
+    { "at": 9, "why": "wound up to go", "ease": "both",
+      "hips": [0, -6.8, -2], "chest": [50, 24, 0], "head": [-38, -10, 0], "right_hand": [10.5, 12.5, -8.5], "blade": [22, 162, 30], "strain": 0.12 },
+    { "at": 20, "ease": "still",
+      "hips": [0, 0, 0], "turn": 0, "chest": [3, 14, 0], "head": [14, -10, 0], "right_hand": [10.5, 11.5, 2], "left_hand": [-6.8, 11.2, 0.5],
+      "right_foot": [2.8, 0, -2.4], "left_foot": [-2.4, 0, 2], "blade": [-24, 58, 0], "strain": 0 },
+    { "at": 35, "why": "stands with their back to all of it, and does not move", "ease": "even",
+      "head": [16, -10, 0], "right_hand": [10.5, 11.5, 2], "blade": [-24, 58, 0] },
+    { "at": 38, "why": "lifts it, without hurry", "ease": "both",
+      "chest": [0, 6, 0], "head": [12, -4, 0], "right_hand": [10, 17, 8], "blade": [48, 24, 0] },
+    { "at": 40, "why": "and it comes to rest on the shoulder", "ease": "in",
+      "hips": [0, -0.7, 0], "chest": [2, 2, 2], "head": [16, 0, 0], "right_hand": [7.5, 18, 6.5], "blade": [42, 168, 0] },
+    { "at": 43, "ease": "still" },
+    { "at": 47, "why": "lets the breath go", "ease": "both",
+      "hips": [0, 0, 0], "chest": [-1, 4, 0], "head": [9, 2, 0], "right_hand": [7.5, 18.4, 6.5], "blade": [46, 168, 0] },
+    { "at": 56, "ease": "both", "head": [5, 4, 0], "chest": [0, 4, 0] },
+    { "at": 62, "ease": "both", "right_hand": [7.5, 13, 3], "blade": [20, 60, 0], "head": [0, 0, 0], "chest": [0, 0, 0] }
+  ]
+}

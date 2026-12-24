@@ -85,12 +85,26 @@ public final class Bodies {
         return moved;
     }
 
+    /** Somebody who is drawn in a pose for its own sake and not as they stand there, and that pose. */
+    private static int posing = -1;
+    private static @Nullable Act pose;
+
+    /** From now until this is called again with nobody, a player is in this pose whatever they are in the middle of. */
+    public static void pose(int playerId, @Nullable Act act) {
+        posing = act == null ? -1 : playerId;
+        pose = act;
+    }
+
+    private static @Nullable Act act(int playerId, float partial) {
+        return playerId == posing ? pose : UltimateView.act(playerId, partial);
+    }
+
     public static boolean isMoving(int playerId) {
-        return UltimateView.act(playerId, 0.0f) != null;
+        return act(playerId, 0.0f) != null;
     }
 
     public static @Nullable BodyMotions.Pose of(Player player, float partial) {
-        Act act = UltimateView.act(player.getId(), partial);
+        Act act = act(player.getId(), partial);
         Motion motion = act == null ? null : motions.get(act.motion);
         float weight = motion == null ? 0.0f : motion.weight(act.time);
         return weight <= 0.0f ? null : new Posed(skeleton(motion, act), weight, act.around, player.getMainArm() == HumanoidArm.LEFT, player.isCrouching());

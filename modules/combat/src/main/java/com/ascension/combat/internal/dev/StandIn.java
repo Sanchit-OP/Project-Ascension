@@ -81,6 +81,10 @@ public final class StandIn {
         if (dash != null && dash.playerId() == player.getId() && dashed < Dash.TICKS) {
             at = at.add(Vec3.directionFromRotation(0.0f, dash.yaw()).scale(dash.blocks() * Dash.share(dashed++)));
         }
+        if (dash == null && player.position().distanceToSqr(at) > 0.04) { // the server has put them somewhere else
+            at = player.position();
+            yaw = player.getYRot();
+        }
         player.doTick();
         player.absMoveTo(at.x, at.y, at.z, yaw, 0.0f);
         player.setYHeadRot(yaw);

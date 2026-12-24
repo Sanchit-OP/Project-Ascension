@@ -149,6 +149,7 @@ public final class RadianceShots {
                     mc.setScreen(null);
                 }
                 mc.mouseHandler.releaseMouse();
+                ActFilm.drive();
                 mc.player.setYRot(yaw);
                 mc.player.setXRot(pitch);
                 if (mc.getCameraEntity() != mc.player) {
