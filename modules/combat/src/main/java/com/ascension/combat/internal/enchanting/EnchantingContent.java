@@ -15,7 +15,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * The enchanting work's items and recipe type (docs/progression/enchantments.md): the Tome of Scrapping,
  * used at an anvil ({@link TomeAnvil}), and the Tome of Extraction, used in a crafting grid
  * ({@link ExtractionRecipe}). Both are crafted from a book, lapis and an ordinary material, so no world is
- * ever needed (ADR-0018). Soulbound is {@link Soulbound}.
+ * ever needed (ADR-0018). Soulbound is {@link Soulbound}, and what turns drops into
+ * experience is {@link KnowledgeOfTheAges}.
  */
 public final class EnchantingContent {
 
@@ -43,6 +44,7 @@ public final class EnchantingContent {
         modBus.addListener(EnchantingContent::addToCreativeTabs);
         TomeAnvil.register(gameBus);
         Soulbound.register(gameBus);
+        KnowledgeOfTheAges.register(modBus, gameBus);
     }
 
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {

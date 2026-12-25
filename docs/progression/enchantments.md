@@ -267,6 +267,16 @@ tags are built on that one). **Mending now repairs at half rate** (decision 3: `
 change, and a tank must not be stretched by an enchantment), Glyphbound (needs code). Our 26 combat items
 accept enchantments only through vanilla's tags so far; choosing per item is §8.
 
+### 4.1b Knowledge of the Ages (Sanchit asked for it 2026-12-25; for the update after 1.0, not built or tested yet)
+
+A weapon that turns what monsters would have dropped into experience. Levels I to III give 5, 10 and 15 experience **for each item** that would have
+fallen, on top of the monster's own, so Looting makes it stronger. The numbers are in the enchantment's own file (`ascension_combat:experience_per_drop`);
+the code is `KnowledgeOfTheAges.java`. It comes from the table, villagers and chests, like Leech.
+
+- **Taken:** plain items that stack, of common rarity: flesh, bones, string, but also ender pearls and blaze rods. That is its price.
+- **Never taken:** gear, anything enchanted, named or filled, anything rarer than common, and everything a boss drops (their hearts and keys).
+- **Only monsters:** animals still give meat, and a chested donkey what it carried.
+
 ### 4.2 Soulbound and the tomes (built 2026-10-18; Sanchit dropped Apotheosis for now and asked for these)
 
 Sanchit's answers: Soulbound from loot and trades only; Scrapping and Extraction first; how the tomes are

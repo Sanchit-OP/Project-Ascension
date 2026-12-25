@@ -185,6 +185,8 @@
   "enchantment.ascension_combat.vitality.desc": "Raises your maximum health.",
   "enchantment.ascension_combat.fleet.desc": "Makes you run faster.",
   "enchantment.ascension_combat.soulbound": "Soulbound",
+  "enchantment.ascension_combat.knowledge_of_the_ages": "Knowledge of the Ages",
+  "enchantment.ascension_combat.knowledge_of_the_ages.desc": "Monsters turn into experience instead of dropping ordinary items. Gear, rare things and bosses' drops still fall.",
   "item.ascension_combat.tome_of_scrapping": "Tome of Scrapping",
   "item.ascension_combat.tome_of_scrapping.usage": "At an anvil with an enchanted item: wipes every enchantment off it.",
   "item.ascension_combat.tome_of_extraction": "Tome of Extraction",

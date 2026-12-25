@@ -590,6 +590,8 @@ public final class DamageChecks {
                 + " of it gets through)");
         expectNear("Arcane Edge III adds its magic damage to the target hit, after Magic Resist", arcaneHits[0] - plainHits[0], arcane * arcaneThrough);
 
+        checkKnowledge(level, enchantments.getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,
+                ResourceLocation.fromNamespaceAndPath("ascension_combat", "knowledge_of_the_ages"))));
         checkEnchantmentLimits(level, enchantments);
         checkEnchantmentLibrary(level, enchantments);
 
@@ -598,6 +600,32 @@ public final class DamageChecks {
         standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         aimed.discard();
         extra.discard();
+    }
+
+    /** Knowledge of the Ages: a zombie's flesh becomes experience, the sword it had picked up still falls, and a boss keeps its drops. */
+    private static void checkKnowledge(ServerLevel level, net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> knowledge) {
+        ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+        sword.enchant(knowledge, 3);
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        for (EntityType<? extends LivingEntity> type : List.of(EntityType.ZOMBIE, EntityType.WARDEN, EntityType.COW)) {
+            LivingEntity dead = type.create(level);
+            dead.moveTo(standIn.getX(), standIn.getY() + 30.0, standIn.getZ());
+            var near = dead.getBoundingBox().inflate(4.0);
+            level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, near).forEach(net.minecraft.world.entity.Entity::discard);
+            var drops = new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+            for (ItemStack stack : List.of(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 3), new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD))) {
+                drops.add(new net.minecraft.world.entity.item.ItemEntity(level, dead.getX(), dead.getY(), dead.getZ(), stack));
+            }
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(dead,
+                    level.damageSources().playerAttack(standIn), drops, true));
+            var orbs = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, near);
+            int experience = orbs.stream().mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
+            boolean works = type == EntityType.ZOMBIE;
+            expectCount("Knowledge of the Ages III, " + type.toShortString() + ": drops left", drops.size(), works ? 1 : 2);
+            expectCount("Knowledge of the Ages III, " + type.toShortString() + ": experience for three items", experience, works ? 45 : 0);
+            orbs.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
     /**
