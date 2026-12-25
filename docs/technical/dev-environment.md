@@ -259,7 +259,7 @@ Two checks that need a game, both dormant until their trigger file exists in the
   (`films breaks shared teams slope night boss`; empty means all), the one in each client's folder the server's address. The server must be offline-mode and bound to this machine only (`server-ip=127.0.0.1`,
   then `127.0.0.1` as the address, not `localhost`), on a flat world, and the two clients start as `--username Caster` and `--username Watcher`, each in a folder of its own. The server tells both what to do
   over the chat, the caster uses the real key, and both answer with what they saw and heard. Prints `[two-players]` lines on the server, ending with `RESULT`; both write `screenshots/film-*`. A part that was
-  asked for and looked at nothing fails. Seen 2026-12-25: all parts, 0 failures at the end.
+  asked for and looked at nothing fails. Seen 2026-12-25: every part without a failure, but not all in one run: films, shared and teams before the repair of the change of world, the others after it.
 - **`page-checks.txt`** (a client, about a minute): opens the rune, skill, library and stat pages step by step, photographs them (`screenshots/page-*`) and times them; the steps are listed in `PageChecks`.
 - **`loot-checks.txt`** (a dedicated server, about a minute, no window): fills chest tables the way the game and Lootr do
   (`LootTable.fill` with a stand-in player and a position), 400 chests a table, on Earth, the Moon, the Nether and the End, and
