@@ -174,6 +174,9 @@ public final class UltimateChecks {
             state.fightingUntil = Long.MAX_VALUE;
             tick(player, 100);
             expect.accept("while it rests, fighting fills nothing", state.charge == 0 && state.rest == UltimateRules.REST - 100);
+            Ultimates.fill(player);
+            expect.accept("the command fills it and ends its rest", state.charge == UltimateRules.FULL && state.rest == 0);
+            state.rest = 40;
             state.charge = 1001;
             var saved = UltimateState.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, state).getOrThrow();
             UltimateState back = UltimateState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();

@@ -24,6 +24,8 @@ None of them stops an evening. Lines are those of this review's commit.
 **Repaired for the update after 1.0** (2026-12-25; written while the first play test ran, so not built and not tested yet): a star of Starfall that is still falling is forgotten when its owner changes world (an ultimate already was,
 `UltimateState.Cast.level`), and the journal forgets the oldest of 64 names that knock, so that it goes on noting how long a login takes.
 
+**Added with them, as untested:** Fortune on titanium and lunar helium ore, and `/ascension ultimate fill [players]` (operators), which fills an ultimate and ends its rest but does not unlock it.
+
 ## Looked for and not there
 
 - Nothing static or long-lived holds a level, a player, an entity or a block entity. Every map by player is emptied at logout, when the world unloads or when the server stops, or prunes itself.

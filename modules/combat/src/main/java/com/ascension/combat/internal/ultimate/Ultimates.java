@@ -122,6 +122,7 @@ public final class Ultimates {
         });
         bus.addListener(Ultimates::onClone);
         bus.addListener(Ultimates::onLoggedOut);
+        bus.addListener(UltimateCommands::register);
     }
 
     private static UltimateState state(ServerPlayer player) {
@@ -282,6 +283,13 @@ public final class Ultimates {
         if (UltimateConfig.ENABLED.get() && state.rest <= 0) {
             state.charge = Math.min(UltimateRules.FULL, state.charge + Math.round(UltimateRules.FULL * share));
         }
+    }
+
+    /** Full, and rested. The player's own client is told on the next tick. */
+    static void fill(ServerPlayer player) {
+        UltimateState state = state(player);
+        state.charge = UltimateRules.FULL;
+        state.rest = 0;
     }
 
     private static boolean isLocked(ServerPlayer player) {

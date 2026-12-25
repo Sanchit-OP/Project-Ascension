@@ -259,7 +259,8 @@ uses it.
 **What it found on its first run:**
 - **Both ores dropped only their raw material,** with no Silk Touch drop. So the ore blocks could
   not be had at all, and the new ore-smelting recipes could never be used. Fixed: Silk Touch now
-  drops the ore, as vanilla's ores do. There is still no Fortune bonus; that is a rarity call.
+  drops the ore, as vanilla's ores do. Fortune works on titanium and lunar helium as it does on iron since the
+  update after 1.0 (Sanchit, 2026-12-25: "we need to fix that"); in 1.0.0 it did nothing.
 - **The Nether planet had no display name,** so the gate destination screen would have shown
   `planet.ascension_worlds.nether` once its gate was lit. It is "The Nether" now.
 - **27 known gaps:**
