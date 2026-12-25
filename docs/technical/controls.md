@@ -33,6 +33,20 @@ Xaero's World Map. A line for it left in a player's `options.txt` does nothing. 
 who played a beta keeps Curios on G as well, and both answer to it: they clear Curios' key in Controls, once. `tools/sync-pack-config.py`
 does that for the test game. Finishers have no key: sneak and the use button, on a mob that shows its crack of light.
 
+**Three keys given room on 2026-12-25.** An audit of the whole pack (194 bindings, a dev client with no saved keys and every mod of the pack) showed that two mods added after October share
+keys with abilities, so a new player's dash also enlarged the minimap, and Cataclysm's chestplate ability also opened the minimap's settings. For a new player Xaero's *enlarge minimap* is now on **=**, its
+*minimap settings* on **\\** (beside **]**, the world map's settings) and Traveler's Backpack's *cycle tool* on the key left of **1**. All three were free in play. Every key that sets off an ability is alone on it now,
+but for V, which Cataclysm itself uses twice. **Somebody who has played before keeps the old keys**: they change those three once in Controls if it bothers them.
+
+**B still has four jobs** (not changed, Sanchit's to decide, because the pack's page tells players what B does): Keybind Atlas, Traveler's Backpack's *open*, Xaero's *new waypoint* and Tom's Simple
+Storage's *open terminal*. Proposal: the backpack keeps B, the waypoint goes to **I** (beside U, its list), the terminal to **P**, the Atlas to **F6**.
+
+**Free in play** with these defaults: I, P, comma, period, semicolon, apostrophe, minus, Caps Lock, F4, F6 to F10, F12, right Alt, right Control. None of them is under the left hand, so the off-hand and held item
+abilities stay on the mouse's side buttons.
+
+**Without the pack** the ability keys have no default (a mod of its own must not claim a key that may mean something else). The ring of a worn item then says "no key", the item's tooltip says where to set one,
+and once in every sitting a line over the hotbar does.
+
 **What is left on a default key, on purpose:** Create's three Left Alt keys (modifier, tool belt,
 tool menu), Cataclysm's own weapon-ability and boots-ability pair on V, Create's Ponder key on W (it
 only acts over an item in a screen), and Tab, which is both the player list and Create Simulated's
@@ -75,6 +89,9 @@ the average player never touches are unbound, and a player can bind them back in
 
 | Action | Default | Why |
 |---|---|---|
+| Xaero's: enlarge minimap | **=** (was Z) | Z is the dash |
+| Xaero's: minimap settings | **\\** (was Y) | Y is Cataclysm's chestplate ability |
+| Traveler's Backpack: cycle tool | the key left of **1** (was Z) | Z is the dash; this one is under the left hand too |
 | Rune page | **R** | unchanged |
 | Skill tree | **K** | unchanged |
 | Character sheet | **H** (was V) | V is Cataclysm's; H for "hero". The HUD overhaul may retire the sheet. |

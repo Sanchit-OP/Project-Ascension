@@ -9,6 +9,10 @@ other mods (FTB Teams and FTB Quests). A beta.2 world should load as it is (**no
 - **Chunks you kept loaded unload when nobody is near.** A farm or machine there stops until someone comes back. An operator can keep one running with the game's own `/forceload`.
 - **The map shows only the players near you**, no longer your whole party at any distance. Waypoints set in FTB's map do not move over: write down their coordinates first.
 
+**The dash and Cataclysm's chestplate ability no longer open the minimap.** On a fresh install **Z** (the dash) also enlarged the minimap, and **Y** (Cataclysm's chestplate ability) also opened the minimap's settings. A new player now enlarges the
+minimap with **=**, opens its settings with **\\**, and cycles the backpack's tools with the key left of **1**. If you have played before, your own keys are left as they are: change those three once in Options, Controls, Key Binds.
+An ability that has no key says "no key" on its ring now, instead of a question mark.
+
 **A server keeps a journal.** A dedicated server writes one small compressed file for each session of play into `logs/ascension-journal`: how fast it ran and what the slow moments were busy with, each error once, how everybody's
 connection held up, bosses, deaths and crossings. It is there so that what went wrong can be found afterwards. **Anybody can mark a moment with `/journal note it lagged here`.** The files hold player names and places, and never an IP address, a
 password or chat; they stay on the host's disk and nothing is sent anywhere. `enabled = false` in `config/ascension_journal-common.toml` turns it off. **Seen on a server with two stand-in players, not yet with real ones.**
