@@ -1,14 +1,22 @@
 package com.ascension.combat.internal.enchanting.library;
 
 import com.ascension.combat.AscensionCombat;
+import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -28,11 +36,28 @@ public final class LibraryContent {
             DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, AscensionCombat.MOD_ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(BuiltInRegistries.MENU, AscensionCombat.MOD_ID);
 
+    private static final DeferredRegister<DataComponentType<?>> COMPONENTS =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, AscensionCombat.MOD_ID);
+
+    /** Experience points a library that is carried about still holds. */
+    public static final Supplier<DataComponentType<Integer>> EXPERIENCE = COMPONENTS.register("library_experience",
+            () -> DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     /** Not occluding: its shelves are recessed, so what stands behind them shows. */
     public static final Supplier<Block> BLOCK = BLOCKS.register("enchantment_library", () -> new EnchantmentLibraryBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.0f, 12.0f).sound(SoundType.WOOD).noOcclusion()));
 
-    public static final Supplier<Item> ITEM = ITEMS.register("enchantment_library", () -> new BlockItem(BLOCK.get(), new Item.Properties()));
+    public static final Supplier<Item> ITEM = ITEMS.register("enchantment_library", () -> new BlockItem(BLOCK.get(), new Item.Properties()) {
+        @Override
+        public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            super.appendHoverText(stack, context, lines, flag);
+            int points = stack.getOrDefault(EXPERIENCE.get(), 0);
+            if (points > 0) {
+                lines.add(Component.translatable("container.ascension_combat.enchantment_library.holds", StoredExperience.levelOf(points))
+                        .withStyle(ChatFormatting.GREEN));
+            }
+        }
+    });
 
     public static final Supplier<BlockEntityType<EnchantmentLibraryBlockEntity>> BLOCK_ENTITY = BLOCK_ENTITIES.register(
             "enchantment_library", () -> BlockEntityType.Builder.of(EnchantmentLibraryBlockEntity::new, BLOCK.get()).build(null));
@@ -44,6 +69,7 @@ public final class LibraryContent {
     }
 
     public static void register(IEventBus modBus) {
+        COMPONENTS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

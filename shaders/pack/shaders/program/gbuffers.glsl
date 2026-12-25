@@ -143,7 +143,14 @@ vec4 water(vec3 n, vec3 sun) {
 
 void main() {
     vec4 colour = tint;
-#ifdef TEXTURED
+#ifdef COLORWHEEL
+    vec2 lamps;
+    float corners;
+    vec4 flash;
+    clrwl_computeFragment(texture(gtexture, uv), colour, lamps, corners, flash);
+    colour.rgb = mix(colour.rgb, flash.rgb, flash.a);
+    vec2 lamp = clamp((lamps - 1.0 / 32.0) * 16.0 / 15.0, 0.0, 1.0);
+#elif defined TEXTURED
     colour *= texture(gtexture, uv);
 #endif
 #ifdef ENTITY

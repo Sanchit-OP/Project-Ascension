@@ -1,5 +1,10 @@
 package com.ascension.combat.internal.enchanting;
 
+import com.ascension.combat.internal.CombatAttributes;
+import com.ascension.combat.internal.enchanting.library.EnchantmentLibraryBlockEntity;
+import com.ascension.combat.internal.enchanting.library.LibraryContent;
+import com.ascension.combat.internal.enchanting.library.LibraryMenu;
+import com.ascension.combat.internal.enchanting.library.StoredExperience;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -16,10 +22,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -64,6 +73,8 @@ public final class EnchantChecks {
             digging();
             emberWalk();
             hiddenSeams();
+            magicRoute();
+            keptExperience();
         } finally {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 if (slot != EquipmentSlot.BODY) {
@@ -296,5 +307,72 @@ public final class EnchantChecks {
         expect.accept("and the Soulbound sword stays", fell.stream().noneMatch(stack -> stack.is(Items.IRON_SWORD)) && kept.getStackInSlot(4).is(Items.IRON_SWORD)
                 && kept.getStackInSlot(3).isEmpty());
         kept.setStackInSlot(4, ItemStack.EMPTY);
+    }
+
+    /** What somebody who fights with magic has before the first legendary. */
+    private static void magicRoute() {
+        expect.accept("Spellwoven and Vitality exclude each other",
+                !Enchantment.areCompatible(holder(OwnEnchantments.key("spellwoven")), holder(OwnEnchantments.key("vitality"))));
+        expect.accept("a bow takes Spellburst", holder(SpellburstEffects.SPELLBURST).value().isSupportedItem(new ItemStack(Items.BOW)));
+        ItemStack chest = with(Items.DIAMOND_CHESTPLATE, OwnEnchantments.key("spellwoven"), 3);
+        double[] given = {0.0};
+        EnchantmentHelper.forEachModifier(chest, EquipmentSlot.CHEST, (attribute, modifier) -> given[0] += attribute.is(CombatAttributes.MAGIC_POWER.getId()) ? modifier.amount() : 0.0);
+        expect.accept("Spellwoven III on one piece gives 6 Magic Power (" + given[0] + ")", near(given[0], 6.0));
+
+        float[] none = burst(0.0);
+        float[] thirty = burst(30.0);
+        expect.accept("Spellburst III: two hits do nothing to the one beside (" + none[0] + ")", none[0] == 0.0f);
+        expect.accept("the third does 9 without Magic Power (" + none[1] + ")", near(none[1], 9.0));
+        expect.accept("and 27 with 30 (" + thirty[1] + ")", near(thirty[1], 27.0));
+    }
+
+    /** What a monster beside the one that is hit has lost after two hits, and after the third. */
+    private static float[] burst(double magicPower) {
+        Mob one = mob(EntityType.ZOMBIE, 3.0);
+        Mob beside = mob(EntityType.ZOMBIE, 5.0);
+        beside.getAttribute(CombatAttributes.MAGIC_RESIST).setBaseValue(0.0);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("ascension_combat", "enchant_checks");
+        AttributeInstance power = player.getAttribute(CombatAttributes.MAGIC_POWER);
+        power.addTransientModifier(new AttributeModifier(id, magicPower - power.getValue(), AttributeModifier.Operation.ADD_VALUE));
+        player.removeData(EnchantingAttachments.SPELLBURST.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, with(Items.IRON_SWORD, SpellburstEffects.SPELLBURST, 3));
+        float full = beside.getHealth();
+        struck(one, 1.0f);
+        struck(one, 1.0f);
+        float two = full - beside.getHealth();
+        struck(one, 1.0f);
+        float three = full - beside.getHealth();
+        power.removeModifier(id);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        one.discard();
+        beside.discard();
+        return new float[] {two, three};
+    }
+
+    /** The library keeps experience: in, saved, carried as an item, and out again, with nothing won or lost on the way. */
+    private static void keptExperience() {
+        BlockState state = LibraryContent.BLOCK.get().defaultBlockState();
+        var library = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
+        var menu = new LibraryMenu(1, player.getInventory(), library, ContainerLevelAccess.NULL);
+        expect.accept("nobody can take experience that is not there", !menu.clickMenuButton(player, menu.takeButton()));
+        player.setExperienceLevels(30);
+        player.setExperiencePoints(56);
+        expect.accept("all of level 30 and a half goes in", menu.clickMenuButton(player, menu.storeButton()) && library.experience() == 1395 + 56
+                && player.experienceLevel == 0 && player.experienceProgress == 0.0f);
+        menu.broadcastChanges();
+        expect.accept("the screen is told", menu.storedExperience() == 1451);
+        var again = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
+        again.loadWithComponents(library.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+        expect.accept("it is saved with the block", again.experience() == 1451);
+        List<ItemStack> drops = Block.getDrops(state, level, player.blockPosition(), library, player, ItemStack.EMPTY);
+        expect.accept("and goes with it when it is picked up", drops.size() == 1 && drops.getFirst().getOrDefault(LibraryContent.EXPERIENCE.get(), 0) == 1451);
+        var placed = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
+        placed.applyComponentsFromItemStack(drops.getFirst());
+        expect.accept("and is there when it is put down", placed.experience() == 1451);
+        player.setExperienceLevels(5);
+        expect.accept("out again, on top of five levels", menu.clickMenuButton(player, menu.takeButton()) && library.experience() == 0
+                && StoredExperience.pointsOf(player.experienceLevel, player.experienceProgress) == 1451 + 55);
+        player.setExperienceLevels(0);
+        player.setExperiencePoints(0);
     }
 }

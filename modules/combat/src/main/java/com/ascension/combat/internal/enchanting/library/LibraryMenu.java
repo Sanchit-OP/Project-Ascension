@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -27,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * The library's screen logic. The enchantments are numbered by the registry sorted by id, which is the same on both sides, so the
  * library's contents and the current selection travel as two small lists of {@link DataSlot}s, and the screen's clicks travel as
  * vanilla's menu-button presses (button {@code i} toggles enchantment {@code i}; button {@code catalog size} takes the combination).
- * No packet of our own.
+ * No packet of our own. The library also keeps experience: two more buttons put all of the player's in or take all of it out.
  *
  * <p>Slots: 0 takes enchanted books and absorbs them into the library at once; 1 holds the blank book the combination is written
  * on; 2 is where the finished book appears. A combination costs experience levels (the sum of its levels), may hold at most
@@ -56,6 +57,9 @@ public final class LibraryMenu extends AbstractContainerMenu {
     private final List<Holder<Enchantment>> catalog;
     private final DataSlot[] stored;
     private final DataSlot[] selected;
+    /** The stored experience points: a data slot carries 16 bits, so they come in two halves of 15. */
+    private final DataSlot experienceLow = DataSlot.standalone();
+    private final DataSlot experienceHigh = DataSlot.standalone();
 
     /** Client side: contents arrive through the data slots. */
     public LibraryMenu(int id, Inventory inventory) {
@@ -78,6 +82,8 @@ public final class LibraryMenu extends AbstractContainerMenu {
             stored[i] = addDataSlot(DataSlot.standalone());
             selected[i] = addDataSlot(DataSlot.standalone());
         }
+        addDataSlot(experienceLow);
+        addDataSlot(experienceHigh);
 
         addSlot(new Slot(container, INPUT, 145, 30) {
             @Override
@@ -133,6 +139,20 @@ public final class LibraryMenu extends AbstractContainerMenu {
         return isSelected(index) || count < SELECT_MAX;
     }
 
+    /** The button that puts all of the player's experience in. */
+    public int storeButton() {
+        return catalog.size() + 1;
+    }
+
+    /** The button that takes all of it out. */
+    public int takeButton() {
+        return catalog.size() + 2;
+    }
+
+    public int storedExperience() {
+        return experienceHigh.get() << 15 | experienceLow.get();
+    }
+
     /** Levels the current selection would cost. */
     public int selectedCost() {
         List<Integer> levels = new ArrayList<>();
@@ -170,6 +190,8 @@ public final class LibraryMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         if (library != null) {
+            experienceLow.set(library.experience() & 0x7FFF);
+            experienceHigh.set(library.experience() >> 15);
             for (int i = 0; i < catalog.size(); i++) {
                 stored[i].set(library.store().level(catalog.get(i).getKey().location().toString()));
                 if (stored[i].get() == 0) {
@@ -191,7 +213,32 @@ public final class LibraryMenu extends AbstractContainerMenu {
         if (id == catalog.size()) {
             return take(clicker);
         }
+        if (id == storeButton()) {
+            return moveExperience(clicker, true);
+        }
+        if (id == takeButton()) {
+            return moveExperience(clicker, false);
+        }
         return false;
+    }
+
+    /**
+     * All of the player's experience into the library, or all of the library's to the player. The levels are set, not given: given, they would pass the
+     * Scholar rune and every other mod that adds a share, and grow each time round.
+     */
+    private boolean moveExperience(Player clicker, boolean in) {
+        long has = StoredExperience.pointsOf(clicker.experienceLevel, clicker.experienceProgress);
+        long whole = has + library.experience();
+        if ((in ? has : library.experience()) <= 0 || in && whole > StoredExperience.MOST || !(clicker instanceof ServerPlayer player)) {
+            return false;
+        }
+        long left = in ? 0 : whole;
+        library.setExperience(in ? (int) whole : 0);
+        int level = StoredExperience.levelOf(left);
+        player.setExperienceLevels(level);
+        player.setExperiencePoints((int) (left - StoredExperience.pointsAt(level)));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.6f, in ? 0.7f : 1.1f);
+        return true;
     }
 
     private boolean toggle(int index) {

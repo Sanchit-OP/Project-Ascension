@@ -102,6 +102,11 @@ public final class RadianceShots {
                 LingeringFilm.steps(SCRIPT, worn.contains("lingerboss"));
                 asked = true;
             }
+            if (worn.stream().anyMatch(word -> word.startsWith("enchantfilm"))) {
+                add(5, () -> filmSize(worn.contains("stills")));
+                EnchantFilm.steps(SCRIPT, worn);
+                asked = true;
+            }
             if (worn.contains("runefilm")) {
                 add(5, () -> filmSize(worn.contains("stills")));
                 RuneFilm.steps(SCRIPT);

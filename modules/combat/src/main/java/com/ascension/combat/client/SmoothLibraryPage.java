@@ -11,10 +11,12 @@ import com.ascension.combat.client.smooth.SmoothFrame;
 import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.client.smooth.SmoothText;
 import com.ascension.combat.internal.enchanting.library.LibraryMenu;
+import com.ascension.combat.internal.enchanting.library.StoredExperience;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
@@ -88,6 +90,8 @@ final class SmoothLibraryPage {
             b.at("xp", 169, 111);
         }
         b.at(ready ? "onward" : "onward_barred", 191, 122);
+        experience(b, screen.xpIn, LibraryScreen.XP_IN_X);
+        experience(b, screen.xpOut, LibraryScreen.XP_OUT_X);
         boolean overTake = ready && screen.take.isHovered();
         SmoothFrame.button(b, LibraryScreen.TAKE_X, LibraryScreen.TAKE_Y, LibraryScreen.TAKE_W, LibraryScreen.TAKE_H, ready, true, overTake || ready && screen.take.isFocused());
         b.end();
@@ -96,6 +100,12 @@ final class SmoothLibraryPage {
         SmoothText.all(g, () -> {
             // other mods put buttons in the window's corner: in a small window the title stands clear of them
             SmoothText.write(g, screen.getTitle(), Math.max(12, CORNER - screen.left()), 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
+            SmoothText.write(g, words("xp", StoredExperience.levelOf(menu.storedExperience())), LibraryScreen.XP_IN_X - 5, 11.5f, 9.8f, false,
+                    SmoothText.faded(menu.storedExperience() > 0 ? SmoothFrame.GOOD : SmoothFrame.DIM, opened), 1);
+            for (Button button : List.of(screen.xpIn, screen.xpOut)) {
+                SmoothFrame.buttonWords(g, button.getMessage(), button.getX() - screen.left(), LibraryScreen.XP_Y, LibraryScreen.XP_W, LibraryScreen.XP_H,
+                        button.active, false, opened);
+            }
             listWords(g, menu, held, over, opened);
             SmoothText.write(g, words("in"), 171, 33, 10.4f, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
             SmoothText.write(g, words("joins"), 171, 44, 9.4f, false, SmoothText.faded(SmoothFrame.DIM, opened), 0);
@@ -113,6 +123,11 @@ final class SmoothLibraryPage {
     }
 
     // ------------------------------------------------------------------------------------- shapes
+
+    private static void experience(SmoothBatch b, Button button, int x) {
+        SmoothFrame.button(b, x, LibraryScreen.XP_Y, LibraryScreen.XP_W, LibraryScreen.XP_H, button.active, false,
+                button.active && (button.isHovered() || button.isFocused()));
+    }
 
     private void list(SmoothBatch b, LibraryMenu menu, List<Integer> held, int over) {
         for (int row = 0; row < ROWS && screen.scroll + row < held.size(); row++) {

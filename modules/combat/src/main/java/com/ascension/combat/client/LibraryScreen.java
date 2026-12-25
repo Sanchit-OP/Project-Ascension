@@ -2,10 +2,12 @@ package com.ascension.combat.client;
 
 import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.internal.enchanting.library.LibraryMenu;
+import com.ascension.combat.internal.enchanting.library.StoredExperience;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,6 +31,12 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     static final int TAKE_Y = 108;
     static final int TAKE_W = 54;
     static final int TAKE_H = 14;
+    /** The two buttons for experience, in the title's row. */
+    static final int XP_Y = 5;
+    static final int XP_W = 40;
+    static final int XP_H = 13;
+    static final int XP_IN_X = 219;
+    static final int XP_OUT_X = 263;
 
     private static final int PANEL = 0xFFC6C6C6;
     private static final int DARK = 0xFF373737;
@@ -39,6 +47,8 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     private final SmoothLibraryPage smooth = new SmoothLibraryPage(this);
     int scroll;
     Button take;
+    Button xpIn;
+    Button xpOut;
 
     public LibraryScreen(LibraryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -56,9 +66,18 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     @Override
     protected void init() {
         super.init();
-        take = addRenderableWidget(new Button(Button.builder(Component.translatable("container.ascension_combat.enchantment_library.take"),
-                        button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, menu.catalog().size()))
-                .bounds(leftPos + TAKE_X, topPos + TAKE_Y, TAKE_W, TAKE_H)) {
+        take = add("take", menu.catalog().size(), TAKE_X, TAKE_Y, TAKE_W, TAKE_H);
+        xpIn = add("xp_in", menu.storeButton(), XP_IN_X, XP_Y, XP_W, XP_H);
+        xpOut = add("xp_out", menu.takeButton(), XP_OUT_X, XP_Y, XP_W, XP_H);
+        xpIn.setTooltip(Tooltip.create(Component.translatable("container.ascension_combat.enchantment_library.xp_in.about")));
+        xpOut.setTooltip(Tooltip.create(Component.translatable("container.ascension_combat.enchantment_library.xp_out.about")));
+    }
+
+    /** A button that presses the menu's own button of this number. */
+    private Button add(String words, int number, int x, int y, int w, int h) {
+        return addRenderableWidget(new Button(Button.builder(Component.translatable("container.ascension_combat.enchantment_library." + words),
+                        button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, number))
+                .bounds(leftPos + x, topPos + y, w, h)) {
             @Override
             protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
                 if (!isSmooth()) {                       // the smooth page draws it with everything else
@@ -101,6 +120,8 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         scroll = Math.max(0, Math.min(scroll, Math.max(0, held.size() - ROWS)));
         int cost = menu.selectedCost();
         take.active = cost > 0;
+        xpIn.active = minecraft.player != null && (minecraft.player.experienceLevel > 0 || minecraft.player.experienceProgress > 0);
+        xpOut.active = menu.storedExperience() > 0;
         if (isSmooth()) {
             try {
                 smooth.render(graphics, menu, held, cost, mouseX, mouseY);
@@ -135,6 +156,8 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, WELL);
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, DARK);
         }
+        Component kept = Component.translatable("container.ascension_combat.enchantment_library.xp", StoredExperience.levelOf(menu.storedExperience()));
+        graphics.drawString(font, kept, x + XP_IN_X - 4 - font.width(kept), y + 8, 0x404040, false);
         if (cost > 0) {
             graphics.drawString(font, Component.translatable("container.ascension_combat.enchantment_library.cost", cost), x + 170, y + 111, 0x404040, false);
         }

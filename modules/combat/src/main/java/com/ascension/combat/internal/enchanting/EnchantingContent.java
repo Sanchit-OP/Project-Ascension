@@ -59,6 +59,7 @@ public final class EnchantingContent {
         BLOCKS.register(modBus);
         LessonsOfTheFallen.register(modBus, gameBus);
         FrostbiteEffects.register(gameBus);
+        SpellburstEffects.register(gameBus);
         BloodPriceEffects.register(gameBus);
         ArrowEnchantEffects.register(gameBus);
         ShieldEnchantEffects.register(gameBus);

@@ -1,10 +1,12 @@
 package com.ascension.combat.internal.enchanting;
 
 import com.ascension.combat.AscensionCombat;
+import com.ascension.combat.internal.mechanics.MagicDamage;
 import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -38,5 +40,15 @@ public final class OwnEnchantments {
 
     public static boolean isBoss(Entity entity) {
         return entity.getType().is(Ultimates.BOSSES);
+    }
+
+    /** Magic damage from this player to the one in the middle and to every monster within {@code radius} of it. */
+    static void magicAround(ServerPlayer player, LivingEntity middle, double radius, float damage) {
+        for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, middle.getBoundingBox().inflate(radius),
+                one -> one == middle || isMonster(one))) {
+            if (near.isAlive()) {
+                MagicDamage.applyStrike(near, player.damageSources().indirectMagic(player, player), damage);
+            }
+        }
     }
 }

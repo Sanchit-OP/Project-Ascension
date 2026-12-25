@@ -34,6 +34,8 @@ public final class EnchantingAttachments {
 
     static final Supplier<AttachmentType<FrostbiteEffects.Frost>> FROST = TYPES.register("frost",
             () -> AttachmentType.builder(() -> new FrostbiteEffects.Frost()).build());
+    static final Supplier<AttachmentType<SpellburstEffects.Charge>> SPELLBURST = TYPES.register("spellburst",
+            () -> AttachmentType.builder(() -> new SpellburstEffects.Charge()).build());
     static final Supplier<AttachmentType<ArrowEnchantEffects.Jumps>> JUMPS = TYPES.register("ricochet_jumps",
             () -> AttachmentType.builder(() -> new ArrowEnchantEffects.Jumps()).build());
     static final Supplier<AttachmentType<ShieldEnchantEffects.Rush>> RUSH = TYPES.register("shield_rush",
@@ -45,7 +47,7 @@ public final class EnchantingAttachments {
     /** Where a sneaking wearer of Hunter's Sight stood half a second ago. */
     static final Supplier<AttachmentType<Vec3>> WATCHES_FROM = TYPES.register("watches_from", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
     /** Where a Grapple's hook has bitten into a block. */
-    static final Supplier<AttachmentType<Vec3>> BITTEN_AT = TYPES.register("grapple_bitten_at", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
+    public static final Supplier<AttachmentType<Vec3>> BITTEN_AT = TYPES.register("grapple_bitten_at", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
 
     private EnchantingAttachments() {
     }

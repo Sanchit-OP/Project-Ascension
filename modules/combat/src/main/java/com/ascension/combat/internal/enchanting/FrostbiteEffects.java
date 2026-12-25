@@ -1,7 +1,6 @@
 package com.ascension.combat.internal.enchanting;
 
 import com.ascension.combat.internal.mechanics.AbilityScaling;
-import com.ascension.combat.internal.mechanics.MagicDamage;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +40,7 @@ public final class FrostbiteEffects {
     private static final long CHILL_LASTS = 80L;
     private static final long WARM_AFTER = 100L;
     private static final float SHATTER_PER_LEVEL = 4.0f;
-    private static final float SHATTER_PER_AD = 0.4f;
+    private static final float SHATTER_PER_MP = 0.6f;
     private static final double SHATTER_RADIUS = 3.0;
     /** What else the blow that froze it sets off (a sweep, lightning) comes within this and must not break the ice at once. */
     private static final long SETS = 3L;
@@ -109,7 +108,7 @@ public final class FrostbiteEffects {
         }
         frost.blows = 0;
         frost.frozenUntil = now + FROZEN_TICKS;
-        frost.shatter = SHATTER_PER_LEVEL * level + SHATTER_PER_AD * AbilityScaling.attackDamage(player);
+        frost.shatter = SHATTER_PER_LEVEL * level + SHATTER_PER_MP * AbilityScaling.magicPower(player);
         mob.setDeltaMovement(Vec3.ZERO);
         mob.setTicksFrozen(mob.getTicksRequiredToFreeze() + 1); // the game's own way of showing it
         world.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 0.8f, 0.7f);
@@ -145,11 +144,6 @@ public final class FrostbiteEffects {
         world.playSound(null, ice.getX(), ice.getY(), ice.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
         world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()), ice.getX(), ice.getY(0.5), ice.getZ(), 60,
                 ice.getBbWidth() * 0.5, ice.getBbHeight() * 0.35, ice.getBbWidth() * 0.5, 0.15);
-        for (LivingEntity near : world.getEntitiesOfClass(LivingEntity.class, ice.getBoundingBox().inflate(SHATTER_RADIUS),
-                one -> one == ice || OwnEnchantments.isMonster(one))) {
-            if (near.isAlive()) {
-                MagicDamage.applyStrike(near, world.damageSources().indirectMagic(player, player), damage);
-            }
-        }
+        OwnEnchantments.magicAround(player, ice, SHATTER_RADIUS, damage);
     }
 }

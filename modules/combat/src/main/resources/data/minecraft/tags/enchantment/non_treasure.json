@@ -24,6 +24,8 @@
     "ascension_combat:hidden_seams",
     "ascension_combat:forge_touch",
     "ascension_combat:tunneler",
-    "ascension_combat:grapple"
+    "ascension_combat:grapple",
+    "ascension_combat:spellwoven",
+    "ascension_combat:spellburst"
   ]
 }

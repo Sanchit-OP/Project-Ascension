@@ -220,6 +220,16 @@
       "side": "client",
       "added": "2026-12-25",
       "why": "play together without a server: one player hosts their own world (Sanchit, as the backup)"
+    },
+    {
+      "name": "Colorwheel",
+      "slug": "colorwheel",
+      "projectID": 1254143,
+      "fileID": 10058304,
+      "file": "colorwheel-neoforge-1.3.3-mc1.21.1.jar",
+      "side": "client",
+      "added": "2026-12-26",
+      "why": "gives Create its fast drawing back while a shader pack is on (Sanchit, after the lag at the base in the first evening of play); our own shaders carry the programs it needs. LGPL v3"
     }
   ]
 }

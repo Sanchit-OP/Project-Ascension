@@ -2,6 +2,7 @@ package com.ascension.combat.internal.enchanting.library;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,8 +14,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class EnchantmentLibraryBlockEntity extends BlockEntity {
 
     private static final String TAG = "Library";
+    private static final String EXPERIENCE = "Experience";
 
     private final LibraryStore store = new LibraryStore();
+    /** Points put in by whoever used it, for whoever takes them out. */
+    private int experience;
 
     public EnchantmentLibraryBlockEntity(BlockPos pos, BlockState state) {
         super(LibraryContent.BLOCK_ENTITY.get(), pos, state);
@@ -24,12 +28,48 @@ public final class EnchantmentLibraryBlockEntity extends BlockEntity {
         return store;
     }
 
+    public int experience() {
+        return experience;
+    }
+
+    public void setExperience(int points) {
+        experience = Math.max(0, Math.min(points, StoredExperience.MOST));
+        setChanged();
+    }
+
+    /**
+     * The experience goes with the block when it is picked up and put down (the loot table copies it on to the item). As orbs on the ground the Scholar
+     * rune would add its share to it every time.
+     */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (experience > 0) {
+            components.set(LibraryContent.EXPERIENCE.get(), experience);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        experience = input.getOrDefault(LibraryContent.EXPERIENCE.get(), 0);
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(EXPERIENCE);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         CompoundTag saved = new CompoundTag();
         store.view().forEach(saved::putInt);
         tag.put(TAG, saved);
+        if (experience > 0) {
+            tag.putInt(EXPERIENCE, experience);
+        }
     }
 
     @Override
@@ -39,5 +79,6 @@ public final class EnchantmentLibraryBlockEntity extends BlockEntity {
         for (String id : saved.getAllKeys()) {
             store.set(id, saved.getInt(id));
         }
+        experience = tag.getInt(EXPERIENCE);
     }
 }

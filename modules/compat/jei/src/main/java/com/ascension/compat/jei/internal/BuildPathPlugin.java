@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -20,6 +21,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.fml.ModList;
 
 /**
  * The "Build path" page: for one combat item, every raw material it costs across all worlds, with
@@ -111,6 +114,24 @@ public final class BuildPathPlugin implements IModPlugin {
             pages.add(new BuildPath(new ItemStack(BuiltInRegistries.ITEM.get(entry.getKey())), raws));
         }
         registration.addRecipes(TYPE, pages);
+    }
+
+    /**
+     * Sophisticated Storage lists three pumps that need a Tank Upgrade, which only Sophisticated Backpacks has. Without that mod they have no recipe and
+     * would do nothing, and Sanchit went looking for how to make one (2026-12-26): they are left out of the list. Our library keeps experience instead.
+     */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        if (ModList.get().isLoaded("sophisticatedbackpacks")) {
+            return;
+        }
+        List<ItemStack> dead = new ArrayList<>();
+        for (String pump : new String[] {"pump_upgrade", "advanced_pump_upgrade", "xp_pump_upgrade"}) {
+            BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("sophisticatedstorage", pump)).ifPresent(item -> dead.add(new ItemStack(item)));
+        }
+        if (!dead.isEmpty()) {
+            runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, dead);
+        }
     }
 
     private static void collect(CraftingRecipe recipe, Map<ResourceLocation, CraftingRecipe> build,

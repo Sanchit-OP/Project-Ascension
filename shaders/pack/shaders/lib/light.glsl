@@ -18,7 +18,7 @@ vec3 lightOn(vec3 playerPos, vec3 normal, vec2 lamp, float leaf, vec3 sun) {
     }
     vec3 direct = keyLight(sun);
     float reach = 1.0;
-#if defined HAS_SHADOWS
+#if defined FRAGMENT && defined HAS_SHADOWS
     if (facing > 0.0) {
     #if defined WORLD_SPACE
         // Below the horizon the shadow map looks from the wrong side; out here the sun is up all the same.

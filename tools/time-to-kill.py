@@ -10,6 +10,7 @@ It mirrors what the effects classes do, and it reads each weapon's numbers from 
   python tools/time-to-kill.py --tune endless_hunger 100 # the damage that makes it take 100 s alone
   python tools/time-to-kill.py --ultimates              # what each proposed ultimate system does to every weapon's time
   python tools/time-to-kill.py --players                # whole players (weapon, runes, growth, kit): sword, bow and magic, today and as docs/progression/power-rework.md proposes
+  python tools/time-to-kill.py --enchanted              # the same players with the enchantments that grow with Magic Power
   python tools/time-to-kill.py --magic                  # the five items that carry Magic Power, on a whole late player, against every boss
   python tools/time-to-kill.py --finishers              # how often a normal mob is ever "weakened", and what a finisher costs
 
@@ -40,6 +41,9 @@ STATS = os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'resources', 'dat
                      'data_maps', 'item', 'item_stats.json')
 
 STEP = 0.01
+EDGE, EDGE_PER_MP = 4.0, 0.12                 # Arcane Edge and Aether Tip, a level: flat, and per Magic Power
+BURST, BURST_PER_MP = 3.0, 0.2                # Spellburst, a level: every third hit
+WOVEN = 6.0                                   # Spellwoven III: Magic Power a piece of armour
 MAX_SECONDS = 900.0
 MAX_SWINGS_PER_SECOND = 8.0
 VEIGO_PCT, VEIGO_PER_AD = 0.04, 0.00075      # Veigo's Blade: share of the target's current health, and per Attack Damage
@@ -410,6 +414,9 @@ def team(party, target, wane=None):
                     boss.hp -= boss.physical(raw, leth, 0.6)
                 else:
                     boss.hp -= boss.physical(raw, leth) + true_bonus
+                on_hit += p.get('edge', 0) * (EDGE + EDGE_PER_MP * power)              # Arcane Edge or Aether Tip, by level
+                if p.get('burst') and hits % 3 == 0:
+                    on_hit += p['burst'] * (BURST + BURST_PER_MP * power)              # Spellburst, by level
                 if on_hit:
                     struck += cast(on_hit)
                 if 'starfall' in runes and m['star_at'] is None and t >= m['star_ready']:
@@ -478,6 +485,25 @@ def players():
         print()
 
 
+def enchanted():
+    """What the enchantments for a magic player do (2026-12-26): each enchanted player against the same targets, a sword's with Vitality on the armour (60 health
+    more) and a magic one's with Spellwoven in its place."""
+    base = {'diamond': dict(ad=8 + 3 + 3, speed=1.6, leth=3), 'middle': MAGIC_NEW['middle'], 'late': MAGIC_NEW['late']}
+    for stage, me in base.items():
+        runes = ('attunement', 'gathering') + (() if stage == 'diamond' else ('slayer',))
+        kinds = me.get('kinds', 5)
+        sword = me if stage == 'diamond' else SWORD[stage]
+        plain = ('resolve', 'relentless') if stage == 'diamond' else ('resolve', 'slayer') if stage == 'middle' else ('resolve', 'slayer', 'finish')
+        rows = [('sword, Arcane Edge III', dict(sword, edge=3), plain), ('the same with Spellburst III', dict(sword, edge=3, burst=3), plain)]
+        for pieces in (0, 2, 4):
+            rows.append(('magic, Spellwoven on %d' % pieces, dict(me, kinds=kinds, edge=3, burst=3 if pieces else 0, mp=me.get('mp', 0) + WOVEN * pieces), runes + ('starfall',)))
+        targets = [t for t in TARGETS if stage != 'diamond' or t[1] <= 1500]
+        print('%s\n%-30s' % (stage, '') + ' '.join('%9s' % t[0].split()[-1] for t in targets))
+        for label, p, page in rows:
+            print('%-30s' % label + ' '.join('%9.1f' % duel(p, t, page, True)[0] for t in targets))
+        print()
+
+
 def magic_items():
     """The five items that carry Magic Power, each on a whole late player, against the six bosses and the Dragon: docs/progression/balance.md section 3c."""
     targets = TARGETS[2:]
@@ -521,6 +547,9 @@ def main():
         return
     if '--magic' in sys.argv:
         magic_items()
+        return
+    if '--enchanted' in sys.argv:
+        enchanted()
         return
     if '--players' in sys.argv:
         players()
