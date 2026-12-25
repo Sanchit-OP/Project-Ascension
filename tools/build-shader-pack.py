@@ -48,6 +48,9 @@ PROGRAMS = {
     "dh_terrain": ("dh", ()),
     "dh_water": ("dh", ("WATER",)),
     "shadow": ("shadow", ()),
+    # What Create moves, drawn by Colorwheel (docs/technical/shaders.md section 4). Without these two its machinery is not drawn at all while our pack is on.
+    "clrwl_gbuffers": ("gbuffers", ("TEXTURED", "LIT")),
+    "clrwl_shadow": ("shadow", ()),
     "deferred": ("deferred", ()),
     "composite": ("shafts", ()),
     "composite1": ("glow_find", ()),
@@ -58,6 +61,7 @@ PROGRAMS = {
 # Programs only some worlds have. Iris draws none where the file is missing.
 ONLY = {
     "shadow": SHADOWED,
+    "clrwl_shadow": SHADOWED,
     "gbuffers_weather": ("earth",),
     "deferred": ("earth",),
     "composite": ("earth",),
@@ -72,7 +76,8 @@ def files():
             if world not in ONLY.get(program, WORLDS):
                 continue
             for extension, stage in (("vsh", "VERTEX"), ("fsh", "FRAGMENT")):
-                lines = ["#version 330 compatibility", f"#define WORLD_{world.upper()}", f"#define {stage}"]
+                lines = ["#version 330 compatibility"] + (["#define COLORWHEEL"] if program.startswith("clrwl_") else [])
+                lines += [f"#define WORLD_{world.upper()}", f"#define {stage}"]
                 lines += [f"#define {what}" for what in drawing]
                 lines += [f'#include "/program/{source}.glsl"', ""]
                 out[f"{world}/{program}.{extension}"] = "\n".join(lines)

@@ -124,7 +124,7 @@ look. Room is what a frame of Film leaves before it is as slow as Complementary.
 | **Space** | The sun's glare, planets that shade a ship behind them, lamps on a hull, the belt lit from one side | 0.6 ms, very tight |
 
 Among many Create machines there is 1.2 ms of room, whatever the theme (Create's fast drawing is off under any pack: shaders.md,
-section 4). Colorwheel was not downloaded; that question is still open.
+section 4). Colorwheel gives that back; it is in the pack since 2026-12-26.
 
 ## 7. Not checked yet
 
@@ -186,4 +186,4 @@ Next, in this order:
 
 1. Our abilities' effects and the mark on the hand under Film, once the combat branch is merged; a fight in each of the other four themes.
 2. The freezes of the graphics driver under any shader pack (`shaders.md`, section 3), with the world leak session.
-3. Waits for Sanchit: merging both branches, the full look of each world in Film (section 6), and Colorwheel (a download).
+3. Waits for Sanchit: merging both branches and the full look of each world in Film (section 6).

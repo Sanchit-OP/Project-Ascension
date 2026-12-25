@@ -121,6 +121,11 @@ Sanchit: add the Euphoria Patches versions of both Complementary packs.
   Earth** (so the option file is honoured). The Moon's sky is an amber haze under all three (plain Reimagined too), so Euphoria did not cause it. **Not seen:** a ship under either Euphoria pack, a planet's edge,
   nights on the Moon, the Nether and the End, Euphoria's own options screen, two players, and a real CurseForge import of the pack (the app downloading the patcher beside the shaders).
 
+## Colorwheel (added 2026-12-26, for the version after 1.0)
+
+Sanchit: "add colorwheel". In the manifest by id (`pack/curseforge-extras.json`): project 1254143 file 10058304, `colorwheel-neoforge-1.3.3-mc1.21.1.jar` (514,652 bytes, LGPL v3), for players only. It needs Iris and
+gives Create's Flywheel a way to draw while a shader pack is on; without a pack it does nothing. The measurements, and what our own shaders needed for it, are in `shaders.md` section 4.
+
 ## Left out on purpose
 
 | Mod | Why |

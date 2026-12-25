@@ -285,7 +285,7 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 
 | Enchantment | On | Levels | What it does, in numbers | Not with | Code |
 |---|---|---|---|---|---|
-| Frostbite | melee weapons | III | 6, 5, 4 blows within 4 s of each other freeze a monster for 2 s; the next blow or arrow shatters it for 4 a level + 0.4 per Attack Damage magic within 3 blocks; 5 s before the same one freezes again. Bosses: Slowness | Fire Aspect | `FrostbiteEffects` |
+| Frostbite | melee weapons | III | 6, 5, 4 blows within 4 s of each other freeze a monster for 2 s; the next blow or arrow shatters it for 4 a level + 0.6 per Magic Power magic within 3 blocks (of Attack Damage until the first evening of play); 5 s before the same one freezes again. Bosses: Slowness | Fire Aspect | `FrostbiteEffects` |
 | Blood Price | melee weapons | III | +15% damage a level; a swing that lands costs 1.5% of your maximum health a level, never the last point | | `BloodPriceEffects` |
 | Ricochet | bows, crossbows | III | an arrow at full strength jumps to the nearest monster in sight within 10 blocks, once a level, each at 60% of the last | Piercing | `ArrowEnchantEffects` |
 | Gravity Shot | bows, crossbows | II | drags monsters within 6.5 / 8 blocks to where the arrow lands, every 7.5 / 5 s. Not bosses | | `ArrowEnchantEffects` |
@@ -299,7 +299,7 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 | Hidden Seams | leggings | III | nine more slots a level, opened by a right click on the worn leggings or a key | | `HiddenSeams` |
 | Forge Touch | pickaxe | I | ores drop what a furnace would make of the drop, after Fortune, with its experience | Silk Touch | `MiningEnchantEffects` |
 | Tunneler | pickaxe, shovel | I | 3 by 3, flat to the side you look at; sneak for one. Nothing much harder than the block you dig, no chests | | `MiningEnchantEffects` |
-| Grapple | fishing rod | II | the hook bites into blocks; reeling in pulls you there | | `GrappleEffects` |
+| Grapple | fishing rod | II | the hook flies 16 / 26 blocks, straighter than a plain one, and bites into blocks; reeling in throws you to where it bit, under any gravity (`GrapplePull`) | | `GrappleEffects` |
 
 **Decided while writing them**
 
@@ -313,6 +313,27 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 **Checks:** `EnchantChecks` runs with `damage-checks.txt` and covers what one tick can show (2026-12-26: 1,016 checks, 0 failures, with the pack's own config in `run/server/config`; without it 41 of the bosses' checks fail). What falls out of Hidden Seams on death goes into the grave with the rest: GraveStone gathers last. **To look at in a client:** Blood Price reddens the screen at every swing
 (the game's own answer to lost health): bearable? Ricochet, Gravity Shot, Mirror, Shield Rush, Hunter's Sight, Grapple (also on the Moon), the crust in the Nether,
 Hidden Seams beside Curios and the backpack; Shared Burden needs two players.
+
+### 4.1d Two for a magic player (Sanchit, 2026-12-26: "maybe we need to add ... some more things to have magic damage and all ... i saw no one was going for the magic route")
+
+**Why nobody did.** Arcane Edge and Aether Tip grow with Magic Power, but nothing on Earth gave any: the five items that carry it come later, and the web's Magic Power is at
+its far end. All three players had Arcane Edge III and Aether Tip on their weapons and 0 Magic Power, so they had the flat part (12 a hit) and no reason for more.
+
+| Enchantment | On | Levels | What it does, in numbers | Not with | Code |
+|---|---|---|---|---|---|
+| **Spellwoven** | armour | III | +2 Magic Power a level a piece: 24 on four pieces | **Vitality** (15 health a piece at III) | data only |
+| **Spellburst** | melee weapons, bows, crossbows | III | every third hit bursts: 3 a level + 0.2 a level per Magic Power, magic, to what was hit and every monster within 3 blocks; not twice in half a second | | `SpellburstEffects` |
+
+Both come from the table, villagers and chests, like the rest. So the choice is on the armour: 60 health, or magic. Seconds to kill, alone, standing still
+(`tools/time-to-kill.py --enchanted`; a sword's page and gear against a magic player's, both with Arcane Edge III and Spellburst III):
+
+| | Warden, diamond gear | Warden, first legendary | Wither, first legendary | Wither, everything |
+|---|---|---|---|---|
+| sword, Vitality on four pieces | 24.0 | 12.2 | 57.6 | 35.4 |
+| magic, Spellwoven on four pieces | 15.5 | 8.3 | 34.2 | 19.7 |
+
+**Checks:** `EnchantChecks` (2026-12-26: 1,029 checks, 0 failures): the two exclude each other, a bow takes Spellburst, 6 Magic Power on one piece, nothing on the first two hits, 9 to the one beside without
+Magic Power and 27 with 30.
 
 ### 4.2 Soulbound and the tomes (built 2026-10-18; Sanchit dropped Apotheosis for now and asked for these)
 

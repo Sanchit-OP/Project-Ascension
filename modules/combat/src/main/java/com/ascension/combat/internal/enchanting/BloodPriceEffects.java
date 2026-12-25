@@ -55,7 +55,8 @@ public final class BloodPriceEffects {
         player.setData(EnchantingAttachments.BLOOD_PAID_AT.get(), now);
         if (player.getHealth() > LEAST_LEFT) {
             player.setHealth(Math.max(LEAST_LEFT, player.getHealth() - player.getMaxHealth() * COST_PER_LEVEL * level));
-            player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY(0.6), player.getZ(), 1, 0.2, 0.1, 0.2, 0.05);
+            // At the knees: any higher and the heart fills the player's own view (seen in a film, 2026-12-26).
+            player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY(0.2), player.getZ(), 1, 0.3, 0.05, 0.3, 0.02);
         }
     }
 }

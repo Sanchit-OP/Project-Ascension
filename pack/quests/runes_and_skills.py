@@ -143,6 +143,7 @@ CHAPTER = Chapter(
             text=[
                 'Vanguard keeps hitting: damage that grows the longer a fight lasts. Reaver strikes first and finishes fast.',
                 'Aetherwright makes the magic do more. Bulwark stands in front: defence, pets and the team.',
+                'Magic grows with Magic Power, and an enchanting table is where it starts: Spellwoven on armour, Arcane Edge, Aether Tip and Spellburst on weapons.',
                 'Every rune can be tried from the first minute; only the slots are locked.',
             ],
             tasks=[checkmark()],

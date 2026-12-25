@@ -44,10 +44,10 @@ final class EnchantFilm {
         });
         if (wanted("grapple")) {
             for (boolean own : new boolean[] {true, false}) {
-                grapple("wall", own, -42.0f, "fill -5 181 9 5 187 15 minecraft:stone_bricks", "fill -5 188 9 5 188 15 minecraft:grass_block",
+                grapple("wall", own, -33.0f, "fill -5 181 9 5 187 15 minecraft:stone_bricks", "fill -5 188 9 5 188 15 minecraft:grass_block",
                         "fill -1 181 8 1 183 8 minecraft:mossy_stone_bricks");
-                grapple("gap", own, -16.0f, "fill -16 170 3 16 180 11 minecraft:air", "fill -16 169 3 16 169 11 minecraft:grass_block", "fill -16 181 12 16 183 16 minecraft:stone_bricks",
-                        "fill -16 184 12 16 184 16 minecraft:grass_block", "fill -16 170 12 16 180 16 minecraft:stone", "fill -16 170 2 16 179 2 minecraft:stone");
+                grapple("gap", own, -10.5f, "fill -16 170 3 16 180 19 minecraft:air", "fill -16 169 3 16 169 19 minecraft:grass_block", "fill -16 170 20 16 185 26 minecraft:stone_bricks",
+                        "fill -16 186 20 16 186 26 minecraft:grass_block", "fill -16 170 2 16 179 2 minecraft:stone");
             }
         }
         if (wanted("frostbite")) {
@@ -220,7 +220,10 @@ final class EnchantFilm {
     private static void stage(float pitch, String... built) {
         script.add(26, () -> {
             keysUp();
-            onServer(player -> player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(60.0)).forEach(Entity::discard));
+            onServer(player -> {
+                player.clearFire();
+                player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(60.0)).forEach(Entity::discard);
+            });
             run("clear @s", "fill -16 169 -14 16 179 26 minecraft:stone", "fill -16 180 -14 16 180 26 minecraft:grass_block", "fill -16 181 -14 16 200 26 minecraft:air",
                     "kill @e[type=item,distance=..60]", "effect give @s minecraft:instant_health 1 10 true", "tp @s 0.5 181 0.5 0 " + pitch);
             run(built);

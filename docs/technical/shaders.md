@@ -120,7 +120,8 @@ pack; the last column compares the median frame, because a freeze ruins an avera
   (`#if defined FRAGMENT && defined HAS_SHADOWS`): Colorwheel compiles functions a program never calls, Iris drops them. **Without them, whoever adds Colorwheel to our pack sees no
   moving machinery at all, only its shadows.** Looked at the same day on
   the Moon, in space, in the Nether, in the End and on the deck of a Sable ship, at rest and tumbling through the air: the wheels stay on the deck, and it looks as today everywhere, with shadows wherever our pack throws them (not in the Nether or the
-  End). One small machine gains no frames (129 against 133). A hall of cogwheels about 100 blocks away was drawn too, which it is not today. Not tried: a second graphics card. Not in any pack until Sanchit has seen it.
+  End). One small machine gains no frames (129 against 133). A hall of cogwheels about 100 blocks away was drawn too, which it is not today. Not tried: a second graphics card. **In the player pack since 2026-12-26** (Sanchit: "add colorwheel", after the lag at the base in the first
+  evening of play): `pack/curseforge-extras.json`, players only; its two programs a world are written by `tools/build-shader-pack.py` like all the others.
 - **Distant Horizons works with ours.** The pack has its own `dh_terrain` and `dh_water`, so the far land has the same light and haze as
   the near land and no seam showed on land. The sea had one: near a ship high up the near water was bluer, with a jagged edge, because the far water was one flat colour. Since 2026-12-24
   it is as clear as the near water, by the depth of its own bottom, at no cost that could be measured (135 frames a second against 137). With it off and on:
@@ -180,6 +181,6 @@ everything in section 3 was timed again with the window showing.
    and still off until a player turns it on, since shaders cost frames on a weak machine.
 3. **How far from vanilla should the look go?** This version keeps the blocks' own colours and adds light, shadow and air. Recommended:
    stay there and spend the effort on what makes each world itself, instead of glow and lens effects.
-4. **May we add Colorwheel?** It is a small third-party mod that gives Create its fast drawing back while a pack is on (section 4). It
+4. **May we add Colorwheel?** **Answered 2026-12-26: yes.** It is a small third-party mod that gives Create its fast drawing back while a pack is on (section 4). It
    would be a download and a new mod, so it waits for you. Our pack works without it; big factories run slower. Tried on 2026-12-24 (section 4): it looks right and big
    factories run 1.3 to 2 times as fast.

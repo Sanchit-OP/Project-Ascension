@@ -56,6 +56,11 @@ its contents as one enchanted book per stored enchantment. No packets of our own
 as vanilla menu-button presses. `damage-checks` proves put-in, joining, compatibility, cost and the result (311 checks, 0 failures);
 the rules are untouched by the redrawing.
 
+**Experience (2026-12-26).** The library also keeps experience: **Put in** takes all a player has, **Take out** gives them all it keeps, and the line beside the two says how many levels that is.
+Sanchit had looked for a way to make Sophisticated Storage's Experience Pump, which has no recipe and needs a Tank Upgrade that only Sophisticated Backpacks has; `ascension-compat-jei` leaves its three pumps out
+of the recipe list as long as that mod is missing. What is kept is counted in points (`StoredExperience`), goes with the block when it is picked up, and belongs to whoever uses the library. The levels are set and not
+given, or the Scholar rune would add its share on every trip. Proved on a server: in, saved, carried, put down, out, nothing won or lost.
+
 **The page (2026-12-24).** A hall of books in a brass frame, in the style of the rune page (`docs/technical/rune-system.md` section 10,
 "Drawn smooth"). On the left everything stored, with a tick on what is picked; what does not go with the picks is dim. On the right, from
 top to bottom: the place for enchanted books, the picks for the new book, then blank book, cost and finished book in a row, with Take beside
