@@ -713,6 +713,12 @@ What is in the hand decides (`FinishStyle`). A bow always shoots; with everythin
 - **Without the library that moves the body** (our own pack always has it) everything happens at the same moments and is seen from the same places, but you stand upright in it: the game's own swing marks each stroke, and the spear that
   sticks in the mob is drawn although one is still in your hand.
 
+### How they go
+
+Whoever falls by a finisher or by an ultimate lies there, sinks into the ground with a little dust of its colour, and is gone. The game's white cloud is left out: it came when the view was back at the player's eyes and filled the picture
+(`QuietEnd`, 2026-12-25). It takes no mixin: the server tells of the cloud twenty ticks after the death, and this client lets go of the mob four ticks before that. What it drops, what it is worth and when it is gone for the server stay as they
+are. Bosses (`c:bosses`, `finisher_immune`) keep the end they have.
+
 ### The sword's finisher
 
 You stop, bring the blade up before your face, and light runs along its edge. One step through the enemy, and one cut. You stand with your back to it. It does not know yet. You shake the blade off, and it falls.
