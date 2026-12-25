@@ -183,11 +183,16 @@ class HudLayoutTest {
             // The air's own box is empty at its foot (OxygenElement keeps clear of the name there).
             assertFalse(!a.name.equals("air") && a.meets(new Box("item name", w / 2 - 60, name, w / 2 + 60, name + 6)), where + a + " lies on the item's name");
         }
-        // The chat at its full width, over the item's name too; the air is drawn over it.
-        int foot = h - Math.max(40, layout.underChat(count, places.toArray(HudAnchor[]::new), px, py, w, h, 332));
+        // The chat at its full width, over the item's name too. The air's ring is drawn over it, the seconds under the ring stand clear.
+        int foot = h - Math.max(40, layout.underChat(count, places.toArray(HudAnchor[]::new), high, px, py, w, h, 332));
         Box chat = new Box("lowest line of the chat", 0, foot - 9, 332, foot);
         for (Box a : boxes) {
             assertFalse(!a.name.equals("air") && a.meets(chat), where + a + " lies on the chat");
+        }
+        if (middle != 0) {
+            Box air = boxes.get(0);
+            Box seconds = new Box("seconds of air", air.left, air.top + 41, air.right, air.top + 47);
+            assertFalse(new Box("chat", 0, 0, 332, foot).meets(seconds), where + "the seconds of air lie on the chat");
         }
         assertFalse(chat.meets(new Box("item name", w / 2 - 60, name, w / 2 + 60, name + 6)), where + "the item's name lies on the chat");
         assertTrue(foot - 4 * 9 >= h / 2 + 5, where + "four lines of the chat reach the crosshair");
@@ -200,11 +205,11 @@ class HudLayoutTest {
         int[] high = {36, 26, 12};
         // GUI scale 2: the lines end before the hotbar begins, and the stats beside it are lower than the chat.
         place(anchors, wide, high, 960, 540);
-        assertEquals(37, layout.underChat(3, anchors, x, y, 960, 540, 332));
+        assertEquals(37, layout.underChat(3, anchors, high, x, y, 960, 540, 332));
         // GUI scale 3: over the health row, the skill points and the item's name. A chat made narrow stays down.
         place(anchors, wide, high, 640, 360);
-        assertEquals(22 + 30 + 16 + 9, layout.underChat(3, anchors, x, y, 640, 360, 332));
-        assertEquals(0, layout.underChat(3, anchors, x, y, 640, 360, 120));
+        assertEquals(22 + 30 + 16 + 9, layout.underChat(3, anchors, high, x, y, 640, 360, 332));
+        assertEquals(0, layout.underChat(3, anchors, high, x, y, 640, 360, 120));
     }
 
     @Test

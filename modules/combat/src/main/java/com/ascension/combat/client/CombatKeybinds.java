@@ -76,8 +76,7 @@ public final class CombatKeybinds {
     }
 
     /**
-     * How an ability key reads in an item's tooltip: the key in brackets, or "(unbound)" while the player has not given it one,
-     * so the line is true whatever they chose.
+     * How an ability key reads in an item's tooltip: the key in brackets, or that there is none and where to set it, so the line is true whatever they chose.
      */
     public static String abilityKeyLabel(AbilitySlot slot) {
         KeyMapping key = ABILITY_KEYS.get(slot);

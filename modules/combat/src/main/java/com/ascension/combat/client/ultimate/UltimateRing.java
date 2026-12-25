@@ -3,7 +3,7 @@ package com.ascension.combat.client.ultimate;
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.api.rune.RunePath;
 import com.ascension.combat.client.CombatKeybinds;
-import com.ascension.combat.client.hud.KeyLabel;
+import com.ascension.combat.client.hud.NoKey;
 import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.core.api.client.HudAnchor;
 import com.ascension.core.api.client.HudElement;
@@ -103,7 +103,12 @@ public final class UltimateRing implements HudElement {
         Component words = words(theme, ready, rest, mc.player.tickCount);
         if (words != null) {
             int alpha = Math.max(4, Math.min(255, Math.round(opacity * 255.0f)));
-            g.drawString(mc.font, words, SIZE - mc.font.width(words) + 2, SIZE - mc.font.lineHeight + 2, alpha << 24 | 0xFFFFFF, true);
+            float size = Math.min(1, (SIZE + 2f) / mc.font.width(words));
+            g.pose().pushPose();
+            g.pose().translate(SIZE + 2 - mc.font.width(words) * size, SIZE + (size < 1 ? -1 : 2) - mc.font.lineHeight * size, 0);
+            g.pose().scale(size, size, 1);
+            g.drawString(mc.font, words, 0, 0, alpha << 24 | 0xFFFFFF, true);
+            g.pose().popPose();
         }
     }
 
@@ -114,7 +119,7 @@ public final class UltimateRing implements HudElement {
             shown = now;
             askedAt = tick;
             Component key = CombatKeybinds.ultimateKeyName();
-            plain = ready ? key == null ? "?" : KeyLabel.brief(key.getString()) : now > 1000 ? now - 1000 + "m" : now > 0 ? Integer.toString(now) : null;
+            plain = ready ? NoKey.brief(key, Minecraft.getInstance().player) : now > 1000 ? now - 1000 + "m" : now > 0 ? Integer.toString(now) : null;
             text = plain == null ? null : theme.bold(plain);
         }
         return text;
