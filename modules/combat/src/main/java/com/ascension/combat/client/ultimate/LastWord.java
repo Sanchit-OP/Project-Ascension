@@ -5,6 +5,7 @@ import com.ascension.combat.client.spectacle.SpectacleClient;
 import com.ascension.combat.client.weapon.WeaponShape;
 import com.ascension.combat.internal.rune.RuneTargets;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
+import com.ascension.combat.internal.ultimate.Sight;
 import com.ascension.combat.internal.ultimate.Ultimates;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -167,15 +168,6 @@ final class LastWord extends Show {
                 sparks.add(at.add(random.nextGaussian() * 0.2, 0.0, random.nextGaussian() * 0.2), new Vec3(random.nextGaussian() * 0.02, 0.03 + 0.06 * random.nextDouble(),
                         random.nextGaussian() * 0.02), 12 + random.nextInt(14), 0.03f, HOT, -0.002f);
             }
-        }
-    }
-
-    /** Turns the player's own head to it, so that they look at it when their view comes home. */
-    private void face(ClientLevel level) {
-        if (age < 7 && level.getEntity(caster) instanceof LivingEntity self) {
-            float to = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
-            self.setYRot(self.getYRot() + Mth.wrapDegrees(to - self.getYRot()) * 0.45f);
-            self.setXRot(self.getXRot() + (-4.0f - self.getXRot()) * 0.45f);
         }
     }
 
@@ -487,6 +479,13 @@ final class LastWord extends Show {
     }
 
     // --- the view ---
+
+    @Override
+    void fells(ClientLevel level) {
+        if (age >= STRIKE - 1 && age < STRIKE + 7) {
+            QuietEnd.within(level, centre, 6.0);
+        }
+    }
 
     @Override
     float kick(float now) {

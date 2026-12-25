@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:trident",
+    "ascension_combat:spear_of_shojin",
+    {
+      "id": "#c:tools/spear",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "length": 50,
+  "in": 2.5,
+  "out": 5,
+  "moments": [
+    {"at": 0, "why": "the spear goes back", "hips": [0, 0, 0], "chest": [0, 0, 0], "head": [0, 0, 0], "both": 0, "held": 1, "planted": 0, "right_hand": [7, 14, 3], "left_hand": [-6.5, 11.5, 1], "right_foot": [2.2, 0, 0], "left_foot": [-2.2, 0, 0], "blade": [10, 0, 0]},
+    {"at": 6.5, "why": "over the shoulder, the other hand shows the way", "ease": "both", "hips": [0, -1, -2], "chest": [-10, 40, 0], "head": [2, -6, 0], "right_hand": [9, 25.5, -6.5], "left_hand": [-4.5, 21.5, 12], "right_foot": [3.2, 0, -7], "left_foot": [-2.8, 0, 5], "blade": [9, -4, 0]},
+    {"at": 8, "ease": "still"},
+    {"at": 9.6, "why": "thrown", "ease": "in", "hips": [0, -2, 3], "chest": [24, -34, 0], "head": [-8, 10, 0], "right_hand": [2, 22, 13], "left_hand": [-8, 12, -3], "blade": [-8, 0, 0], "left_foot": [-2.8, 0, 6.5], "held": 1},
+    {"at": 9.7, "ease": "still", "held": 0},
+    {"at": 12, "ease": "out", "right_hand": [-1, 15, 12], "hips": [0, -2.4, 3.4]},
+    {"at": 16, "why": "stands up; there is time", "ease": "both", "hips": [0, 0, 0], "chest": [0, 0, 0], "head": [3, 0, 0], "right_hand": [7.2, 11.3, 0.5], "left_hand": [-7, 11.3, 0.5], "right_foot": [2.2, 0, -1], "left_foot": [-2.2, 0, 1], "blade": [-50, 0, 0]},
+    {"at": 19, "ease": "both", "right_foot": [2, 0, 4.6], "left_foot": [-2, 0, -4.6], "hips": [0, -0.6, 0], "chest": [2, -5, 0], "left_hand": [-7, 11.3, 3], "right_hand": [7.2, 11.3, -2]},
+    {"at": 22, "ease": "both", "right_foot": [2, 0, 0.5], "left_foot": [-2, 1.5, 0.5], "hips": [0, 0.1, 0]},
+    {"at": 25, "ease": "both", "right_foot": [2, 0, -4.6], "left_foot": [-2, 0, 4.6], "hips": [0, -0.6, 0], "chest": [2, 5, 0], "left_hand": [-7, 11.3, -2], "right_hand": [7.2, 11.3, 3]},
+    {"at": 28, "ease": "both", "right_foot": [2, 1.5, 0.5], "left_foot": [-2, 0, 0.5], "hips": [0, 0.1, 0]},
+    {"at": 31, "ease": "both", "right_foot": [2.4, 0, 3.5], "left_foot": [-2.4, 0, -3.5], "hips": [0, -0.6, 0], "chest": [2, -5, 0], "right_hand": [6, 14, 6]},
+    {"at": 35.4, "why": "a hand on the shaft, a foot against it", "ease": "both", "hips": [0, -0.5, -0.6], "chest": [8, -14, 0], "head": [4, 4, 0], "right_hand": [2.5, 20, 11.5], "left_hand": [-8, 14, 2], "right_foot": [2.8, 0, -3.5], "left_foot": [-1.2, 8.5, 9.5], "blade": [-55, 0, 0]},
+    {"at": 37, "ease": "still", "held": 0},
+    {"at": 38.4, "why": "and out", "ease": "in", "hips": [0, -0.8, -2.4], "chest": [-14, 34, 0], "head": [8, -10, 0], "right_hand": [8.5, 17, -2], "left_foot": [-1.2, 7.5, 11], "blade": [-24, 10, 0], "held": 0},
+    {"at": 38.5, "ease": "still", "held": 1},
+    {"at": 44, "why": "stands with it beside them", "ease": "both", "hips": [0, 0, 0], "chest": [-2, 6, 0], "head": [8, 0, 0], "right_hand": [8.5, 17, 4.5], "left_hand": [-6.8, 11.3, 0.5], "right_foot": [2.6, 0, -1.5], "left_foot": [-2.4, 0, 1.5], "blade": [88, 0, 0]},
+    {"at": 47, "ease": "still"},
+    {"at": 50, "ease": "both", "right_hand": [7.5, 13, 3], "blade": [30, 20, 0], "chest": [0, 0, 0], "head": [0, 0, 0]}
+  ]
+}

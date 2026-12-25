@@ -1,0 +1,24 @@
+{
+  "length": 52,
+  "in": 2.5,
+  "out": 5,
+  "moments": [
+    {"at": 0, "why": "the bow comes up", "hips": [0, 0, 0], "turn": 0, "chest": [0, 0, 0], "head": [0, 0, 0], "aimed": 0, "right_hand": [6.5, 12, 4], "left_hand": [-6.5, 11.5, 2], "right_foot": [2.2, 0, 0], "left_foot": [-2.2, 0, 0]},
+    {"at": 6, "why": "straight up", "ease": "out", "chest": [-12, 14, 0], "head": [-58, 0, 0], "right_hand": [2.5, 34, 2.5], "left_hand": [1.5, 29, 3], "right_foot": [2.6, 0, 3], "left_foot": [-2.6, 0, -3.5]},
+    {"at": 9.5, "why": "drawn", "ease": "both", "hips": [0, -0.6, -0.5], "chest": [-15, 22, 0], "head": [-62, 0, 0], "left_hand": [-1.5, 21.5, 5]},
+    {"at": 11, "ease": "still"},
+    {"at": 12, "why": "and gone", "ease": "out", "left_hand": [-7, 20, -1], "hips": [0, 0.3, 0]},
+    {"at": 14.9, "why": "turns round", "ease": "both", "turn": 88, "chest": [-2, 8, 0], "head": [-4, 10, 0], "right_hand": [7, 20, 6], "left_hand": [-7, 14, 0], "right_foot": [3, 0.8, 2], "left_foot": [-2.4, 0, -1]},
+    {"at": 15, "ease": "still", "turn": -88},
+    {"at": 18.5, "why": "and walks", "ease": "both", "turn": 0, "chest": [2, -5, 0], "head": [7, 0, 0], "right_hand": [7.8, 11.4, 1.5], "left_hand": [-7, 11.2, -2.5], "right_foot": [2, 0, 5.2], "left_foot": [-2, 0, -5.2], "hips": [0, -0.7, 0]},
+    {"at": 22, "ease": "both", "right_foot": [2, 0, 0.5], "left_foot": [-2, 1.6, 0.5], "hips": [0, 0.1, 0], "left_hand": [-7, 11.2, 0.5]},
+    {"at": 25.5, "why": "one", "ease": "both", "right_foot": [2, 0, -5.2], "left_foot": [-2, 0, 5.2], "hips": [0, -0.7, 0], "chest": [2, 5, 0], "left_hand": [-7, 11.4, 3.5], "right_hand": [7.8, 11.4, -1]},
+    {"at": 29, "ease": "both", "right_foot": [2, 1.6, 0.5], "left_foot": [-2, 0, 0.5], "hips": [0, 0.1, 0]},
+    {"at": 32.5, "why": "two", "ease": "both", "right_foot": [2, 0, 5.2], "left_foot": [-2, 0, -5.2], "hips": [0, -0.7, 0], "chest": [2, -5, 0], "left_hand": [-7, 11.2, -2.5], "right_hand": [7.8, 11.4, 1.5]},
+    {"at": 36, "ease": "both", "right_foot": [2, 0, 0.5], "left_foot": [-2, 1.6, 0.5], "hips": [0, 0.1, 0], "head": [7, 0, 0]},
+    {"at": 39.5, "why": "three; and does not look round", "ease": "both", "right_foot": [2, 0, -5.2], "left_foot": [-2, 0, 5.2], "hips": [0, -0.7, 0], "chest": [2, 5, 0], "left_hand": [-7, 11.4, 3.5], "right_hand": [7.8, 11.4, -1], "head": [8, 0, 0]},
+    {"at": 43, "ease": "both", "right_foot": [2, 1.6, 0.5], "left_foot": [-2, 0, 0.5], "hips": [0, 0.1, 0]},
+    {"at": 46.5, "ease": "both", "right_foot": [2, 0, 4.0], "left_foot": [-2, 0, -4.0], "hips": [0, -0.5, 0], "chest": [1, -3, 0], "left_hand": [-7, 11.2, -1.5], "right_hand": [7.8, 11.4, 1.5]},
+    {"at": 52, "ease": "both", "right_foot": [2, 0, 1], "left_foot": [-2, 0, -1], "hips": [0, 0, 0], "chest": [0, 0, 0], "left_hand": [-6.8, 11.3, 0.5], "right_hand": [7.5, 11.5, 1], "head": [0, 0, 0]}
+  ]
+}

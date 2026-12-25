@@ -3,8 +3,10 @@ package com.ascension.combat.client.ultimate;
 import com.ascension.combat.client.body.Bodies;
 import com.ascension.combat.internal.CombatClientConfig;
 import com.ascension.combat.client.spectacle.SpectacleClient;
+import com.ascension.combat.client.spectacle.Likeness;
 import com.ascension.combat.client.weapon.WeaponShape;
 import com.ascension.combat.internal.net.SpectaclePayload;
+import com.ascension.combat.internal.finisher.FinishStyle;
 import com.ascension.combat.internal.spectacle.SpectacleContent;
 import com.ascension.combat.internal.ultimate.UltimateMove;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -58,13 +60,14 @@ public final class UltimateView {
     }
 
     public static boolean isEmpty() {
-        return SHOWS.isEmpty() && ClientFinisher.isEmpty() && Blood.isEmpty() && !Aiming.isOn();
+        return SHOWS.isEmpty() && ClientFinisher.isEmpty() && Blood.isEmpty() && QuietEnd.isEmpty() && !Aiming.isOn();
     }
 
     public static void clear() {
         SHOWS.clear();
         ClientFinisher.clear();
         Blood.clear();
+        QuietEnd.clear();
         Aiming.clear();
         UltimateCamera.clear();
     }
@@ -88,7 +91,7 @@ public final class UltimateView {
                     return null;
                 }
                 float faces = Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot);
-                return show.act(show.age + partial, Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-show.way.x, show.way.z)) - faces));
+                return show.act(show.age + partial, Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-show.facing().x, show.facing().z)) - faces));
             }
         }
         return null;
@@ -148,8 +151,17 @@ public final class UltimateView {
         }
         ItemStack held = by instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY;
         float amount = mine ? 1.0f : CombatClientConfig.INSTANCE.otherPlayersEffects.get().floatValue();
-        add(new FinishShow(cue.otherId(), mob, mine, amount, WeaponShape.of(held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held, true), by.position(), cue.direction(),
-                cue.count(), Math.round(cue.strength())), by, held);
+        WeaponShape shape = WeaponShape.of(held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held, true);
+        FinishStyle style = FinishStyle.of(cue.count());
+        int path = Math.round(cue.strength());
+        add(switch (style) {
+            case SWORD, UNMAKE -> new FinishShow(cue.otherId(), mob, mine, amount, shape, by.position(), cue.direction(), style, path);
+            case HEADSMAN -> new Headsman(cue.otherId(), mob, mine, amount, shape, held, by.position(), cue.direction(), path);
+            case NAIL -> new Nail(cue.otherId(), mob, mine, amount, shape, held, by.position(), cue.direction(), path);
+            case WITHOUT_LOOKING -> new WithoutLooking(cue.otherId(), mob, mine, amount, shape, held, by.position(), cue.direction(), path);
+            case PINNED -> new Pinned(cue.otherId(), mob, mine, amount, shape, held, by.position(), cue.direction(), path);
+            case THREE_STEPS -> new ThreeSteps(cue.otherId(), mob, mine, amount, shape, held, by.position(), cue.direction(), path);
+        }, by, held);
     }
 
     public static void cut(ClientLevel level, SpectaclePayload cue) {
@@ -176,6 +188,7 @@ public final class UltimateView {
         ClientFinisher.tick(level);
         UltimateCamera.tick();
         Blood.tick(level);
+        QuietEnd.tick(level);
         if (SHOWS.isEmpty()) {
             return;
         }
@@ -190,6 +203,7 @@ public final class UltimateView {
             show.step(level);
             show.sparks.tick();
             show.tick(level);
+            show.fells(level);
         }
     }
 
@@ -201,7 +215,9 @@ public final class UltimateView {
         com.ascension.combat.client.dev.Meter.piece("ultimate", buffers);
         ClientFinisher.render(level, pose.last(), buffers, camera, partial);
         Aiming.render(level, pose.last(), buffers, camera, partial);
-        Blood.draw(new Show.Frame(level, pose.last(), buffers, camera, eye, partial, 0.0f));
+        Show.Frame now = new Show.Frame(level, pose.last(), buffers, camera, eye, partial, 0.0f);
+        Blood.draw(now);
+        QuietEnd.draw(now);
         for (Show show : SHOWS) {
             if (show.centre.distanceToSqr(eye) < SEEN_FROM_SQR) {
                 show.draw(new Show.Frame(level, pose.last(), buffers, camera, eye, partial, show.age + partial));
@@ -211,17 +227,24 @@ public final class UltimateView {
         com.ascension.combat.client.dev.Meter.piece(null, buffers);
     }
 
-    private static boolean isGone(int id) {
+    private static boolean isGone(int id, float partial) {
         for (Show show : SHOWS) {
-            if (show.caster == id && show instanceof NobodySaw saw && saw.isGone()) {
+            if (show.caster == id && show instanceof NobodySaw saw && saw.isGone(show.age + partial)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** A mob that is being unmade hangs above the ground, and is gone once it has come apart; one under Last Word is pressed towards it. */
+    /** A mob that is being unmade hangs above the ground; one whose body is a finisher's own to draw is not drawn here; one under Last Word is pressed towards the ground. */
     private static void moveMob(RenderLivingEvent.Pre<?, ?> event) {
+        if (Likeness.isTaking()) {
+            return;
+        }
+        float depth = QuietEnd.depth(event.getEntity(), event.getPartialTick());
+        if (depth > 0.0f) {
+            event.getPoseStack().translate(0.0, -depth, 0.0);
+        }
         for (Show show : SHOWS) {
             if (show instanceof LastWord word) {
                 float down = word.presses(event.getEntity().getId(), event.getPartialTick());
@@ -229,25 +252,25 @@ public final class UltimateView {
                     event.getPoseStack().scale(1.0f + 0.09f * down, 1.0f - 0.17f * down, 1.0f + 0.09f * down);
                 }
             }
-            if (show instanceof FinishShow finish) {
-                int id = event.getEntity().getId();
-                if (finish.hides(id)) {
-                    event.setCanceled(true);
-                } else if (finish.lifts(id)) {
-                    event.getPoseStack().translate(0.0, finish.lift(event.getPartialTick()), 0.0);
+            if (show.hides(event.getEntity().getId(), event.getPartialTick())) {
+                event.setCanceled(true);
+                if (show instanceof ByHand byHand) {
+                    byHand.veil(event.getEntity());
                 }
+            } else if (show instanceof FinishShow finish && finish.lifts(event.getEntity().getId())) {
+                event.getPoseStack().translate(0.0, finish.lift(event.getPartialTick()), 0.0);
             }
         }
     }
 
     private static void hidePlayer(RenderPlayerEvent.Pre event) {
-        if (!SHOWS.isEmpty() && isGone(event.getEntity().getId())) {
+        if (!SHOWS.isEmpty() && !Likeness.isTaking() && isGone(event.getEntity().getId(), event.getPartialTick())) {
             event.setCanceled(true);
         }
     }
 
     private static void hideHand(RenderHandEvent event) {
-        if (!SHOWS.isEmpty() && Minecraft.getInstance().player != null && isGone(Minecraft.getInstance().player.getId())) {
+        if (!SHOWS.isEmpty() && Minecraft.getInstance().player != null && isGone(Minecraft.getInstance().player.getId(), event.getPartialTick())) {
             event.setCanceled(true);
         }
     }

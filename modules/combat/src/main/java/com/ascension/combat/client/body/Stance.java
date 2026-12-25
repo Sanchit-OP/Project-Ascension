@@ -28,6 +28,8 @@ final class Stance {
         AIMED("aimed", 1, 1.0f),
         /** 1: the point stands in the ground, so the right hand is as high as this weapon is long, within what the arms can reach. */
         PLANTED("planted", 1, 0.0f),
+        /** 1: the weapon is in the hand. 0: the hand has let go of it, and wherever it is now is the move's to draw. */
+        HELD("held", 1, 1.0f),
         /** How hard the arms tremble. */
         STRAIN("strain", 1, 0.0f);
 

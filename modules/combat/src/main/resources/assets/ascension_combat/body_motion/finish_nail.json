@@ -1,0 +1,19 @@
+{
+  "length": 52,
+  "in": 2.5,
+  "out": 5,
+  "moments": [
+    {"at": 0, "why": "steps up to it", "hips": [0, 0, 0], "chest": [0, 0, 0], "head": [2, 0, 0], "both": 0, "held": 1, "planted": 0, "right_hand": [8, 12, 2], "left_hand": [-6.5, 11.5, 1], "right_foot": [2.2, 0, 2], "left_foot": [-2.2, 0, -3], "blade": [-30, 30, 0]},
+    {"at": 5.5, "why": "the leg goes back", "ease": "both", "hips": [0, -1, 0], "chest": [4, 16, 0], "right_hand": [10, 14, -3], "left_hand": [-8, 15, 5], "right_foot": [2.8, 0, -1.5], "left_foot": [-4.5, 2, -6]},
+    {"at": 8.5, "why": "and sweeps its own away", "ease": "in", "hips": [0, -1.4, -1], "chest": [-6, -18, -4], "head": [8, 8, 0], "left_foot": [3.5, 2.2, 10.5]},
+    {"at": 13, "why": "the foot on it", "ease": "both", "hips": [0, -0.2, 0.4], "chest": [2, -8, 0], "head": [18, 4, 0], "right_foot": [3.6, 0, -3.5], "left_foot": [-1.6, 4.4, 6.0], "right_hand": [8, 16, 8], "left_hand": [-4, 12.5, -4.5], "blade": [-60, 10, 0]},
+    {"at": 19, "why": "the mace held out over it in one hand", "ease": "both", "chest": [-4, -16, 0], "head": [26, 8, 0], "right_hand": [3.5, 28.5, 11.5], "blade": [-88, 0, 0]},
+    {"at": 26.6, "why": "and held", "ease": "even", "chest": [-4, -16, 0], "head": [27, 8, 0], "right_hand": [3.5, 28.0, 11.5], "held": 1},
+    {"at": 27, "why": "the hand opens", "ease": "still", "held": 0, "right_hand": [3.5, 28.6, 11.0]},
+    {"at": 35, "why": "and is still out when it lies there", "ease": "even", "right_hand": [3.8, 28.0, 10.6], "left_hand": [-4, 12.5, -4.5], "head": [27, 8, 0], "chest": [-4, -16, 0], "blade": [-88, 0, 0], "planted": 0},
+    {"at": 43.6, "why": "takes it by the end of the shaft", "ease": "both", "chest": [12, -14, 0], "head": [18, 4, 0], "right_hand": [3.5, 14, 11], "planted": 1, "blade": [-88, 0, 0], "held": 0, "right_foot": [3.6, 0, -3.5], "left_foot": [-1.6, 4.4, 6.0]},
+    {"at": 44, "ease": "still", "held": 1},
+    {"at": 48, "why": "and has it on the shoulder", "ease": "both", "hips": [0, 0, 0], "chest": [0, 2, 2], "head": [8, 0, 0], "right_hand": [7.5, 18, 6.5], "left_hand": [-6.8, 11.2, 0.5], "planted": 0, "blade": [44, 168, 0], "right_foot": [2.6, 0, -1.5], "left_foot": [-2.4, 0, 1.5]},
+    {"at": 52, "ease": "both", "right_hand": [7.5, 14, 3], "blade": [20, 60, 0], "chest": [0, 0, 0], "head": [0, 0, 0]}
+  ]
+}

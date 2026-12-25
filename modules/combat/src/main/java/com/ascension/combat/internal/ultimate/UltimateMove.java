@@ -8,12 +8,12 @@ public enum UltimateMove implements StringRepresentable {
 
     /** Vanguard: they drive their weapon into the ground, and a giant copy of it falls on the target. */
     LAST_WORD("last_word", 1.0f, 54, 3.5),
-    /** Reaver: gone, and up to five enemies are cut in turn. */
-    NOBODY_SAW("nobody_saw", 1.0f, 50, 8.0),
-    /** Aetherwright: eight lights come down one by one. */
-    FALLING_SKY("falling_sky", 1.0f, 50, 4.0),
-    /** Bulwark: a ring that halves what allies inside it take, and closes with a shockwave. Half the damage, because it also protects. */
-    HOLD_HERE("hold_here", 0.5f, 100, 5.0);
+    /** Reaver: gone, up to five enemies are cut in turn, and all the cuts open at once when they stand past them. */
+    NOBODY_SAW("nobody_saw", 1.0f, 52, 8.0),
+    /** Aetherwright: they rise, the sky over the target breaks, and eight splinters of it come down one by one, the last the hardest. */
+    FALLING_SKY("falling_sky", 1.0f, 64, 4.0),
+    /** Bulwark: a wall of shields that nobody gets through and that takes three quarters of every blow, and then falls outward. Half the damage, because it also protects. */
+    HOLD_HERE("hold_here", 0.5f, 82, 5.0);
 
     /** How far off the ones that are laid on a place may be laid. */
     public static final double SIGHT = 24.0;

@@ -1,6 +1,5 @@
 package com.ascension.combat.client.ultimate;
 
-import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.client.body.Bodies;
 import com.ascension.combat.client.spectacle.Radiance;
@@ -17,13 +16,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** One ultimate being shown, from the key press to the last spark. Keeps numbers of entities and places, never entities (ADR-0007). */
 abstract class Show {
-
-    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "textures/effect/ultimate/white.png");
 
     /** What one of these needs to draw a frame. {@code age} is in ticks since it began. */
     record Frame(ClientLevel level, PoseStack.Pose pose, MultiBufferSource buffers, Camera camera, Vec3 eye, float partial, float age) {
@@ -81,6 +79,10 @@ abstract class Show {
 
     abstract void draw(Frame frame);
 
+    /** Once a tick: whoever falls by it now is told to {@link QuietEnd}. */
+    void fells(ClientLevel level) {
+    }
+
     /** It is over, or was broken off: whatever it changed on this client goes back. */
     void end(ClientLevel level) {
     }
@@ -105,8 +107,27 @@ abstract class Show {
         return new Bodies.Act(motion(), now, grip, around);
     }
 
+    /** Which way they do it: level, one long. */
+    Vec3 facing() {
+        return way;
+    }
+
     /** Whether the caster stands still for it now, and cannot turn either. */
     boolean holds() {
+        return false;
+    }
+
+    /** Turns the player's own head to it, so that they look at it when their view comes home. */
+    void face(ClientLevel level) {
+        if (age < 7 && level.getEntity(caster) instanceof LivingEntity self) {
+            float to = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+            self.setYRot(self.getYRot() + Mth.wrapDegrees(to - self.getYRot()) * 0.45f);
+            self.setXRot(self.getXRot() + (-4.0f - self.getXRot()) * 0.45f);
+        }
+    }
+
+    /** Whether the game's own picture of this mob is not to be drawn now. */
+    boolean hides(int entity, float partial) {
         return false;
     }
 
@@ -148,8 +169,8 @@ abstract class Show {
     /** The weapon in their hand at a moment of the last few ticks, in the world; null if nothing moves their body on this client. */
     @Nullable Bodies.Held held(float then) {
         Vec3 feet = Bodies.areMoved() && motion() != null ? stood(then) : null;
-        Bodies.Held held = feet == null ? null : Bodies.held(act(then, 0.0f), way, leftHanded);
-        return held == null ? null : new Bodies.Held(held.grip().add(feet), held.point().add(feet));
+        Bodies.Held held = feet == null ? null : Bodies.held(act(then, 0.0f), facing(), leftHanded);
+        return held == null ? null : held.from(feet);
     }
 
     /**
@@ -158,27 +179,42 @@ abstract class Show {
      * @param settled 0 while the edge is moving, 1 once it has come to rest: then the light goes out at that end too
      */
     void sweep(Frame f, float from, float to, int colour, float strength, float settled) {
+        sweep(f, this::held, from, to, 1.08, colour, strength, settled);
+    }
+
+    /** Where a weapon is at a moment, or null when nobody knows. */
+    interface Path {
+        @Nullable Bodies.Held at(float moment);
+    }
+
+    /** @param outer how far out it reaches, 1 being the weapon's point */
+    void sweep(Frame f, Path path, float from, float to, double outer, int colour, float strength, float settled) {
+        sweep(f, path, from, to, 0.35, outer, colour, strength, settled);
+    }
+
+    /** @param inner how far in it begins: from the head of an axe, or from the hand along a whole blade */
+    void sweep(Frame f, Path path, float from, float to, double inner, double outer, int colour, float strength, float settled) {
         if (to <= from || strength <= 0.02f) {
             return;
         }
         int bits = 24;
         Bodies.Held[] arc = new Bodies.Held[bits + 1];
         for (int i = 0; i <= bits; i++) {
-            arc[i] = held(Mth.lerp((float) i / bits, from, to));
+            arc[i] = path.at(Mth.lerp((float) i / bits, from, to));
             if (arc[i] == null) {
                 return;
             }
         }
-        VertexConsumer dark = f.buffers().getBuffer(AddedLight.shade(WHITE));
+        VertexConsumer dark = f.buffers().getBuffer(AddedLight.shade(Lights.WHITE));
         for (int i = 0; i < bits; i++) {
-            band(dark, f, arc[i], arc[i + 1], 0.45, 1.16, shade(strength * along(i, bits, settled)), shade(strength * along(i + 1, bits, settled)), colour & 0xFFFFFF);
+            band(dark, f, arc[i], arc[i + 1], inner + 0.10, outer + 0.08, shade(strength * along(i, bits, settled)), shade(strength * along(i + 1, bits, settled)), colour & 0xFFFFFF);
         }
         if (f.buffers() instanceof MultiBufferSource.BufferSource kept) {
             kept.endBatch(); // as Lights.shade does, and for the same reason
         }
-        VertexConsumer light = f.buffers().getBuffer(AddedLight.of(WHITE));
+        VertexConsumer light = f.buffers().getBuffer(AddedLight.of(Lights.WHITE));
         for (int i = 0; i < bits; i++) {
-            band(light, f, arc[i], arc[i + 1], 0.35, 1.08, WeaponShape.hot(colour, strength * along(i, bits, settled)),
+            band(light, f, arc[i], arc[i + 1], inner, outer, WeaponShape.hot(colour, strength * along(i, bits, settled)),
                     WeaponShape.hot(colour, strength * along(i + 1, bits, settled)), 0xFF000000);
         }
     }
@@ -212,12 +248,16 @@ abstract class Show {
 
     /** The world grows darker, so that light upon it is seen: a dark sheet before the eyes, over everything drawn so far. */
     static void darken(Frame f, float strength) {
+        darken(f, 0x05060C, strength);
+    }
+
+    static void darken(Frame f, int colour, float strength) {
         if (strength <= 0.02f) {
             return;
         }
         Vec3 forward = new Vec3(f.camera().getLookVector());
         Vec3 right = new Vec3(f.camera().getLeftVector()).scale(-1.2);
-        Lights.shade(f.buffers(), f.pose(), WHITE, forward.scale(0.3), right, new Vec3(f.camera().getUpVector()).scale(1.2), 0x05060C, strength);
+        Lights.shade(f.buffers(), f.pose(), Lights.WHITE, forward.scale(0.3), right, new Vec3(f.camera().getUpVector()).scale(1.2), colour, strength);
     }
 
     /** One of the enemies is about to be cut; only Nobody Saw has these. */

@@ -1,0 +1,21 @@
+{
+  "length": 56,
+  "in": 2.5,
+  "out": 5,
+  "moments": [
+    {"at": 0, "why": "the axe comes down beside them", "hips": [0, 0, 0], "chest": [0, 0, 0], "head": [4, 0, 0], "both": 0, "held": 1, "planted": 0, "right_hand": [7, 13, 4], "left_hand": [-6.5, 11.5, 1], "right_foot": [2.2, 0, 0], "left_foot": [-2.2, 0, 0], "blade": [-20, 20, 0]},
+    {"at": 6, "why": "low, its head behind the heel", "ease": "out", "hips": [0, -3, 1.5], "chest": [26, -22, 0], "head": [-6, 8, 0], "both": 1, "right_hand": [4, 10, 12], "right_foot": [3, 0, -5], "left_foot": [-3, 0, 5], "blade": [-24, -14, -70]},
+    {"at": 9.5, "why": "and pulls the leg away", "ease": "in", "hips": [0, -2, -2], "chest": [4, 28, 0], "head": [8, -14, 0], "right_hand": [9, 13, 5], "blade": [-22, 40, -70]},
+    {"at": 14, "why": "a foot on its back", "ease": "both", "hips": [0, -0.4, 0.5], "chest": [8, 4, 0], "head": [20, 0, 0], "right_hand": [3, 17, 8.5], "right_foot": [3.6, 0, -3.5], "left_foot": [-1.2, 4.4, 6.5], "blade": [16, 0, 0]},
+    {"at": 25, "why": "the axe goes up, slowly", "ease": "both", "hips": [0, 0.6, -0.6], "chest": [-12, 0, 0], "head": [22, 0, 0], "right_hand": [2, 31.5, 2.5], "blade": [118, 0, 0]},
+    {"at": 27.8, "why": "and stands there", "ease": "still"},
+    {"at": 30, "why": "down", "ease": "in", "hips": [0, -2.6, 1.6], "chest": [36, 0, 0], "head": [12, 0, 0], "right_hand": [1, 14, 10], "blade": [-68, 0, 0], "planted": 1},
+    {"at": 33.6, "ease": "still", "held": 1, "both": 1},
+    {"at": 34, "why": "the hands open", "ease": "still", "held": 0, "both": 0},
+    {"at": 42, "why": "stands up, and leaves it there", "ease": "both", "hips": [0, 0, 0], "chest": [-4, -6, 0], "head": [2, -10, 0], "right_hand": [7.5, 11.2, 0.5], "left_hand": [-7, 11.2, 0.5], "right_foot": [2.6, 0, -1.5], "left_foot": [-2.4, 0, 1.5], "blade": [-68, 0, 0], "planted": 1},
+    {"at": 46.6, "why": "reaches back for it with one hand", "ease": "both", "chest": [9, -14, 0], "head": [12, 0, 0], "right_hand": [1, 14, 10], "held": 0, "blade": [-68, 0, 0], "planted": 1},
+    {"at": 47, "ease": "still", "held": 1},
+    {"at": 52, "why": "and on to the shoulder", "ease": "both", "hips": [0, -0.4, 0], "chest": [0, 4, 2], "head": [8, 0, 0], "right_hand": [7.5, 18, 6.5], "blade": [44, 168, 0], "planted": 0},
+    {"at": 56, "ease": "both", "right_hand": [7.5, 14, 3], "blade": [20, 60, 0], "chest": [0, 0, 0], "head": [0, 0, 0]}
+  ]
+}

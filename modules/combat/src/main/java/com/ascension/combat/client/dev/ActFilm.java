@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
@@ -53,6 +54,10 @@ final class ActFilm {
     private static volatile boolean moved;
     /** How far over the grass it is played, on something that was built there. */
     private static double up;
+    /** Pushing the ship along, as hard as it takes to go four blocks a second; 0 when nothing is to move. */
+    private static double push;
+    private static double wasAt;
+    private static int driven;
 
     private ActFilm() {
     }
@@ -94,10 +99,16 @@ final class ActFilm {
                 into.add(300, () -> RadianceShots.pack("Ascension"));
             }
             boolean own = part[2].equals("own");
-            if (part[1].equals("lastword")) {
-                boolean built = part[3].equals("ship") || part[3].equals("roof");
+            into.add(2, () -> hand(part[3].equals("left") ? HumanoidArm.LEFT : HumanoidArm.RIGHT));
+            if (part[1].equals("nobodysaw") || part[1].equals("holdhere")) {
+                atOnce(word.substring(4), own, part[3], part[4].equals("dusk"));
+            } else if (part[1].equals("lastword") || part[1].equals("fallingsky")) {
+                boolean built = part[3].equals("ship") || part[3].equals("roof") || part[3].equals("sail");
                 if (built) {
-                    build(part[3].equals("ship"));
+                    if (part[3].equals("sail")) {
+                        lane();
+                    }
+                    build(!part[3].equals("roof"));
                 }
                 lastWord(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
                 if (built) {
@@ -107,10 +118,39 @@ final class ActFilm {
                     });
                 }
             } else {
-                finisher(word.substring(4), own, part[3].equals("big"), part[4].equals("dusk"));
+                finisher(word.substring(4), part[1], own, part[3].equals("big"), part[4].equals("dusk"));
             }
         }
-        into.add(10, () -> onServer(player -> StandIn.leave()));
+        into.add(10, () -> {
+            hand(HumanoidArm.RIGHT);
+            onServer(player -> StandIn.leave());
+        });
+    }
+
+    private static void hand(HumanoidArm arm) {
+        Minecraft.getInstance().options.mainHand().set(arm);
+        Minecraft.getInstance().options.broadcastOptions();
+    }
+
+    /** Ice to slide a ship along, straight on from the stage. */
+    private static void lane() {
+        script.add(60, () -> commands(box("fill", -9, 0, -8, 9, 9, 40) + " minecraft:air", box("fill", -9, 0, 41, 9, 9, 100) + " minecraft:air",
+                box("fill", -9, -2, -8, 9, -1, 100) + " minecraft:blue_ice"));
+    }
+
+    /** Every tick while a ship is to move. */
+    static void drive() {
+        Minecraft mc = Minecraft.getInstance();
+        if (push <= 0.0 || mc.player == null) {
+            return;
+        }
+        double fast = mc.player.getZ() - wasAt;
+        wasAt = mc.player.getZ();
+        push = Math.clamp(push * (fast < 0.2 ? 1.25 : 0.75), 20.0, 200000.0);
+        commands("sable physics impulse @l linear 0 0 " + String.format(Locale.ROOT, "%.1f", push) + " global");
+        if (driven++ % 8 == 0) {
+            script.log(String.format(Locale.ROOT, "    on the ship: z %.2f, %.2f blocks a tick, y %.2f, pushed with %.0f", wasAt - stage.z, fast, mc.player.getY() - stage.y, push));
+        }
     }
 
     /** Something to stand on or under: a deck that Sable has made a ship of, lying on the grass, or a hall three blocks high. */
@@ -264,9 +304,10 @@ final class ActFilm {
     // --- the takes ---
 
     private static void lastWord(String name, boolean own, boolean big, boolean dusk) {
-        String weapon = big ? "minecraft:netherite_sword" : "ascension_combat:darius_axe";
-        double far = big ? 9.5 : 11.5;
-        script.add(30, () -> clear(own, dusk, weapon, RunePath.VANGUARD));
+        boolean sky = name.startsWith("fallingsky");
+        String weapon = big ? "minecraft:netherite_sword" : sky ? "ascension_combat:heartwood_of_pallas" : "ascension_combat:darius_axe";
+        double far = big ? 9.5 : sky ? 8.5 : 11.5;
+        script.add(30, () -> clear(own, dusk, weapon, sky ? RunePath.AETHERWRIGHT : RunePath.VANGUARD));
         script.add(30, () -> {
             if (big) {
                 summon("cataclysm:netherite_monstrosity", 0.0, far, 0.0f, true);
@@ -292,6 +333,8 @@ final class ActFilm {
         script.add(4, () -> commands("tick rate " + RATE));
         script.add(own ? 6 : 4, () -> {
             roll(name);
+            push = name.contains("-sail-") ? 200.0 : 0.0;
+            driven = 0;
             commands("execute as @e[tag=goes,distance=..60] run data merge entity @s {NoAI:0b}");
         });
         if (own) {
@@ -313,17 +356,99 @@ final class ActFilm {
             }));
         }
         script.add(6, () -> {
+            push = 0.0;
             cut(name);
             script.log("    camera after: " + Minecraft.getInstance().options.getCameraType() + ", ready: " + ClientUltimate.isReady());
         });
     }
 
-    private static void finisher(String name, boolean own, boolean big, boolean dusk) {
-        String weapon = own ? "minecraft:netherite_sword" : "ascension_combat:veigos_blade";
+    /** Those that need no aiming. */
+    private static void atOnce(String name, boolean own, String who, boolean dusk) {
+        boolean big = who.equals("big");
+        boolean hold = name.startsWith("holdhere");
+        String weapon = hold ? "ascension_combat:divine_sunderer" : own ? big ? "ascension_combat:wraithblade" : "ascension_combat:darken_blade" : "minecraft:netherite_sword";
+        script.add(30, () -> clear(own, dusk, weapon, hold ? RunePath.BULWARK : RunePath.REAVER));
+        script.add(30, () -> {
+            if (big) {
+                summon("cataclysm:netherite_monstrosity", 0.0, 6.5, 0.0f, true);
+            } else if (who.equals("one")) {
+                summon("minecraft:zombie", 0.0, 4.0, 400.0f, false);
+            } else {
+                double[][] spots = hold ? new double[][] {{-1.2, 2.4}, {3.4, 6.0}, {-0.4, 7.4}, {-5.8, 4.6}, {6.6, 2.2}, {-7.0, -1.5}, {1.9, 8.6}}
+                        : new double[][] {{-1.9, 3.3}, {1.7, 3.9}, {-0.2, 5.2}, {-2.9, 6.4}, {2.6, 6.6}};
+                for (double[] spot : spots) {
+                    summon(spot == spots[2] ? "minecraft:husk" : spot == spots[4] ? "minecraft:vindicator" : "minecraft:zombie", spot[0], spot[1], spot == spots[1] ? 260.0f : 30.0f, false);
+                }
+            }
+            if (own) {
+                commands("tp @s " + stage.x + " " + (stage.y + up) + " " + stage.z + " 8 6");
+                RadianceShots.yaw = 8.0f;
+                RadianceShots.pitch = 6.0f;
+            } else {
+                watch(place(-7.4, 3.0), place(0.0, 4.4).add(0.0, 1.0, 0.0));
+                onServer(player -> {
+                    if (player == StandIn.player()) {
+                        StandIn.put(stage, 0.0f);
+                    }
+                });
+            }
+        });
+        script.add(4, () -> commands("tick rate " + RATE));
+        script.add(own ? 10 : 8, () -> {
+            roll(name);
+            if (hold) {
+                commands("execute as @e[tag=goes,distance=..60] run data merge entity @s {NoAI:0b}");
+            }
+        });
+        script.add(own ? 2 : 0, () -> {
+            if (own) {
+                press(true);
+            }
+        });
+        script.add(32, () -> {
+            if (own) {
+                press(false);
+            }
+            onServer(player -> {
+                if (player == StandIn.player()) {
+                    Ultimates.tryUse(player, UseUltimatePayload.AT_ONCE);
+                }
+            });
+        });
+        script.add(hold ? 82 : 46, () -> {
+            if (own && !hold) {
+                RadianceShots.yaw = 180.0f; // as the server has turned them: the script holds their head
+                RadianceShots.pitch = 0.0f;
+            }
+        });
+        script.add(6, () -> {
+            cut(name);
+            script.log("    camera after: " + Minecraft.getInstance().options.getCameraType() + ", ready: " + ClientUltimate.isReady());
+            onServer(player -> {
+                ServerPlayer actor = own ? player : StandIn.player();
+                if (player == actor) {
+                    StringBuilder left = new StringBuilder(String.format(Locale.ROOT, "    they stand %.1f on, %.1f aside; health left:", actor.getZ() - stage.z, actor.getX() - stage.x));
+                    actor.level().getEntitiesOfClass(Mob.class, actor.getBoundingBox().inflate(20.0)).forEach(mob -> left.append(String.format(Locale.ROOT, " %.0f/%.0f", mob.getHealth(), mob.getMaxHealth())));
+                    script.log(left.toString());
+                }
+            });
+        });
+    }
+
+    private static void finisher(String name, String kind, boolean own, boolean big, boolean dusk) {
+        String weapon = switch (kind) {
+            case "axe" -> "ascension_combat:darius_axe";
+            case "mace" -> "minecraft:mace";
+            case "bow" -> "ascension_combat:mortal_reminder";
+            case "spear" -> "ascension_combat:spear_of_shojin";
+            case "sickle" -> "ascension_combat:endless_hunger";
+            default -> own ? "minecraft:netherite_sword" : "ascension_combat:veigos_blade";
+        };
+        double away = kind.equals("bow") ? 4.6 : big ? 3.2 : 2.2;
         RunePath path = own ? RunePath.REAVER : RunePath.VANGUARD;
         script.add(30, () -> clear(own, dusk, weapon, path));
         script.add(30, () -> {
-            summon(big ? "minecraft:ravager" : "minecraft:zombie", 0.0, big ? 3.2 : 2.2, 30.0f, true);
+            summon(big ? "minecraft:ravager" : "minecraft:zombie", 0.0, away, 30.0f, true);
             summon("minecraft:zombie", 2.6, 7.5, 30.0f, true);
             if (own) {
                 commands("tp @s " + stage.x + " " + stage.y + " " + stage.z + " 0 6");
@@ -342,14 +467,18 @@ final class ActFilm {
         script.add(4, () -> roll(name));
         script.add(14, () -> onServer(player -> {
             if (own || player == StandIn.player()) {
-                nearest(player, 4.0).ifPresent(mob -> {
+                nearest(player, 6.0).ifPresent(mob -> {
                     mob.setHealth(3.0f);
                     mob.invulnerableTime = 0;
                     mob.hurt(player.damageSources().generic(), 1.0f);
                 });
             }
         }));
-        script.add(64, () -> {
+        script.add(78, () -> {
+            if (kind.equals("bow") || kind.equals("sickle")) {
+                // It looks up, or walks on: that takes one with a mind of its own.
+                commands("execute as @e[tag=still,distance=..6,sort=nearest,limit=1] run data merge entity @s {NoAI:0b}");
+            }
             if (own) {
                 Minecraft mc = Minecraft.getInstance();
                 int aimed = ClientFinisher.aimedAt(mc.player, mc.level);
@@ -358,7 +487,7 @@ final class ActFilm {
             } else {
                 onServer(player -> {
                     if (player == StandIn.player()) {
-                        nearest(player, 4.0).ifPresent(mob -> script.log("    finishing: " + Finishers.tryFinish(player, mob.getId())));
+                        nearest(player, 6.0).ifPresent(mob -> script.log("    finishing: " + Finishers.tryFinish(player, mob.getId())));
                     }
                 });
             }

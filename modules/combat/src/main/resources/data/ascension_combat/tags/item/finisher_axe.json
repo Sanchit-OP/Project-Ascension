@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:axes",
+    "ascension_combat:darius_axe"
+  ]
+}

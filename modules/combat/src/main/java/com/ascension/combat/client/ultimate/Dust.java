@@ -68,6 +68,10 @@ final class Dust {
         }
     }
 
+    void clear() {
+        puffs.clear();
+    }
+
     boolean isEmpty() {
         return puffs.isEmpty();
     }

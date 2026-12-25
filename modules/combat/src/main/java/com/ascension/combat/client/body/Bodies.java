@@ -85,12 +85,26 @@ public final class Bodies {
         return moved;
     }
 
+    /** Somebody who is drawn in a pose for its own sake and not as they stand there, and that pose. */
+    private static int posing = -1;
+    private static @Nullable Act pose;
+
+    /** From now until this is called again with nobody, a player is in this pose whatever they are in the middle of. */
+    public static void pose(int playerId, @Nullable Act act) {
+        posing = act == null ? -1 : playerId;
+        pose = act;
+    }
+
+    private static @Nullable Act act(int playerId, float partial) {
+        return playerId == posing ? pose : UltimateView.act(playerId, partial);
+    }
+
     public static boolean isMoving(int playerId) {
-        return UltimateView.act(playerId, 0.0f) != null;
+        return act(playerId, 0.0f) != null;
     }
 
     public static @Nullable BodyMotions.Pose of(Player player, float partial) {
-        Act act = UltimateView.act(player.getId(), partial);
+        Act act = act(player.getId(), partial);
         Motion motion = act == null ? null : motions.get(act.motion);
         float weight = motion == null ? 0.0f : motion.weight(act.time);
         return weight <= 0.0f ? null : new Posed(skeleton(motion, act), weight, act.around, player.getMainArm() == HumanoidArm.LEFT, player.isCrouching());
@@ -100,8 +114,12 @@ public final class Bodies {
         return new Skeleton(motion.at(act.time), act.time, act.reach / SIXTEENTH);
     }
 
-    /** Where the weapon in the main hand is: its grip and its point, from the player's feet, in the world's own directions. */
-    public record Held(Vec3 grip, Vec3 point) {
+    /** Where the weapon in the main hand is: its grip and its point, from the player's feet, in the world's own directions; and the way its edge faces, one long. */
+    public record Held(Vec3 grip, Vec3 point, Vec3 edge) {
+
+        public Held from(Vec3 feet) {
+            return new Held(grip.add(feet), point.add(feet), edge);
+        }
     }
 
     /** @param facing level and one long, the way the motion plays. Null when there is no such motion */
@@ -112,7 +130,9 @@ public final class Bodies {
         }
         Skeleton s = skeleton(motion, act);
         Vector3f point = new Vector3f(s.blade).mul(act.reach / SIXTEENTH).add(s.grip);
-        return new Held(world(s, s.grip, facing, leftHanded), world(s, point, facing, leftHanded));
+        Vec3 grip = world(s, s.grip, facing, leftHanded);
+        Vec3 edge = world(s, new Vector3f(s.edge).mul(16.0f).add(s.grip), facing, leftHanded).subtract(grip).normalize();
+        return new Held(grip, world(s, point, facing, leftHanded), edge);
     }
 
     private static Vec3 world(Skeleton s, Vector3f at, Vec3 facing, boolean leftHanded) {
@@ -166,6 +186,11 @@ public final class Bodies {
         @Override
         public void mainItem(Vector3f turn) {
             mix(turn, skeleton.item);
+        }
+
+        @Override
+        public boolean hasLetGo() {
+            return !skeleton.holds;
         }
 
         private void mix(Vector3f turn, Matrix3f to) {

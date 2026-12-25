@@ -165,6 +165,8 @@ Runes that are only numbers (Attunement, Giant Slayer, Quickening) stay silent o
 **Why C.** `rune-system.md` already splits the jobs: items are what kind of fighter you are, runes are how you play. An ultimate is how you play. And one renderer serves all four moves, because each is **a giant copy of the weapon in your hand**.
 Every weapon we finish later makes the ultimates look better for free.
 
+**What follows is the first plan. How the four look and what they do now is in section 14.**
+
 ### The four moves
 
 | Path | Name | What happens (2.5 seconds) |
@@ -172,7 +174,7 @@ Every weapon we finish later makes the ultimates look better for free.
 | **Vanguard** | **Last Word** | Your weapon, ten blocks long and glowing from the forge, falls on the target and stands in the ground for a moment |
 | **Reaver** | **Nobody Saw** | You vanish. Up to five enemies near you are cut in turn by copies of your weapon, and you step out behind the last |
 | **Aetherwright** | **Falling Sky** | Points of light join into the shape of your weapon overhead, then come down one by one |
-| **Bulwark** | **Hold Here** | Copies of your weapon plant themselves in a ring. Allies inside take half damage for 5 seconds, and the ring closes with a shockwave |
+| **Bulwark** | **Hold Here** | A wall of shields stands up round you. Allies inside take a quarter of the damage for 3 seconds, and the wall falls outward |
 
 **Idea 94** suits Last Word: every swing you missed in this fight comes back from all sides and lands together. The number of ghost weapons is the number you missed, and the damage is the same either way.
 
@@ -599,7 +601,7 @@ A mob that your next swing would kill shows a jagged crack of light on its breas
 | Bows, Ragefang, Darken Blade, Divine Sunderer, or the Aetherwright path with anything | **Unmaking**, from up to eight blocks: it is lifted, light opens at its neck, shoulders, waist and knees, and it comes apart in dark pieces that go out one at a time |
 
 - **The mark is only sent when something is hurt,** never on a timer. It goes when the mob heals, when you change weapon, or after twenty seconds.
-- **Tags for pack makers:** `ascension_combat:finisher_immune` (mobs), `ascension_combat:unmaking` and `ascension_combat:finisher_two_handed` (weapons).
+- **Tags for pack makers:** `ascension_combat:finisher_immune` (mobs), `ascension_combat:unmaking` (weapons). Those for the kinds of weapon are in section 14.
 - **Your body does not move yet.** It does since the same evening, for Last Word and the sword: section 14.
 - **The view leans in a little** while you stand still. The game took the standing still for a great slowness and zoomed to half.
 
@@ -620,7 +622,8 @@ Nothing at all while none is shown.
 ## 14. The character acts (from the evening of 2026-12-24)
 
 Sanchit's review of section 13 (`plans/combat-review-2026-12-24.md`): the ideas stay, but the player has to do something. A copy of a weapon that acts by itself beside somebody who stands still "looks very odd".
-**Last Word and one finisher, the sword's, are done over whole. The other three ultimates and the other weapons' finishers wait for his word on these two**, and still look as in section 13.
+Last Word and the sword's finisher came first. **He loves both (2026-12-25): they are set.** The other three ultimates and a finisher for each kind of weapon followed in their way in the same night:
+the character acts, the view stands low behind, there is one held moment and one great image. Section 13 tells what was there before.
 
 ### Aiming
 
@@ -652,31 +655,97 @@ Sanchit's review of section 13 (`plans/combat-review-2026-12-24.md`): the ideas 
 - **Aboard a ship** the mark lies on the deck and all of it goes along with the ship; under a roof the hole opens in the roof. Sable answers a ray with the place where the ship's blocks are kept, so `Sight` asks again with half the line until it knows how far away the deck is; nothing here depends on Sable.
 - Everybody near sees all of it, and within 16 blocks their view shakes a little too, half as much as yours at most.
 
+### Nobody Saw
+
+| Tick | You | The world |
+|---|---|---|
+| 0 to 8 | Sink into a low stance, the blade far out behind you | It darkens. They stand still |
+| 8 | **Are gone**: your outline stays for a moment and breaks up | |
+| 10 to 28 | Flicker up behind one and then the next, five times, one cut each, shared among whoever is near | A thin line of light where each cut went. Nobody is hurt, and nobody has noticed |
+| 29 | | One black picture |
+| 31 to 42 | Stand behind all of them, with your back to them, and lay the weapon on your shoulder | Quite still |
+| 43 | Do not look round | **All five cuts open at once**, jagged and black with a burning rim, larger than a house. All the damage falls in this tick |
+
+- Rooted for 2.6 seconds, and nothing can hit you while you are gone. Alone against one boss all five cuts are its own.
+
+### Falling Sky
+
+| Tick | You | The world |
+|---|---|---|
+| 0 to 12 | Rise a little above the ground, the weapon goes up | A star chart lies on the ground under them. They are held for 1.9 seconds, and look up |
+| 14 | Hold up a hand with a star in it | |
+| 17 to 21 | | **The sky cracks like a pane of glass**, and its pieces come loose. Behind them is another sky, deep, that moves as you walk past |
+| 21 to 30 | Take hold: threads of light run from your hand to the pieces | They hang there, with the day still on them |
+| 31 | **Pull it down** with both arms | The splinters come down one after another, through whoever stands there |
+| 41 | | The last one, as tall as a tree. It stays standing in the ground |
+
+### Hold Here
+
+| Tick | You | The world |
+|---|---|---|
+| 0 to 12 | Turn your weapon over and drive it into the ground | |
+| 13 to 20 | Stand up behind it, both hands on it, the chin up | **Twelve steel shields, twice as tall as you, break out of the ground round you.** Whoever is no friend is set outside |
+| 20 to 57 | Stand your ground | They beat on the wall, and it does not mind. Friends inside take a quarter of the damage, and so do you |
+| 58 to 66 | Lift it. For a breath nothing moves | The grooves of the shields light up |
+| 71 | Bring it down | **The whole wall falls outward**, on everybody who stood before it, out to eight blocks |
+
+- Rooted for 4.1 seconds, instead of being free in a ring that lasted five. Bosses are not kept out and not thrown.
+
+### Finishers by weapon
+
+What is in the hand decides (`FinishStyle`). A bow always shoots; with everything else somebody whose main rune path is Aetherwright takes it to pieces from afar, as before.
+
+| Weapon | Name | What happens | Seconds, kill at |
+|---|---|---|---|
+| Swords, and everything not named below | *Already dead* | Below | 1.9, 1.6 |
+| Axes, Darius's Axe | **Headsman** | The axe hooks its leg away. Your foot on its back, the axe goes up slowly, and comes down. It stays standing in the ground while you stand up; then you take it back | 2.7, 1.5 |
+| The mace | **Nail** | You sweep its legs away and put a foot on it. The mace held out over it in one hand. The hand opens | 2.5, 1.6 |
+| Bows and crossbows, from eight blocks | **Without looking** | You shoot straight up, turn round and walk. Three steps later the arrow comes down through it behind you | 2.5, 1.8 |
+| The trident, Spear of Shojin | **Pinned** | You throw it, and it hangs on the spear in the ground. You walk up without hurry, set a foot against it and pull the spear out | 2.4, 1.9 |
+| Endless Hunger | **Three more steps** | Low past it with one cut, and the blade held out flat while it drips. It walks three more steps before it comes apart | 2.4, 1.7 |
+| Darken Blade, Divine Sunderer, Ragefang | *Unmaking* | From eight blocks, as in section 13 | 1.2, 0.8 |
+
+- **Tags for pack makers** (`ascension_combat`, items): `finisher_axe`, `finisher_mace`, `finisher_spear`, `finisher_sickle`, `unmaking`. The first two and the trident come with the game's own weapons; our Cataclysm jar adds its spears and hammers.
+- **The weapon can leave the hand.** A motion file says so in its channel `held`; what flies, falls or stands in the ground is the item itself, drawn from exactly where the hand let go of it.
+- **The mob's body is the move's** from the moment it falls: a likeness of it lies, hangs or comes in two, and the game's own picture of it is not drawn. What walks on four legs rolls on to its side instead of falling over its feet, and
+  keeps its head. If something saves its life after all, it stands there again.
+- You walk by yourself in two of them. A wall or an edge stops you, and the move goes on from where you are.
+- **Without the library that moves the body** (our own pack always has it) everything happens at the same moments and is seen from the same places, but you stand upright in it: the game's own swing marks each stroke, and the spear that
+  sticks in the mob is drawn although one is still in your hand.
+
+### How they go
+
+Whoever falls by a finisher or by an ultimate lies there, sinks into the ground with a little dust of its colour, and is gone. The game's white cloud is left out: it came when the view was back at the player's eyes and filled the picture
+(`QuietEnd`, 2026-12-25). It takes no mixin: the server tells of the cloud twenty ticks after the death, and this client lets go of the mob four ticks before that. What it drops, what it is worth and when it is gone for the server stay as they
+are. Bosses (`c:bosses`, `finisher_immune`) keep the end they have.
+
 ### The sword's finisher
 
 You stop, bring the blade up before your face, and light runs along its edge. One step through the enemy, and one cut. You stand with your back to it. It does not know yet. You shake the blade off, and it falls.
 
 - 1.9 seconds instead of 1.2; the kill comes at 1.6. Until the cut a hard blow still breaks it, as before; after the cut nothing does.
-- Two-handed weapons use the same move until Sanchit has chosen theirs. Unmaking is as it was.
 - The game shows another player's steps a few ticks late, so for a bystander the cut is drawn two ticks later than for the one who makes it.
 - The cut leaves its light where the real blade passes, so without the library that moves the body there is a line of light and no arc.
 
 ### What has been seen, and what it costs
 
-Films in the notes folder `combat-window-8/` (night of 2026-12-24 to 25), taken in a running client on a meadow made level, with a stand-in as the second player.
+Films in the notes folders `combat-window-8/` and `combat-window-9/` (night of 2026-12-24 to 25), taken in a running client on a meadow made level, with a stand-in as the second player.
 
 | | |
 |---|---|
-| **Seen in a client** | Both moves on the player's own screen and from a bystander's eyes, by day and at dusk with Film on, against seven mobs, the Netherite Monstrosity and a Ravager; Last Word on the deck of a ship that lies on the ground and under a roof three blocks high |
+| **Seen in a client** | Last Word and the sword's finisher on the player's own screen and from a bystander's eyes, by day and at dusk with Film on, against seven mobs, the Netherite Monstrosity and a Ravager. Last Word on a ship that lies still, on one that sails, under a roof three blocks high, and by a left-handed player. Nobody Saw, Falling Sky and Hold Here on the player's own screen, by day, shaders off, against seven mobs. The five finishers by weapon on the player's own screen against a zombie; Headsman and Nail against a Ravager too; Headsman and Pinned from a bystander's eyes. The quiet end after all four ultimates and six of the finishers, on the player's own screen, on mobs of ordinary size |
 | **Tried in a client** | The key, 11 checks: nothing is spent on nobody, by a right-click or by Escape; the view goes back to what it was; a short tap |
-| **Tried on a dedicated server** | Where one may aim, the stance (rooted, half damage, no push), nothing hurt before the blow lands, the throw, bosses not thrown, the cut that nothing saves from |
-| **Not seen yet** | Two real clients; a ship in motion; a left-handed player; the game without the library that moves bodies; other shader packs |
+| **Tried on a dedicated server** | Where one may aim, the stance (rooted, half damage, no push), nothing hurt before the blow lands, the throw, bosses not thrown, the cut that nothing saves from; who is held, kept out and shielded by the three newer ultimates; every kind of finisher: when it kills, what breaks it off, what is left when the weapon is changed. 826 checks in all with the bosses' new damage merged in, no failures |
+| **Tried without Player Animator and Better Combat** | A client without the two: Last Word, Nobody Saw, the sword's finisher, Headsman, Nail, Pinned and Three more steps. Nothing breaks, and the picture can be read |
+| **Not seen yet** | Two real clients; the three newer ultimates and the five finishers with shaders on, at night, on a slope or on a ship; other shader packs. The quiet end from a bystander's eyes, on a Ravager, after Unmake, and without Player Animator; that a boss keeps its own end |
 
 Cost of a frame while it is on the screen (`Meter`, the dev machine): Last Word 0.15 to 0.22 ms of the processor and at most 0.02 ms of the card, with Film up to 0.66 ms and 0.10 ms; the finisher 0.04 to 0.06 ms and 0.001 ms, with Film up to 0.16 ms and 0.02 ms.
 
 Two rules for whoever draws the next one: a dark shape goes through `AddedLight.shade` (Iris turns whatever is drawn as eyes into light), and a picture of light has alpha 0 where it is black (Film lays haze on it).
 
 ### Ideas for the others, to choose from
+
+His picks (2026-12-25): Headsman, Nail, Without looking, Pinned and Three more steps. The rest stays here for later.
 
 **Swords**
 1. *Already dead.* The one that is built.

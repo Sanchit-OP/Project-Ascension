@@ -63,7 +63,6 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> STERAKS_TRIGGER = sound("item.steraks_harness.trigger");
     public static final Supplier<SoundEvent> NIGHT_ARMED = sound("item.edge_of_night.armed");
     public static final Supplier<SoundEvent> NIGHT_SAVED = sound("item.edge_of_night.saved");
-    public static final Supplier<SoundEvent> COLLECTOR_EXECUTE = sound("item.collectors_pants.execute");
     public static final Supplier<SoundEvent> SHOJIN_ONE = sound("item.spear_of_shojin.one");
     public static final Supplier<SoundEvent> SHOJIN_TWO = sound("item.spear_of_shojin.two");
     public static final Supplier<SoundEvent> SHOJIN_THREE = sound("item.spear_of_shojin.three");
@@ -77,18 +76,33 @@ public final class SpectacleContent {
     public static final Supplier<SoundEvent> ULTIMATE_READY = sound("ultimate.ready");
     public static final Supplier<SoundEvent> LAST_WORD_RISE = sound("ultimate.last_word.rise");
     public static final Supplier<SoundEvent> LAST_WORD_LAND = sound("ultimate.last_word.land");
+    public static final Supplier<SoundEvent> NOBODY_SAW_STANCE = sound("ultimate.nobody_saw.stance");
     public static final Supplier<SoundEvent> NOBODY_SAW_GONE = sound("ultimate.nobody_saw.gone");
     public static final Supplier<SoundEvent> NOBODY_SAW_CUT = sound("ultimate.nobody_saw.cut");
     public static final Supplier<SoundEvent> NOBODY_SAW_BACK = sound("ultimate.nobody_saw.back");
-    public static final Supplier<SoundEvent> FALLING_SKY_JOIN = sound("ultimate.falling_sky.join");
+    public static final Supplier<SoundEvent> NOBODY_SAW_OPEN = sound("ultimate.nobody_saw.open");
+    public static final Supplier<SoundEvent> FALLING_SKY_RISE = sound("ultimate.falling_sky.rise");
+    public static final Supplier<SoundEvent> FALLING_SKY_CRACK = sound("ultimate.falling_sky.crack");
+    public static final Supplier<SoundEvent> FALLING_SKY_PULL = sound("ultimate.falling_sky.pull");
     public static final Supplier<SoundEvent> FALLING_SKY_STAR = sound("ultimate.falling_sky.star");
-    public static final Supplier<SoundEvent> HOLD_HERE_RISE = sound("ultimate.hold_here.rise");
-    public static final Supplier<SoundEvent> HOLD_HERE_CLOSE = sound("ultimate.hold_here.close");
+    public static final Supplier<SoundEvent> FALLING_SKY_LAST = sound("ultimate.falling_sky.last");
+    public static final Supplier<SoundEvent> HOLD_HERE_STAND = sound("ultimate.hold_here.stand");
+    public static final Supplier<SoundEvent> HOLD_HERE_KNOCK = sound("ultimate.hold_here.knock");
+    public static final Supplier<SoundEvent> HOLD_HERE_FALL = sound("ultimate.hold_here.fall");
 
     /** Finishers, by hand and from afar. */
     public static final Supplier<SoundEvent> FINISH_GRAB = sound("ultimate.finisher.grab");
     public static final Supplier<SoundEvent> FINISH_THRUST = sound("ultimate.finisher.thrust");
     public static final Supplier<SoundEvent> FINISH_SPLIT = sound("ultimate.finisher.split");
+    public static final Supplier<SoundEvent> FINISH_TRIP = sound("ultimate.finisher.trip");
+    public static final Supplier<SoundEvent> FINISH_CHOP = sound("ultimate.finisher.chop");
+    public static final Supplier<SoundEvent> FINISH_NAIL = sound("ultimate.finisher.nail");
+    public static final Supplier<SoundEvent> FINISH_LOOSE = sound("ultimate.finisher.loose");
+    public static final Supplier<SoundEvent> FINISH_PIERCE = sound("ultimate.finisher.pierce");
+    public static final Supplier<SoundEvent> FINISH_THROW = sound("ultimate.finisher.throw");
+    public static final Supplier<SoundEvent> FINISH_PULL = sound("ultimate.finisher.pull");
+    public static final Supplier<SoundEvent> FINISH_LOW_CUT = sound("ultimate.finisher.low_cut");
+    public static final Supplier<SoundEvent> FINISH_HALVES = sound("ultimate.finisher.halves");
     public static final Supplier<SoundEvent> UNMAKE_LIFT = sound("ultimate.finisher.lift");
     public static final Supplier<SoundEvent> UNMAKE_APART = sound("ultimate.finisher.apart");
 

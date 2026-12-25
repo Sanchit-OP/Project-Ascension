@@ -33,6 +33,11 @@ public final class BodyMotions {
         /** What the main hand's item is turned by, in the hand, before its own display settings; about z first, then y, then x, in radians. */
         void mainItem(Vector3f turn);
 
+        /** Whether the hand has let go of the main hand's item, which is then not to be drawn in it: the move draws it wherever it is. */
+        default boolean hasLetGo() {
+            return false;
+        }
+
         /** How far the whole body is from where it stands, in blocks: to its right, up, forward. */
         Vector3f moved();
 

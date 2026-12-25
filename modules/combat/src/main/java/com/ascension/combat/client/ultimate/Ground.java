@@ -2,6 +2,7 @@ package com.ascension.combat.client.ultimate;
 
 import com.ascension.combat.client.AddedLight;
 import com.ascension.combat.client.spectacle.Radiance;
+import com.ascension.combat.internal.ultimate.Sight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;

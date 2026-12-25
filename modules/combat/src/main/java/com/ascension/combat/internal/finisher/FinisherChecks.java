@@ -4,6 +4,7 @@ import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.ultimate.UltimateConfig;
 import java.util.function.BiConsumer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -52,7 +53,7 @@ public final class FinisherChecks {
             var blow = new LivingIncomingDamageEvent(player, new DamageContainer(level.damageSources().mobAttack(zombie), 5.0f));
             NeoForge.EVENT_BUS.post(blow);
             expect.accept("what is held does not hit back", blow.isCanceled());
-            tick(player, Finishers.KILL - 1);
+            tick(player, FinishStyle.SWORD.kill - 1);
             expect.accept("it still lives a tick before the blow", zombie.isAlive());
             player.invulnerableTime = 0;
             player.hurt(level.damageSources().generic(), player.getMaxHealth() * 0.30f);
@@ -62,7 +63,7 @@ public final class FinisherChecks {
             expect.accept("and is dead after it, by this player's hand", zombie.isDeadOrDying() && zombie.getKillCredit() == player);
             float healed = player.getHealth() - hurt;
             expect.accept("it gives a twentieth of the health back (" + healed + ")", healed >= player.getMaxHealth() * Finishers.HEAL * 0.99f);
-            tick(player, Finishers.LENGTH);
+            tick(player, FinishStyle.SWORD.length);
             expect.accept("then the player walks again", state.hold == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed);
 
             Mob second = weak(level, player, EntityType.ZOMBIE, near);
@@ -78,7 +79,7 @@ public final class FinisherChecks {
             expect.accept("not from seven blocks with a sword", !Finishers.tryFinish(player, second.getId()));
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.HEARTWOOD_OF_PALLAS.get()));
             second.setHealth(1.0f);
-            expect.accept("but a bow unmakes it from there", Finishers.tryFinish(player, second.getId()) && state.hold.magic);
+            expect.accept("but a bow reaches it there, and without looking", Finishers.tryFinish(player, second.getId()) && state.hold.style == FinishStyle.WITHOUT_LOOKING);
             player.setHealth(player.getMaxHealth());
             player.invulnerableTime = 0;
             tick(player, 5);
@@ -93,7 +94,7 @@ public final class FinisherChecks {
 
             state.readyAt = 0;
             Mob third = weak(level, player, EntityType.HUSK, near);
-            Finishers.tryFinish(player, third.getId());
+            expect.accept("a husk as weak as that can be finished", Finishers.tryFinish(player, third.getId()));
             tick(player, 4);
             player.setHealth(player.getMaxHealth() * 0.5f);
             float held = player.getHealth();
@@ -106,6 +107,21 @@ public final class FinisherChecks {
                 Mob mob = weak(level, player, never, near);
                 expect.accept("never a " + EntityType.getKey(never).getPath(), !Finishers.tryFinish(player, mob.getId()));
                 mob.discard();
+            }
+            for (var weapon : java.util.Map.of(FinishStyle.HEADSMAN, "ascension_combat:darius_axe", FinishStyle.NAIL, "minecraft:mace", FinishStyle.PINNED, "ascension_combat:spear_of_shojin",
+                    FinishStyle.THREE_STEPS, "ascension_combat:endless_hunger", FinishStyle.UNMAKE, "ascension_combat:darken_blade").entrySet()) {
+                FinishStyle style = weapon.getKey();
+                state.readyAt = 0;
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse(weapon.getValue()))));
+                Mob mob = weak(level, player, EntityType.HUSK, near);
+                boolean began = Finishers.tryFinish(player, mob.getId()) && state.hold.style == style;
+                tick(player, style.kill - 1);
+                boolean lived = mob.isAlive();
+                tick(player, 1);
+                boolean died = mob.isDeadOrDying();
+                tick(player, style.length);
+                expect.accept(style.id() + " with " + weapon.getValue() + ": begins, kills in its tick and not before, and lets go",
+                        began && lived && died && state.hold == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed);
             }
             state.readyAt = 0;
             Mob spider = weak(level, player, EntityType.SPIDER, near);
@@ -132,8 +148,9 @@ public final class FinisherChecks {
     }
 
     private static Mob weak(ServerLevel level, ServerPlayer player, EntityType<? extends Mob> type, Vec3 at) {
+        // Less than what an unarmed hand takes off somebody in armour: the stand-in's weapons give it nothing until the game has ticked it.
         Mob mob = spawn(level, type, at);
-        mob.setHealth(1.0f);
+        mob.setHealth(0.4f);
         return mob;
     }
 

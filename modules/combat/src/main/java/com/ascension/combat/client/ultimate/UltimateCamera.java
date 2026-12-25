@@ -1,6 +1,8 @@
 package com.ascension.combat.client.ultimate;
 
+import com.ascension.combat.client.spectacle.Likeness;
 import com.ascension.combat.internal.CombatClientConfig;
+import com.ascension.combat.internal.ultimate.Sight;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,8 +23,12 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  */
 public final class UltimateCamera {
 
-    /** Where it stands and what it looks at, in the world. */
-    record Shot(Vec3 from, Vec3 to) {
+    /** Where it stands and what it looks at, in the world. {@code narrow}: 1 as the player has it, less as through a longer lens, which brings what is far behind them nearer. */
+    record Shot(Vec3 from, Vec3 to, float narrow) {
+
+        Shot(Vec3 from, Vec3 to) {
+            this(from, to, 1.0f);
+        }
     }
 
     private static final float GLIDE = 7.0f;
@@ -43,6 +49,8 @@ public final class UltimateCamera {
     private static float yaw;
     private static float pitch;
     private static double room = 1.0;
+    private static float narrow = 1.0f;
+    private static float fromNarrow = 1.0f;
     private static float lastNow;
     private static int ticks;
 
@@ -53,6 +61,11 @@ public final class UltimateCamera {
         gameBus.addListener(EventPriority.LOW, UltimateCamera::turn);
         gameBus.addListener(EventPriority.LOWEST, UltimateCamera::place);
         gameBus.addListener(UltimateCamera::notFromInside);
+        gameBus.addListener(EventPriority.LOWEST, (ViewportEvent.ComputeFov event) -> {
+            if (before != null && narrow != 1.0f && event.usedConfiguredFov() && event.getCamera().getEntity() == Minecraft.getInstance().player) {
+                event.setFOV(Math.toDegrees(2.0 * Math.atan(Math.tan(Math.toRadians(event.getFOV()) / 2.0) * narrow)));
+            }
+        });
         gameBus.addListener(EventPriority.LOWEST, (CalculatePlayerTurnEvent event) -> {
             if (holds()) {
                 event.setMouseSensitivity(-0.2F / 0.6F); // the game multiplies by 0.6 and adds 0.2: nought
@@ -100,12 +113,14 @@ public final class UltimateCamera {
             yaw = mc.player.getYRot();
             pitch = mc.player.getXRot();
             room = 1.0;
+            narrow = 1.0f;
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
         subject = wanted;
         fromOffset = offset;
         fromYaw = yaw;
         fromPitch = pitch;
+        fromNarrow = narrow;
         startedAt = ticks;
         if (wanted instanceof Show show) {
             side = roomier(mc.player, show);
@@ -147,9 +162,11 @@ public final class UltimateCamera {
         Vec3 to;
         float toYaw = event.getYaw();
         float toPitch = event.getPitch();
+        float toNarrow = 1.0f;
         if (subject instanceof Show show) {
             Shot shot = show.shot(show.age + partial, player.getPosition(partial), side);
             to = clipped(player, eye, shot.from.subtract(eye), now);
+            toNarrow = shot.narrow;
             Vec3 way = shot.to.subtract(eye.add(to));
             toYaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
             toPitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
@@ -168,6 +185,7 @@ public final class UltimateCamera {
         offset = fromOffset.lerp(to, t);
         yaw = Mth.rotLerp(t, fromYaw, toYaw);
         pitch = Mth.lerp(t, fromPitch, toPitch);
+        narrow = Mth.lerp(t, fromNarrow, toNarrow);
         event.setYaw(yaw);
         event.setPitch(pitch);
         lastNow = now;
@@ -204,7 +222,7 @@ public final class UltimateCamera {
     }
 
     private static void notFromInside(RenderPlayerEvent.Pre event) {
-        if (before != null && event.getEntity() == Minecraft.getInstance().player && offset.lengthSqr() < INSIDE * INSIDE) {
+        if (before != null && !Likeness.isTaking() && event.getEntity() == Minecraft.getInstance().player && offset.lengthSqr() < INSIDE * INSIDE) {
             event.setCanceled(true);
         }
     }

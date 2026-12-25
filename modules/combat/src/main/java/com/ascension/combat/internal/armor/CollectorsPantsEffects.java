@@ -2,9 +2,7 @@ package com.ascension.combat.internal.armor;
 
 import com.ascension.combat.internal.CombatContent;
 import com.ascension.combat.internal.lingering.Lingering;
-import com.ascension.combat.internal.spectacle.SpectacleContent;
 import net.minecraft.core.Holder;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -86,7 +84,6 @@ public final class CollectorsPantsEffects {
         }
 
         event.setNewDamage(target.getHealth());
-        target.level().playSound(null, target.getX(), target.getY(), target.getZ(), SpectacleContent.COLLECTOR_EXECUTE.get(), SoundSource.PLAYERS, 0.9f, 1.0f);
     }
 
     /** A wearer's kill is about to roll its loot: open the window for the weapon in their main hand. */

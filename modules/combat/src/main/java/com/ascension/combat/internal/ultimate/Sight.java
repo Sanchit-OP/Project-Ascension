@@ -1,4 +1,4 @@
-package com.ascension.combat.client.ultimate;
+package com.ascension.combat.internal.ultimate;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -19,12 +19,12 @@ import org.jetbrains.annotations.Nullable;
  * @param block what is in the way, or null
  * @param ship  whether that is a part of a ship
  */
-record Sight(double share, @Nullable BlockState block, boolean ship) {
+public record Sight(double share, @Nullable BlockState block, boolean ship) {
 
     private static final Sight FREE = new Sight(1.0, null, false);
     private static final int HALVES = 9;
 
-    static Sight along(Level level, Vec3 from, Vec3 to, ClipContext.Block what, @Nullable Entity who) {
+    public static Sight along(Level level, Vec3 from, Vec3 to, ClipContext.Block what, @Nullable Entity who) {
         double far = from.distanceTo(to);
         BlockHitResult hit = clip(level, from, to, what, who);
         if (far < 0.01 || hit.getType() == HitResult.Type.MISS) {
