@@ -63,6 +63,11 @@ public final class UltimateView {
         return SHOWS.isEmpty() && ClientFinisher.isEmpty() && Blood.isEmpty() && QuietEnd.isEmpty() && !Aiming.isOn();
     }
 
+    /** Whether anybody's move is on this screen now; not what lies about after one. */
+    public static boolean isPlaying() {
+        return !SHOWS.isEmpty();
+    }
+
     public static void clear() {
         SHOWS.clear();
         ClientFinisher.clear();
