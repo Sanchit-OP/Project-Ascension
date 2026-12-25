@@ -26,7 +26,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -118,7 +117,6 @@ public final class TwoPlayers {
     // --- the script ---
 
     private static void script(Set<String> words) {
-        boolean all = words.contains("");
         until(() -> { }, () -> server.getPlayerList().getPlayerCount() == 2, 100);
         add(40, () -> {
             RuneConfig.INSTANCE.unlocks.set(RuneConfig.Unlocks.ALL);
@@ -130,57 +128,69 @@ public final class TwoPlayers {
             command("setworldspawn 0 " + (int) ground(X, Z) + " -6");
             command("time set 3200");
         });
-        if (all || words.contains("films")) {
+        part(words, "films", () -> {
             for (String move : new String[] {"lastword", "nobodysaw", "fallingsky", "holdhere", "sword", "axe", "mace", "bow", "spear", "sickle", "unmake"}) {
                 film(move, move, 2);
             }
-        }
-        if (all || words.contains("breaks")) {
+        });
+        part(words, "breaks", () -> {
             late(60);
             String[][] breaks = {{"leave", "lastword", "22"}, {"leave", "holdhere", "40"}, {"leave", "axe", "12"}, {"leave", "axe", "40"}, {"die", "nobodysaw", "20"}, {"die", "fallingsky", "46"},
                     {"die", "spear", "14"}, {"world", "fallingsky", "30"}, {"world", "nobodysaw", "20"}, {"world", "sword", "12"}, {"world", "holdhere", "40"}, {"world", "bow", "45"}};
             for (String[] one : breaks) {
                 broken(one[0], one[1], Integer.parseInt(one[2]));
             }
-        }
-        if (all || words.contains("shared")) {
+        });
+        part(words, "shared", () -> {
             late(60);
             for (String move : new String[] {"sword", "axe", "bow", "sickle"}) {
                 shared(move, false);
                 shared(move, true);
             }
             both();
-        }
-        if (all || words.contains("teams")) {
+        });
+        part(words, "teams", () -> {
             for (String move : new String[] {"lastword", "nobodysaw", "fallingsky", "holdhere"}) {
                 friend(move, true);
                 friend(move, false);
             }
             add(1, () -> together = true);
-        }
-        if (all || words.contains("slope")) {
+        });
+        part(words, "slope", () -> {
             add(20, () -> slope(true));
             film("holdhere", "slope-holdhere", 2);
             film("axe", "slope-axe", 2);
             add(20, () -> slope(false));
-        }
-        if (all || words.contains("boss")) {
-            boss();
-        }
-        if (all || words.contains("night")) {
+        });
+        part(words, "night", () -> {
             add(200, () -> {
                 both("film on");
                 command("time set 15000");
             });
             film("fallingsky", "night-fallingsky", 2);
             film("mace", "night-mace", 2);
-            add(60, () -> both("film off"));
-        }
+            add(60, () -> {
+                both("film off");
+                command("time set 6000");
+            });
+        });
+        part(words, "boss", TwoPlayers::boss); // last: it leaves lava behind
         add(20, () -> both("bye"));
         add(40, () -> {
             log("RESULT: " + checks + " checks, " + failures + " failures");
             server.halt(false);
         });
+    }
+
+    /** One word of the file, or all of them when it is empty. A part that was asked for and looked at nothing has failed. */
+    private static void part(Set<String> words, String name, Runnable steps) {
+        if (!words.contains("") && !words.contains(name)) {
+            return;
+        }
+        int[] until = new int[1];
+        add(1, () -> until[0] = checks);
+        steps.run();
+        add(1, () -> check(name + ": " + (checks - until[0]) + " checks were made", checks > until[0]));
     }
 
     private static void add(int after, Runnable act) {
@@ -359,10 +369,13 @@ public final class TwoPlayers {
     private static void broken(String how, String move, int at) {
         String name = how + " in " + move + " at " + at;
         set(move, new Vec3(-5.0, 0.0, 1.0), new Vec3(0.0, 1.0, 4.0), GameType.CREATIVE);
-        add(1, () -> {
+        add(20, () -> {
             command("effect give @e[type=!player] minecraft:slowness 30 6 true"); // they stay where they are
-            go(move);
+            if (how.equals("world")) {
+                prepareTheOther();
+            }
         });
+        add(1, () -> go(move));
         add(at + 1, () -> { });
         boolean[] was = new boolean[1];
         add(4, () -> {
@@ -371,14 +384,7 @@ public final class TwoPlayers {
                 case "leave" -> tell(caster(), "leave");
                 case "die" -> caster().kill();
                 default -> {
-                    ServerLevel there = server.getLevel(Level.NETHER);
-                    BlockPos floor = BlockPos.containing(X, ground(X, Z) - 1.0, Z);
-                    command("execute in minecraft:the_nether run forceload add -16 -16 16 32");
-                    String box = " -12 %d -8 12 %d 16 minecraft:%s";
-                    command("execute in minecraft:the_nether run fill" + String.format(Locale.ROOT, box, floor.getY() + 1, floor.getY() + 5, "air"));
-                    command("execute in minecraft:the_nether run fill" + String.format(Locale.ROOT, box, floor.getY(), floor.getY(), "stone"));
-                    command("execute in minecraft:the_nether run summon minecraft:husk " + X + " " + (floor.getY() + 1) + " " + (Z + 4.0) + " {NoAI:1b,PersistenceRequired:1b,Tags:[\"there\"]}");
-                    caster().teleportTo(there, X, floor.getY() + 1.0, Z, 0.0f, 0.0f);
+                    caster().teleportTo(server.getLevel(Level.NETHER), X, ground(X, Z), Z, 0.0f, 0.0f);
                 }
             }
         });
@@ -419,6 +425,17 @@ public final class TwoPlayers {
             check(name + ": the caster's view and body are their own again", seen("Caster").get("view").equals("FIRST_PERSON") && seen("Caster").get("hidden").equals("false"));
             nothingLeft(name);
         });
+    }
+
+    /** A floor in the other world at the same place, with somebody on it where the foes of this world stand. */
+    private static void prepareTheOther() {
+        int floor = (int) ground(X, Z) - 1;
+        String in = "execute in minecraft:the_nether run ";
+        String box = "fill -12 %d -8 12 %d 16 minecraft:%s";
+        command(in + "forceload add -16 -16 16 32");
+        command(in + String.format(Locale.ROOT, box, floor + 1, floor + 5, "air"));
+        command(in + String.format(Locale.ROOT, box, floor, floor, "stone"));
+        command(in + "summon minecraft:husk " + X + " " + (floor + 1) + " " + (Z + 4.0) + " {NoAI:1b,PersistenceRequired:1b,Tags:[\"there\"]}");
     }
 
     /** The bystander strikes the one that is being finished. */
@@ -499,7 +516,7 @@ public final class TwoPlayers {
         set("lastword", new Vec3(-9.0, 0.0, 1.0), new Vec3(0.0, 2.4, 9.0), GameType.CREATIVE);
         add(20, () -> {
             command("kill @e[type=!player]");
-            summon("cataclysm:netherite_monstrosity", place(0.0, 9.5), 0.0f, false);
+            summon("cataclysm:netherite_monstrosity", place(0.0, 9.5), 0.0f, true); // still until the move begins, or its first blow throws them off their feet
             summon("minecraft:zombie", place(3.2, 8.2), 30.0f, true);
         });
         add(10, () -> {
@@ -512,8 +529,21 @@ public final class TwoPlayers {
         });
         add(2, () -> command("tick rate 10"));
         add(2, () -> both("roll boss 1"));
-        add(60, () -> go("lastword"));
-        until(() -> { }, () -> server.overworld().getEntity(target) == null || ++before > 400.0f, 10);
+        add(1, () -> {
+            before = 0.0f;
+            go("lastword");
+        });
+        until(() -> { }, () -> {
+            if (server.overworld().getEntity(target) instanceof LivingEntity boss) {
+                if (before % 10 == 0 && before <= 80) {
+                    log("    " + name + ": tick " + (int) before + ", " + boss.getHealth() + " of " + boss.getMaxHealth() + ", dying for " + boss.deathTime);
+                }
+                if (boss.isAlive() && before < 60) {
+                    boss.setHealth(6.0f); // it heals itself while it fights nobody
+                }
+            }
+            return server.overworld().getEntity(target) == null || ++before > 400.0f;
+        }, 10);
         add(4, () -> {
             both("cut");
             command("tick rate 20");

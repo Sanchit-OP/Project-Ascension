@@ -252,6 +252,11 @@ Two checks that need a game, both dormant until their trigger file exists in the
 - **Films of our effects** (`worn-shots.txt` in `run/client`, one word a line; a client with the `runes-test` save): `lingerfilm` films damage over time on one zombie, with a fast weapon, on ten zombies and on
   the Netherite Monstrosity, `lingerboss` the last alone, `runefilm` Starfall and Arc from the player's eyes and from behind, and four players' Starfall at once. Frames land in `screenshots/film-*`, and the log
   says what each cost. They leave the player with Resistance V: `effect clear @s` before anything that has to hurt.
+- **`two-players.txt`** (a dedicated server and two clients, eight minutes for all of it): what a second player sees of every ultimate and finisher. The file in the server's folder holds the parts, one word each
+  (`films breaks shared teams slope night boss`; empty means all), the one in each client's folder the server's address. The server must be offline-mode and bound to this machine only (`server-ip=127.0.0.1`,
+  then `127.0.0.1` as the address, not `localhost`), on a flat world, and the two clients start as `--username Caster` and `--username Watcher`, each in a folder of its own. The server tells both what to do
+  over the chat, the caster uses the real key, and both answer with what they saw and heard. Prints `[two-players]` lines on the server, ending with `RESULT`; both write `screenshots/film-*`. A part that was
+  asked for and looked at nothing fails. Seen 2026-12-25: all parts, 0 failures at the end.
 - **`page-checks.txt`** (a client, about a minute): opens the rune, skill, library and stat pages step by step, photographs them (`screenshots/page-*`) and times them; the steps are listed in `PageChecks`.
 - **`loot-checks.txt`** (a dedicated server, about a minute, no window): fills chest tables the way the game and Lootr do
   (`LootTable.fill` with a stand-in player and a position), 400 chests a table, on Earth, the Moon, the Nether and the End, and
