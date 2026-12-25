@@ -181,7 +181,8 @@ figure turns to red. The bar itself stays green, as decided.
 once, at 1920x1080 and 2560x1440 with GUI scale 2, 3 and 4 and an off hand on either side, and fails if two things meet, if one leaves the screen or if one
 covers the crosshair. The host tells vanilla how high its stack is (`Gui.leftHeight`), so the line of words over the hotbar goes above it.
 **The chat** is lifted over the health row and what is stacked on it, but only where its lines are long enough to reach them (GUI scale 3 and 4 at 1080p; at 2 it
-stays in vanilla's place). The air ring does not lift it and is drawn over it. An opened chat stays in vanilla's place, because clicks on its words are looked
+stays in vanilla's place). The air ring does not lift it and is drawn over it. At GUI scale 4 (1080p) the skill points and seven lines of chat
+bring its dark ground up to the crosshair. Seen in a dev client in both looks and the plain drawing. An opened chat stays in vanilla's place, because clicks on its words are looked
 for there.
 
 **Seen in a dev client on 2026-12-25**, both looks: calm, a fight on snow (Film off and on), the Nether, an owed blow, little health, on a horse, space with nine seconds
