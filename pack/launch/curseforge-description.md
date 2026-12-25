@@ -112,7 +112,7 @@ where. It never blocks you.
 ## A game you can read
 
 Vanilla's hearts, armour, food and XP bars are replaced by a HUD of our own, drawn sharp for your screen in two looks to choose from, forged steel or thin and clean: one health bar with level and hunger badges, your air, your
-ultimate and your worn abilities at a glance. The game's first window, its title, its list of worlds and its pause menu are ours too: a sunrise over the planet you left off on. Press **B** to see every key on screen. Jade, Immersive Damage Indicators, JEI and Just Enough Resources are in; Ok Zoomer, Mouse Tweaks, Controlling and Keybind
+ultimate and your worn abilities at a glance. The game's first window, its title, its list of worlds and its pause menu are ours too: a sunrise over the planet you left off on. Press **F6** to see every key on screen. Jade, Immersive Damage Indicators, JEI and Just Enough Resources are in; Ok Zoomer, Mouse Tweaks, Controlling and Keybind
 Atlas are in to make the controls bearable.
 
 ## What is in the pack
@@ -154,7 +154,8 @@ Everything here is **planned, not promised**: the order and the details can chan
 - **G**: your ultimate
 - **Sneak and right-click** a marked monster: finish it
 - **M**: Xaero's world map
-- **B**: every key, on screen
+- **B**: the backpack you wear
+- **F6**: every key, on screen
 - **N**: Cataclysm helmet ability
 
 ## Requirements

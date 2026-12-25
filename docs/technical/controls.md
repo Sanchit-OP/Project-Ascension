@@ -38,10 +38,10 @@ keys with abilities, so a new player's dash also enlarged the minimap, and Catac
 *minimap settings* on **\\** (beside **]**, the world map's settings) and Traveler's Backpack's *cycle tool* on the key left of **1**. All three were free in play. Every key that sets off an ability is alone on it now,
 but for V, which Cataclysm itself uses twice. **Somebody who has played before keeps the old keys**: they change those three once in Controls if it bothers them.
 
-**B still has four jobs** (not changed, Sanchit's to decide, because the pack's page tells players what B does): Keybind Atlas, Traveler's Backpack's *open*, Xaero's *new waypoint* and Tom's Simple
-Storage's *open terminal*. Proposal: the backpack keeps B, the waypoint goes to **I** (beside U, its list), the terminal to **P**, the Atlas to **F6**.
+**B had four jobs and has one now** (2026-12-25, the main session's go-ahead): it opens Traveler's Backpack, which has it by its own default. Xaero's *new waypoint* is on **I** (beside U, its list), Tom's Simple
+Storage's *open terminal* on **P**, and Keybind Atlas on **F6**. All for a new player only, as above; somebody who played a beta finds the Atlas on B still.
 
-**Free in play** with these defaults: I, P, comma, period, semicolon, apostrophe, minus, Caps Lock, F4, F6 to F10, F12, right Alt, right Control. None of them is under the left hand, so the off-hand and held item
+**Free in play** with these defaults: comma, period, semicolon, apostrophe, minus, Caps Lock, F4, F7 to F10, F12, right Alt, right Control. None of them is under the left hand, so the off-hand and held item
 abilities stay on the mouse's side buttons.
 
 **Without the pack** the ability keys have no default (a mod of its own must not claim a key that may mean something else). The ring of a worn item then says "no key", the item's tooltip says where to set one,
@@ -92,6 +92,9 @@ the average player never touches are unbound, and a player can bind them back in
 | Xaero's: enlarge minimap | **=** (was Z) | Z is the dash |
 | Xaero's: minimap settings | **\\** (was Y) | Y is Cataclysm's chestplate ability |
 | Traveler's Backpack: cycle tool | the key left of **1** (was Z) | Z is the dash; this one is under the left hand too |
+| Traveler's Backpack: open | **B** | its own default; three others left it |
+| Xaero's: new waypoint | **I** (was B) | beside U, the list of waypoints |
+| Tom's Simple Storage: open terminal | **P** (was B) | free since the social interactions screen has no key |
 | Rune page | **R** | unchanged |
 | Skill tree | **K** | unchanged |
 | Character sheet | **H** (was V) | V is Cataclysm's; H for "hero". The HUD overhaul may retire the sheet. |
@@ -101,7 +104,7 @@ the average player never touches are unbound, and a player can bind them back in
 | Held item ability (Galeforce) | **mouse button 5** (side) | the other thumb button; rebind it if the mouse has none |
 | Ultimate (your rune path's move) | **G** (2026-12-24) | the free finger beside movement; it was Curios' key, and the inventory has a button for that |
 | Quest book (FTB Quests) | **J** (was unbound) | the journal |
-| Keybind Atlas | **B** (its own default is K) | K is the skill tree |
+| Keybind Atlas | **F6** (its own default is K; B until 2026-12-25) | K is the skill tree, B the backpack; looked up rarely, so it may be out of reach |
 
 **Unbound by default**
 
