@@ -37,6 +37,9 @@ public final class HudLayout {
     private final int[] below = new int[ANCHORS];
     private final int[] tallest = new int[ANCHORS];
 
+    /** How high the name of the item in hand reaches over what stands on the hotbar. */
+    private static final int NAME = 9;
+
     private int above;
     private int reach;
 
@@ -141,6 +144,26 @@ public final class HudLayout {
             outX[i] = Math.max(0, x);
             outY[i] = Math.max(0, y);
         }
+    }
+
+    /**
+     * How far up from the foot of the screen the lowest line of the chat has to begin, to stand clear of all that is on the hotbar and beside it, the
+     * item's name with it. The air in the middle does not count: it comes and goes with every dive, and the chat would jump with it.
+     *
+     * @param chatRight where the chat's lines end
+     * @param ys        where {@link #compute} put the elements, and {@code xs} the same
+     * @return 0 with nothing in the chat's way
+     */
+    public int underChat(int count, HudAnchor[] anchors, int[] xs, int[] ys, int screenW, int screenH, int chatRight) {
+        int top = chatRight > (screenW - HOTBAR_WIDTH) / 2 ? HOTBAR_HEIGHT + Math.max(GAP, above) + NAME : 0;
+        for (int i = 0; i < count; i++) {
+            HudAnchor anchor = anchors[i];
+            boolean low = anchor == HudAnchor.HOTBAR_LEFT || anchor == HudAnchor.HOTBAR_RIGHT || anchor == HudAnchor.ABOVE_HOTBAR;
+            if (low && xs[i] < chatRight) {
+                top = Math.max(top, screenH - ys[i] + 1);
+            }
+        }
+        return top;
     }
 
     /** Where along the row beside the hotbar the next one goes; over the row, if there is no more room in it up to the screen's edge. */

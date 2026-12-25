@@ -10,6 +10,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -49,6 +50,9 @@ public final class HudLayer implements LayeredDraw.Layer {
 
     /** How far up from the foot of the screen its middle was taken in the last frame, for what vanilla and other mods put there. */
     static int reach;
+
+    /** The same for the chat's lowest line. */
+    static int underChat;
 
     /** Room for the name of the item in hand over what stands on the hotbar. */
     private static final int NAME = 7;
@@ -100,12 +104,14 @@ public final class HudLayer implements LayeredDraw.Layer {
             layout.compute(count, anchors, widths, heights, graphics.guiWidth(), graphics.guiHeight(), Hotbar.beside(minecraft.player, true),
                     Hotbar.beside(minecraft.player, false), xs, ys);
             reach = Math.max(layout.reach(), HudLayout.HOTBAR_HEIGHT + layout.aboveHotbar() + NAME);
+            underChat = underChat(minecraft, graphics, count);
             smooth(graphics, minecraft.player, sheet, count, scale, opacity, partialTick);
             return;
         }
         layout.compute(count, anchors, widths, heights,
                 graphics.guiWidth(), graphics.guiHeight(), xs, ys);
         reach = layout.reach();
+        underChat = underChat(minecraft, graphics, count);
         for (int i = 0; i < count; i++) {
             float size = anchors[i] == HudAnchor.SCREEN ? 1.0f : scale;
             graphics.pose().pushPose();
@@ -116,6 +122,13 @@ public final class HudLayer implements LayeredDraw.Layer {
             graphics.pose().popPose();
             shown[i] = null;
         }
+    }
+
+    private int underChat(Minecraft minecraft, GuiGraphics graphics, int count) {
+        ChatComponent chat = minecraft.gui.getChat();
+        // A line's ground goes four units past its room on the left and eight on the right.
+        int right = chat.getWidth() + (int) Math.ceil(12 * chat.getScale());
+        return layout.underChat(count, anchors, xs, ys, graphics.guiWidth(), graphics.guiHeight(), right);
     }
 
     /** Everything but the hotbar, collected and drawn at once: panels and rings, the pictures on them, then every word. */

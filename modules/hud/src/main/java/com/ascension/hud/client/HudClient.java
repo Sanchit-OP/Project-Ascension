@@ -45,6 +45,9 @@ public final class HudClient {
     static final ResourceLocation MOUNT_ID =
             ResourceLocation.fromNamespaceAndPath(AscensionHud.MOD_ID, "mount");
 
+    /** Where vanilla ends the chat, up from the foot of the screen. */
+    private static final int CHAT_FOOT = 40;
+
     /** Holds only health numbers; never a player (ADR-0007). */
     private static final VitalsElement VITALS = new VitalsElement();
 
@@ -140,6 +143,20 @@ public final class HudClient {
             event.setCanceled(true);
             event.setIncrement(BossBars.STEP);
         }
+    }
+
+    /**
+     * The chat's lines, lifted off the health row and what is stacked on it. An opened chat stays where it is: a click on a word in it is looked for there.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onChat(CustomizeGuiOverlayEvent.Chat event) {
+        int lift = HudLayer.underChat - CHAT_FOOT;
+        if (lift <= 0 || !HudConfig.INSTANCE.enabled.getAsBoolean()) {
+            return;
+        }
+        // NeoForge divides the way by the chat's scale once too often, so it is multiplied here.
+        int up = (int) Math.ceil(lift * Minecraft.getInstance().gui.getChat().getScale());
+        event.setPosY(Math.min(event.getPosY(), event.getGuiGraphics().guiHeight() - CHAT_FOOT - up));
     }
 
     @SubscribeEvent
