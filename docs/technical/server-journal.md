@@ -16,6 +16,10 @@ The files lie in `logs/ascension-journal/` in the server's folder. **To send one
 The page says what to look at first, what the players marked, what was bad (sorted by the seconds players had to wait), what was good, the deaths and bosses, a line for each player, the speed in pieces of a few minutes,
 where the server's time went by mod and by method, and the machine.
 
+**Tick time, memory and players of an evening:** the first command above, then the page's table "How fast the server ran". One row for every few minutes: players on, the middle, 95 %, 99 % and worst tick in milliseconds (50 is what one may take), ticks over
+50, chunks made, memory still in use after a collection ("live memory": if it only ever climbs, something is being kept), processor. "The players" has worlds, ping and deaths for each. Minute by minute: `--lines minute`, where `tick`, `gc.live_mb`, `mem` and
+`online` are the same numbers. For a milestone, the rows go into [`performance-log.md`](performance-log.md) (ADR-0008).
+
 A file from a killed server has no end mark. The reader reads it up to the last flush, at most fifteen seconds before the end.
 
 ## In the game

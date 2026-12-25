@@ -1,7 +1,7 @@
 # Review before version 1.0
 
 Read on 2026-12-25, `main` at `c230dc05`: what came into `modules/` since the tag `v0.1.0-beta.2`, with one question. **What could spoil an evening for four players on one server?**
-The measurement that goes with it is not done yet; it will be in [`performance-log.md`](performance-log.md).
+The measurement that goes with it comes from the first play test; a first look is at the end of [`performance-log.md`](performance-log.md).
 
 ## Repaired
 
