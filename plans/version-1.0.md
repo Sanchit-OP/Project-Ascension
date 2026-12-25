@@ -61,7 +61,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   up to 113. The same ship with one Aeroworks Gyroscope at 256 rpm stood upright and still after four seconds and did not notice the push. So we build no brake of our own.
   **Both blocks are in the starter ship** and in the quest book (*One lever for every sky*, optional, on Wings), and the ship flew to the Moon and home by itself (`starter-spaceship.md`): a minute hands off in space tilts it 1.7 degrees at most.
   Left: a look in a client, a heavy ship (bigger ones need more Gyroscopes).
-- [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter is still open.
+- [ ] Space: calmer stars, new planets, no red belt on Earth, and planets with shaders off: "I like the space now we can commit it" (Sanchit, 2:50 pm), so it stays as it is in those pictures, stars too. The ship's jitter had two causes, both mended on 2026-12-24 (ADR-0039 the smoke, ADR-0041 the ship's own clock), on `main`; he has not seen it since.
 - Worlds from the beta do **not** have to work in 1.0 (Sanchit, 2:50 pm). No check of old worlds, no conversion; the release page says to start a new world.
 - [ ] Distant Horizons 2.4.5: what it costs, and the freezes.
 
@@ -75,7 +75,11 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 - [x] **MixAuth**, for friends without an official account: tested with stand-ins in the morning, and with Sanchit's official account on 2026-12-24 at 10:21 pm, on the whole beta.2 server (`run/evening-server`): in at once without a password
   (`mode=ONLINE`, the id is the official one), made a party, left, came back, still in it. Address for a test on the same machine: `127.0.0.1`, not `localhost`, which Windows turns into the other kind of address. Left, with the server part: a try on a copy of the real world, then into the server pack.
 - [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). Made for twelve more items 2026-12-24 (`docs/progression/legendary-sounds.md`); heard and mostly rejected the same evening (`combat-review-2026-12-24.md`); three items are still silent (Veigo's Blade, Ragefang, Mortal Reminder).
-- [ ] Changelog, known issues, the CurseForge page and the version number, for 1.0 and without Planet 5 as a promise.
+- [ ] **The release papers.** Changelog, known issues, page text and install page are written for 1.0 (2026-12-25, `pack/launch/`), without Planet 5 as a promise. They follow what is on `main`: read them once more on the day. Left:
+  - the version in `pack/pack.json` (still 0.1.0-beta.2) and `mod_version` in `gradle.properties` (still 0.1.0), together with both packs built new;
+  - **new pictures for the page** (`pack/launch/GALLERY.md`): the worlds in space, the Moon's stone, the rune and skill pages and the HUD look different now, and no picture shows an ultimate or a finisher;
+  - his Ascension Dev instance: FTB Chunks out, our new jars and the shader pack in.
+- [x] **Our own shaders were in no pack.** Found while writing the changelog (2026-12-25): `tools/build-curseforge-pack.py` took only the option files of other people's shader packs. Now it zips ours in as *Ascension Shaders*, off until a player picks it.
 
 ## For the play test with friends
 

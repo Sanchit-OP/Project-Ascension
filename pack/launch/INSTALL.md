@@ -1,22 +1,20 @@
-# Installing Project Ascension (beta)
+# Installing Project Ascension
 
-For friends and testers. The pack is a normal CurseForge modpack: the CurseForge app downloads every mod itself.
+The pack is a normal CurseForge modpack: the CurseForge app downloads every mod itself.
 
 1. **Install the CurseForge app** (the desktop app, not another launcher: three of the mods only let the CurseForge app fetch them).
 2. **Add the pack.**
    - When it is listed: search for *Project Ascension* in the app and install it.
-   - Before that: in the app choose **Create Custom Profile**, then **Import**, and pick the `ProjectAscension-0.1.0-beta.2.zip` you were sent.
-   The app may warn that **about 50 files are not from CurseForge**. They are ours: 20 mod jars (`ascension_*.jar`, the mods we wrote) and
-   the quest book, the settings and four shader option files. Accept and continue.
+   - Before that: in the app choose **Create Custom Profile**, then **Import**, and pick the `ProjectAscension-<version>.zip` you were sent.
+   The app may warn that **about 50 files are not from CurseForge**. They are ours: 24 jars (`ascension_*.jar`, the mods we wrote), our
+   shader pack, the quest book, the settings and four option files for the other shaders. Accept and continue.
 3. **Give it memory.** In the profile's settings set the allocation to **6 GB or more** (8 GB if you can spare it). The first start takes a few seconds longer: it builds the two Euphoria
    Patches shader packs in the profile's `shaderpacks` folder.
-4. **Play.** A world made on alpha.3 loads as it is, and so does one from alpha.2 (back it up first; from alpha.2, empty any Sophisticated backpack into a chest: that mod is gone and what is inside a
-   backpack is lost; the known issues list the other changes). A world made on a development build from before alpha.1 keeps the dimensions it was made with and will not have the roofless Nether or the End as a planet, so start a new one.
-   Press **J** for the quest book.
+4. **Play.** Start a new world: worlds from the alphas and betas were not tried with 1.0. Press **J** for the quest book.
 5. **If it will not start,** send us `logs/latest.log` (and the newest file in `crash-reports/`) from the profile's folder
    (the app's *Open folder* button).
 
-The keys, what the beta is, and what is known to be wrong are in the pack's description and in KNOWN_ISSUES.md.
+The keys, what the pack is, and what is known to be wrong are in the pack's description and in KNOWN_ISSUES.md.
 
 ## For whoever is hosting the server (us)
 
