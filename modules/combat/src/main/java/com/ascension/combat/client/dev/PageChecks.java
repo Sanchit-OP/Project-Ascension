@@ -50,12 +50,14 @@ import org.lwjgl.opengl.GL33C;
  * <pre>
  * stay | join localhost:25565       the first line: another script opens the world | a dedicated server, where commands need an operator
  * after                             the first line: once the films of worn-shots.txt are taken, in the world they were taken in
+ * hidden                            among the lines: the game's window is never shown, and it draws just the same
  * size 1920 1080 | gui 4            the window, the GUI scale
  * old runes | new runes             which drawing a page uses: runes, skills, library, sheet
  * open runes | close                a page
  * runes vanguard cadence blooded,giant_slayer bulwark plating,riposte vein_breaker    save a rune page on the server; the last is the world rune, or none
  * hover 98 122 | click 98 122       the pointer, on the page's own 400 x 224; "hover off"
  * cmd give @s stick                 a server command
+ * ccmd hudlab clean                 a command as the player types it, which reaches the client's own too
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
  * sort minecraft:book               a shift-click on it in the inventory, with one of our menus open
  * press | point 300 420 | point off    the library's Take; the pointer, in the window's own pixels
@@ -103,6 +105,9 @@ public final class PageChecks {
                 SCRIPT.add(ticks(words), () -> run(words));
             }
         }
+        if (steps.contains("hidden")) {
+            gameBus.addListener((ScreenEvent.Opening event) -> GLFW.glfwHideWindow(Minecraft.getInstance().getWindow().getWindow()));
+        }
         gameBus.addListener((ClientTickEvent.Post event) -> SCRIPT.tick(Minecraft.getInstance()));
         gameBus.addListener(PageChecks::beforeScreen);
         gameBus.addListener(PageChecks::afterScreen);
@@ -122,7 +127,7 @@ public final class PageChecks {
             case "time" -> Integer.parseInt(words[2]);
             case "size", "gui" -> 10;
             case "open" -> 14;
-            case "runes", "cmd", "library", "pick", "slot", "sort" -> 12;
+            case "runes", "cmd", "ccmd", "library", "pick", "slot", "sort" -> 12;
             default -> 5;
         };
     }
@@ -187,9 +192,10 @@ public final class PageChecks {
                         .ifPresent(slot -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot.index, 0,
                                 ClickType.QUICK_MOVE, mc.player));
             }
-            case "stay", "join", "after" -> {
+            case "stay", "join", "after", "hidden" -> {
             }
             case "hud" -> mc.options.hideGui = words[1].equals("off");
+            case "ccmd" -> mc.player.connection.sendCommand(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "cmd" -> command(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "shot" -> pending = words[1];
             case "time" -> meter = new Meter(words[1]);

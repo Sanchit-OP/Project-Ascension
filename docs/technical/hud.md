@@ -180,6 +180,8 @@ figure turns to red. The bar itself stays green, as decided.
 **Nothing lies on anything else.** What stands beside the hotbar goes a row up when it does not fit. `HudLayoutTest` puts everything on the screen at
 once, at 1920x1080 and 2560x1440 with GUI scale 2, 3 and 4 and an off hand on either side, and fails if two things meet, if one leaves the screen or if one
 covers the crosshair. The host tells vanilla how high its stack is (`Gui.leftHeight`), so the line of words over the hotbar goes above it.
+**F1 hides all of it.** NeoForge sends `RenderGuiLayerEvent.Pre` for vanilla's layers with the HUD hidden too and leaves them out only after that, so whatever draws in that event has to ask
+`options.hideGui` itself, and so does every layer of our own (`RegisterGuiLayersEvent`, `RenderGuiEvent`). The Moon's dust storm stays: it is weather.
 **The chat** is lifted over the health row and what is stacked on it, but only where its lines are long enough to reach them (GUI scale 3 and 4 at 1080p; at 2 it
 stays in vanilla's place). The air ring is drawn over it and hides a few letters of a long line, but the chat stays
 above the seconds of air under the ring. At GUI scale 4 (1080p) the skill points and seven lines of chat

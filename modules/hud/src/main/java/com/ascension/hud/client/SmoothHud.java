@@ -68,12 +68,12 @@ final class SmoothHud {
         return HudConfig.INSTANCE.opacity.get().floatValue();
     }
 
-    /** Returns whether it was drawn; if not, vanilla's is. */
+    /** Returns whether it was drawn; if not, vanilla's is. NeoForge asks for it with the HUD hidden (F1) too, and only then leaves vanilla's out. */
     static boolean hotbar(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         HudSheet sheet = sheet();
-        if (sheet == null || player == null || player.isSpectator() || minecraft.getCameraEntity() != player) {
+        if (sheet == null || player == null || minecraft.options.hideGui || player.isSpectator() || minecraft.getCameraEntity() != player) {
             return false;
         }
         try {

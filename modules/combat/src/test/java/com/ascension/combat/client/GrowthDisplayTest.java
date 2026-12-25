@@ -59,4 +59,19 @@ class GrowthDisplayTest {
         }
         assertEquals(GrowthDisplay.NO_GLYPH, GrowthDisplay.glyph(id("othermod", "luck")));
     }
+
+    @Test
+    void aListShowsAllItHasRoomFor() {
+        assertEquals(0, GrowthDisplay.fitting(new int[0], 6));
+        assertEquals(6, GrowthDisplay.fitting(new int[] {1, 1, 1, 1, 1, 1}, 6));
+        assertEquals(5, GrowthDisplay.fitting(new int[] {1, 1, 2, 1, 1}, 6));
+    }
+
+    @Test
+    void aListThatIsTooLongKeepsALineToSaySo() {
+        assertEquals(5, GrowthDisplay.fitting(new int[] {1, 1, 1, 1, 1, 1, 1}, 6));
+        assertEquals(4, GrowthDisplay.fitting(new int[] {1, 1, 2, 1, 1, 1}, 6));
+        assertEquals(2, GrowthDisplay.fitting(new int[] {1, 1, 2, 1}, 4));              // a name is shown whole or not at all
+        assertEquals(0, GrowthDisplay.fitting(new int[] {3, 1}, 3));
+    }
 }

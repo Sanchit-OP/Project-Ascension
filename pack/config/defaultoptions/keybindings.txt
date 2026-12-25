@@ -8,8 +8,10 @@ key_key.curios.open.desc:key.keyboard.unknown
 key_gui.xaero_enlarge_map:key.keyboard.equal
 key_gui.xaero_minimap_settings:key.keyboard.backslash
 key_key.travelersbackpack.cycle_tool:key.keyboard.grave.accent
+key_gui.xaero_new_waypoint:key.keyboard.i
+key_key.toms_storage.open_terminal:key.keyboard.p
 key_key.ftbquests.quests:key.keyboard.j
-key_key.keybindatlas.open_keyboard:key.keyboard.b
+key_key.keybindatlas.open_keyboard:key.keyboard.f6
 key_key.cataclysm.helmet_ability:key.keyboard.n
 key_key.saveToolbarActivator:key.keyboard.unknown
 key_key.loadToolbarActivator:key.keyboard.unknown

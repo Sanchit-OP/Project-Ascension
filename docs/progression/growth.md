@@ -517,7 +517,8 @@ round the first ring into Fury, and has two more nodes marked.
   ring of starlight; *marked, not confirmed* has a dashed white ring; *not reachable yet* is a dim ring.
   Notables are larger, with a second ring and an orbit.
 - **The side panel:** points to spend (and what the marked nodes leave), where the points came from, the
-  goals still to find, and your stats.
+  goals still to find, and your stats. The two lists share ten lines: the stats take up to six, a name too long for its line goes on in
+  the next, and what then has no room is counted ("and 3 more").
 - **The centre** is a neutral four-pointed star for now: question 9 (the mark, or neutral).
 - **The icons are placeholders** drawn to read at a glance; polishing them is G5.
 - **The art kit is a copy** of the runes session's helpers (`tools/generate-rune-art.py`, in its

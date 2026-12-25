@@ -153,7 +153,7 @@ public final class Aiming {
 
     /** What the keys do now, under the middle of the screen: where the game writes such things our own bars may be. */
     private static void write(RenderGuiEvent.Post event) {
-        if (on) {
+        if (on && !Minecraft.getInstance().options.hideGui) {
             GuiGraphics screen = event.getGuiGraphics();
             screen.drawCenteredString(Minecraft.getInstance().font, how, screen.guiWidth() / 2, Math.round(screen.guiHeight() * 0.70f), 0xFFF2E6CC);
         }
