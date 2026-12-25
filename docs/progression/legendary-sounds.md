@@ -58,7 +58,9 @@ One sound each, for the moment that matters. What happens on every hit stays sil
 | Darius's Axe | Armour broken by a huge axe | To do, from recordings |
 | Endless Hunger | Slashes, not drinking | To do, from recordings |
 
-The recordings are public domain (CC0) ones, layered and cut by our own script. The list waits for his yes; none has been downloaded.
+**Not in 1.0** (Sanchit, 2026-12-25, 12 pm: "item sound can go with next update"). The rejected ones do not play in 1.0 either: in `sounds.json` Darken Blade, Divine Sunderer's hit, Gargoyle Stoneplate and Sterak's Harness
+point at plain sounds of the game's own (a trident going in, a mace on the ground, a struck shield, a heartbeat), and the Spear of Shojin, Darius's Axe, Endless Hunger and Divine Sunderer's priming are silent. `tools/generate-combat-sounds.py`
+writes that file anew: whoever runs it before the new sounds are made has to put these eleven entries back. The seventeen recordings are downloaded, with his yes of the same morning.
 
 ## The three that are done
 

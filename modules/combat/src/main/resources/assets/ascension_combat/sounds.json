@@ -171,30 +171,23 @@
     "subtitle": "subtitles.ascension_combat.darken_blade.burst",
     "sounds": [
       {
-        "name": "ascension_combat:item/darken_blade/burst1",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "ascension_combat:item/darken_blade/burst2",
-        "attenuation_distance": 32
+        "name": "minecraft:item.trident.hit",
+        "type": "event",
+        "pitch": 0.7
       }
     ]
   },
   "item.divine_sunderer.prime": {
     "subtitle": "subtitles.ascension_combat.divine_sunderer.prime",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/divine_sunderer/prime1",
-        "attenuation_distance": 24
-      }
-    ]
+    "sounds": []
   },
   "item.divine_sunderer.hit": {
     "subtitle": "subtitles.ascension_combat.divine_sunderer.hit",
     "sounds": [
       {
-        "name": "ascension_combat:item/divine_sunderer/hit1",
-        "attenuation_distance": 40
+        "name": "minecraft:item.mace.smash_ground",
+        "type": "event",
+        "pitch": 0.9
       }
     ]
   },
@@ -202,8 +195,9 @@
     "subtitle": "subtitles.ascension_combat.gargoyle_stoneplate.shield",
     "sounds": [
       {
-        "name": "ascension_combat:item/gargoyle_stoneplate/shield1",
-        "attenuation_distance": 32
+        "name": "minecraft:item.shield.block",
+        "type": "event",
+        "pitch": 0.7
       }
     ]
   },
@@ -228,8 +222,9 @@
     "subtitle": "subtitles.ascension_combat.steraks_harness.trigger",
     "sounds": [
       {
-        "name": "ascension_combat:item/steraks_harness/trigger1",
-        "attenuation_distance": 24
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "pitch": 1.0
       }
     ]
   },
@@ -253,30 +248,15 @@
   },
   "item.spear_of_shojin.one": {
     "subtitle": "subtitles.ascension_combat.spear_of_shojin.one",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/spear_of_shojin/one1",
-        "attenuation_distance": 16
-      }
-    ]
+    "sounds": []
   },
   "item.spear_of_shojin.two": {
     "subtitle": "subtitles.ascension_combat.spear_of_shojin.two",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/spear_of_shojin/two1",
-        "attenuation_distance": 16
-      }
-    ]
+    "sounds": []
   },
   "item.spear_of_shojin.three": {
     "subtitle": "subtitles.ascension_combat.spear_of_shojin.three",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/spear_of_shojin/three1",
-        "attenuation_distance": 32
-      }
-    ]
+    "sounds": []
   },
   "item.protean_mask.full": {
     "subtitle": "subtitles.ascension_combat.protean_mask.full",
@@ -298,42 +278,15 @@
   },
   "item.darius_axe.dent": {
     "subtitle": "subtitles.ascension_combat.darius_axe.dent",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/darius_axe/dent1",
-        "attenuation_distance": 24
-      },
-      {
-        "name": "ascension_combat:item/darius_axe/dent2",
-        "attenuation_distance": 24
-      }
-    ]
+    "sounds": []
   },
   "item.darius_axe.last": {
     "subtitle": "subtitles.ascension_combat.darius_axe.last",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/darius_axe/last1",
-        "attenuation_distance": 32
-      }
-    ]
+    "sounds": []
   },
   "item.endless_hunger.drink": {
     "subtitle": "subtitles.ascension_combat.endless_hunger.drink",
-    "sounds": [
-      {
-        "name": "ascension_combat:item/endless_hunger/drink1",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "ascension_combat:item/endless_hunger/drink2",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "ascension_combat:item/endless_hunger/drink3",
-        "attenuation_distance": 12
-      }
-    ]
+    "sounds": []
   },
   "ultimate.ready": {
     "subtitle": "subtitles.ascension_combat.ultimate.ready",

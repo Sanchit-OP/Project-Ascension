@@ -10,7 +10,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 
 ## Being worked on now
 
-- [ ] The two dash sounds: he picked Galeforce A (the gust) and Rocketbelt B (the turbine), 2026-12-24 1:20 pm. They go into the game.
+- [x] The two dash sounds: he picked Galeforce A (the gust) and Rocketbelt B (the turbine), 2026-12-24 1:20 pm. In the game since that day (`97e562c8`).
 - [ ] **The runes, the character and magic, thought through again** (Sanchit, same message): some regrouping, Vein Breaker a small rune, the magic path better, Starfall's comet a new look ("trash"), magic damage itself. The combat session writes the
   proposal first (`docs/progression/power-rework.md`); nothing is built before he says yes.
   **His first answer (2026-12-24, 2:50 pm):** magic gets a stat of its own, yes. But which items carry it has to be thought through: one item pure magic, a few mixed, most stay physical. He likes the comet's drawing, but
@@ -46,7 +46,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   A finisher heals 10% and fills 10% (5% each before). The rune screen says what each ultimate does. By calculation 8 to 23% of a late boss; before, 2 to 4%.
   Built and measured on a dedicated server: each of the four takes exactly its number off the Warden, Ignis, the Guardian, the Monstrosity, the Wither and the Dragon, also from 24 blocks off; 958 checks, none failed (`combat-spectacle.md` 6). The cards
   were seen in a client. Not seen: a real fight with the new numbers.
-- [ ] **A player's arrows always count in full on bosses** (Sanchit, 2026-12-25, 11:20 am). The game ignores a hit within half a second after another one, so an archer beside a friend with a fast sword did almost
+- [x] **A player's arrows always count in full on bosses** (Sanchit, 2026-12-25, 11:20 am). The game ignores a hit within half a second after another one, so an archer beside a friend with a fast sword did almost
   no damage. Only for bosses and only for players' arrows and tridents; the bosses' own rules (helmet, shield, distance) stay. The world-leak session builds it and proves it on a server.
 - [x] **Darken Blade, made new: A, the Prisoner** (Sanchit, 11 pm: "the prisonor buddy ... omg i love it too much"). The blade is split and he is in the gap, veins run from a heart above the grip to a burning point; quiet at rest, bright right after a hit.
   Picked from pictures of the running game; built into the mod with its waking after a hit, on `main` since `837c2ea6`. **Set** (2026-12-25: "I love the darken as well"). The other design, the Ribcage, is dropped.
@@ -54,7 +54,7 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   the pages and the smooth legendaries, no "kids game". Two directions from the running game to choose from: one of forged metal, one clean and quiet. The start-screens session, after the Gravity Sensor and Darken Blade.
   **Built in both looks, on `main` since `f8b326c8`** (2026-12-25): Forged steel by default, Clean by one switch in the mod's settings, with places for a horse, the name of a world in space, worn actives and what Not Yet still owes; 0.27 ms a frame, before 0.58. Seen in the merged game with a
   boss bar and in space. **His pick for everybody's first start: Forged** (2026-12-25, 10:20 am: "you pick the A forged"); Clean stays in the settings. The chat stands clear of it since `dd552426`.
-- [ ] **The Gravity Sensor's look** is rejected: "the block design is ass and low res" (5:15 pm). Redrawn in high resolution by the start-screens session. **His pick, 10:20 pm: B, the weight on a spring**, on `main` since `837c2ea6`. What it does stays.
+- [x] **The Gravity Sensor's look** is rejected: "the block design is ass and low res" (5:15 pm). Redrawn in high resolution by the start-screens session. **His pick, 10:20 pm: B, the weight on a spring**, on `main` since `837c2ea6`. What it does stays.
 - [ ] **Nobody stays seated when a ship changes worlds** (Sanchit, 3:25 pm: "everone gets off there seats"). Since `14432d48` (15 December, in beta.2) the server sits a rider down again, proved with one stand-in in a Create seat.
   **Checked with a real client the same day** (`SeatChecks`, ADR-0035): beta.1 has no such repair, beta.2 does and keeps everyone in ordinary seats through all four crossings, client and stand-ins alike. Mended now: seats on a turning Create part, and the
   seat at login. 44 checks, none failed, with a slow client on a slow line. Only Create has seats; a boat, minecart or animal on the deck stays behind. Open: seen by people, several real players in one ship.
@@ -82,10 +82,10 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 - [ ] **The server at home, and its journal** (Sanchit, 11:50 pm: no paid hosting, Sanchit or a friend hosts): the ways compared and what to do in which order in [`hosting-at-home.md`](hosting-at-home.md). The journal is being built. Decided after midnight: IPv6 first and made safe; Essential as the stand-in for the first play test (four players, all with official accounts).
 - [x] **MixAuth**, for friends without an official account: tested with stand-ins in the morning, and with Sanchit's official account on 2026-12-24 at 10:21 pm, on the whole beta.2 server (`run/evening-server`): in at once without a password
   (`mode=ONLINE`, the id is the official one), made a party, left, came back, still in it. Address for a test on the same machine: `127.0.0.1`, not `localhost`, which Windows turns into the other kind of address. Left, with the server part: a try on a copy of the real world, then into the server pack.
-- [ ] The legendaries' own sounds, from who each one is: "i like the persona we will do it" (Sanchit). Made for twelve more items 2026-12-24 (`docs/progression/legendary-sounds.md`); heard and mostly rejected the same evening (`combat-review-2026-12-24.md`); three items are still silent (Veigo's Blade, Ragefang, Mortal Reminder).
+- [x] **The legendaries' new sounds go into the update after 1.0** (Sanchit, 2026-12-25, 12 pm). The rejected ones are switched off in 1.0 (`docs/progression/legendary-sounds.md`); the seventeen recordings are ready for the combat session.
 - [ ] **The release papers.** Changelog, known issues, page text and install page are written for 1.0 (2026-12-25, `pack/launch/`), without Planet 5 as a promise. They follow what is on `main`: read them once more on the day. Left:
   - the version in `pack/pack.json` (still 0.1.0-beta.2) and `mod_version` in `gradle.properties` (still 0.1.0), together with both packs built new;
-  - **new pictures for the page** (`pack/launch/GALLERY.md`): the worlds in space, the Moon's stone, the rune and skill pages and the HUD look different now, and no picture shows an ultimate or a finisher;
+  - the sixteen new pictures (`build/gallery-1.0/` on this machine, titles and captions in `pack/launch/GALLERY.md`) put on the page by him;
   - his Ascension Dev instance: FTB Chunks out, our new jars and the shader pack in.
 - [x] **Our own shaders were in no pack.** Found while writing the changelog (2026-12-25): `tools/build-curseforge-pack.py` took only the option files of other people's shader packs. Now it zips ours in as *Ascension Shaders*, off until a player picks it.
 

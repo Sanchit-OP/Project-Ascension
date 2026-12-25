@@ -58,7 +58,7 @@ another world.
   get. **Off until you pick them**, like the others.
 - **Our own start:** the first window, the loading screen, the title, the list of worlds and the pause menu are ours now: a sunrise over the planet you left off on. Every button the game had is still there.
 - **The rune, skill and stat pages and the Enchantment Library** are drawn anew, with letters one can read.
-- **The legendary weapons are drawn anew**, smooth and with real light on them. Darken Blade is a new sword altogether. Many have sounds of their own; a few are still silent. A dropped legendary glows softly where it lies instead of sending a beam into the sky.
+- **The legendary weapons are drawn anew**, smooth and with real light on them. Darken Blade is a new sword altogether. Some have sounds of their own; more follow in the next update. A dropped legendary glows softly where it lies instead of sending a beam into the sky.
 - **Space** is calmer: fewer stars, sharper worlds, each with its name. It also costs less.
 - **New rocks and metals:** the Moon's stone, titanium, helium, the tablets.
 
