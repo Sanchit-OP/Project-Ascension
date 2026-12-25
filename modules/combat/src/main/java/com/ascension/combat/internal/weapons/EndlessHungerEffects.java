@@ -64,7 +64,7 @@ public final class EndlessHungerEffects {
         bus.addListener(EndlessHungerEffects::onDamagePost);
     }
 
-    /** Below half health it is heard drinking, lower the weaker its wielder is, and never twice within a second. */
+    /** Below half health its slashes are heard, lower the weaker its wielder is, and never twice within a second. */
     private static void onDamagePost(LivingDamageEvent.Post event) {
         if (NoHit.now() || event.getNewDamage() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer player) || !player.getMainHandItem().is(CombatContent.ENDLESS_HUNGER.get())) {
             return;
