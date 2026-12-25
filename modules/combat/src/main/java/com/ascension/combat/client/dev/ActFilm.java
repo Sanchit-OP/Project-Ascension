@@ -58,6 +58,8 @@ final class ActFilm {
     private static double push;
     private static double wasAt;
     private static int driven;
+    /** For pictures, not for a film: larger, fewer, and the other player is dressed as somebody who has come this far. */
+    static boolean stills;
 
     private ActFilm() {
     }
@@ -251,14 +253,18 @@ final class ActFilm {
     private static void summon(String type, double aside, double on, float health, boolean still) {
         Vec3 at = place(aside, on);
         commands("summon " + type + " " + at.x + " " + at.y + " " + at.z + " {PersistenceRequired:1b,NoAI:1b,Tags:[\"" + (still ? "still" : "goes") + "\"],Rotation:[180f,0f],"
-                + "DeathLootTable:\"minecraft:empty\",ArmorItems:[{},{},{},{id:\"minecraft:leather_helmet\",count:1}]"
+                + "DeathLootTable:\"minecraft:empty\",ArmorItems:[{},{},{},{id:\"minecraft:" + (stills ? "iron" : "leather") + "_helmet\",count:1}]"
                 + (health > 0.0f ? ",Health:" + health + "f,attributes:[{id:\"minecraft:generic.max_health\",base:" + health + "d}]" : "") + "}");
     }
 
     private static void clear(boolean own, boolean dusk, String weapon, RunePath path) {
-        commands("kill @e[type=!player,distance=..160]", "time set " + (dusk ? 12450 : 3200), own ? "gamemode survival" : "gamemode creative", "clear @s");
+        commands("kill @e[type=!player,distance=..160]", "time set " + (dusk ? stills ? 11000 : 12450 : 3200),
+                own ? "gamemode survival" : stills ? "gamemode spectator" : "gamemode creative", "clear @s"); // a spectator throws no shadow into the picture
         Minecraft mc = Minecraft.getInstance();
         SpectacleShots.ownEyes();
+        if (stills) {
+            mc.options.fov().set(70);
+        }
         mc.options.hideGui = !own;
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         onServer(player -> {
@@ -270,6 +276,10 @@ final class ActFilm {
                 StandIn.leave();
             }
             ServerPlayer actor = own ? player : StandIn.join(player.serverLevel(), "Vanguard");
+            if (stills && !own) {
+                commands("item replace entity Vanguard armor.chest with minecraft:netherite_chestplate", "item replace entity Vanguard armor.legs with minecraft:netherite_leggings",
+                        "item replace entity Vanguard armor.feet with minecraft:netherite_boots");
+            }
             actor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(weapon))));
             actor.getData(CombatAttachments.RUNE_PAGE).set(new RunePage(Optional.of(path), Optional.empty(), List.of(), Optional.empty(), List.of(), List.of()));
             actor.setHealth(actor.getMaxHealth());
@@ -289,7 +299,7 @@ final class ActFilm {
     private static void roll(String name) {
         Minecraft.getInstance().gui.getChat().clearMessages(false);
         Minecraft.getInstance().getToasts().clear();
-        Film.roll(name, PER_TICK);
+        Film.roll(name, stills ? 2 : PER_TICK);
         Meter.measure(true);
     }
 
@@ -322,7 +332,7 @@ final class ActFilm {
                 RadianceShots.yaw = 24.0f;
                 RadianceShots.pitch = 6.0f;
             } else {
-                watch(seat(far), place(0.0, far * 0.60).add(0.0, big ? 5.4 : 4.4, 0.0));
+                watch(seat(far), place(0.0, far * 0.60).add(0.0, big ? 5.4 : stills ? 4.8 : 4.4, 0.0));
                 onServer(player -> {
                     if (player == StandIn.player()) {
                         StandIn.put(stage, 0.0f);
@@ -455,7 +465,10 @@ final class ActFilm {
                 RadianceShots.yaw = 0.0f;
                 RadianceShots.pitch = 6.0f;
             } else {
-                watch(place(-4.6, 2.4), place(0.0, 2.3).add(0.0, 1.1, 0.0));
+                if (stills) {
+                    Minecraft.getInstance().options.fov().set(48);
+                }
+                watch(stills ? place(-4.4, 3.6) : place(-4.6, 2.4), place(0.0, stills ? 1.7 : 2.3).add(0.0, stills ? 1.2 : 1.1, 0.0));
                 onServer(player -> {
                     if (player == StandIn.player()) {
                         StandIn.put(stage, 0.0f);

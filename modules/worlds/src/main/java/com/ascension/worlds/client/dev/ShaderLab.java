@@ -34,6 +34,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -41,10 +42,12 @@ import org.lwjgl.glfw.GLFW;
  * pack is judged on (docs/technical/shaders.md). It opens the save {@code shader-world} and plays
  * {@code shader-lab/plan.txt}; <strong>whenever that file changes it is played again</strong>, so one launch serves any
  * number of tries. Pictures go to {@code screenshots/lab-<name>.png}, frame times to {@code shader-lab/frames.tsv}.
+ * {@code menu 600} in the first file leaves the title screen up for so many ticks before the save is opened.
  *
  * <p>One command a line, {@code #} starts a comment:
  * <ul>
- *   <li>{@code size W H}, {@code fov N}, {@code dist CHUNKS}, {@code hide}, {@code show};</li>
+ *   <li>{@code size W H}, {@code fov N}, {@code dist CHUNKS}, {@code hide}, {@code show}, {@code hand on|off} (the hand with nothing
+ *       of the HUD round it: Minecraft hides both together);</li>
  *   <li>{@code pack NAME|off}: switch Iris to a pack in {@code shaderpacks/}, or shaders off; {@code reload} rebuilds it;</li>
  *   <li>{@code options PACK KEY=VALUE ...}: the pack's own settings, as its menu would store them; the next {@code pack}
  *       reads them;</li>
@@ -86,7 +89,9 @@ public final class ShaderLab {
     private static boolean checked;
     private static boolean armed;
     private static boolean opening;
+    private static boolean handOnly;
     private static int menuTicks;
+    private static int menuStay = 100;
     private static int wait;
     private static int sincePoll;
     private static long planTime;
@@ -119,7 +124,10 @@ public final class ShaderLab {
         if (!checked) {
             checked = true;
             try {
-                armed = Files.deleteIfExists(FMLPaths.GAMEDIR.get().resolve("shader-lab.txt"));
+                Path trigger = FMLPaths.GAMEDIR.get().resolve("shader-lab.txt");
+                String said = Files.exists(trigger) ? Files.readString(trigger).strip() : "";
+                menuStay = said.matches("menu \\d+") ? Integer.parseInt(said.substring(5)) : 100;
+                armed = Files.deleteIfExists(trigger);
             } catch (IOException e) {
                 armed = false;
             }
@@ -178,6 +186,13 @@ public final class ShaderLab {
         }
     }
 
+    @SubscribeEvent
+    public static void onGui(RenderGuiEvent.Pre event) {
+        if (handOnly) {
+            event.setCanceled(true);
+        }
+    }
+
     private static void window(boolean show) {
         long window = Minecraft.getInstance().getWindow().getWindow();
         if (show) {
@@ -200,7 +215,7 @@ public final class ShaderLab {
                 }
             }
         }
-        if (!opening && mc.getOverlay() == null && mc.screen != null && menuTicks > 100) {
+        if (!opening && mc.getOverlay() == null && mc.screen != null && menuTicks > menuStay) {
             opening = true;
             log("opening world " + WORLD);
             mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
@@ -261,6 +276,10 @@ public final class ShaderLab {
             case "dist" -> add(2, () -> mc.options.renderDistance().set(Integer.parseInt(t[1])));
             case "hide" -> add(1, () -> mc.options.hideGui = true);
             case "show" -> add(1, () -> mc.options.hideGui = false);
+            case "hand" -> add(1, () -> {
+                handOnly = t[1].equals("on");
+                mc.options.hideGui = !handOnly;
+            });
             case "pack" -> add(30, () -> pack(line.substring(4).trim()));
             case "options" -> add(1, () -> options(t));
             case "reload" -> add(30, ShaderLab::reload);

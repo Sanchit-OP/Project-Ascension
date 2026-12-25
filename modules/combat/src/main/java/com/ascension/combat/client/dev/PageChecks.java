@@ -49,6 +49,7 @@ import org.lwjgl.opengl.GL33C;
  *
  * <pre>
  * stay | join localhost:25565       the first line: another script opens the world | a dedicated server, where commands need an operator
+ * after                             the first line: once the films of worn-shots.txt are taken, in the world they were taken in
  * size 1920 1080 | gui 4            the window, the GUI scale
  * old runes | new runes             which drawing a page uses: runes, skills, library, sheet
  * open runes | close                a page
@@ -91,6 +92,9 @@ public final class PageChecks {
             SCRIPT.connectTo(steps.getFirst().substring(5).trim());
         } else if (!steps.isEmpty() && steps.getFirst().equals("stay")) {
             SCRIPT.leaveWorldToOthers();
+        } else if (!steps.isEmpty() && steps.getFirst().equals("after")) {
+            SCRIPT.leaveWorldToOthers();
+            SCRIPT.addUntil(() -> { }, () -> !RadianceShots.busy(), 40);
         }
         SCRIPT.add(120, () -> Minecraft.getInstance().options.pauseOnLostFocus = false);
         for (String step : steps) {
@@ -183,7 +187,7 @@ public final class PageChecks {
                         .ifPresent(slot -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot.index, 0,
                                 ClickType.QUICK_MOVE, mc.player));
             }
-            case "stay", "join" -> {
+            case "stay", "join", "after" -> {
             }
             case "hud" -> mc.options.hideGui = words[1].equals("off");
             case "cmd" -> command(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
