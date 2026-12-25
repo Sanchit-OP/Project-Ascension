@@ -314,6 +314,7 @@ public final class DamageChecks {
             return;
         }
         checkMostOfAHit(level);
+        checkNothingHeldBack(level);
         var damage = level.damageSources();
 
         connection.forget();
@@ -1716,6 +1717,127 @@ public final class DamageChecks {
                 (float) ((1.0 * com.ascension.combat.internal.mobs.MobBlows.times(wither) + share * standIn.getMaxHealth()) * kept));
         standIn.setHealth(standIn.getMaxHealth());
         standIn.invulnerableTime = 0;
+    }
+
+    /**
+     * What we deal reaches a boss whole. Cataclysm's bosses took a fixed amount at once and a second until 2026-12-25; the pack's cataclysm-common.toml
+     * switches that off, and these checks ask the bosses themselves, so they fail on a server that runs with Cataclysm's own numbers. What a boss still turns
+     * aside by its own rules (distance, arrows, a half of its fight) is written down as NOTE and judged by nobody.
+     */
+    private static void checkNothingHeldBack(ServerLevel level) {
+        log("--- what a boss lets through");
+        final float[] arrived = new float[1];
+        Consumer<net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent> ear = event -> arrived[0] += event.getAmount();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent.class, ear);
+        var came = standIn.position();
+        ItemStack held = standIn.getMainHandItem();
+        try {
+            for (String name : List.of("cataclysm:ignis", "cataclysm:ender_guardian", "cataclysm:netherite_monstrosity", "cataclysm:ender_golem", "minecraft:warden", "minecraft:wither",
+                    "minecraft:ender_dragon")) {
+                if (!(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(name)).create(level) instanceof net.minecraft.world.entity.Mob boss)) {
+                    log("SKIP " + name + " is not loaded");
+                    continue;
+                }
+                boss.setNoAi(true);
+                boss.moveTo(came.x, came.y, came.z + 4.0, 180.0f, 0.0f);
+                level.addFreshEntity(boss);
+                float whole = boss.getMaxHealth();
+                standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                var head = boss instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon ? dragon.head : boss;
+                java.util.function.BiFunction<DamageSource, Float, Float> blow = (source, amount) -> {
+                    boss.setHealth(whole);
+                    boss.invulnerableTime = 0;
+                    arrived[0] = 0.0f;
+                    head.hurt(source, amount);
+                    return whole - boss.getHealth();
+                };
+                DamageSource fist = level.damageSources().playerAttack(standIn);
+                boolean sleeper = name.endsWith("ender_golem");     // asleep it takes half of a hit, by its own rule
+                if (name.startsWith("cataclysm:") && !sleeper) {
+                    expect(name + ": Cataclysm's own limit is off, at once " + limit(boss, "DamageCap") + ", a second " + limit(boss, "DpsCap"),
+                            limit(boss, "DamageCap") >= 999999.0f && limit(boss, "DpsCap") >= 999999.0f, true);
+                }
+                float lost = blow.apply(fist, 100.0f);
+                expectNear(name + ": a blow of 100 arrives whole, before Armor (" + lost + " after it)", arrived[0], sleeper ? 50.0f : 100.0f);
+                blow.apply(fist, whole / 5.0f);
+                expectNear(name + ": and a blow of a fifth of its " + whole + " health", arrived[0], sleeper ? whole / 10.0f : whole / 5.0f);
+                float sum = 0.0f;
+                for (int i = 0; i < 20; i++) {
+                    blow.apply(fist, 100.0f);
+                    sum += arrived[0];
+                }
+                expectNear(name + ": and twenty of 100 in one tick", sum, sleeper ? 1000.0f : 2000.0f);
+
+                float passes = (float) MagicDamage.passThrough(boss, standIn) * (sleeper ? 0.5f : 1.0f);
+                boss.setHealth(whole);
+                boss.invulnerableTime = 0;
+                MagicDamage.applyStrike(boss, level.damageSources().indirectMagic(standIn, standIn), 0.08f * whole);
+                expectNear(name + ": an ultimate's 8% is " + 0.08f * whole + ", " + 0.08f * whole * passes + " through " + (sleeper ? "its sleep and " : "") + "its Magic Resist", whole - boss.getHealth(), 0.08f * whole * passes);
+                boss.setHealth(whole);
+                MagicDamage.applyBeat(boss, level.damageSources().indirectMagic(standIn, standIn), 0.01f * whole);
+                expectNear(name + ": a beat of 1% too", whole - boss.getHealth(), 0.01f * whole * passes);
+
+                standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.VEIGOS_BLADE.get()));
+                blow.apply(fist, 10.0f);
+                float share = 0.04f + (float) (com.ascension.combat.internal.mechanics.AbilityScaling.VEIGO_CURRENT_HP_PER_AD
+                        * com.ascension.combat.internal.mechanics.AbilityScaling.attackDamage(standIn));
+                expectNear(name + ": a blow of 10 with Veigo's Blade carries " + share + " of the health it has", arrived[0], (sleeper ? 5.0f : 10.0f) + share * whole);
+                standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+                StringBuilder far = new StringBuilder();
+                for (int blocks : new int[] {4, 10, 14, 17, 20, 24, 28}) {
+                    standIn.moveTo(came.x, came.y, came.z + 4.0 - blocks);
+                    blow.apply(fist, 100.0f);
+                    far.append(' ').append(blocks).append(" blocks: ").append(Math.round(arrived[0])).append(',');
+                }
+                log("NOTE " + name + ": of a hit of 100, by distance," + far);
+                standIn.moveTo(came.x, came.y, came.z);
+                Arrow arrow = new Arrow(level, standIn, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+                blow.apply(level.damageSources().arrow(arrow, standIn), 100.0f);
+                float full = arrived[0];
+                boss.setHealth(whole * 0.45f);
+                boss.invulnerableTime = 0;
+                arrived[0] = 0.0f;
+                head.hurt(level.damageSources().arrow(arrow, standIn), 100.0f);
+                float hurt = arrived[0];
+                boss.setHealth(whole * 0.45f);
+                boss.invulnerableTime = 0;
+                arrived[0] = 0.0f;
+                head.hurt(fist, 100.0f);
+                log("NOTE " + name + ": of an arrow of 100 arrive " + full + ", below half its health " + hurt + ", of a blow then " + arrived[0]);
+                if (boss instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon) {
+                    dragon.setHealth(whole);
+                    dragon.invulnerableTime = 0;
+                    arrived[0] = 0.0f;
+                    dragon.hurt(dragon.getSubEntities()[2], fist, 100.0f);
+                    log("NOTE " + name + ": of a blow of 100 on its body arrive " + arrived[0]);
+                }
+                boss.setHealth(whole);
+                boss.invulnerableTime = 0;
+                arrived[0] = 0.0f;
+                head.hurt(fist, 100.0f);
+                lost = whole - boss.getHealth();
+                head.hurt(fist, 100.0f);
+                float second = whole - lost - boss.getHealth();
+                head.hurt(fist, 150.0f);
+                log("NOTE " + name + ": three blows in the same half second, of 100, 100 and 150, take " + lost + ", " + second + " and " + (whole - lost - second - boss.getHealth()));
+                boss.discard();
+            }
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(ear);
+            standIn.setItemInHand(InteractionHand.MAIN_HAND, held);
+            standIn.moveTo(came.x, came.y, came.z);
+        }
+    }
+
+    /** What a Cataclysm boss itself says about its limit: we do not compile against Cataclysm. */
+    private static float limit(LivingEntity boss, String which) {
+        try {
+            return (float) boss.getClass().getMethod(which).invoke(boss);
+        } catch (ReflectiveOperationException e) {
+            fail("no " + which + " on " + boss.getType() + ": " + e);
+            return 0.0f;
+        }
     }
 
     /**
