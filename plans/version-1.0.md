@@ -83,14 +83,13 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
 - [x] **MixAuth**, for friends without an official account: tested with stand-ins in the morning, and with Sanchit's official account on 2026-12-24 at 10:21 pm, on the whole beta.2 server (`run/evening-server`): in at once without a password
   (`mode=ONLINE`, the id is the official one), made a party, left, came back, still in it. Address for a test on the same machine: `127.0.0.1`, not `localhost`, which Windows turns into the other kind of address. Left, with the server part: a try on a copy of the real world, then into the server pack.
 - [x] **The legendaries' new sounds go into the update after 1.0** (Sanchit, 2026-12-25, 12 pm). The rejected ones are switched off in 1.0 (`docs/progression/legendary-sounds.md`); the seventeen recordings are ready for the combat session.
-- [ ] **Essential goes into the player pack** (Sanchit, 2026-12-25, 12:20 pm: "start the build with essential as well. We releasing my friends are also gonna be downloading the latest version from curse forge only"). CurseForge project 546670, file 10140130
-  (Essential 1.5.3 for NeoForge 1.21.1), client only, by its ids in `pack/curseforge-extras.json`; its jar is never bundled. Tried with the whole pack: it starts, a world opens, and it connects to nothing before a player accepts its terms.
-  **To mend first:** on our title, pause and world screens its stand-in buttons (`gg.essential.gui.proxies.*`, named `<essential_...>`) are drawn as grey boxes over our menu, also when we do not move them, and its own buttons are not drawn. Wanted: our screens stay clean, and one line of ours,
-  "Play with friends", opens what its invite button opens, terms included. Then version 1.0.0 in `pack/pack.json` and `gradle.properties`, and both packs.
-- [ ] **The release papers.** Changelog, known issues, page text and install page are written for 1.0 (2026-12-25, `pack/launch/`), without Planet 5 as a promise. They follow what is on `main`: read them once more on the day. Left:
-  - the version in `pack/pack.json` (still 0.1.0-beta.2) and `mod_version` in `gradle.properties` (still 0.1.0), together with both packs built new;
-  - the sixteen new pictures (`build/gallery-1.0/` on this machine, titles and captions in `pack/launch/GALLERY.md`) put on the page by him;
-  - his Ascension Dev instance: FTB Chunks out, our new jars and the shader pack in.
+- [x] **Essential is in the player pack** (Sanchit, 2026-12-25, 12:20 pm: "start the build with essential as well. We releasing my friends are also gonna be downloading the latest version from curse forge only"): Essential 1.5.3 for NeoForge 1.21.1, client
+  only, by its ids in `pack/curseforge-extras.json`; its jar is never bundled and the server pack leaves it out. Its buttons were grey boxes on our screens, because it draws them at the end of `Screen.render`, which ours replaced:
+  `startscreens` now calls it while Essential is loaded, keeps **Host**, **Social** and **Settings** and hides the rest (`Essential.java`). Seen in a client on the title and pause screens; Host opens its welcome window. Not tried:
+  accepting its terms (each player's own to do) and a friend joining through it.
+- [ ] **The release.** Version 1.0.0; both packs are built (`build/pack/ProjectAscension-1.0.0.zip`, `build/server/ProjectAscension-server-1.0.0.zip`) and the server zip started once from a new folder. Left, all Sanchit's: the upload to CurseForge
+  with the page text and the sixteen pictures (`build/gallery-1.0/`, captions in `pack/launch/GALLERY.md`), and their own Ascension Dev instance (FTB Chunks out, our new jars and the shader pack in). The tag `v1.0.0` goes on the uploaded state.
+- [ ] **Far arrows on Cataclysm's bosses** (open question): its `range_cap` still makes hits from beyond 12 to 18 blocks count less, arrows too.
 - [x] **Our own shaders were in no pack.** Found while writing the changelog (2026-12-25): `tools/build-curseforge-pack.py` took only the option files of other people's shader packs. Now it zips ours in as *Ascension Shaders*, off until a player picks it.
 
 ## For the play test with friends

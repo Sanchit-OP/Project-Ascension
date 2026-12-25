@@ -192,6 +192,6 @@ final class WorldsList extends WorldSelectionList {
             return Component.translatable("ascension_startscreens.when.yesterday");
         }
         return days <= 30 ? Component.translatable("ascension_startscreens.when.days", days)
-                : Component.literal(DATE_FORMAT.format(then));
+                : Component.literal(DATE_FORMAT.format(then).replace('\u202f', ' '));   // Java's narrow space before "pm": our font has none, and the line would fall to the pixel one
     }
 }

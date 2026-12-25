@@ -114,6 +114,8 @@ public final class StartScreenChecks {
                 minecraft.resizeDisplay();
             }
             case "click" -> click(rest);
+            case "point" -> point(rest);
+            case "press" -> press();
             case "key" -> {
                 for (String key : rest.split(" ")) {
                     int code = InputConstants.getKey("key.keyboard." + key).getValue();
@@ -128,6 +130,37 @@ public final class StartScreenChecks {
             default -> LOG.error(TAG + "FAIL unknown step '{}'", step);
         }
         return true;
+    }
+
+    /** Moves the game's own mouse onto a widget. With {@code press} this is what a hand does, and what a mod that listens to the mouse itself (Essential) hears. */
+    private void point(String text) {
+        for (AbstractWidget widget : widgets(minecraft.screen)) {
+            if (widget.visible && widget.getMessage().getString().contains(text)) {
+                double scale = minecraft.getWindow().getGuiScale();
+                mouse("onMove", new Class<?>[] {long.class, double.class, double.class}, minecraft.getWindow().getWindow(),
+                        (widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale);
+                return;
+            }
+        }
+        LOG.error(TAG + "FAIL nothing called '{}' to point at on {}", text, screenName());
+    }
+
+    private void press() {
+        Class<?>[] kinds = {long.class, int.class, int.class, int.class};
+        long window = minecraft.getWindow().getWindow();
+        mouse("onPress", kinds, window, 0, 1, 0);
+        mouse("onPress", kinds, window, 0, 0, 0);
+        LOG.info(TAG + "press -> {}", screenName());
+    }
+
+    private void mouse(String name, Class<?>[] kinds, Object... values) {
+        try {
+            var method = net.minecraft.client.MouseHandler.class.getDeclaredMethod(name, kinds);
+            method.setAccessible(true);
+            method.invoke(minecraft.mouseHandler, values);
+        } catch (ReflectiveOperationException error) {
+            LOG.error(TAG + "FAIL the mouse", error);
+        }
     }
 
     private void click(String text) {

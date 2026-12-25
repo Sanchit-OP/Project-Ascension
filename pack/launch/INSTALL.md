@@ -12,7 +12,7 @@ The pack is a normal CurseForge modpack: the CurseForge app downloads every mod 
    Patches shader packs in the profile's `shaderpacks` folder.
 4. **Play.** Start a new world: worlds from the alphas and betas were not tried with 1.0. Press **J** for the quest book.
 5. **Play with friends.** On a server: add its address under **Multiplayer**. Without one: press **Host** on the title screen or the pause screen. That is the mod Essential, which
-   first asks you to accept its own terms; your friends need the same pack and Essential too, and everyone needs a bought Minecraft account. Your world is open only while your game is.
+   first asks you to accept its own terms and to say that you are 18, or 13 with a parent's consent; your friends need the same pack and Essential too, and everyone needs a bought Minecraft account. Your world is open only while your game is.
 6. **If it will not start,** send us `logs/latest.log` (and the newest file in `crash-reports/`) from the profile's folder
    (the app's *Open folder* button).
 
