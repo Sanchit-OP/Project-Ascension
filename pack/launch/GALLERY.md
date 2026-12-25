@@ -20,7 +20,7 @@ caption. The first picture is the one the page shows first.
 | 12 | `12-the-gate-in-the-nether.jpg` | A gate in the Nether | A golden arch over a glowing forest and a sea of lava. |
 | 13 | `13-a-sea-of-lava.jpg` | A sea of lava | The Nether with its roof off: fire below, open sky above. |
 | 14 | `14-the-end.jpg` | The End | An asteroid belt of obsidian pillars and ruins, with the Ender Dragon circling. |
-| 15 | `15-runes.jpg` | Runes | Forty-five runes on an orrery: choose a path, a keystone and a handful of minors. |
+| 15 | `15-runes.jpg` | Runes | Thirty-nine runes on an orrery: choose a path, a keystone and a handful of minors. |
 | 16 | `16-skill-tree.jpg` | Skill tree | A web of fifty-six nodes, fed by the points you earn from bosses, gates and places. |
 
 ## Pictures that are not in yet

@@ -12,7 +12,8 @@ What goes in (docs/technical/pack-extras.md says why each mod is there):
                   by hand. Shader packs go in by id like mods (a licence rule: Complementary's packs are added through
                   CurseForge, never uploaded); pack/pack.json can still name a launcher section to leave out.
   overrides/mods  our own jars (ascension_*.jar, built by ./gradlew build), the only jars the pack carries itself.
-  overrides/shaderpacks  pack/shaderpacks: the options files that sit beside a shader pack (<pack>.zip.txt), never a pack.
+  overrides/shaderpacks  our own shader pack (shaders/pack, zipped by tools/build-shader-pack.py), and pack/shaderpacks: the options files that
+                  sit beside somebody else's shader pack (<pack>.zip.txt), never that pack itself.
   overrides/config  everything under pack/config: the settings the pack decides, the first-launch options, the
                   quest book, the keys.
   overrides/schematics  pack/schematics: Create schematics a player can print, the starter spaceship's among them
@@ -25,6 +26,7 @@ zip is written in a fixed order with fixed dates, so the same inputs make the sa
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -37,6 +39,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PACK = os.path.join(ROOT, 'pack')
 OUT = os.path.join(ROOT, 'build', 'pack')
 FIXED_DATE = (2026, 10, 21, 0, 0, 0)
+OUR_SHADERS = 'overrides/shaderpacks/Ascension Shaders.zip'
 
 
 def gradle_property(name):
@@ -125,6 +128,17 @@ def shaderpack_option_files():
     return files
 
 
+def our_shader_pack(problems):
+    """Our own shader pack as the bytes of a zip. It is ours, so it travels as a file; it is off until a player picks it."""
+    spec = importlib.util.spec_from_file_location('build_shader_pack', os.path.join(ROOT, 'tools', 'build-shader-pack.py'))
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    stale = builder.stale_files()
+    if stale:
+        problems.append('our shader pack is stale (%d files): run python tools/build-shader-pack.py' % len(stale))
+    return builder.zipped()
+
+
 def schematic_files():
     files = {}
     base = os.path.join(PACK, 'schematics')
@@ -159,6 +173,7 @@ def main():
     configs = config_files()
     configs.update(shaderpack_option_files())
     configs.update(schematic_files())
+    shader_pack = our_shader_pack(problems)
 
     # The launcher fingerprints the jars it finds in the mods folder, so a mod placed by hand can later turn up in its record too
     # (it did on 2026-10-25, when the alpha.3 jars were copied in). The same file in both lists is one entry; a different file under
@@ -213,6 +228,7 @@ def main():
     print('  mods by id:   %d (%d from the launcher record, %d placed by hand)' % (len(files), len(tracked), len(extras)))
     print('  our own jars: %d' % len(ours))
     print('  config files: %d' % len(configs))
+    print('  our shaders:  %s, %d KB' % (os.path.basename(OUR_SHADERS), len(shader_pack) // 1024))
     print('  left out:     %s' % (', '.join(shaders) if shaders else 'nothing'))
     for note in notes:
         print('  note:  ' + note)
@@ -235,6 +251,7 @@ def main():
     for name, path in configs.items():
         with open(path, 'rb') as handle:
             entries[name] = handle.read()
+    entries[OUR_SHADERS] = shader_pack
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
         for name in sorted(entries):
             info = zipfile.ZipInfo(name, FIXED_DATE)
