@@ -153,8 +153,8 @@ two scripts should be armed at a time.
 Sanchit: the bars look "like a 1900s game" beside the new pages and weapons. So everything a player sees while playing is drawn again as one
 piece, for the pixels of the screen it is on. Two looks are built, **forged** (steel, worn brass, a little light in it) and **clean** (thin lines, dark
 glass, much air). **Players choose on the mod's settings page (Mods, Ascension HUD, Config) or with
-`look` in `config/ascension_hud-client.toml`; what they get without choosing is one line, `HudLook.DEFAULT`** (forged for now, our own choice: Sanchit has not
-picked yet). The first start writes it into the file, so a pick made after a release reaches only new players. Both sheets together are 7 MB in the jar, clean alone 3 MB; only the sheet of the look and GUI
+`look` in `config/ascension_hud-client.toml`; what they get without choosing is one line, `HudLook.DEFAULT`** (forged: Sanchit's
+pick, 2026-12-25). The first start writes it into the file, so a pick made after a release reaches only new players. Both sheets together are 7 MB in the jar, clean alone 3 MB; only the sheet of the look and GUI
 scale in use is in memory. The old drawing is still there as the **plain** one, for a sheet that cannot be read. In a dev client `/hudlab forged`,
 `clean` and `plain` try a look on, and `/hudstate` puts runes, an owed blow, resting actives and so on the screen without a fight.
 
@@ -181,7 +181,8 @@ figure turns to red. The bar itself stays green, as decided.
 once, at 1920x1080 and 2560x1440 with GUI scale 2, 3 and 4 and an off hand on either side, and fails if two things meet, if one leaves the screen or if one
 covers the crosshair. The host tells vanilla how high its stack is (`Gui.leftHeight`), so the line of words over the hotbar goes above it.
 **The chat** is lifted over the health row and what is stacked on it, but only where its lines are long enough to reach them (GUI scale 3 and 4 at 1080p; at 2 it
-stays in vanilla's place). The air ring does not lift it and is drawn over it. At GUI scale 4 (1080p) the skill points and seven lines of chat
+stays in vanilla's place). The air ring is drawn over it and hides a few letters of a long line, but the chat stays
+above the seconds of air under the ring. At GUI scale 4 (1080p) the skill points and seven lines of chat
 bring its dark ground up to the crosshair. Seen in a dev client in both looks and the plain drawing. An opened chat stays in vanilla's place, because clicks on its words are looked
 for there.
 

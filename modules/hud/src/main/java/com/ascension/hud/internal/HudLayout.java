@@ -40,6 +40,9 @@ public final class HudLayout {
     /** How high the name of the item in hand reaches over what stands on the hotbar. */
     private static final int NAME = 9;
 
+    /** How much of the foot of the air's box, 56 units high, its words take. */
+    private static final int WORDS = 15;
+
     private int above;
     private int reach;
 
@@ -148,19 +151,22 @@ public final class HudLayout {
 
     /**
      * How far up from the foot of the screen the lowest line of the chat has to begin, to stand clear of all that is on the hotbar and beside it, the
-     * item's name with it. The air in the middle does not count: it comes and goes with every dive, and the chat would jump with it.
+     * item's name with it. Of what stands in the middle, the air, only the words at its foot count: the seconds left must never have a line behind
+     * them. Its ring hides a few letters and stays readable, and over all of it the chat would jump with every dive.
      *
      * @param chatRight where the chat's lines end
      * @param ys        where {@link #compute} put the elements, and {@code xs} the same
      * @return 0 with nothing in the chat's way
      */
-    public int underChat(int count, HudAnchor[] anchors, int[] xs, int[] ys, int screenW, int screenH, int chatRight) {
+    public int underChat(int count, HudAnchor[] anchors, int[] heights, int[] xs, int[] ys, int screenW, int screenH, int chatRight) {
         int top = chatRight > (screenW - HOTBAR_WIDTH) / 2 ? HOTBAR_HEIGHT + Math.max(GAP, above) + NAME : 0;
         for (int i = 0; i < count; i++) {
             HudAnchor anchor = anchors[i];
             boolean low = anchor == HudAnchor.HOTBAR_LEFT || anchor == HudAnchor.HOTBAR_RIGHT || anchor == HudAnchor.ABOVE_HOTBAR;
             if (low && xs[i] < chatRight) {
                 top = Math.max(top, screenH - ys[i] + 1);
+            } else if (anchor == HudAnchor.CENTER_ABOVE_HOTBAR && xs[i] < chatRight) {
+                top = Math.max(top, screenH - ys[i] - heights[i] + heights[i] * WORDS / 56 + 1);
             }
         }
         return top;

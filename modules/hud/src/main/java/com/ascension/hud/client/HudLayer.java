@@ -128,7 +128,7 @@ public final class HudLayer implements LayeredDraw.Layer {
         ChatComponent chat = minecraft.gui.getChat();
         // A line's ground goes four units past its room on the left and eight on the right.
         int right = chat.getWidth() + (int) Math.ceil(12 * chat.getScale());
-        return layout.underChat(count, anchors, xs, ys, graphics.guiWidth(), graphics.guiHeight(), right);
+        return layout.underChat(count, anchors, heights, xs, ys, graphics.guiWidth(), graphics.guiHeight(), right);
     }
 
     /** Everything but the hotbar, collected and drawn at once: panels and rings, the pictures on them, then every word. */

@@ -89,7 +89,7 @@ public final class RadianceShots {
                 asked = true;
             }
             if (worn.contains("dashfilm")) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                add(5, () -> filmSize(worn.contains("stills")));
                 DashFilm.steps(SCRIPT, bus, worn.contains("dashfilm-short"));
                 asked = true;
             }
@@ -98,27 +98,27 @@ public final class RadianceShots {
                 add(300, () -> pack("Ascension"));
             }
             if (worn.contains("lingerfilm") || worn.contains("lingerboss")) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                add(5, () -> filmSize(worn.contains("stills")));
                 LingeringFilm.steps(SCRIPT, worn.contains("lingerboss"));
                 asked = true;
             }
             if (worn.contains("runefilm")) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                add(5, () -> filmSize(worn.contains("stills")));
                 RuneFilm.steps(SCRIPT);
                 asked = true;
             }
             if (worn.stream().anyMatch(word -> word.startsWith("act-") || word.equals("aimchecks"))) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                add(5, () -> filmSize(worn.contains("stills")));
                 ActFilm.steps(SCRIPT, worn);
                 asked = true;
             }
             if (worn.stream().anyMatch(word -> word.startsWith("ultimate"))) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                add(5, () -> filmSize(worn.contains("stills")));
                 UltimateFilm.steps(SCRIPT, worn);
                 asked = true;
             }
             if (worn.contains("finisherfilm") || worn.stream().anyMatch(word -> word.startsWith("personafilm"))) {
-                add(5, () -> GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), 1280, 720));
+                add(5, () -> filmSize(worn.contains("stills")));
                 PersonaFilm.steps(SCRIPT, worn);
                 asked = true;
             }
@@ -139,8 +139,14 @@ public final class RadianceShots {
         add(40, () -> {
             HeartwoodDraw.showClassic(false);
             pack("off");
-            Minecraft.getInstance().stop();
+            if (!worn.contains("stay")) {
+                Minecraft.getInstance().stop();
+            }
         });
+        if (worn.contains("hidden")) {
+            // The game draws just the same with its window hidden, and is in nobody's way.
+            bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening event) -> GLFW.glfwHideWindow(Minecraft.getInstance().getWindow().getWindow()));
+        }
         bus.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
             Film.tick();
@@ -164,6 +170,17 @@ public final class RadianceShots {
             lastFrame = now;
             Film.frame();
         });
+    }
+
+    /** Whether films are still to be taken, for a script that waits for them. */
+    static boolean busy() {
+        return !SCRIPT.idle();
+    }
+
+    /** With the word {@code stills} the films are as large as the pictures on the pack's page, one of which is then picked out of them. */
+    private static void filmSize(boolean stills) {
+        ActFilm.stills = stills;
+        GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), stills ? 1920 : 1280, stills ? 1080 : 720);
     }
 
     private static Set<String> words(java.nio.file.Path file) {

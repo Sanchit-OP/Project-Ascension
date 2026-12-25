@@ -92,7 +92,11 @@ public final class WornAbilitiesElement implements HudElement {
     public void tick(LocalPlayer player) {
         count = 0;
         for (int i = 0; i < KINDS; i++) {
+            boolean before = worn[i];
             worn[i] = wears(player, i);
+            if (worn[i] && !before) {
+                keysAge = KEY_TICKS;
+            }
             float share = player.getCooldowns().getCooldownPercent(item(i), 0);
             seconds[i] = clocks[i].seconds(share, player.tickCount);
             if (rests[i] && share <= 0) {
@@ -108,8 +112,9 @@ public final class WornAbilitiesElement implements HudElement {
         if (count > 0 && ++keysAge >= KEY_TICKS) {
             keysAge = 0;
             for (int i = 0; i < KINDS; i++) {
-                Component key = CombatKeybinds.abilityKeyName(PLACES[i]);
-                keys[i] = key == null ? "?" : KeyLabel.brief(key.getString());
+                if (worn[i]) {
+                    keys[i] = NoKey.brief(CombatKeybinds.abilityKeyName(PLACES[i]), player);
+                }
             }
         }
     }
@@ -187,7 +192,13 @@ public final class WornAbilitiesElement implements HudElement {
         if (words != null) {
             Font font = Minecraft.getInstance().font;
             int alpha = Math.max(4, Math.min(255, Math.round(opacity * 255)));
-            g.drawString(font, words, x + CHIP - font.width(words) + 1, CHIP - font.lineHeight + 1, alpha << 24 | 0xFFFFFF, true);
+            // Vanilla's letters are too wide for more than a key's name on a chip.
+            float size = Math.min(1, (CHIP + 1f) / font.width(words));
+            g.pose().pushPose();
+            g.pose().translate(x + CHIP + 1 - font.width(words) * size, CHIP + (size < 1 ? -1 : 1) - font.lineHeight * size, 0);
+            g.pose().scale(size, size, 1);
+            g.drawString(font, words, 0, 0, alpha << 24 | 0xFFFFFF, true);
+            g.pose().popPose();
         }
     }
 }
