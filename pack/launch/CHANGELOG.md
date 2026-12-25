@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0 (not released yet)
+## 1.0.0
 
 The first version that is no beta: Earth, the Moon, the Nether and the End, from the first night to the Ender Dragon. Minecraft 1.21.1, NeoForge 21.1.249. **Start a new world for it.** Worlds from the betas were
 not tried and are not promised to work. Update the server and every player together.
@@ -38,7 +38,7 @@ start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher th
 
 **Better weapons count against every boss.** Cataclysm's bosses could only be dealt a fixed amount of damage each second, whatever you held; Ignis, the Ender Guardian and the Netherite Monstrosity were the ones you met. That limit is off.
 
-**Arrows always count on a boss.** An arrow that struck within half a second of anybody's hit did next to nothing, so an archer beside a friend with a fast sword was wasted. Now a player's arrow, bolt or thrown trident does its whole damage to a boss.
+**Arrows always count on a boss.** An arrow that struck within half a second of anybody's hit did next to nothing, so an archer beside a friend with a fast sword was wasted. Now a player's arrow, bolt or thrown trident does its whole damage to a boss. (Cataclysm's own rule about distance stays: from far away its bosses take less, see the known issues.)
 
 **A real dash.** Galeforce and Rocketbelt move you through the air instead of putting you somewhere else.
 
@@ -47,6 +47,7 @@ another world.
 
 ### What you see and hear
 
+- **Play together without a server.** The mod Essential is in the pack: **Host** on the title screen lets friends into your own world, as long as your game is open. It asks for its terms first, runs over its makers' servers and needs official accounts. Joining a server works as before.
 - **A new HUD**, drawn sharp for the size of your screen, in two looks: forged steel, or thin and clean (Mods, Ascension HUD, Config). New on it: your horse's health, the rest of your worn items' abilities, the ring of your ultimate,
   and the name of the world you look at in space. It costs half the time of the old one.
 - **The dash and Cataclysm's chestplate ability no longer open the minimap.** On a fresh install Xaero's *enlarge minimap* is on **=** now (it shared **Z**), its settings on **\\** (they shared **Y**), and the backpack's

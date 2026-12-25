@@ -91,6 +91,7 @@ chest from every mod, and Lootr gives each player their own.
 ## Together
 
 - **Teams.** Party up with FTB Teams. Bosses and quest progress belong to the party; a solo player is a party of one. Friendly fire is off.
+- **With or without a server.** Join a server, or let friends into your own world with Essential's **Host** button (it asks for its own terms first, and everyone needs a bought Minecraft account).
 - **Everyone gets loot.** Lootr gives each player their own chest contents.
 - **Storage that scales.** Sophisticated Storage and Tom's Simple Storage, and Traveler's Backpack (with a sleeping bag in it).
 - **Waystones.** Fast travel inside a world. Travel between worlds is refused: that is what ships and gates are for.
@@ -122,7 +123,7 @@ Atlas are in to make the controls bearable.
 - **Our own shaders (off until you pick them):** Ascension Shaders, made for these worlds, with five looks to choose from.
 - **Ships and tech:** Create, Create Aeronautics, Create: Aeroworks, Create Propulsion, Create Crafts & Additions (with its Sable addon), Create: Petrochem, Sable.
 - **Combat and bosses:** L_Ender's Cataclysm, Better Combat, Enderman Overhaul, Caelus API and Icarus for the Elytra.
-- **Quests and teams:** FTB Quests, FTB Teams, FTB Library.
+- **Quests and teams:** FTB Quests, FTB Teams, FTB Library, Essential (to play together without a server).
 - **Storage and travel:** Sophisticated Storage and Core, Tom's Simple Storage, Traveler's Backpack, Lootr, Waystones, Curios API.
 - **Small comforts:** FallingTree (a tree comes down in one go), Paragliders, Farmer's Delight, Double Doors (with Collective) and GraveStone Mod.
 - **Maps:** Xaero's Minimap and World Map.

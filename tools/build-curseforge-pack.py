@@ -195,6 +195,9 @@ def main():
     mods_dir = os.path.join(instance, 'mods')
     on_disk = {n for n in os.listdir(mods_dir) if n.endswith('.jar')}
     accounted = {m['jar'] for m in tracked + extras} | set(ours) | left_out
+    # Our own jars come from the build. The instance may still hold those of the version before, whose names differ only in the number.
+    our_mods = {name.rsplit('-', 1)[0] for name in ours}
+    accounted |= {name for name in on_disk if name.rsplit('-', 1)[0] in our_mods}
     for name in sorted(on_disk - accounted):
         problems.append('%s is in the instance but in no list: it would be missing from the pack' % name)
     shaders_dir = os.path.join(instance, 'shaderpacks')

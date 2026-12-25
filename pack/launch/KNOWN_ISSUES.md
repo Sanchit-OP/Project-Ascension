@@ -36,6 +36,9 @@ Worlds from the alphas and betas were not tried with 1.0 and are not promised to
   deck stays behind when the ship changes worlds.
 - **The starter ship** has flown to the Moon and home with a stand-in at the levers, and with a person from Earth into space. **Not seen:** a person landing it on the Moon, a Schematicannon printing it (load a Super Glue into the cannon), and
   the quest's reward claimed in the book. Lift lever 9 climbs gently, 15 climbs hard.
+- **Playing without a server (Essential).** Its **Host**, **Social** and **Settings** buttons have been seen on our title and pause screens. **Not seen:** a friend joining through it, since that needs its
+  terms accepted and two accounts. It runs over its makers' servers, so if they are down it does not work; a normal server does not need it. If you do not want it, take Essential out of the
+  profile: the pack starts without it.
 - **The server's journal.** Seen on a server with two stand-ins. It is switched off with `enabled = false` in `config/ascension_journal-common.toml`.
 
 ## Older things nobody has reported on yet

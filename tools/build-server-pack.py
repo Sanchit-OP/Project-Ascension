@@ -213,23 +213,17 @@ jars (three of them from mods that forbid redistribution). It is for your own se
 
 ## Updating a server that already has a world
 
-A world made on beta.1 or on alpha.3 loads on this beta (0.1.0-beta.2) as it is: **do not wipe it**. (From beta.1 nothing else changes: the same network protocol, one new quest, and Cloudstep's numbers; update the server and every player together all the same.) Nothing about the dimensions or the structures changed. What changes: Inventory Profiles
-Next is gone (delete the leftover `inventoryprofilesnext` and `libipn` folders from `config/` if you like), and a rune page that had Clarity on it loses that rune (Cloudstep is its
-replacement). A world from alpha.2 loads too, with what the alpha.3 notes said: Sophisticated Backpacks and Gliders are gone (backpacks in the world vanish with what is inside them,
-so players should empty them first), Create Simulated's thrusters are replaced by Create Propulsion's, and a player who spent skill points that came from one of six places is given the
-tree back to spend again. Quest progress is kept. **Alpha.2 and alpha.3 clients cannot join a beta server, and neither can alpha.3's** (the network protocol changed): every player
-updates together.
+**1.0 needs a new world.** Worlds from the betas and alphas were not tried with it. Keep a copy of the old `world` folder, then start without one. Every player has to update together with the server: older clients cannot join.
 
-**Coming from beta.2 or older, FTB Chunks is gone: claims stop protecting, and chunks kept loaded with it unload.** Tell players before you update. The log
-then warns that it drops FTB Chunks' chunk loading; that is expected. For a machine that must run with nobody near it, an operator can use the game's own
-`/forceload add <from> <to>`. The claims themselves stay unread in `world/ftbchunks/`; delete that folder once you are sure.
+**FTB Chunks is gone** (it was in the betas): nothing protects claimed land any more. For a machine that must run with nobody near it, an operator can use the game's own
+`/forceload add <from> <to>`.
 
 1. Tell players to leave, then stop the server.
 2. **Back up the world** (the panel's backup, or download the `world/` folder). It takes a minute and undoes any surprise.
 3. In `mods/`, **delete every jar** and upload this zip's `mods/` in their place. Old jars left behind next to the new ones are
    the usual cause of a server that will not start after an update.
 4. Upload this zip's `config/` over the server's `config/` (it holds the quest book and the tuned mod settings).
-5. **Leave alone:** `world/`, `whitelist.json`, `ops.json`, `banned-*.json`, `eula.txt`, and your own `server.properties` and
+5. **Move the old `world/` away** (step 2 is the copy of it): 1.0 makes a new one. **Leave alone:** `whitelist.json`, `ops.json`, `banned-*.json`, `eula.txt`, and your own `server.properties` and
    `user_jvm_args.txt` (this zip's copies are for a first install only; take just the `motd` line if you want it).
 6. Start it and watch the console end with `Done` and no `ERROR` mod-loading lines. Players must update their pack to the same version.
 
