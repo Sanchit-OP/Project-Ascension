@@ -107,6 +107,24 @@ final class GrowthDisplay {
         return operation != AttributeModifier.Operation.ADD_VALUE || FRACTIONS.contains(attribute.toString());
     }
 
+    /**
+     * How many entries of a list can be shown whole, from the first on.
+     *
+     * @param lines how many lines each takes
+     * @param room  how many lines there are; one of them is kept for "and 3 more" when not all entries fit
+     */
+    static int fitting(int[] lines, int room) {
+        int used = 0;
+        int whole = 0;
+        for (int i = 0; i < lines.length; i++) {
+            used += lines[i];
+            if (used < room) {
+                whole = i + 1;
+            }
+        }
+        return used <= room ? lines.length : whole;
+    }
+
     /** A stat's number as the player reads it: {@code +4}, {@code +0.25}, {@code +3%}. */
     static String number(ResourceLocation attribute, AttributeModifier.Operation operation, double amount) {
         boolean percent = isPercent(attribute, operation);

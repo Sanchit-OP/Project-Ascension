@@ -35,7 +35,7 @@ final class SmoothSkillPage {
             "shard/ms", "stat/dig", "stat/reach", "stat/fall", "stat/step", "stat/power"};
     private static final float SIDE = 272;
     private static final float SIDE_END = GrowthScreen.W - 9;
-    private static final float ROW = 11;
+    private static final float ROW = 10;
     private static final long OPENING_MS = 140;
     private static final long HOVER_MS = 110;
     /** How long light runs along a new link, and a new skill flares. */
@@ -48,6 +48,9 @@ final class SmoothSkillPage {
     private Set<ResourceLocation> known;
     private Set<ResourceLocation> fresh = Set.of();
     private long freshAt;
+    /** Of this frame: where the points came from, as far as there is room, a long name on two lines; and how many lines that is. */
+    private List<List<SmoothText.Line>> titles = List.of();
+    private int titleLines;
 
     SmoothSkillPage(GrowthScreen screen) {
         this.screen = screen;
@@ -79,6 +82,7 @@ final class SmoothSkillPage {
         g.pose().pushPose();
         g.pose().translate(screen.originX, screen.originY, 0);
         g.pose().scale(screen.scale, screen.scale, 1);
+        layTitles(g);
         SmoothBatch b = SmoothBatch.begin(g, SmoothPages.SHEET).strength(opened);
         SmoothFrame.page(b, "sky", GrowthScreen.W, GrowthScreen.H, 19.5f);
         button(b, screen.confirmX, screen.confirmW, !marked.isEmpty(), true, x, y);
@@ -259,14 +263,21 @@ final class SmoothSkillPage {
         SmoothText.write(g, Component.literal(name), x, y, 12, true, SmoothText.faded(GrowthDisplay.ramp(arm)[3], strength), from);
     }
 
-    private int sourceLines() {
-        int all = screen.sources.size();
-        return Math.min(all, all > GrowthScreen.MAX_SOURCE_LINES ? GrowthScreen.MAX_SOURCE_LINES - 1 : GrowthScreen.MAX_SOURCE_LINES);
+    private static Component gave(Source source) {
+        return Component.literal("+" + source.points());
+    }
+
+    private void layTitles(GuiGraphics g) {
+        List<List<SmoothText.Line>> all = screen.sources.stream().map(source -> SmoothText.split(g, source.title(), 10, false,
+                SIDE_END - SIDE - SmoothText.width(gave(source), 10, true) - 4)).toList();
+        int room = GrowthScreen.LIST_LINES - Math.min(screen.stats.size(), GrowthScreen.MAX_STAT_LINES);
+        titles = all.subList(0, GrowthDisplay.fitting(all.stream().mapToInt(List::size).toArray(), room));
+        titleLines = titles.stream().mapToInt(List::size).sum();
     }
 
     /** The middle of the heading over the stats: under as many sources as there are. */
     private float statsTop() {
-        int lines = sourceLines() + (screen.sources.size() > sourceLines() ? 1 : 0) + 1;
+        int lines = titleLines + (screen.sources.size() > titles.size() ? 1 : 0) + 1;
         return 63 + ROW * lines + 17;
     }
 
@@ -284,19 +295,18 @@ final class SmoothSkillPage {
 
         float y = 63;
         SmoothText.write(g, Component.translatable("growth.ascension_combat.screen.sources"), SIDE, y, 9, false, dim, 0);
-        for (Source source : screen.sources.subList(0, sourceLines())) {
-            y += ROW;
-            Component gave = Component.literal("+" + source.points());
-            float room = SIDE_END - SIDE - SmoothText.width(gave, 10, true) - 4;
-            List<SmoothText.Line> title = SmoothText.split(g, source.title(), 10, false, room);
-            if (!title.isEmpty()) {
-                SmoothText.line(g, title.get(0), SIDE, y, plain, 0);
+        for (int i = 0; i < titles.size(); i++) {
+            SmoothText.write(g, gave(screen.sources.get(i)), SIDE_END, y + ROW, 10, true, SmoothText.faded(SmoothFrame.BRASS_LIT, strength), 1);
+            float indent = 0;
+            for (SmoothText.Line line : titles.get(i)) {
+                y += ROW;
+                SmoothText.line(g, line, SIDE + indent, y, plain, 0);
+                indent = 6;
             }
-            SmoothText.write(g, gave, SIDE_END, y, 10, true, SmoothText.faded(SmoothFrame.BRASS_LIT, strength), 1);
         }
-        if (screen.sources.size() > sourceLines()) {
+        if (screen.sources.size() > titles.size()) {
             y += ROW;
-            SmoothText.write(g, Component.translatable("growth.ascension_combat.screen.sources_more", screen.sources.size() - sourceLines()), SIDE, y, 10,
+            SmoothText.write(g, Component.translatable("growth.ascension_combat.screen.sources_more", screen.sources.size() - titles.size()), SIDE, y, 10,
                     false, dim, 0);
         }
         int toFind = Math.max(0, screen.allMilestonePoints - screen.shown.earned());

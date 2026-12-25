@@ -31,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -58,7 +59,8 @@ public final class GrowthScreen extends Screen {
     static final double UNIT = 21.5;
     private static final long RESPEC_SURE_MS = 3000;
     static final long STATUS_MS = 2500;
-    static final int MAX_SOURCE_LINES = 6;
+    /** The lines beside the web that where the points came from and the stats share, and how many of them the stats may take. */
+    static final int LIST_LINES = 10;
     static final int MAX_STAT_LINES = 6;
 
     /** A node as the screen draws it. */
@@ -601,14 +603,18 @@ public final class GrowthScreen extends Screen {
         int y = 58;
         g.drawString(font, Component.translatable("growth.ascension_combat.screen.sources"), x0, y, GrowthDisplay.TEXT_DIM, false);
         y += 10;
-        int shownSources = Math.min(sources.size(), sources.size() > MAX_SOURCE_LINES ? MAX_SOURCE_LINES - 1 : MAX_SOURCE_LINES);
+        List<List<FormattedCharSequence>> titles = sources.stream()
+                .map(source -> font.split(source.title(), right - x0 - font.width("+" + source.points()) - 4)).toList();
+        int shownSources = GrowthDisplay.fitting(titles.stream().mapToInt(List::size).toArray(), LIST_LINES - Math.min(stats.size(), MAX_STAT_LINES));
         for (int i = 0; i < shownSources; i++) {
-            Source source = sources.get(i);
-            String points = "+" + source.points();
-            int room = right - x0 - font.width(points) - 4;
-            g.drawString(font, font.substrByWidth(source.title(), room).getString(), x0, y, GrowthDisplay.TEXT_BODY, true);
+            String points = "+" + sources.get(i).points();
             g.drawString(font, points, right - font.width(points), y, GrowthDisplay.BRASS[3], true);
-            y += 10;
+            int indent = 0;
+            for (FormattedCharSequence line : titles.get(i)) {
+                g.drawString(font, line, x0 + indent, y, GrowthDisplay.TEXT_BODY, true);
+                indent = 6;
+                y += 10;
+            }
         }
         if (sources.size() > shownSources) {
             g.drawString(font, Component.translatable("growth.ascension_combat.screen.sources_more", sources.size() - shownSources),

@@ -46,6 +46,9 @@ start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher th
   and the name of the world you look at in space. It costs half the time of the old one.
 - **The dash and Cataclysm's chestplate ability no longer open the minimap.** On a fresh install Xaero's *enlarge minimap* is on **=** now (it shared **Z**), its settings on **\\** (they shared **Y**), and the backpack's
   *cycle tool* on the key left of **1**. Keys you have saved are left as they are: change those three yourself in Options, Controls, Key Binds. An ability without a key says "no key" on its ring, instead of a question mark.
+- **B opens your backpack and nothing else.** On a fresh install a new waypoint is on **I**, Tom's storage terminal on **P**, and the picture of every key on **F6**. They all shared **B** before, and still do for you if you have played a beta.
+- **F1 hides the hotbar too.** The new HUD had left it on the screen.
+- **The skill tree writes out the name of every boss** in its list of where your points came from.
 - **Our own shaders**, *Ascension Shaders* in Video Settings > Shader Packs. They know the Moon, space and the Nether, and in our eight test places they were 1.1 to 3.3 times as fast as Complementary. Five looks in their settings; *Film* is the one you
   get. **Off until you pick them**, like the others.
 - **Our own start:** the first window, the loading screen, the title, the list of worlds and the pause menu are ours now: a sunrise over the planet you left off on. Every button the game had is still there.
