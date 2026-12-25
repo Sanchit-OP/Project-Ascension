@@ -4,6 +4,8 @@ Sixteen pictures, in this order, as 1920 x 1080 JPEGs in `build/gallery-1.0/` of
 (how: `docs/technical/dev-environment.md`, "The pictures for the pack's page"). Upload them as the project's screenshots and paste each title and caption. The first picture is the one the page shows
 first, and its caption is the one that speaks of the shaders: keep that sentence if the order changes.
 
+`12-other-look-clean.jpg` in the same folder is picture 12 with the HUD's other look. It is not for the page: Forged is the look the game starts in (Sanchit, 2026-12-25).
+
 | # | File | Title | Caption |
 |---|---|---|---|
 | 1 | `01-leaving-earth.jpg` | Leaving Earth | A ship of your own, past the top of the sky, with the Moon ahead. Most of these pictures were taken with our own shaders: they come with the pack and stay off until you pick them. |
