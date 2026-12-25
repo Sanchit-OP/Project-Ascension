@@ -1500,6 +1500,15 @@ public final class DamageChecks {
         hurtPlayer(level.damageSources().generic(), 1.0e6f);
         expect("Guardian's Wing holds somebody who would have died", standIn.isAlive() && com.ascension.combat.internal.mechanics.Stasis.holds(standIn), true);
         checkNothingWorks(level, true);
+        var speedNow = standIn.getAttribute(Attributes.MOVEMENT_SPEED);
+        standIn.getAttributes().getAttributesToSync().clear();
+        tickStandIn();
+        expect("stasis is not written again every tick", com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && speedNow.getValue() == 0.0
+                && !standIn.getAttributes().getAttributesToSync().contains(speedNow), true);
+        connection.forget();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(standIn, false));
+        expect("somebody killed in stasis is told it is over when they come back",
+                connection.sent(com.ascension.combat.internal.net.StasisSyncPayload.class).stream().anyMatch(told -> !told.active()), true);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
         standIn.removeData(com.ascension.combat.internal.CombatAttachments.GUARDIAN_WING_COOLDOWN);
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);

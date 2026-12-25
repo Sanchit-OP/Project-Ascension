@@ -18,6 +18,9 @@ Dragon's, seven of Ignis's. The Warden and the Netherite Monstrosity hit as befo
 50% in the Nether and 170% in the End; Earth is as it was, and the Piglin Brute too. **Too much or too little? Two numbers on the server change it at once**, without a restart: `bossDamage` and `mobDamage` in
 `config/ascension_combat-mobs-server.toml`. **Tried on a server with stand-in players, not yet with real ones.**
 
+**Two repairs.** Whoever fell into the void while Guardian's Wing or Zonia's Hourglass held them could not move after coming back until they joined again. And the time left on a bow's ability no longer stays on the screen after a death or in another
+world. **Checked on a server and by tests, not yet seen by a player.**
+
 ## 0.1.0-beta.2 (2026-12-15)
 
 The second beta, the same day's work after beta.1 went out: the starter ship and the pilot's chart that were held back, a pilot who stays in their seat across a crossing, and the Cloudstep jump fixed

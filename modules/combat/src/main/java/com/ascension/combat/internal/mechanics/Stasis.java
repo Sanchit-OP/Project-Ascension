@@ -56,6 +56,7 @@ public final class Stasis {
         bus.addListener(Stasis::onStartTracking);
         bus.addListener(Stasis::onLoggedOut);
         bus.addListener(Stasis::onLoggedIn);
+        bus.addListener(Stasis::onRespawn);
         // First of all listeners, so that no other effect counts a blow or a use that is not going to happen.
         bus.addListener(EventPriority.HIGHEST, (AttackEntityEvent event) -> refuse(event, event.getEntity()));
         bus.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.EntityInteract event) -> refuse(event, event.getEntity(), event::setCancellationResult));
@@ -172,6 +173,16 @@ public final class Stasis {
         }
     }
 
+    /**
+     * The void and {@code /kill} go through stasis, and the player who comes back is a new one that never was in it, so nothing here would end it for their
+     * own client, which holds their keys down until it is told: they could not move until they joined again. A client that is not in stasis ignores this.
+     */
+    private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncToClient(player, false);
+        }
+    }
+
     private static long ticksLeft(ServerPlayer player) {
         long now = player.level().getGameTime();
         return Math.max(player.getData(CombatAttachments.ZONIAS_HOURGLASS_STASIS).expiresAtGameTime(),
@@ -192,9 +203,11 @@ public final class Stasis {
         if (attribute == null) {
             return;
         }
-        attribute.removeModifier(IMMOBILE_ID);
-        if (active) {
+        // Asked every tick while it lasts: only a change is written, since every write goes out to everybody who sees the player.
+        if (active && !attribute.hasModifier(IMMOBILE_ID)) {
             attribute.addTransientModifier(new AttributeModifier(IMMOBILE_ID, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        } else if (!active) {
+            attribute.removeModifier(IMMOBILE_ID);
         }
     }
 
