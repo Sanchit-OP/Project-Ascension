@@ -269,14 +269,18 @@ abstract class ByHand extends Show {
             }
             return;
         }
-        // The inner side of a raised arm lies exactly where its body ends, so what stands out before the breast is left out.
+        // The inner side of a raised arm lies exactly where its body ends, and its hands hang lower than its shoulders: what stands out before the trunk is left out.
         Likeness.Side right = new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs);
         Likeness.Side left = new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs);
-        float breast = 0.63f * tall;
-        part(f, lie, right, left, Likeness.Side.below(breast));
-        part(f, lie, right, left, Likeness.Side.above(breast), Likeness.Side.below(neck), new Likeness.Side(0.0f, 0.0f, -1.0f, -0.11f * tall));
+        float hips = 0.41f * tall;
+        part(f, lie, right, left, Likeness.Side.below(hips));
+        part(f, lie, right, left, Likeness.Side.above(hips), Likeness.Side.below(neck), new Likeness.Side(0.0f, 0.0f, -1.0f, -0.11f * tall));
         if (head) {
             head(f, lie);
+            for (float x = -1.0f; x < 2.0f; x += 2.0f) {
+                part(f, lie, Likeness.Side.above(rim()), Likeness.Side.below(neck), new Likeness.Side(0.0f, 0.0f, -1.0f, -0.18f * tall), new Likeness.Side(x, 0.0f, 0.0f, ribs),
+                        new Likeness.Side(-x, 0.0f, 0.0f, -1.42f * ribs));
+            }
         }
         Vec3 shoulder = new Vec3(0.0, SHOULDER * tall, 0.0);
         for (int i = 0; i < 2; i++) {
@@ -304,9 +308,7 @@ abstract class ByHand extends Show {
         Likeness.Side back = new Likeness.Side(0.0f, 0.0f, -1.0f, -0.18f * tall);
         part(f, lie, above, back, new Likeness.Side(1.0f, 0.0f, 0.0f, -ribs), new Likeness.Side(-1.0f, 0.0f, 0.0f, -ribs));
         for (float x = -1.0f; x < 2.0f; x += 2.0f) {
-            Likeness.Side out = new Likeness.Side(x, 0.0f, 0.0f, ribs);
-            part(f, lie, above, back, out);
-            part(f, lie, Likeness.Side.above(rim()), Likeness.Side.below((float) neck), back, out, new Likeness.Side(-x, 0.0f, 0.0f, -1.42f * ribs));
+            part(f, lie, above, back, new Likeness.Side(x, 0.0f, 0.0f, ribs));
         }
     }
 
