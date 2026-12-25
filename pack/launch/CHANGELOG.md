@@ -1,25 +1,79 @@
 # Changelog
 
-## Next version (after 0.1.0-beta.2, not released)
+## 1.0 (not released yet)
 
-**One map instead of two: FTB Chunks is gone.** Beta.1 and beta.2 showed two minimaps at once. Xaero's stay, on **M** as before. Parties, the quest book and everything they hold are untouched: they are
-other mods (FTB Teams and FTB Quests). A beta.2 world should load as it is (**not tried yet with one**, so back it up). **Read this before you update**, because FTB Chunks did three more things:
+The first version that is no beta: Earth, the Moon, the Nether and the End, from the first night to the Ender Dragon. Minecraft 1.21.1, NeoForge 21.1.249. **Start a new world for it.** Worlds from the betas were
+not tried and are not promised to work. Update the server and every player together.
 
-- **Base claims stop working.** Anyone on the server can then open and break what was protected. Move what you care about, or agree on it with the others first.
-- **Chunks you kept loaded unload when nobody is near.** A farm or machine there stops until someone comes back. An operator can keep one running with the game's own `/forceload`.
-- **The map shows only the players near you**, no longer your whole party at any distance. Waypoints set in FTB's map do not move over: write down their coordinates first.
+### Fighting
 
-**A server keeps a journal.** A dedicated server writes one small compressed file for each session of play into `logs/ascension-journal`: how fast it ran and what the slow moments were busy with, each error once, how everybody's
-connection held up, bosses, deaths and crossings. It is there so that what went wrong can be found afterwards. **Anybody can mark a moment with `/journal note it lagged here`.** The files hold player names and places, and never an IP address, a
-password or chat; they stay on the host's disk and nothing is sent anywhere. `enabled = false` in `config/ascension_journal-common.toml` turns it off. **Seen on a server with two stand-in players, not yet with real ones.**
+**Ultimates.** One great move for each rune path, drawn with the weapon in your hand. It opens at your team's fifth milestone; a ring beside the hotbar fills while you fight, and **G** lets it go.
+- **Last Word** (Vanguard): your weapon, ten blocks long and still glowing from the forge, falls on the target.
+- **Nobody Saw** (Reaver): you are gone, five cuts nobody feels, and then all five open at once.
+- **Falling Sky** (Aetherwright): the sky over them cracks like glass, and you pull the pieces down.
+- **Hold Here** (Bulwark): a wall of shields stands up round you and your friends, and then falls outward.
+
+A boss loses about 8% of its health to one, less with Magic Resist. It rests for five minutes, and it never hurts your team.
+
+**Finishers.** A crack of light on a monster says that your next blow would kill it. **Sneak and right-click it** for an ending of its own: one for swords, one each for axes, the mace, bows and crossbows, spears and the trident, and
+Endless Hunger, and one from afar for magic. It heals you a little and helps your ultimate. Bosses and players are never finished this way. Your character really moves in all of it, and others see it.
+
+**Magic is a way to play.** A new stat, **Magic Power**, feeds every magic effect. Ragefang, Darken Blade, Heartwood of Pallas, Zonia's Hourglass and Wizard's Agony carry it, and Ragefang's own blow is magic now. The skill tree's north arm gives it
+too.
+
+**Runes.** A page has a new slot, the **World slot**, open from the start: Vein Breaker, Scholar or Cloudstep, without giving up a fighting rune. Three runes are new:
+- **Not Yet** (Vanguard): a third of every blow waits and is taken bit by bit; every full hit you land strikes off part of it.
+- **Slow Burn** (Aetherwright): what you hit burns away slowly, and your magic grows the longer you fight. One burn on an enemy at a time, whoever set it.
+- **Heavy Sky** (a small one): enemies your magic hits are slowed.
+
+Starfall and Arc have a new look, and several other runes changed; the page in the game has the numbers.
 
 **Bosses hit harder, and so do the later worlds.** Until now a full set of gear could stand still in front of the Wither or the Dragon and take almost forty hits. Now it is about eight of the Wither's, six of the
 Dragon's, seven of Ignis's. The Warden and the Netherite Monstrosity hit as before. One hit of any later boss takes at most 60% of your health on Normal (40% on Easy, 80% on Hard). Ordinary monsters hit 25% harder on the Moon,
 50% in the Nether and 170% in the End; Earth is as it was, and the Piglin Brute too. **Too much or too little? Two numbers on the server change it at once**, without a restart: `bossDamage` and `mobDamage` in
 `config/ascension_combat-mobs-server.toml`. **Tried on a server with stand-in players, not yet with real ones.**
 
-**Two repairs.** Whoever fell into the void while Guardian's Wing or Zonia's Hourglass held them could not move after coming back until they joined again. And the time left on a bow's ability no longer stays on the screen after a death or in another
-world. **Checked on a server and by tests, not yet seen by a player.**
+**Bosses keep the health they should have.** In the betas a boss lost most of it when its area unloaded or the server restarted (the Ender Dragon had 200 of 4,550 left), and one that stood in its own structure from the
+start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher than any beta showed.** Proved on a server.
+
+**Better weapons count against every boss.** Cataclysm's bosses could only be dealt a fixed amount of damage each second, whatever you held; Ignis, the Ender Guardian and the Netherite Monstrosity were the ones you met. That limit is off.
+
+**A real dash.** Galeforce and Rocketbelt move you through the air instead of putting you somewhere else.
+
+**Two repairs.** Whoever died while Guardian's Wing or Zonia's Hourglass held them (in the void, say) could not move after coming back until they joined again. And the time left on a bow's ability no longer stays on the screen after a death or in
+another world.
+
+### What you see and hear
+
+- **A new HUD**, drawn sharp for the size of your screen, in two looks: forged steel, or thin and clean (Mods, Ascension HUD, Config). New on it: your horse's health, the rest of your worn items' abilities, the ring of your ultimate,
+  and the name of the world you look at in space. It costs half the time of the old one.
+- **Our own shaders**, *Ascension Shaders* in Video Settings > Shader Packs. They know the Moon, space and the Nether, and in our eight test places they were 1.1 to 3.3 times as fast as Complementary. Five looks in their settings; *Film* is the one you
+  get. **Off until you pick them**, like the others.
+- **Our own start:** the first window, the loading screen, the title, the list of worlds and the pause menu are ours now: a sunrise over the planet you left off on. Every button the game had is still there.
+- **The rune, skill and stat pages and the Enchantment Library** are drawn anew, with letters one can read.
+- **The legendary weapons are drawn anew**, smooth and with real light on them. Darken Blade is a new sword altogether. Many have sounds of their own; a few are still silent. A dropped legendary glows softly where it lies instead of sending a beam into the sky.
+- **Space** is calmer: fewer stars, sharper worlds, each with its name. It also costs less.
+- **New rocks and metals:** the Moon's stone, titanium, helium, the tablets.
+
+### Ships
+
+- **The Gravity Sensor**, a new block: it passes a redstone signal on in the measure of the world's gravity, all of it on Earth, a little on the Moon, none in space. One lever for your lift thrusters then works under every sky. Right-click changes
+  how it works. An optional quest on the Wings page explains it.
+- **The Moon pulls ships gently now**, with a fifth of Earth's pull. Before, a ship fell there as hard as at home.
+- **The starter ship** has two Gravity Sensors in it. It flew to the Moon and home on a server, with a stand-in at the levers.
+- **You stay seated** when a ship changes worlds, also in a seat on a turning part, and also when you log out in the seat and come back.
+- **Whoever logs out aboard a ship in space logs in aboard it**, wherever the others have flown it meanwhile. If the ship is gone, you wake at your bed. In the betas you woke on Earth.
+- **Ships fly smoother on your screen**, and the thrusters' flames stay on the thrusters.
+
+### Underneath
+
+- **Changing worlds with a ship near you no longer fills the memory.** The game kept every world you had left past a ship. (With Distant Horizons on a server it still keeps them: see the known issues.)
+- **One map instead of two.** FTB Chunks is gone; Xaero's maps stay, on **M**. Two things went with it: nothing protects a base from other players any more, and only an operator can keep a machine running with nobody near
+  (the game's own `/forceload`). The map shows the players near you, not your whole party at any distance.
+
+**A server keeps a journal.** A dedicated server writes one small compressed file for each session of play into `logs/ascension-journal`: how fast it ran and what the slow moments were busy with, each error once, how everybody's
+connection held up, bosses, deaths and crossings. It is there so that what went wrong can be found afterwards. **Anybody can mark a moment with `/journal note it lagged here`.** The files hold player names and places, and never an IP address, a
+password or chat; they stay on the host's disk and nothing is sent anywhere. `enabled = false` in `config/ascension_journal-common.toml` turns it off. **Seen on a server with two stand-in players, not yet with real ones.**
 
 ## 0.1.0-beta.2 (2026-12-15)
 

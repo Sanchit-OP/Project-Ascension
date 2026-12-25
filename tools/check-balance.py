@@ -132,6 +132,7 @@ CATACLYSM_WEAPONS = {
     'gauntlet_of_bulwark': (1.6, 'fusion'), 'gauntlet_of_maelstrom': (1.6, 'fusion'),
 }
 CATACLYSM_PLAIN_TARGET = {'base': 130, 'fusion': 115}
+CATACLYSM_CAPPED = ('ender_guardian', 'netherite_monstrosity', 'ignis', 'harbinger', 'leviathan', 'ancient_remnant', 'maledictus', 'scylla', 'clawdian')
 CATACLYSM_FLOOR = 2.0   # times the slowest legendary alone
 
 
@@ -313,9 +314,16 @@ def main():
 
     # How hard Cataclysm's bosses hit is written in mob_difficulty; a multiplier in the pack's copy of Cataclysm's own config would come on top of it.
     with open(os.path.join(ROOT, 'pack', 'config', 'cataclysm-common.toml'), encoding='utf-8') as f:
-        for number in re.findall(r'^\s*attack_multiplier\s*=\s*([\d.]+)', f.read(), re.M):
-            if float(number) != 1.0:
-                problems.append('pack/config/cataclysm-common.toml has attack_multiplier = %s: bosses would hit that much harder than mob_difficulty says' % number)
+        toml = f.read()
+    for number in re.findall(r'^\s*attack_multiplier\s*=\s*([\d.]+)', toml, re.M):
+        if float(number) != 1.0:
+            problems.append('pack/config/cataclysm-common.toml has attack_multiplier = %s: bosses would hit that much harder than mob_difficulty says' % number)
+    # Cataclysm throws away what a boss is dealt above 20 to 25 at once and 12 to 20 a second. Off for every boss that has it (Sanchit, 2026-12-25).
+    for boss in CATACLYSM_CAPPED:
+        block = re.search(r'^\s*\[mobs\.%s\.cap_config\]\s*\n((?:(?!\s*\[).*\n?)*)' % boss, toml, re.M)
+        caps = dict(re.findall(r'^\s*(damage_cap|dps_cap)\s*=\s*([\d.]+)', block.group(1), re.M)) if block else {}
+        if any(float(caps.get(name, 0)) < 999999 for name in ('damage_cap', 'dps_cap')):
+            problems.append('pack/config/cataclysm-common.toml leaves %s a limit on the damage it can be dealt' % boss)
 
     for p in problems:
         print('balance: ' + p)

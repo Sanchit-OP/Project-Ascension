@@ -4,11 +4,14 @@
     python tools/build-shader-pack.py --check    fail if they are stale (nothing is written)
     python tools/build-shader-pack.py --zip OUT  also write the pack as a zip a player can use
 
+tools/build-curseforge-pack.py puts the same zip into the pack players download.
+
 Iris takes a world's programs from that world's folder and nowhere else, so every world needs every file. They are all the
 same few lines: which world, which stage, what is being drawn, and the one shared source (shaders/pack/shaders/program).
 Edit the shared source; run this only when a program or a world is added.
 """
 import argparse
+import io
 import os
 import sys
 import zipfile
@@ -16,6 +19,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACK = os.path.join(ROOT, "shaders", "pack")
 SHADERS = os.path.join(PACK, "shaders")
+FIXED_DATE = (2026, 10, 21, 0, 0, 0)
 
 WORLDS = ("earth", "nether", "end", "moon", "space")
 # The worlds with a sun that crosses the sky, and so with a shadow map. The others have no shadow program: Iris then draws none.
@@ -84,6 +88,37 @@ def existing():
     return found
 
 
+def stale_files():
+    """The world files on disk that differ from what this script would write, or should not be there. Line ends do not count: git may turn them."""
+    wanted = files()
+    stale = sorted(existing() - set(wanted))
+    for path, text in wanted.items():
+        full = os.path.join(SHADERS, *path.split("/"))
+        current = open(full, encoding="utf-8").read() if os.path.exists(full) else None
+        if current != text:
+            stale.append(path)
+    return stale
+
+
+def zipped():
+    """The pack as the bytes of a zip: fixed order, dates and line ends, so the same sources make the same bytes on any computer."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+        for folder, dirs, names in os.walk(PACK):
+            dirs.sort()
+            for name in sorted(names):
+                full = os.path.join(folder, name)
+                with open(full, "rb") as f:
+                    data = f.read()
+                if not name.endswith(".png"):
+                    data = data.replace(b"\r\n", b"\n")
+                info = zipfile.ZipInfo(os.path.relpath(full, PACK).replace(os.sep, "/"), FIXED_DATE)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                z.writestr(info, data)
+    return buffer.getvalue()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
@@ -91,17 +126,13 @@ def main():
     options = parser.parse_args()
 
     wanted = files()
-    stale = sorted(existing() - set(wanted))
-    for path, text in wanted.items():
-        full = os.path.join(SHADERS, *path.split("/"))
-        current = open(full, encoding="utf-8", newline="").read() if os.path.exists(full) else None
-        if current == text:
-            continue
-        stale.append(path)
-        if not options.check:
+    stale = stale_files()
+    for path in stale if not options.check else ():
+        if path in wanted:
+            full = os.path.join(SHADERS, *path.split("/"))
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "w", encoding="utf-8", newline="") as f:
-                f.write(text)
+                f.write(wanted[path])
     if options.check:
         if stale:
             print("shader pack: stale, run python tools/build-shader-pack.py: " + ", ".join(stale[:8]))
@@ -113,11 +144,8 @@ def main():
     print(f"shader pack: {len(wanted)} world files, {len(stale)} changed")
 
     if options.zip:
-        with zipfile.ZipFile(options.zip, "w", zipfile.ZIP_DEFLATED) as z:
-            for folder, _, names in os.walk(PACK):
-                for name in sorted(names):
-                    full = os.path.join(folder, name)
-                    z.write(full, os.path.relpath(full, PACK).replace(os.sep, "/"))
+        with open(options.zip, "wb") as f:
+            f.write(zipped())
         print(f"zip: {options.zip}, {os.path.getsize(options.zip)} bytes")
     return 0
 
