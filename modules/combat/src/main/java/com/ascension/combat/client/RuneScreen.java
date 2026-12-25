@@ -21,6 +21,7 @@ import com.ascension.combat.client.rune.RuneCards;
 import com.ascension.combat.client.rune.RuneKit;
 import com.ascension.combat.client.rune.RunePageEdit;
 import com.ascension.combat.client.rune.RuneSounds;
+import com.ascension.combat.client.rune.UltimateWords;
 import com.ascension.combat.client.smooth.SmoothFrame;
 import com.ascension.combat.client.smooth.SmoothFrame.Card;
 import com.ascension.combat.client.smooth.SmoothPages;
@@ -695,6 +696,9 @@ public final class RuneScreen extends Screen {
         if (node.kind() == Kind.PRIMARY_TAB || node.kind() == Kind.SECONDARY_TAB) {
             String key = "rune_path.ascension_combat." + node.path().getSerializedName();
             blocks.add(List.of(Component.translatable(key + ".promise")));
+            if (node.kind() == Kind.PRIMARY_TAB && this.minecraft != null && this.minecraft.player != null) {
+                blocks.addAll(UltimateWords.of(node.path(), this.minecraft.player));
+            }
             if (node.hint() != null) {
                 blocks.add(List.of(node.hint()));
             }

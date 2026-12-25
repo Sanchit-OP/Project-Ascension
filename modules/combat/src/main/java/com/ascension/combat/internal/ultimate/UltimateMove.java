@@ -7,26 +7,24 @@ import net.minecraft.util.StringRepresentable;
 public enum UltimateMove implements StringRepresentable {
 
     /** Vanguard: they drive their weapon into the ground, and a giant copy of it falls on the target. */
-    LAST_WORD("last_word", 1.0f, 54, 3.5),
+    LAST_WORD("last_word", 54, 3.5),
     /** Reaver: gone, up to five enemies are cut in turn, and all the cuts open at once when they stand past them. */
-    NOBODY_SAW("nobody_saw", 1.0f, 52, 8.0),
+    NOBODY_SAW("nobody_saw", 52, 8.0),
     /** Aetherwright: they rise, the sky over the target breaks, and eight splinters of it come down one by one, the last the hardest. */
-    FALLING_SKY("falling_sky", 1.0f, 64, 4.0),
-    /** Bulwark: a wall of shields that nobody gets through and that takes three quarters of every blow, and then falls outward. Half the damage, because it also protects. */
-    HOLD_HERE("hold_here", 0.5f, 82, 5.0);
+    FALLING_SKY("falling_sky", 64, 4.0),
+    /** Bulwark: a wall of shields that nobody gets through and that takes three quarters of every blow, and then falls outward. Less damage than the others, because it also protects. */
+    HOLD_HERE("hold_here", 82, 5.0);
 
     /** How far off the ones that are laid on a place may be laid. */
     public static final double SIGHT = 24.0;
 
     private final String id;
-    final float strength;
     final int length;
     /** How far from its middle it reaches. */
     public final double reach;
 
-    UltimateMove(String id, float strength, int length, double reach) {
+    UltimateMove(String id, int length, double reach) {
         this.id = id;
-        this.strength = strength;
         this.length = length;
         this.reach = reach;
     }

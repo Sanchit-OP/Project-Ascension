@@ -22,10 +22,21 @@ class UltimateRulesTest {
     }
 
     @Test
-    void aBossLosesAPartOfItsHealthAndAMobFiveBlows() {
-        assertEquals(400.0f, UltimateRules.damage(true, 5000.0f, 30.0, 1.0f), 0.01f);
-        assertEquals(150.0f, UltimateRules.damage(false, 5000.0f, 30.0, 1.0f), 0.01f);
-        assertEquals(75.0f, UltimateRules.damage(false, 20.0f, 30.0, 0.5f), 0.01f);
+    void eachIsWorthOneNumberOfThePlayersOwn() {
+        UltimateRules.Stats late = new UltimateRules.Stats(60.0, 25.0, 55.0, 200.0, 120.0);
+        assertEquals(720.0f, UltimateRules.damage(UltimateMove.LAST_WORD, late), 0.01f);
+        assertEquals(555.0f, UltimateRules.damage(UltimateMove.NOBODY_SAW, late), 0.01f);
+        assertEquals(545.0f, UltimateRules.damage(UltimateMove.FALLING_SKY, late), 0.01f);
+        assertEquals(420.0f, UltimateRules.damage(UltimateMove.HOLD_HERE, late), 0.01f);
+    }
+
+    @Test
+    void withNothingOnOnlyFallingSkyAndTheWallAreWorthAnything() {
+        UltimateRules.Stats bare = new UltimateRules.Stats(1.0, 0.0, 0.0, 20.0, 0.0);
+        assertEquals(12.0f, UltimateRules.damage(UltimateMove.LAST_WORD, bare), 0.01f);
+        assertEquals(8.0f, UltimateRules.damage(UltimateMove.NOBODY_SAW, bare), 0.01f);
+        assertEquals(50.0f, UltimateRules.damage(UltimateMove.FALLING_SKY, bare), 0.01f);
+        assertEquals(30.0f, UltimateRules.damage(UltimateMove.HOLD_HERE, bare), 0.01f);
     }
 
     @Test

@@ -67,6 +67,7 @@ public final class PhysicalDamage {
     public static void register(IEventBus bus) {
         bus.addListener(EventPriority.HIGHEST, PhysicalDamage::onIncomingDamage);
         MagicDamage.register(bus);
+        TrueDamage.register(bus);
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {

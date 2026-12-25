@@ -129,7 +129,7 @@ public final class MagicDamage {
         } finally {
             target.invulnerableTime = frames;
         }
-        notifyDealt(source.getEntity(), target, mitigated);
+        notifyDealt(source.getEntity(), target, com.ascension.combat.internal.ultimate.Ultimates.taken(mitigated));
         return mitigated;
     }
 
