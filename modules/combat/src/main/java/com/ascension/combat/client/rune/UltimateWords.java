@@ -43,7 +43,7 @@ public final class UltimateWords {
         int worth = Math.round(UltimateRules.damage(move, UltimateRules.Stats.of(player)));
         return List.of(
                 List.of(Component.translatable("gui.ascension_combat.card.ultimate", Component.translatable(key)).withStyle(coloured(NAME)), Component.translatable(key + ".desc")),
-                List.of(sum, Component.translatable("gui.ascension_combat.card.ultimate_now", number(worth, WORTH))),
+                List.of(sum, Component.translatable(key + ".now", number(worth, WORTH))),
                 List.of(Component.translatable("gui.ascension_combat.card.ultimate_true")));
     }
 

@@ -32,6 +32,7 @@ positioning (the dashes, the blink) most.
 
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -95,31 +96,44 @@ def entry(name, overrides=None):
     return e
 
 
+def ultimate_rules():
+    """The game's own numbers, read from UltimateRules.java so that the two cannot drift apart."""
+    path = os.path.join(ROOT, 'modules', 'combat', 'src', 'main', 'java', 'com', 'ascension', 'combat', 'internal', 'ultimate', 'UltimateRules.java')
+    with open(path, encoding='utf-8') as f:
+        return {k: float(v) for k, v in re.findall(r'public static final double (\w+) = ([0-9.]+);', f.read())}
+
+
+# What a late set of tools/setups.py has of the stats that are no weapon's: Magic Power (each Aetherwright), and a Bulwark's own Health and Armor (the middle one).
+LATE_MAGIC, LATE_HEALTH, LATE_ARMOR = 55.0, 189.0, 97.0
+
+
 class Ultimate:
-    """A proposed ultimate (docs/progression/combat-spectacle.md section 4), not in the game. It fills over `charge` seconds of
-    fighting. `kind` is what it deals:
-      ad      `amount` times the weapon's Attack Damage, as magic
-      health  `amount` of the target's max health, as magic
-      stored  `amount` of everything the weapon dealt since the last one, already mitigated once
+    """One of the game's ultimates (docs/progression/combat-spectacle.md section 6). It fills over `charge` seconds of fighting and deals one number, worked out
+    from the player's own stats, as true damage to a boss.
     `full` starts the fight with it charged, and `hold` keeps it for the killing blow instead of spending it at once: together
     they are the strongest way to use it, so they are what balance has to survive. `cast` is how long the player lands nothing
     else while it plays."""
 
-    def __init__(self, kind, amount, charge=80.0, cast=1.5, full=False, hold=False):
-        self.kind, self.amount, self.charge, self.cast, self.hold = kind, amount, charge, cast, hold
-        self.ready, self.stored, self.uses = 0.0 if full else charge, 0.0, 0
+    def __init__(self, kind, charge=80.0, cast=2.6, full=False, hold=False):
+        self.kind, self.charge, self.cast, self.hold = kind, charge, cast, hold
+        self.ready, self.uses, self.rules = 0.0 if full else charge, 0, ultimate_rules()
 
-    def after(self, t, dealt, boss, ad):
-        """Called every step with what the weapon just dealt. Returns the seconds the player is busy casting."""
-        self.stored += dealt
+    def worth(self, ad, leth):
+        n = self.rules
+        return {'last_word': n['LAST_WORD_OF_ATTACK'] * ad,
+                'nobody_saw': n['NOBODY_SAW_OF_ATTACK'] * ad + n['NOBODY_SAW_OF_LETHALITY'] * leth,
+                'falling_sky': n['FALLING_SKY_ITSELF'] + n['FALLING_SKY_OF_MAGIC'] * LATE_MAGIC,
+                'hold_here': n['HOLD_HERE_OF_HEALTH'] * LATE_HEALTH + n['HOLD_HERE_OF_ARMOR'] * LATE_ARMOR}[self.kind]
+
+    def after(self, t, boss, ad, leth):
+        """Called every step. Returns the seconds the player is busy casting. After one it rests for five minutes before it fills again."""
         if t < self.ready or boss.hp <= 0:
             return 0.0
-        damage = {'ad': boss.magic(self.amount * ad), 'health': boss.magic(self.amount * boss.max_hp),
-                  'stored': self.amount * self.stored}[self.kind]
+        damage = self.worth(ad, leth)
         if self.hold and damage < boss.hp:
             return 0.0
         boss.hp -= damage
-        self.ready, self.stored, self.uses = t + self.charge, 0.0, self.uses + 1
+        self.ready, self.uses = t + 300.0 + self.charge, self.uses + 1
         return self.cast
 
 
@@ -138,7 +152,6 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
         ad = (2 * damage - 1 if pair else damage) + kit_ad
         next_swing, hits, last_burst, sunder_ready, spd = 0.0, 0, -99.0, 0.0, speed
         while boss.hp > 0 and t < MAX_SECONDS:
-            before = boss.hp
             if t >= next_swing:
                 hits += 1
                 raw, true_bonus, magic_bonus = ad, 0.0, 0.0
@@ -166,13 +179,12 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
                     spd = min(speed * (1 + ENDLESS_AS_PER_AD * ad), ENDLESS_LIMIT)
                 next_swing = t + 1.0 / min(spd, MAX_SWINGS_PER_SECOND)
             if ultimate is not None:
-                next_swing += ultimate.after(t, before - boss.hp, boss, ad)
+                next_swing += ultimate.after(t, boss, ad, leth)
             t += STEP
     else:
         ad = 1.0 + stats.get('attack_damage', 0.0) + kit_ad
         shot_ready, busy_until, hunt_ready, dash_ready, hunt_stacks = 0.0, 0.0, 0.0, 0.0, 0
         while boss.hp > 0 and t < MAX_SECONDS:
-            before = boss.hp
             if name == 'galeforce' and t >= dash_ready:
                 dash_ready = t + 8.0
                 missing = boss.max_hp - boss.hp
@@ -193,7 +205,7 @@ def fight(name, boss, kit, overrides=None, pair=False, ultimate=None):
                 boss.hp -= boss.physical(raw, leth, ignore) + boss.magic(magic)
                 busy_until = t + took
             if ultimate is not None:
-                busy_until += ultimate.after(t, before - boss.hp, boss, ad)
+                busy_until += ultimate.after(t, boss, ad, leth)
             t += STEP
     return t if boss.hp <= 0 else float('inf')
 
@@ -223,25 +235,24 @@ def tune(name, target, hp, armor, mr, kit, pair=False):
     return hi
 
 
-# What each compared system deals. The amounts are set so that each is worth about the same to an average weapon.
-ULTIMATE_SYSTEMS = [('8 x Attack Damage', 'ad', 8.0), ('8% of max health', 'health', 0.08), ('8% of what you dealt', 'stored', 0.08)]
+ULTIMATES = [('Last Word', 'last_word'), ('Nobody Saw', 'nobody_saw'), ('Falling Sky', 'falling_sky'), ('Hold Here', 'hold_here')]
 
 
 def ultimates():
-    """How much sooner each weapon kills with an ultimate of each kind, in the full kit: spent as it fills, and at its strongest
+    """How much sooner each weapon kills with each of the four ultimates, in the full kit: spent as it fills, and at its strongest
     (charged before the fight and kept for the killing blow)."""
     for label, hp, armor, mr in (('The Warden', 975.0, 80.0, 40.0), ('Standard boss', 1000.0, 150.0, 90.0),
                                  ('The Wither', 4225.0, 180.0, 110.0)):
         print('%s (%.0f HP), full kit: seconds without one, then the change (spent as it fills / at its strongest)' % (label, hp))
-        print('%-22s %6s' % ('', 'none') + ''.join('  %22s' % name for name, _, _ in ULTIMATE_SYSTEMS))
-        base_times, best_times = [], [[] for _ in ULTIMATE_SYSTEMS]
+        print('%-22s %6s' % ('', 'none') + ''.join('  %22s' % name for name, _ in ULTIMATES))
+        base_times, best_times = [], [[] for _ in ULTIMATES]
         for name in MELEE + BOWS:
             base = fight(name, Boss(hp, armor, mr), True)
             base_times.append(base)
             row = '%-22s %6.0f' % (NAMES[name], base)
-            for i, (_, kind, amount) in enumerate(ULTIMATE_SYSTEMS):
-                spent = fight(name, Boss(hp, armor, mr), True, None, False, Ultimate(kind, amount))
-                best = fight(name, Boss(hp, armor, mr), True, None, False, Ultimate(kind, amount, full=True, hold=True))
+            for i, (_, kind) in enumerate(ULTIMATES):
+                spent = fight(name, Boss(hp, armor, mr), True, None, False, Ultimate(kind))
+                best = fight(name, Boss(hp, armor, mr), True, None, False, Ultimate(kind, full=True, hold=True))
                 best_times[i].append(best)
                 row += '  %22s' % ('%+.0f%% / %+.0f%%' % ((spent / base - 1) * 100, (best / base - 1) * 100))
             print(row)

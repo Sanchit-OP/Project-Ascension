@@ -130,8 +130,8 @@ public final class UltimateChecks {
             omnivamp.setBaseValue(stole);
             player.setHealth(player.getMaxHealth());
             weak.discard();
-            husk.setPos(home.add(2.0, 0.0, 0.0));
             bosses(level, player, state, home, expect);
+            husk.setPos(home.add(2.0, 0.0, 0.0));
 
             aiming(level, player, state, husk, home, expect);
             lastWord(level, player, state, husk, home, expect);
@@ -436,6 +436,14 @@ public final class UltimateChecks {
                 expect.accept(name + " (" + Math.round(boss.getMaxHealth()) + ") loses all of " + move.getSerializedName() + ", " + Math.round(home.distanceTo(at)) + " blocks off, early and late: "
                         + took, exact);
             }
+            // From as far off, the last blow is still the player's: their kill, their loot.
+            boss.setPos(home.add(FAR, 0.0, 0.0));
+            boss.removeData(UltimateContent.CROWD.get());
+            boss.setHealth(5.0f);
+            Ultimates.begin(player, UltimateMove.LAST_WORD, at(boss.getId(), boss.position()));
+            tick(player, UltimateMove.LAST_WORD.length + 1);
+            // The Dragon stops at 1 and dies in her own time.
+            expect.accept(name + " killed from as far is the player's (" + boss.getHealth() + ", " + boss.getKillCredit() + ")", boss.getHealth() <= 1.0f && boss.getKillCredit() == player);
             boss.discard();
         }
         for (int i = 0; i < own.length; i++) {

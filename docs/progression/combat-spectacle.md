@@ -18,7 +18,7 @@
 1. **Where do ultimates come from?** *Path and weapon together* (section 4). The others are one for each weapon, one for each boss heart, or one shared by the team.
 2. **How rare?** *About once per boss fight:* 80 seconds of fighting fills it, then a 5 minute rest after use. Without the rest, a long Wither fight gives two or three.
 3. **How does a finisher start?** *Sneak and right-click the mob*, so there is no new key. The other way is a key of its own.
-4. **What does a finisher give?** *A small heal (5% of your health) and 5% ultimate charge*, at most every 20 seconds. Or nothing at all, only the show.
+4. **What does a finisher give?** *A small heal (5% of your health) and 5% ultimate charge*, at most every 20 seconds (10% each since 2026-12-25). Or nothing at all, only the show.
 5. **Should Heartwood's Hunt really pierce?** *Yes.* Its tooltip always said the shot pierces, and now it does (section 7). A boss dies no faster; a line of mobs does. The other way is to correct the tooltip.
 6. **Vanguard's ultimate:** *one giant copy of your weapon falls on the target*, or *every swing you missed in this fight lands at once* (wild idea 94)? They deal the same damage, so this is only about which you would rather watch.
 
@@ -180,7 +180,7 @@ Every weapon we finish later makes the ultimates look better for free.
 
 ### The rules
 
-- **Damage:** 8% of a boss's maximum health, as magic, so Magic Resist cuts it. Normal mobs in its area take 5 times your Attack Damage. Hold Here deals half of that, because it also protects.
+- **Damage:** one number for each, worked out from your own stats and the same against everybody; true damage to a boss (section 6, Sanchit 2026-12-25; before, 8% of a boss's health and 5 times your Attack Damage to others).
 - **Charge:** fills only while you are in combat with hostile mobs, 80 seconds from empty. It is kept between fights and through logout. Death takes half. After use it rests for 5 minutes.
 - **It opens at your fifth milestone**, after the rune page's last slot, so a new player never meets it early.
 - **Several players at once:** a second ultimate on the same boss within 20 seconds deals half, the third a quarter. That also stops four of them covering the screen together.
@@ -208,7 +208,7 @@ With a legendary, half of the mobs would never be "weakened": they die first. Wi
 1. **Sneak and right-click it**, within 3 blocks. This always aims at a mob, so it does not have the fault that killed Galeforce's old sneak and right-click.
 2. The server checks everything, then locks both of you for **1.2 seconds**. The mob stops attacking, and you stand still.
 3. At 0.8 seconds **the server kills it with your weapon's own damage**, so loot, experience, quests and on-kill runes work as they do for any kill.
-4. You heal 5% of your health and gain 5% ultimate charge. Then 20 seconds before the next one.
+4. You heal 10% of your health and gain 10% ultimate charge. Then 20 seconds before the next one.
 
 **Two physical animations to start:** one-handed (pull in and drive through) and two-handed (hook, drop and split). The path adds its cut on top.
 
@@ -239,21 +239,52 @@ None of these is picked yet, by you or by this document.
 - **The Stilt** is six blocks tall, so it is too big to grab.
 - **Wild idea 46:** endermen gather to watch, and hold up dirt when a finisher is broken. It is a cheap joke that would only need the End.
 
-## 6. What it costs in balance
+## 6. What an ultimate does
 
-`python tools/time-to-kill.py --ultimates`, in the full kit. **The strongest way to use an ultimate is to arrive with it full and keep it for the killing blow**, so these are the worst cases: how much sooner the boss dies.
+**One number for each, worked out from your own stats and the same against everybody** (Sanchit, 2026-12-25: "I also don't like that all ultimates do the same damage ... it should be constant for all the places ... towards bosses that do
+true damage instead of normal damage"). It took 8% of a boss's health before, so all four did the same and better gear changed nothing.
 
-| What the ultimate deals | Warden | Standard boss | Wither | Verdict |
+| Ultimate | Its number | Early sets | Middle | Late |
 |---|---|---|---|---|
-| **8% of the boss's health** (my pick) | 0 to 12%, mostly 6 to 8% | 0 to 9% | 0 to 13%, mostly 2 to 5% | Even everywhere |
-| 8 times your Attack Damage | 4 to 27% | 2 to 18% | 0 to 8% | A quarter off the first boss, nothing by the last |
-| 8% of the damage you have dealt | 0 to 15% | 0 to 15% | 0 to 23% | Sounds fair and is not |
+| **Last Word** | 12 x Attack Damage | 84 to 156 | 372 to 628 | 697 to 762 |
+| **Nobody Saw**, to each of up to five | 8 x Attack Damage + 3 x Lethality | 89 to 153 | 392 to 568 | 548 to 729 |
+| **Falling Sky**, all its pieces together | 50 + 9 x Magic Power | 167 | 437 | 545 |
+| **Hold Here**, less because it protects | 1.5 x your Health + 1 x Armor | 114 to 134 | 239 to 321 | 356 to 445 |
 
-- **Veigo's Blade is always the one that gains most** (12%, 9%, 13%). Its bite shrinks as the boss weakens, so a finishing burst covers its weak spot. If that is too much, it is one number to lower.
-- **The gap between weapons stays where it is.** Slowest over fastest goes from 1.59 to 1.59 on the Warden, 1.59 to 1.55 at the standard boss, 2.43 to 2.41 on the Wither.
-- **A full team of four** would take about 11% of the Warden and 7% of the Wither with the halving rule. Without that rule it would be 24% and 15%.
-- **Finishers never touch a boss**, so boss times do not move. On normal mobs a finisher takes 1.2 seconds, and the swing it replaces takes 0.5 to 1.
-- **`tools/check-balance.py` passes with 0 problems.** No weapon, item or rune number changes in this design.
+The sets are the twelve of `tools/setups.py`, three to a path. The rune screen says all this on the card of each path: name, what it does, the sum and what it comes to with what you wear now (seen in a client, both looks). The numbers stand once, as named constants in `UltimateRules`; the rune screen's cards and `tools/time-to-kill.py` read them from there.
+
+- **To a boss** (`tier/boss` and `#c:bosses`) **it is true damage:** neither Armor nor Magic Resist takes from it, and no rune adds to it. A second ultimate on the same boss within 20 seconds does half, the third a quarter.
+- **To everybody else it is magic**, so Magic Resist takes its part; from another player never more than 30% of their health.
+- **Healing from it** (Omnivamp, Siphon) counts the health that was there to take, not 700 from a zombie that has 20.
+- **A finisher** heals 10% of your health and fills 10% of your ultimate (5% each before).
+
+**Measured on a dedicated server** (`UltimateChecks`, 2026-12-25): what left the health bar, with the stats of an early set and of a late one. Last Word and Falling Sky were laid 24 blocks off, as far as they go.
+
+| Boss (health on Normal) | Last Word | Nobody Saw | Falling Sky | Hold Here |
+|---|---|---|---|---|
+| The Warden (975) | 156, 762 | 113, 729 | 167, 545 | 132, 445 |
+| Ignis (3,380) | 156, 762 | 113, 729 | 167, 545 | 132, 445 |
+| Ender Guardian (2,080) | 156, 762 | 113, 729 | 167, 545 | 132, 445 |
+| Netherite Monstrosity (2,730) | 156, 762 | 113, 729 | 167, 545 | 132, 445 |
+| The Wither (4,225) | 156, 762 | 113, 729 | 167, 545 | 132, 445 |
+| The Ender Dragon (4,550) | 156, 762 | 113, 729 | 167, 545 | 132, 445 |
+
+Two rules of the bosses' own stood in the way, and neither needed a mixin (`TrueDamage`):
+
+- **The Ender Dragon** takes a quarter of what misses her head. Our strikes already went to the head, so she never took less; now the number is also put back after whatever she makes of it.
+- **Cataclysm's bosses take less from far away, and nothing from one and a half times their distance** (Guardian 12 blocks, Ignis 15, Monstrosity 18). From 24 blocks Ignis and the Guardian took 0 of 762. The rule asks who dealt the hit and how
+  far off they stand, so a blow that is refused before the game hears of it falls once more without saying whose it is, and says so as soon as the game asks. The kill is the player's.
+- **Ignis can neither parry nor counter an ultimate**, because nobody's own hand struck him. Read in his code, not seen in a fight. What makes a boss untouchable for a moment (a Wither that is still growing, the Guardian's great blow) still does.
+
+**How much sooner a boss dies**, `python tools/time-to-kill.py --ultimates`, full kit, at the strongest: it is full when you arrive and kept for the killing blow.
+
+| | Last Word | Nobody Saw | Falling Sky | Hold Here |
+|---|---|---|---|---|
+| Standard boss (1,000 health) | 12 to 48% | 10 to 46% | 40 to 69% | 25 to 55% |
+| The Wither (4,225) | 0 to 22% | 0 to 18% | 6 to 35% | 1 to 27% |
+
+Of a late boss's health that is 8 to 23%, where it was 2 to 4%. **Who comes back to the Warden (975) in a late set takes three quarters of it with one Last Word**; with an early set, as one meets it, it is 9 to 17%.
+Falling Sky looks strongest here because every weapon is given the 55 Magic Power of a late Aetherwright. `tools/check-balance.py` passes with 0 problems; weapons, items and runes are unchanged.
 
 What the simulator does not cover: Bulwark's protection, the finisher's heal, and a real fight, where people miss.
 
@@ -583,8 +614,8 @@ Nearly all of it is the processor's work and not the graphics card's (0.03 ms fo
 Decided on the way:
 
 - **Nobody Saw always makes five cuts.** With fewer than five enemies it goes round again, and each takes no more for it. Against a boss alone it was one cut, and then two seconds of nothing.
-- **An ultimate's blow is not a hit with your weapon.** The weapons' own effects do not answer it. Falling Sky's eight stones with Veigo's Blade would each have taken 4% of what the target had left, on top of the
-  8% that was agreed. Checked with every weapon we have.
+- **An ultimate's blow is not a hit with your weapon.** The weapons' own effects do not answer it. Falling Sky's eight stones with Veigo's Blade would each have taken 4% of what the target had left, on top of what
+  was agreed. Checked with every weapon we have.
 - **Dark first, light upon it.** Light can only brighten, so against a bright sky violet and crimson turned white. Each cut and each falling stone lies on a dark shape of its own, and it is put on the screen at once,
   because Iris otherwise sorts it on top of the light.
 - **An ordinary item takes the colour itself.** An iron sword is nearly white already, and light added to white is not seen.

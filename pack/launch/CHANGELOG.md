@@ -13,7 +13,7 @@ not tried and are not promised to work. Update the server and every player toget
 - **Falling Sky** (Aetherwright): the sky over them cracks like glass, and you pull the pieces down.
 - **Hold Here** (Bulwark): a wall of shields stands up round you and your friends, and then falls outward.
 
-A boss loses about 8% of its health to one, less with Magic Resist. It rests for five minutes, and it never hurts your team.
+Each does one number that grows with what you wear; the card of each path on the rune page says how much it is right now. A boss takes it as true damage: neither Armor nor Magic Resist counts. It rests for five minutes, and it never hurts your team.
 
 **Finishers.** A crack of light on a monster says that your next blow would kill it. **Sneak and right-click it** for an ending of its own: one for swords, one each for axes, the mace, bows and crossbows, spears and the trident, and
 Endless Hunger, and one from afar for magic. It heals you a little and helps your ultimate. Bosses and players are never finished this way. Your character really moves in all of it, and others see it.

@@ -40,10 +40,12 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   the finishers of the other weapons. Proposed from the ideas in `combat-spectacle.md` 14: axes Headsman, maces Nail, bows Without looking, spears Pinned, sickles Three more steps.
   **Built in the night of 2026-12-25, on `main` since `f8b326c8`:** Nobody Saw, Falling Sky and Hold Here made new in Last Word's way, and the five finishers by weapon with those picks; whoever falls sinks into the ground, without the game's white cloud. Films in the
   notes folder `combat-window-9`; he loves them all. 826 server checks, none failed; also tried on a sailing ship, left-handed (Last Word) and without the two animation mods. Not seen: two real clients, shaders, night, a slope.
-- [ ] **What ultimates and finishers do is made new** (Sanchit, 2026-12-25, 10:45 am; looks and sounds stay as they are). One number per ultimate, from the player's own stats and the same against
+- [x] **What ultimates and finishers do is made new** (Sanchit, 2026-12-25, 10:45 am; looks and sounds stay as they are). One number per ultimate, from the player's own stats and the same against
   everything: no share of a boss's health any more, because all four did the same to a boss and better gear changed nothing. **Bosses take it as true damage** (no Armor, no Magic Resist), everything else as
   magic damage. Last Word 12 x Attack Damage; Nobody Saw 8 x Attack Damage + 3 x Lethality to each of up to five; Falling Sky 50 + 9 x Magic Power; Hold Here 1.5 x own Health + Armor, less because it protects.
-  A finisher heals 10% and fills 10% (5% each before). The rune screen says what each ultimate does. By calculation 8 to 23% of a late boss; before, 2 to 4%. The combat session builds it and proves the numbers on a server.
+  A finisher heals 10% and fills 10% (5% each before). The rune screen says what each ultimate does. By calculation 8 to 23% of a late boss; before, 2 to 4%.
+  Built and measured on a dedicated server: each of the four takes exactly its number off the Warden, Ignis, the Guardian, the Monstrosity, the Wither and the Dragon, also from 24 blocks off; 958 checks, none failed (`combat-spectacle.md` 6). The cards
+  were seen in a client. Not seen: a real fight with the new numbers.
 - [ ] **A player's arrows always count in full on bosses** (Sanchit, 2026-12-25, 11:20 am). The game ignores a hit within half a second after another one, so an archer beside a friend with a fast sword did almost
   no damage. Only for bosses and only for players' arrows and tridents; the bosses' own rules (helmet, shield, distance) stay. The world-leak session builds it and proves it on a server.
 - [x] **Darken Blade, made new: A, the Prisoner** (Sanchit, 11 pm: "the prisonor buddy ... omg i love it too much"). The blade is split and he is in the gap, veins run from a heart above the grip to a burning point; quiet at rest, bright right after a hit.
