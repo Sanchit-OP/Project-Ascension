@@ -65,6 +65,20 @@ Each step that changes something is asked for first.
 
 The address changes from time to time (the provider gives it out for a while only). If IPv6 works for all, a name that follows the address comes next.
 
+### What came of it (2026-12-25, 1:55 pm): IPv6 works
+
+Sanchit's phone on mobile data opened the check's page. What to know the next time:
+
+- **The provider gives a new network address whenever the router reconnects**, and Windows then changes the end of the PC's address too. The router's entry (its *virtual server* page for IPv6: internal address, port 25565, "TCP or UDP") names
+  one address, so after a reconnect it lets nobody in. The first tries timed out for that reason alone: the entry held an old address. Restarting the router makes a new one again.
+- **The check lists every address of the PC**, also those Windows only uses for a day. Only the steady one works, the one in the router's entry: `4 MY ADDRESS` shows it.
+- The two firewall rules (TCP and UDP, port 25565) belong to the server's own copy of Java and were made **before** its first start. Pressing Cancel in Windows' own question would make a rule that blocks.
+- Not known yet: whether the ships' UDP came through, and whether every friend has IPv6. Who has none: Tailscale with this one PC shared, or Essential (no journal, another world).
+- Worth doing next: a name that follows the address, and an ending of the address that stays the same, so that friends keep one line and the router's entry needs less care.
+
+**The server's folder** is made from the server zip and the NeoForge base zip of `tools/build-server-pack.py`, a copy of the Java 21 (`java/`), `ReachCheck.java`, and the four files of `tools/home-server/windows/`: start (saves a copy of the world to `backups/` first),
+read the last journal, reach check, my address. The whitelist is on, and there is no Windows user of its own yet.
+
 ## To do, in this order
 
 1. The server's journal (shaders session, branch `claude/server-journal`): tick times, long pauses and their reason, each player's ping and jitter, whether Sable's UDP came up, errors once
