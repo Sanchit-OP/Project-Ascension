@@ -63,7 +63,7 @@ final class Pinned extends ByHand {
             face(level);
         }
         if (age == THROWN) {
-            thrown = inHand(THROWN - 0.4f);
+            thrown = hand(THROWN - 0.4f);
             pin(level);
             SpectacleClient.play(level, centre, SpectacleContent.FINISH_THROW.get(), 1.1f, 1.0f); // it is there two ticks later, and in the ground at four
         } else if (age == HIT && bleeds) {
@@ -84,6 +84,12 @@ final class Pinned extends ByHand {
         if (age > STICKS && age < PULL - 1 && there != null) {
             walk(level, there.add(way.scale(-0.22)), 0.155);
         }
+    }
+
+    /** Where the spear is in the hand; about there, if nothing moves their body on this client. */
+    private Lie hand(float then) {
+        Lie held = inHand(then);
+        return held != null ? held : Lie.of(feet(then).add(way.scale(0.3)).add(across.scale(leftHanded ? -0.35 : 0.35)).add(0.0, 1.35, 0.0), way, DOWN);
     }
 
     /** Where it will hang: a little behind where it stands, at least so far away that there is a walk to it. */
@@ -126,10 +132,15 @@ final class Pinned extends ByHand {
         if (age < PULL) {
             loose(f, thrown.towards(stuck, ramp(age, THROWN - 0.4f, STICKS - 1.0f)));
         } else if (age < OUT + 0.5f) {
-            Lie hand = inHand(OUT + 0.5f);
+            Lie hand = hand(OUT + 0.5f);
             float t = ramp(age, PULL, OUT + 0.5f);
-            loose(f, hand == null ? stuck : stuck.towards(hand, t * t));
+            loose(f, stuck.towards(hand, t * t));
         }
+    }
+
+    @Override
+    int[] strokes() {
+        return new int[] {THROWN - 2, OUT - 2};
     }
 
     @Override

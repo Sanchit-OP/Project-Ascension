@@ -13,6 +13,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -203,7 +204,19 @@ abstract class ByHand extends Show {
             spared = true;
         }
         happens(level);
+        if (!Bodies.areMoved() && level.getEntity(caster) instanceof LivingEntity body) {
+            for (int stroke : strokes()) {
+                if (age == stroke) {
+                    body.swing(InteractionHand.MAIN_HAND, false);
+                }
+            }
+        }
         dust.tick(level);
+    }
+
+    /** When they strike, for a game in which nothing moves their body: the game's own swing then, so that a hand does what is seen to happen. */
+    int[] strokes() {
+        return new int[0];
     }
 
     /** What happens in this tick. */

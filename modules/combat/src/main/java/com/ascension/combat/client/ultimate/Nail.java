@@ -103,6 +103,11 @@ final class Nail extends ByHand {
     }
 
     @Override
+    int[] strokes() {
+        return new int[] {SWEPT - 2, LANDS - 3};
+    }
+
+    @Override
     float kick(float now) {
         return push(now, DOWN_AT, 0.5f, 5.0f) + push(now, LANDS, 2.0f, 8.0f);
     }

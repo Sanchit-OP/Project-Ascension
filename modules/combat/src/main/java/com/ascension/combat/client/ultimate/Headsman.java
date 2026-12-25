@@ -118,6 +118,11 @@ final class Headsman extends ByHand {
     }
 
     @Override
+    int[] strokes() {
+        return new int[] {TRIPS - 2, CHOP - 3};
+    }
+
+    @Override
     float kick(float now) {
         return push(now, DOWN_AT, 0.5f, 5.0f) + push(now, CHOP, 1.9f, 7.0f);
     }

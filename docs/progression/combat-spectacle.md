@@ -710,6 +710,8 @@ What is in the hand decides (`FinishStyle`). A bow always shoots; with everythin
 - **The mob's body is the move's** from the moment it falls: a likeness of it lies, hangs or comes in two, and the game's own picture of it is not drawn. What walks on four legs rolls on to its side instead of falling over its feet, and
   keeps its head. If something saves its life after all, it stands there again.
 - You walk by yourself in two of them. A wall or an edge stops you, and the move goes on from where you are.
+- **Without the library that moves the body** (our own pack always has it) everything happens at the same moments and is seen from the same places, but you stand upright in it: the game's own swing marks each stroke, and the spear that
+  sticks in the mob is drawn although one is still in your hand.
 
 ### The sword's finisher
 
@@ -728,6 +730,7 @@ Films in the notes folders `combat-window-8/` and `combat-window-9/` (night of 2
 | **Seen in a client** | Last Word and the sword's finisher on the player's own screen and from a bystander's eyes, by day and at dusk with Film on, against seven mobs, the Netherite Monstrosity and a Ravager. Last Word on a ship that lies still, on one that sails, under a roof three blocks high, and by a left-handed player. Nobody Saw, Falling Sky and Hold Here on the player's own screen, by day, shaders off, against seven mobs. The five finishers by weapon on the player's own screen against a zombie; Headsman and Nail against a Ravager too; Headsman and Pinned from a bystander's eyes |
 | **Tried in a client** | The key, 11 checks: nothing is spent on nobody, by a right-click or by Escape; the view goes back to what it was; a short tap |
 | **Tried on a dedicated server** | Where one may aim, the stance (rooted, half damage, no push), nothing hurt before the blow lands, the throw, bosses not thrown, the cut that nothing saves from; who is held, kept out and shielded by the three newer ultimates; every kind of finisher: when it kills, what breaks it off, what is left when the weapon is changed. 785 checks in all, no failures |
+| **Tried without Player Animator and Better Combat** | A client without the two: Last Word, Nobody Saw, the sword's finisher, Headsman, Nail and Pinned. Nothing breaks, and the picture can be read |
 | **Not seen yet** | Two real clients; the three newer ultimates and the five finishers with shaders on, at night, on a slope or on a ship; other shader packs |
 
 Cost of a frame while it is on the screen (`Meter`, the dev machine): Last Word 0.15 to 0.22 ms of the processor and at most 0.02 ms of the card, with Film up to 0.66 ms and 0.10 ms; the finisher 0.04 to 0.06 ms and 0.001 ms, with Film up to 0.16 ms and 0.02 ms.

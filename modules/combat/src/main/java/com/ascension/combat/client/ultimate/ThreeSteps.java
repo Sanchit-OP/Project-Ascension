@@ -109,6 +109,11 @@ final class ThreeSteps extends ByHand {
     }
 
     @Override
+    int[] strokes() {
+        return new int[] {cuts - 2};
+    }
+
+    @Override
     float kick(float now) {
         return push(now, cuts, 0.8f, 5.0f) + push(now, APART, 0.5f, 5.0f);
     }
