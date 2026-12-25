@@ -271,7 +271,8 @@ Research §2 lesson 5: a rune you can't feel might as well not exist.
   them. So the rune draws its own particles on the target when it lands. Cadence's data sets how
   strong (`exposed_amplify`, 10%) and how long (`exposed_seconds`); a second Exposed never weakens
   a stronger one (`ExposedState`).
-- **What waits under Not Yet** is the dark part of the health bar, between the health you have and the health you would have lost.
+- **What waits under Not Yet** is the dark part of the health bar, between the health you have and the health you would have lost. Seen in a client on 2026-12-25: it is exactly as wide as what is owed, and
+  shrinks as it is paid or struck off.
 
 ### Starfall and Arc (2026-12-24)
 

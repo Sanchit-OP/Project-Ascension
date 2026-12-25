@@ -95,6 +95,7 @@ public final class AscensionCombat {
         container.registerConfig(ModConfig.Type.CLIENT, com.ascension.combat.internal.CombatClientConfig.SPEC, "ascension_combat-client.toml");
         container.registerConfig(ModConfig.Type.SERVER, com.ascension.combat.internal.mechanics.TeamConfig.SPEC, "ascension_combat-teams-server.toml");
         container.registerConfig(ModConfig.Type.SERVER, com.ascension.combat.internal.ultimate.UltimateConfig.SPEC, "ascension_combat-ultimates-server.toml");
+        container.registerConfig(ModConfig.Type.SERVER, com.ascension.combat.internal.mobs.MobConfig.SPEC, "ascension_combat-mobs-server.toml");
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> RuneCommands.register(event.getDispatcher()));
         com.ascension.combat.internal.dev.TrailerCommands.register(NeoForge.EVENT_BUS); // dev runs only
 
@@ -119,7 +120,9 @@ public final class AscensionCombat {
         // Teammates cannot hurt each other: first of all, so a cancelled hit does nothing else.
         com.ascension.combat.internal.mechanics.TeamFire.register(NeoForge.EVENT_BUS);
         PhysicalDamage.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.mobs.MobBlows.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.dev.DamageChecks.register(NeoForge.EVENT_BUS);
+        com.ascension.combat.internal.dev.SetupChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.dev.LootChecks.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.dev.ItemAudit.register(NeoForge.EVENT_BUS);
         com.ascension.combat.internal.mechanics.MagicHitNotifier.register(NeoForge.EVENT_BUS);
