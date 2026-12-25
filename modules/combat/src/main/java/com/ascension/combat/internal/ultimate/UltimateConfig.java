@@ -22,7 +22,7 @@ public final class UltimateConfig {
         builder.comment("Finishers").push("finishers");
         FINISHERS = builder.comment(
                 "Whether a mob that the next swing would kill anyway can be finished: sneak and use the hand on it.",
-                "It heals 5% of the player's health and fills 5% of the ultimate, at most once in 20 seconds. Never bosses, players, pets or villagers.").define("enabled", true);
+                "It heals 10% of the player's health and fills 10% of the ultimate, at most once in 20 seconds. Never bosses, players, pets or villagers.").define("enabled", true);
         builder.pop();
         SPEC = builder.build();
     }

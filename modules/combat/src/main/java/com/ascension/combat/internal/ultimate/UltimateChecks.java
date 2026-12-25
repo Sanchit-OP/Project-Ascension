@@ -6,19 +6,26 @@ import com.ascension.combat.internal.net.UseUltimatePayload;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.rune.RuneConfig;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -67,42 +74,64 @@ public final class UltimateChecks {
             boolean path = player.getData(CombatAttachments.RUNE_PAGE).page().primary().isPresent();
             expect.accept(path ? "ready with a path and a weapon" : "no rune path, no ultimate", path ? Ultimates.refusal(player) == null : "no_path".equals(Ultimates.refusal(player)));
 
-            // A boss with no Magic Resist: eight hundredths, then half, then a quarter.
+            // A boss, with all it wears and sixteen blocks off: the whole number, then half, then a quarter.
             Mob boss = spawn(level, EntityType.WARDEN, home.add(3, 0, 0));
             zombie.discard();
-            defenceless(boss);
-            float all = boss.getMaxHealth() * UltimateRules.OF_A_BOSS;
+            float all = worth(player, UltimateMove.LAST_WORD);
+            expect.accept("Last Word is worth twelve times the attack (" + all + ")", near(all, (float) (12.0 * player.getAttributeValue(Attributes.ATTACK_DAMAGE))));
             for (float share : new float[] {1.0f, 0.5f, 0.25f}) {
                 float lost = cost(player, state, UltimateMove.LAST_WORD, boss);
-                expect.accept("Last Word takes " + share + " of 8% off a boss (" + lost + " of " + all + ")", near(lost, all * share));
+                expect.accept("Last Word takes " + share + " of it off a boss (" + lost + " of " + all + ")", near(lost, all * share));
             }
             boss.removeData(UltimateContent.CROWD.get());
             float sky = cost(player, state, UltimateMove.FALLING_SKY, boss);
-            expect.accept("Falling Sky's eight splinters make one ultimate (" + sky + ")", near(sky, all));
+            float splinters = worth(player, UltimateMove.FALLING_SKY);
+            expect.accept("Falling Sky's eight splinters make one ultimate (" + sky + " of " + splinters + ")", near(sky, splinters));
             for (var weapon : List.of(CombatContent.VEIGOS_BLADE, CombatContent.SPEAR_OF_SHOJIN, CombatContent.RAGEFANG, CombatContent.DARKEN_BLADE, CombatContent.DIVINE_SUNDERER,
                     CombatContent.WRAITHBLADE, CombatContent.ENDLESS_HUNGER, CombatContent.HEARTWOOD_OF_PALLAS, CombatContent.GALEFORCE, CombatContent.MORTAL_REMINDER)) {
                 boss.removeData(UltimateContent.CROWD.get());
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon.get()));
                 float with = cost(player, state, UltimateMove.FALLING_SKY, boss);
-                expect.accept("and no more with " + weapon.get() + " in hand (" + with + ")", near(with, all));
+                expect.accept("and no more with " + weapon.get() + " in hand (" + with + ")", near(with, worth(player, UltimateMove.FALLING_SKY)));
             }
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.DARIUS_AXE.get()));
             boss.removeData(UltimateContent.CROWD.get());
             float ring = cost(player, state, UltimateMove.HOLD_HERE, boss);
-            expect.accept("Hold Here deals half (" + ring + ")", near(ring, all / 2));
+            expect.accept("Hold Here deals its own number (" + ring + ")", near(ring, worth(player, UltimateMove.HOLD_HERE)));
             boss.removeData(UltimateContent.CROWD.get());
             float cut = cost(player, state, UltimateMove.NOBODY_SAW, boss);
-            expect.accept("Nobody Saw's five cuts on a lone boss make one ultimate (" + cut + ")", near(cut, all));
+            expect.accept("Nobody Saw's five cuts on a lone boss make one ultimate (" + cut + ")", near(cut, worth(player, UltimateMove.NOBODY_SAW)));
             expect.accept("with nothing to stand on past it, the Reaver stays where they are", player.position().distanceTo(home) < 0.01);
             boss.discard();
             player.teleportTo(home.x, home.y, home.z);
 
-            // A normal mob: five times the attack, or whatever it had.
+            // A normal mob: the same number, less its Magic Resist, or whatever it had.
             Mob husk = spawn(level, EntityType.HUSK, home.add(2, 0, 0));
             defenceless(husk);
             husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
             float mob = cost(player, state, UltimateMove.LAST_WORD, husk);
-            expect.accept("a normal mob takes five times the attack (" + mob + ")", near(mob, (float) (5.0 * player.getAttributeValue(Attributes.ATTACK_DAMAGE))));
+            expect.accept("a normal mob takes the same number (" + mob + ")", near(mob, all));
+            husk.getAttribute(CombatAttributes.MAGIC_RESIST).setBaseValue(100.0);
+            float resisted = cost(player, state, UltimateMove.LAST_WORD, husk);
+            expect.accept("and half of it with 100 Magic Resist (" + resisted + ")", near(resisted, all / 2));
+            husk.getAttribute(CombatAttributes.MAGIC_RESIST).setBaseValue(0.0);
+
+            // Healing from what they deal: from what was there to take, not from the whole number.
+            var omnivamp = player.getAttribute(CombatAttributes.OMNIVAMP);
+            double stole = omnivamp.getBaseValue();
+            omnivamp.setBaseValue(0.5);
+            Mob weak = spawn(level, EntityType.HUSK, home.add(2, 0, 0));
+            husk.setPos(home.add(40.0, 0.0, 0.0));
+            weak.setHealth(4.0f);
+            player.setHealth(1.0f);
+            Ultimates.begin(player, UltimateMove.LAST_WORD);
+            tick(player, UltimateMove.LAST_WORD.length + 1);
+            expect.accept("half stolen back from a husk with 4 health is 2 (" + (player.getHealth() - 1.0f) + ")", !weak.isAlive() && near(player.getHealth() - 1.0f, 2.0f));
+            omnivamp.setBaseValue(stole);
+            player.setHealth(player.getMaxHealth());
+            weak.discard();
+            husk.setPos(home.add(2.0, 0.0, 0.0));
+            bosses(level, player, state, home, expect);
 
             aiming(level, player, state, husk, home, expect);
             lastWord(level, player, state, husk, home, expect);
@@ -245,7 +274,7 @@ public final class UltimateChecks {
         BlockPos.betweenClosed(under.offset(-1, 0, -4), under.offset(14, 0, 4)).forEach(at -> level.setBlock(at, Blocks.STONE.defaultBlockState(), 2));
         Vec3 feet = new Vec3(home.x, under.getY() + 1.0, home.z);
         double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        float blow = (float) (5.0 * player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        float blow = worth(player, UltimateMove.NOBODY_SAW);
         Mob far = spawn(level, EntityType.HUSK, feet.add(5.5, 0.0, 0.6));
         defenceless(far);
         far.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
@@ -311,7 +340,7 @@ public final class UltimateChecks {
         expect.accept("whoever is under it stands still", husk.getDeltaMovement().length() < 0.001);
         tick(player, 12);
         expect.accept("nothing is hurt before the first splinter", husk.getHealth() == husk.getMaxHealth());
-        float blow = (float) (5.0 * player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        float blow = worth(player, UltimateMove.FALLING_SKY);
         tick(player, 15);
         float some = husk.getMaxHealth() - husk.getHealth();
         expect.accept("seven of them do less than two thirds of it (" + some + " of " + blow + ")", near(some, blow * 0.63f));
@@ -338,7 +367,7 @@ public final class UltimateChecks {
         tick(player, 58);
         expect.accept("whoever stands before it is let be until it falls", husk.getHealth() == husk.getMaxHealth() && husk.getDeltaMovement().length() < 0.001);
         tick(player, 1);
-        float blow = (float) (2.5 * player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        float blow = worth(player, UltimateMove.HOLD_HERE);
         expect.accept("and then it falls upon them (" + (husk.getMaxHealth() - husk.getHealth()) + " of " + blow + ")", near(husk.getMaxHealth() - husk.getHealth(), blow));
         tick(player, UltimateMove.HOLD_HERE.length);
         expect.accept("then they walk again", state.cast == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
@@ -359,6 +388,75 @@ public final class UltimateChecks {
         state.rest = rest;
         state.fightingUntil = player.level().getGameTime() + 1200;
         state.cast = null;
+    }
+
+    /** The stats an early and a late set have, by {@code tools/setups.py}: the ones each ultimate is worked out from. */
+    private static final Map<UltimateMove, UltimateRules.Stats[]> SETS = Map.of(
+            UltimateMove.LAST_WORD, new UltimateRules.Stats[] {new UltimateRules.Stats(13.0, 3.0, 0.0, 20.0, 69.0), new UltimateRules.Stats(63.5, 15.0, 0.0, 140.0, 74.0)},
+            UltimateMove.NOBODY_SAW, new UltimateRules.Stats[] {new UltimateRules.Stats(13.0, 3.0, 0.0, 20.0, 69.0), new UltimateRules.Stats(60.8, 81.0, 4.5, 113.0, 69.0)},
+            UltimateMove.FALLING_SKY, new UltimateRules.Stats[] {new UltimateRules.Stats(12.0, 0.0, 13.0, 20.0, 69.0), new UltimateRules.Stats(42.5, 15.0, 55.0, 121.0, 84.0)},
+            UltimateMove.HOLD_HERE, new UltimateRules.Stats[] {new UltimateRules.Stats(7.0, 0.0, 0.0, 32.0, 84.0), new UltimateRules.Stats(65.9, 3.0, 0.0, 194.0, 154.0)});
+    /** As far off as one may be laid. Two of them take nothing at all from there, by their own kind's rule. */
+    private static final double FAR = UltimateMove.SIGHT;
+
+    /** Every ultimate takes exactly its number off every boss, whatever that boss wears and from however far away. */
+    private static void bosses(ServerLevel level, ServerPlayer player, UltimateState state, Vec3 home, BiConsumer<String, Boolean> expect) {
+        List<Holder<Attribute>> stats = List.of(Attributes.ATTACK_DAMAGE, CombatAttributes.LETHALITY, CombatAttributes.MAGIC_POWER, Attributes.MAX_HEALTH, CombatAttributes.ARMOR);
+        double[] own = stats.stream().mapToDouble(stat -> player.getAttribute(stat).getBaseValue()).toArray();
+        for (String name : List.of("minecraft:warden", "cataclysm:ignis", "cataclysm:ender_guardian", "cataclysm:netherite_monstrosity", "minecraft:wither", "minecraft:ender_dragon")) {
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(name)).orElse(null);
+            if (type == null || !(type.create(level) instanceof Mob boss)) {
+                expect.accept(name + " is here to be hit", !ModList.get().isLoaded("cataclysm"));
+                continue;
+            }
+            boss.setNoAi(true);
+            level.addFreshEntity(boss);
+            double near = 2.0 + boss.getBbWidth() / 2.0;
+            for (UltimateMove move : UltimateMove.values()) {
+                Vec3 at = home.add(move.isPlaced() ? FAR : near, 0.0, 0.0);
+                StringBuilder took = new StringBuilder();
+                boolean exact = true;
+                for (UltimateRules.Stats set : SETS.get(move)) {
+                    double[] wanted = {set.attackDamage(), set.lethality(), set.magicPower(), set.maxHealth(), set.armor()};
+                    for (int i = 0; i < wanted.length; i++) {
+                        var stat = player.getAttribute(stats.get(i));
+                        stat.setBaseValue(stat.getBaseValue() + wanted[i] - stat.getValue());
+                    }
+                    boss.setPos(at);
+                    boss.removeData(UltimateContent.CROWD.get());
+                    boss.setHealth(boss.getMaxHealth());
+                    player.teleportTo(home.x, home.y, home.z);
+                    Ultimates.begin(player, move, move.isPlaced() ? at(boss.getId(), boss.position()) : UseUltimatePayload.AT_ONCE);
+                    tick(player, move.length + 1);
+                    float lost = boss.getMaxHealth() - boss.getHealth();
+                    float whole = UltimateRules.damage(move, set);
+                    exact &= Math.abs(lost - whole) < 0.05f;
+                    took.append(took.isEmpty() ? "" : ", then ").append(lost).append(" of ").append(whole);
+                }
+                expect.accept(name + " (" + Math.round(boss.getMaxHealth()) + ") loses all of " + move.getSerializedName() + ", " + Math.round(home.distanceTo(at)) + " blocks off, early and late: "
+                        + took, exact);
+            }
+            boss.discard();
+        }
+        for (int i = 0; i < own.length; i++) {
+            player.getAttribute(stats.get(i)).setBaseValue(own[i]);
+        }
+
+        // The same with things in the hand.
+        float[] swords = new float[2];
+        for (int i = 0; i < 2; i++) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, i == 0 ? new ItemStack(Items.IRON_SWORD) : new ItemStack(CombatContent.DARIUS_AXE.get()));
+            player.doTick();
+            swords[i] = worth(player, UltimateMove.LAST_WORD);
+        }
+        player.teleportTo(home.x, home.y, home.z);
+        player.setDeltaMovement(Vec3.ZERO);
+        state.cast = null;
+        expect.accept("a better weapon in the hand makes a harder Last Word (" + swords[0] + ", then " + swords[1] + ")", swords[1] > swords[0] * 1.2f);
+    }
+
+    private static float worth(ServerPlayer player, UltimateMove move) {
+        return UltimateRules.damage(move, UltimateRules.Stats.of(player));
     }
 
     /** Uses one move to its end and says what it cost the target. */

@@ -72,7 +72,7 @@ public final class Finishers {
     static final int WAIT = 400;
     /** After one that was broken off. */
     static final int WAIT_BROKEN = 60;
-    static final float HEAL = 0.05f;
+    static final float HEAL = 0.10f;
     /** A blow above this share of the player's health breaks the hold. */
     static final float BREAKS = 0.15f;
     private static final double MARKED_FROM = 12.0;

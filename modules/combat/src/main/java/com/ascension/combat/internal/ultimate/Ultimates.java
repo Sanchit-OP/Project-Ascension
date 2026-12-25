@@ -5,6 +5,7 @@ import com.ascension.combat.api.growth.GrowthProgress;
 import com.ascension.combat.internal.CombatAttachments;
 import com.ascension.combat.internal.lingering.Lingering;
 import com.ascension.combat.internal.mechanics.MagicDamage;
+import com.ascension.combat.internal.mechanics.TrueDamage;
 import com.ascension.combat.internal.mechanics.Movements;
 import com.ascension.combat.internal.mechanics.Rooting;
 import com.ascension.combat.internal.mechanics.TeamFire;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
@@ -63,7 +65,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Ultimates {
 
-    /** Who counts as a boss: eight hundredths of its health, instead of a multiple of the attacker's own damage. */
+    /** Who counts as a boss: an ultimate is true damage to them, and a second one within twenty seconds counts half. */
     public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(AscensionCombat.MOD_ID, "tier/boss"));
 
     private static final double SIGHT = UltimateMove.SIGHT;
@@ -566,16 +568,17 @@ public final class Ultimates {
 
     /** One blow. {@code part} is how much of the whole ultimate it is. */
     private static void strike(ServerPlayer player, UltimateState.Cast cast, LivingEntity foe, float part) {
-        boolean boss = foe.getType().is(BOSSES);
-        float damage = part * UltimateRules.damage(boss, foe.getMaxHealth(), player.getAttributeValue(Attributes.ATTACK_DAMAGE), cast.move.strength);
-        if (boss) {
-            damage *= share(cast, foe);
-        } else if (foe instanceof Player) {
-            damage = UltimateRules.againstPlayer(damage, foe.getMaxHealth(), part);
-        }
+        float damage = part * UltimateRules.damage(cast.move, UltimateRules.Stats.of(player));
+        DamageSource source = player.damageSources().indirectMagic(player, player);
         striking = true;
+        had = foe.getHealth();
         try {
-            MagicDamage.applyStrike(foe, player.damageSources().indirectMagic(player, player), damage);
+            if (foe.getType().is(BOSSES)) {
+                // Nobody's own hand struck it, so Ignis has nobody to parry.
+                TrueDamage.strike(foe, new DamageSource(source.typeHolder(), null, player, player.position()), damage * share(cast, foe));
+            } else {
+                MagicDamage.applyStrike(foe, source, foe instanceof Player ? UltimateRules.againstPlayer(damage, foe.getMaxHealth(), part) : damage);
+            }
         } finally {
             striking = false;
         }
@@ -583,6 +586,8 @@ public final class Ultimates {
 
     /** Set for the length of one blow, on the server's thread only. */
     private static boolean striking;
+    /** The health of whoever it falls on, before it. */
+    private static float had;
 
     /**
      * Whether the damage being dealt now is an ultimate's own blow. It is not a hit with the weapon, only drawn as one: eight falling stars that each set off
@@ -590,6 +595,11 @@ public final class Ultimates {
      */
     public static boolean isStriking() {
         return striking;
+    }
+
+    /** What a hit of this much really took, for whoever heals from what they deal: an ultimate does hundreds to a zombie that has twenty. Any other hit is as it was. */
+    public static float taken(float damage) {
+        return striking ? Math.min(damage, had) : damage;
     }
 
     private static float share(UltimateState.Cast cast, LivingEntity boss) {

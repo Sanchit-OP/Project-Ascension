@@ -1,6 +1,7 @@
 package com.ascension.combat.internal.mechanics;
 
 import com.ascension.combat.internal.CombatAttributes;
+import com.ascension.combat.internal.ultimate.Ultimates;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
@@ -45,6 +46,6 @@ public final class OmnivampHealing {
             return;
         }
 
-        attacker.heal((float) (event.getNewDamage() * omnivamp.getValue()));
+        attacker.heal((float) (Ultimates.taken(event.getNewDamage()) * omnivamp.getValue()));
     }
 }

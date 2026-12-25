@@ -62,7 +62,7 @@ public final class FinisherChecks {
             tick(player, 1);
             expect.accept("and is dead after it, by this player's hand", zombie.isDeadOrDying() && zombie.getKillCredit() == player);
             float healed = player.getHealth() - hurt;
-            expect.accept("it gives a twentieth of the health back (" + healed + ")", healed >= player.getMaxHealth() * Finishers.HEAL * 0.99f);
+            expect.accept("it gives a tenth of the health back (" + healed + ")", healed >= player.getMaxHealth() * Finishers.HEAL * 0.99f);
             tick(player, FinishStyle.SWORD.length);
             expect.accept("then the player walks again", state.hold == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed);
 
