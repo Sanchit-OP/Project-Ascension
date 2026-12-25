@@ -60,13 +60,14 @@ public final class UltimateView {
     }
 
     public static boolean isEmpty() {
-        return SHOWS.isEmpty() && ClientFinisher.isEmpty() && Blood.isEmpty() && !Aiming.isOn();
+        return SHOWS.isEmpty() && ClientFinisher.isEmpty() && Blood.isEmpty() && QuietEnd.isEmpty() && !Aiming.isOn();
     }
 
     public static void clear() {
         SHOWS.clear();
         ClientFinisher.clear();
         Blood.clear();
+        QuietEnd.clear();
         Aiming.clear();
         UltimateCamera.clear();
     }
@@ -187,6 +188,7 @@ public final class UltimateView {
         ClientFinisher.tick(level);
         UltimateCamera.tick();
         Blood.tick(level);
+        QuietEnd.tick(level);
         if (SHOWS.isEmpty()) {
             return;
         }
@@ -201,6 +203,7 @@ public final class UltimateView {
             show.step(level);
             show.sparks.tick();
             show.tick(level);
+            show.fells(level);
         }
     }
 
@@ -212,7 +215,9 @@ public final class UltimateView {
         com.ascension.combat.client.dev.Meter.piece("ultimate", buffers);
         ClientFinisher.render(level, pose.last(), buffers, camera, partial);
         Aiming.render(level, pose.last(), buffers, camera, partial);
-        Blood.draw(new Show.Frame(level, pose.last(), buffers, camera, eye, partial, 0.0f));
+        Show.Frame now = new Show.Frame(level, pose.last(), buffers, camera, eye, partial, 0.0f);
+        Blood.draw(now);
+        QuietEnd.draw(now);
         for (Show show : SHOWS) {
             if (show.centre.distanceToSqr(eye) < SEEN_FROM_SQR) {
                 show.draw(new Show.Frame(level, pose.last(), buffers, camera, eye, partial, show.age + partial));
@@ -233,8 +238,12 @@ public final class UltimateView {
 
     /** A mob that is being unmade hangs above the ground; one whose body is a finisher's own to draw is not drawn here; one under Last Word is pressed towards the ground. */
     private static void moveMob(RenderLivingEvent.Pre<?, ?> event) {
-        if (SHOWS.isEmpty() || Likeness.isTaking()) {
+        if (Likeness.isTaking()) {
             return;
+        }
+        float depth = QuietEnd.depth(event.getEntity(), event.getPartialTick());
+        if (depth > 0.0f) {
+            event.getPoseStack().translate(0.0, -depth, 0.0);
         }
         for (Show show : SHOWS) {
             if (show instanceof LastWord word) {

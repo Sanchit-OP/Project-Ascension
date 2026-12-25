@@ -37,6 +37,9 @@ abstract class ByHand extends Show {
     /** From the way a blade and its edge point to how an item sits in a hand: {@code Skeleton}'s own blade and edge, back. */
     private static final Quaternionf IN_HAND = inHand();
     private static final double SHOULDER = 0.705;
+    /** How long its body lies there, in ticks, and for how many of them it sinks. */
+    private static final int LIES = 30;
+    private static final int SINKS = 9;
 
     /** Where something is, and how it is turned: a body stands on {@code at}; a weapon is held there, its blade is its top and its edge its front. */
     record Lie(Vec3 at, Quaternionf turn) {
@@ -92,6 +95,8 @@ abstract class ByHand extends Show {
     private float ribs;
     /** The game draws no shadow of whom it takes for unseen, and there is nobody where that shadow would be. */
     private boolean veiled;
+    /** How far its body has sunk into the ground by now. */
+    double sunk;
     private int lit;
     /** Something saved it: the game has its body back. */
     private boolean spared;
@@ -119,7 +124,7 @@ abstract class ByHand extends Show {
 
     @Override
     int length() {
-        return Math.max(style.kill + 22, style.length);
+        return style.kill + LIES;
     }
 
     @Override
@@ -219,6 +224,17 @@ abstract class ByHand extends Show {
         return new int[0];
     }
 
+    @Override
+    void fells(ClientLevel level) {
+        if (age >= style.kill && !spared) {
+            QuietEnd.of(level, target, true);
+        }
+        Lie lie = age == length() - SINKS && !spared ? lies(age) : null;
+        if (lie != null) {
+            QuietEnd.dust(level, lie.place(0.0, 0.5 * tall, 0.0), upright ? 0.6 * tall : wide, 7);
+        }
+    }
+
     /** What happens in this tick. */
     abstract void happens(ClientLevel level);
 
@@ -231,9 +247,9 @@ abstract class ByHand extends Show {
                 likeness = Likeness.of(mob, null, false, f.partial());
                 arms = arms(mob, likeness);
             }
-            float gone = smooth(ramp(f.age(), length() - 6.0f, length()));
+            sunk = smooth(ramp(f.age(), length() - SINKS, length())) * (upright ? 0.30 * tall + 0.15 : 0.75 * wide + 0.2);
             lit = light(f.level(), lie.place(0.0, 0.5 * tall, 0.0).add(0.0, 0.4, 0.0), 0.0f);
-            body(f, gone > 0.0f ? lie.moved(DOWN.scale(gone * 0.5 * Math.min(wide, 1.2f))) : lie);
+            body(f, sunk > 0.0 ? lie.moved(DOWN.scale(sunk)) : lie);
         }
         light(f);
         sparks.draw(f.buffers(), f.pose(), f.eye(), f.partial());

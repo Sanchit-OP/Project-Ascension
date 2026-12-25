@@ -78,7 +78,7 @@ final class ThreeSteps extends ByHand {
         Vec3 beside = lie.way(-c, -s, 0.0);
         Vec3 middle = lie.place(0.0, half, 0.0).add(beside.scale(slid));
         float drop = ramp(after, 2.5f, 8.0f);
-        double floor = centre.y + 0.10 * tall;
+        double floor = centre.y + 0.10 * tall - sunk;
         Vec3 to = new Vec3(middle.x + beside.x * 0.45 * drop, middle.y + (floor - middle.y) * drop * drop, middle.z + beside.z * 0.45 * drop);
         part(f, lie.rolled(own, to, lie.way(0.0, 0.0, 1.0), (float) (0.10 * ramp(after, 0.0f, 3.5f) + 1.45 * drop * drop)), new Likeness.Side(s, c, 0.0f, high));
         Lie knees = Lie.of(lie.at().add(0.0, thick(), 0.0), lie.way(0.0, 0.0, 1.0), DOWN);

@@ -92,7 +92,7 @@ final class Headsman extends ByHand {
         Vec3 middle = lie.place(0.0, head, 0.0);
         Vec3 there = middle.add(to.scale(far));
         double hop = 0.35 * Math.max(0.0, Math.sin(Math.PI * ramp(after, 0.0f, 5.0f)));
-        there = new Vec3(there.x, ground.at(there.x, there.z) + half + hop, there.z);
+        there = new Vec3(there.x, ground.at(there.x, there.z) + half + hop - sunk, there.z);
         head(f, lie.rolled(new Vec3(0.0, head, 0.0), there, UP.cross(to).normalize(), (float) (far / half)));
     }
 

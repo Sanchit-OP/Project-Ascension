@@ -427,6 +427,13 @@ final class NobodySaw extends Show {
     // --- the view ---
 
     @Override
+    void fells(ClientLevel level) {
+        if (age >= OPEN - 1 && age < LOOSE + 7) {
+            QuietEnd.within(level, middle(), 10.0);
+        }
+    }
+
+    @Override
     float kick(float now) {
         for (Cut cut : cuts) {
             float after = now - cut.met();

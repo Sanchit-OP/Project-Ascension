@@ -414,6 +414,13 @@ final class FallingSky extends Show {
     // --- the view ---
 
     @Override
+    void fells(ClientLevel level) {
+        if (age >= FIRST - 1 && age < LAST + 7) {
+            QuietEnd.within(level, centre, 6.5);
+        }
+    }
+
+    @Override
     float kick(float now) {
         float cracked = now - CRACK;
         if (cracked >= 0.0f && cracked < 5.0f) {

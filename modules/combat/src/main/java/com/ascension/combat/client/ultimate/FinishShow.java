@@ -241,6 +241,13 @@ final class FinishShow extends Show {
     // --- the view ---
 
     @Override
+    void fells(ClientLevel level) {
+        if (age >= (style == FinishStyle.UNMAKE ? KILL : FALLS)) {
+            QuietEnd.of(level, target, style == FinishStyle.UNMAKE);
+        }
+    }
+
+    @Override
     float kick(float now) {
         float after = now - 18.0f;
         return after < 0.0f || after > 5.0f ? 0.0f : 0.9f * (1.0f - after / 5.0f) * Mth.cos(after * 1.9f);

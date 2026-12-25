@@ -79,6 +79,10 @@ abstract class Show {
 
     abstract void draw(Frame frame);
 
+    /** Once a tick: whoever falls by it now is told to {@link QuietEnd}. */
+    void fells(ClientLevel level) {
+    }
+
     /** It is over, or was broken off: whatever it changed on this client goes back. */
     void end(ClientLevel level) {
     }

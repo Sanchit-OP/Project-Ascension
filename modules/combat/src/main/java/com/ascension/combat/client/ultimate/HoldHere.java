@@ -279,6 +279,13 @@ final class HoldHere extends Show {
     // --- the view ---
 
     @Override
+    void fells(ClientLevel level) {
+        if (age >= SLAM - 1 && age < SLAM + 7) {
+            QuietEnd.within(level, centre, 10.0);
+        }
+    }
+
+    @Override
     float kick(float now) {
         for (int stroke : new int[] {PLANT, AGAIN}) {
             float since = now - stroke;

@@ -481,6 +481,13 @@ final class LastWord extends Show {
     // --- the view ---
 
     @Override
+    void fells(ClientLevel level) {
+        if (age >= STRIKE - 1 && age < STRIKE + 7) {
+            QuietEnd.within(level, centre, 6.0);
+        }
+    }
+
+    @Override
     float kick(float now) {
         float planted = now - PLANT;
         if (planted >= 0.0f && planted < 5.0f) {

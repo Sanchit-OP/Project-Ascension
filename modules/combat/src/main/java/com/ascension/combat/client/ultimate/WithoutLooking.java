@@ -37,11 +37,6 @@ final class WithoutLooking extends ByHand {
     }
 
     @Override
-    int length() {
-        return LANDS + 28;
-    }
-
-    @Override
     Vec3 facing() {
         return age < TURNED ? way : way.scale(-1.0);
     }
@@ -128,8 +123,7 @@ final class WithoutLooking extends ByHand {
             }
         }
         if (age >= LANDS - 1.5f && age < length()) {
-            float gone = ramp(age, length() - 4.0f, length());
-            arrow(f, centre.add(0.0, 0.42 + 11.0 * Math.max(0.0f, left) - gone, 0.0));
+            arrow(f, centre.add(0.0, 0.42 + 11.0 * Math.max(0.0f, left) - 1.4 * sunk, 0.0));
         }
     }
 
