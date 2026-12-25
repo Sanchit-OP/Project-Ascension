@@ -551,3 +551,24 @@ middle of 400 frames of our own space drawing on the processor and on the graphi
 - **Why it is faster:** one picture for every piece and letter, collected and drawn in two goes, in place of a draw for each piece and vanilla's font for each word.
 - **Memory:** one sheet at a time, of the look and GUI scale in use: its pixels are 6 MB at GUI scale 3, 10 MB at 4 and 24 MB at 6 (worked out from its size, not measured). **In the jar:** 6.9 MB for both looks.
 - **Not measured:** the graphics card's time, GUI scales 5 and 6, a screen of 1440 lines.
+
+## 2026-12-25: before version 1.0, a first look; the measurement is the play test's
+
+**The measurement of 1.0 comes from the first evening with real players** (Sanchit: "we will check it ourself"), out of the server's journal: `python tools/read-journal.py <file> -o page.md`, table "How fast the server ran"
+([`server-journal.md`](server-journal.md), "Reading one"). Until then there is one run on a dedicated dev server: `main` at `c230dc05` and three small repairs, the whole pack, view distance 8, simulation distance 6, 4 GB, four stand-in
+players in five worlds, ten minutes in which one of them changed worlds every five seconds (148 changes).
+
+| | Nobody travelling, 2 min | Travelling, 10 min |
+|---|---|---|
+| Middle tick | 12.8 ms | 12.0 ms |
+| 95 and 99 of 100 under | 15.5 and 18.6 ms | 20.5 and 34.7 ms |
+| Slowest; ticks over 50 ms | 51 ms; 1 of 2,300 | 141 ms; 18 of 12,000 |
+
+| After a forced collection | Before | After the ten minutes |
+|---|---|---|
+| Memory in use | 1,123 MB | 1,145 MB |
+| Objects of our own classes | 8,074 (246 KB) | 8,086 (247 KB) |
+| Worlds and players in memory | 5 and 4, as many as there are | 5 and 4 |
+
+- **Nothing was kept** of 148 changes of world, by us or by anybody on the server.
+- **Not measured:** deaths, leaving and joining again (the stand-ins could do neither), fights, ships, real connections, a whole evening, and any client.
