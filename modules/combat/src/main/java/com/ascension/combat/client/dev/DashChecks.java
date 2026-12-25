@@ -32,6 +32,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class DashChecks {
 
     private static final DevScript SCRIPT = new DevScript("dash-checks");
+    /** The part of a connection that holds everything back a while. */
+    static final String LATE = "ascension_dev_delay";
     private static final int FLOOR = 180;
     private static final double X = 300.5;
     private static final double Z = 0.5;
@@ -305,8 +307,8 @@ public final class DashChecks {
     }
 
     /** Everything to and from the server arrives {@code milliseconds} late, as it does for somebody far from it. */
-    private static void slowDown(int milliseconds) {
-        Minecraft.getInstance().getConnection().getConnection().channel().pipeline().addBefore("packet_handler", "ascension_dev_delay", new ChannelDuplexHandler() {
+    static void slowDown(int milliseconds) {
+        Minecraft.getInstance().getConnection().getConnection().channel().pipeline().addBefore("packet_handler", LATE, new ChannelDuplexHandler() {
             @Override
             public void channelRead(ChannelHandlerContext context, Object message) {
                 context.executor().schedule(() -> context.fireChannelRead(message), milliseconds, TimeUnit.MILLISECONDS);

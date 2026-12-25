@@ -5,6 +5,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -40,6 +42,8 @@ public final class UltimateState {
     /** One use, from the key press to its last blow. */
     static final class Cast {
         final UltimateMove move;
+        /** The world it was begun in, and the only one it is anything in. */
+        final ResourceKey<Level> level;
         int age;
         /** Where it happens: the place of the target, as long as there is one. */
         Vec3 centre;
@@ -53,8 +57,9 @@ public final class UltimateState {
         /** How much of it each boss gets, decided at its first blow: {number, share}. */
         final List<float[]> shares = new ArrayList<>();
 
-        Cast(UltimateMove move, Vec3 centre) {
+        Cast(UltimateMove move, ResourceKey<Level> level, Vec3 centre) {
             this.move = move;
+            this.level = level;
             this.centre = centre;
         }
     }

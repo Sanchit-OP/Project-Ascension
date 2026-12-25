@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -108,6 +109,20 @@ public final class UltimateChecks {
             nobodySaw(level, player, state, husk, home, expect);
             fallingSky(level, player, state, husk, home, expect);
             holdHere(player, state, husk, home, expect);
+
+            // Another world, in the middle of it.
+            husk.setHealth(husk.getMaxHealth());
+            Ultimates.begin(player, UltimateMove.HOLD_HERE);
+            tick(player, 20);
+            ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+            Mob there = spawn(nether, EntityType.HUSK, home.add(2.0, 0.0, 0.0));
+            player.setServerLevel(nether);
+            tick(player, 1);
+            expect.accept("in another world it is broken off", state.cast == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
+            tick(player, UltimateMove.HOLD_HERE.length);
+            expect.accept("and hits nobody, there or here", there.getHealth() == there.getMaxHealth() && husk.getHealth() == husk.getMaxHealth());
+            player.setServerLevel(level);
+            there.discard();
 
             // The ring protects while it stands, and the vanished cannot be chosen.
             Ultimates.begin(player, UltimateMove.HOLD_HERE);

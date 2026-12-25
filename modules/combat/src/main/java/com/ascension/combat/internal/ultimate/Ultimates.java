@@ -297,7 +297,7 @@ public final class Ultimates {
     }
 
     static boolean begin(ServerPlayer player, UltimateMove move, UseUltimatePayload aim) {
-        UltimateState.Cast cast = new UltimateState.Cast(move, player.position());
+        UltimateState.Cast cast = new UltimateState.Cast(move, player.level().dimension(), player.position());
         switch (move) {
             case LAST_WORD, FALLING_SKY -> {
                 Optional<LivingEntity> target = aim.spot().isEmpty() ? best(player, move.reach)
@@ -383,7 +383,7 @@ public final class Ultimates {
 
     private static void advance(ServerPlayer player, UltimateState state) {
         UltimateState.Cast cast = state.cast;
-        if (!player.isAlive()) {
+        if (!player.isAlive() || !player.level().dimension().equals(cast.level)) { // or it would fall upon whoever stands at the same place in the other world
             drop(player, state);
             over(player);
             return;
