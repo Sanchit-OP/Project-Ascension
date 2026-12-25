@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -61,6 +62,9 @@ public final class PlanetHazardMechanics {
                 return true;
             }
             if (ward.calmsPiglins() && worn.makesPiglinsNeutral(player)) {
+                return true;
+            }
+            if (ward.enchantments().isPresent() && EnchantmentHelper.hasTag(worn, ward.enchantments().get())) {
                 return true;
             }
         }

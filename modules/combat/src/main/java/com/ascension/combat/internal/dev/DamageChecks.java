@@ -133,6 +133,9 @@ public final class DamageChecks {
             guarded(() -> checkHeartwood(server.overworld()));
         } else if (settle == 387) {
             guarded(() -> checkHuntPierces(server.overworld()));
+        } else if (settle == 388) {
+            log("--- the enchantments of 2026-12-26");
+            guarded(() -> com.ascension.combat.internal.enchanting.EnchantChecks.run(server.overworld(), standIn, (what, holds) -> expect(what, holds, true)));
         } else if (settle == 390) {
             guarded(DamageChecks::checkAbilityKeys);
             guarded(() -> checkStasis(server.overworld()));
@@ -590,8 +593,8 @@ public final class DamageChecks {
                 + " of it gets through)");
         expectNear("Arcane Edge III adds its magic damage to the target hit, after Magic Resist", arcaneHits[0] - plainHits[0], arcane * arcaneThrough);
 
-        checkKnowledge(level, enchantments.getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,
-                ResourceLocation.fromNamespaceAndPath("ascension_combat", "knowledge_of_the_ages"))));
+        checkLessons(level, enchantments.getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,
+                ResourceLocation.fromNamespaceAndPath("ascension_combat", "lessons_of_the_fallen"))));
         checkEnchantmentLimits(level, enchantments);
         checkEnchantmentLibrary(level, enchantments);
 
@@ -602,8 +605,8 @@ public final class DamageChecks {
         extra.discard();
     }
 
-    /** Knowledge of the Ages: a zombie's flesh becomes experience, the sword it had picked up still falls, and a boss keeps its drops. */
-    private static void checkKnowledge(ServerLevel level, net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> knowledge) {
+    /** Lessons of the Fallen: a zombie's flesh becomes experience, the sword it had picked up still falls, and a boss keeps its drops. */
+    private static void checkLessons(ServerLevel level, net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> knowledge) {
         ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
         sword.enchant(knowledge, 3);
         standIn.setItemInHand(InteractionHand.MAIN_HAND, sword);
@@ -621,8 +624,8 @@ public final class DamageChecks {
             var orbs = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, near);
             int experience = orbs.stream().mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
             boolean works = type == EntityType.ZOMBIE;
-            expectCount("Knowledge of the Ages III, " + type.toShortString() + ": drops left", drops.size(), works ? 1 : 2);
-            expectCount("Knowledge of the Ages III, " + type.toShortString() + ": experience for three items", experience, works ? 45 : 0);
+            expectCount("Lessons of the Fallen III, " + type.toShortString() + ": drops left", drops.size(), works ? 1 : 2);
+            expectCount("Lessons of the Fallen III, " + type.toShortString() + ": experience for three items", experience, works ? 45 : 0);
             orbs.forEach(net.minecraft.world.entity.Entity::discard);
         }
         standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

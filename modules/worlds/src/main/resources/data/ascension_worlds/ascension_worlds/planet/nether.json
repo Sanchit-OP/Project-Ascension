@@ -13,7 +13,8 @@
     "duration_ticks": 100,
     "ward": {
       "items": "#ascension_worlds:wards_off_the_rot",
-      "calms_piglins": true
+      "calms_piglins": true,
+      "enchantments": "#ascension_worlds:wards_off_the_rot"
     },
     "message": {"translate": "ascension_worlds.hazard.rot"}
   }

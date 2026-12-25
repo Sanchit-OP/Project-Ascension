@@ -810,7 +810,8 @@ and gold keeps it off.
   "duration_ticks": 100,
   "ward": {
     "items": "#ascension_worlds:wards_off_the_rot",
-    "calms_piglins": true
+    "calms_piglins": true,
+    "enchantments": "#ascension_worlds:wards_off_the_rot"
   },
   "message": {"translate": "ascension_worlds.hazard.rot"}
 }
@@ -823,6 +824,7 @@ and gold keeps it off.
 | `duration_ticks` | `100` | One dose, at least 40. Also how long it lingers after the player puts gold on. |
 | `ward.items` | none | Armour in this item tag keeps it off. Ours holds gold and netherite armour. |
 | `ward.calms_piglins` | `false` | Armour that keeps piglins calm (NeoForge's `makesPiglinsNeutral`) keeps it off too, so another mod's gold armour counts without being tagged. |
+| `ward.enchantments` | none | Armour with an enchantment in this tag keeps it off, whatever it is made of (2026-12-26). Ours names `ascension_combat:gilded`, not required. |
 | `message` | none | Shown on the action bar when a dose starts: "The rot is in the air here. Wear gold." |
 
 - **One worn piece is enough**, in any armour slot, as it is for piglins.

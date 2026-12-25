@@ -32,7 +32,7 @@ public final class CombatNetwork {
      * Protocol version. Bump when the set of payloads or any payload's shape changes, so
      * mismatched clients are rejected at handshake rather than silently misreading a packet.
      */
-    private static final String VERSION = "13";
+    private static final String VERSION = "14";
 
     private CombatNetwork() {
     }
@@ -47,6 +47,7 @@ public final class CombatNetwork {
         registrar.playToServer(DoubleJumpPayload.TYPE, DoubleJumpPayload.STREAM_CODEC, CombatNetwork::onDoubleJump);
         registrar.playToServer(UseUltimatePayload.TYPE, UseUltimatePayload.STREAM_CODEC, CombatNetwork::onUseUltimate);
         registrar.playToServer(FinishPayload.TYPE, FinishPayload.STREAM_CODEC, CombatNetwork::onFinish);
+        registrar.playToServer(OpenSeamsPayload.TYPE, OpenSeamsPayload.STREAM_CODEC, CombatNetwork::onOpenSeams);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             registrar.playToClient(
@@ -144,6 +145,14 @@ public final class CombatNetwork {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.ascension.combat.internal.ultimate.Ultimates.tryUse(player, payload);
+            }
+        });
+    }
+
+    private static void onOpenSeams(OpenSeamsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.ascension.combat.internal.enchanting.HiddenSeams.open(player);
             }
         });
     }

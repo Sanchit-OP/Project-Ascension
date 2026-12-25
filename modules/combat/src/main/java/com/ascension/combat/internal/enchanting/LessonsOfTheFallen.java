@@ -23,14 +23,14 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Knowledge of the Ages (docs/progression/enchantments.md): what a monster would have dropped becomes experience instead. How much each item is
+ * Lessons of the Fallen (docs/progression/enchantments.md): what a monster would have dropped becomes experience instead. How much each item is
  * worth is data, in the enchantment's own effect {@code ascension_combat:experience_per_drop}; vanilla's {@code mob_experience} cannot count drops.
  *
  * <p><b>Only ordinary things are taken</b>: plain items that stack, of common rarity. Gear, anything enchanted, named or filled, and anything rarer
  * falls as always, so a sword that a zombie picked up is never lost to it. Bosses are left alone, because their hearts and keys are the way on, and
  * so is everything that is not a monster: animals still give meat, and a chested donkey what it carried.
  */
-public final class KnowledgeOfTheAges {
+public final class LessonsOfTheFallen {
 
     private static final DeferredRegister<DataComponentType<?>> EFFECTS =
             DeferredRegister.create(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, AscensionCombat.MOD_ID);
@@ -38,12 +38,12 @@ public final class KnowledgeOfTheAges {
     private static final Supplier<DataComponentType<LevelBasedValue>> EXPERIENCE_PER_DROP = EFFECTS.register("experience_per_drop",
             () -> DataComponentType.<LevelBasedValue>builder().persistent(LevelBasedValue.CODEC).build());
 
-    private KnowledgeOfTheAges() {
+    private LessonsOfTheFallen() {
     }
 
     static void register(IEventBus modBus, IEventBus gameBus) {
         EFFECTS.register(modBus);
-        gameBus.addListener(EventPriority.LOW, KnowledgeOfTheAges::onDrops); // late: what others add to the drops counts too
+        gameBus.addListener(EventPriority.LOW, LessonsOfTheFallen::onDrops); // late: what others add to the drops counts too
     }
 
     private static void onDrops(LivingDropsEvent event) {
@@ -56,8 +56,8 @@ public final class KnowledgeOfTheAges {
         if (weapon == null || weapon.isEmpty()) {
             return;
         }
-        Pair<LevelBasedValue, Integer> knowledge = EnchantmentHelper.getHighestLevel(weapon, EXPERIENCE_PER_DROP.get());
-        if (knowledge == null) {
+        Pair<LevelBasedValue, Integer> lessons = EnchantmentHelper.getHighestLevel(weapon, EXPERIENCE_PER_DROP.get());
+        if (lessons == null) {
             return;
         }
 
@@ -70,7 +70,7 @@ public final class KnowledgeOfTheAges {
             }
         }
         if (items > 0) {
-            ExperienceOrb.award(level, dead.position(), Math.round(items * knowledge.getFirst().calculate(knowledge.getSecond())));
+            ExperienceOrb.award(level, dead.position(), Math.round(items * lessons.getFirst().calculate(lessons.getSecond())));
         }
     }
 

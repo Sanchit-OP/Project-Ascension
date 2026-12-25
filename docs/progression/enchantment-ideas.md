@@ -1,6 +1,6 @@
 # Fourteen enchantments to choose from
 
-Written 2026-12-25 because Sanchit asked for "10 -15 differnt type of enchantment s we can add to make our game interesting". **Ideas only: nothing here is built or decided.**
+Written 2026-12-25 because Sanchit asked for "10 -15 differnt type of enchantment s we can add to make our game interesting". **Sanchit took all fourteen the next day**, and one more: they are written, with their numbers, in `enchantments.md` section 4.1c. What follows is the list as it was offered.
 
 **The rule they were chosen by:** each changes what you *do*, not only a number, and none repeats what a rune, a legendary or an enchantment of ours already does.
 An item carries at most 6 enchantments (7 on a legendary, `EnchantmentLimits`), so each new one competes with Sharpness, Protection and the rest.

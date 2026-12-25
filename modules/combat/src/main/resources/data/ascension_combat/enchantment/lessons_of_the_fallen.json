@@ -1,7 +1,7 @@
 {
   "anvil_cost": 4,
   "description": {
-    "translate": "enchantment.ascension_combat.knowledge_of_the_ages"
+    "translate": "enchantment.ascension_combat.lessons_of_the_fallen"
   },
   "effects": {
     "ascension_combat:experience_per_drop": {

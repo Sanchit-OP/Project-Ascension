@@ -267,15 +267,52 @@ tags are built on that one). **Mending now repairs at half rate** (decision 3: `
 change, and a tank must not be stretched by an enchantment), Glyphbound (needs code). Our 26 combat items
 accept enchantments only through vanilla's tags so far; choosing per item is §8.
 
-### 4.1b Knowledge of the Ages (Sanchit asked for it 2026-12-25; for the update after 1.0, not built or tested yet)
+### 4.1b Lessons of the Fallen (Sanchit asked for it 2026-12-25; for the update after 1.0, not built or tested yet)
 
 A weapon that turns what monsters would have dropped into experience. Levels I to III give 5, 10 and 15 experience **for each item** that would have
 fallen, on top of the monster's own, so Looting makes it stronger. The numbers are in the enchantment's own file (`ascension_combat:experience_per_drop`);
-the code is `KnowledgeOfTheAges.java`. It comes from the table, villagers and chests, like Leech.
+the code is `LessonsOfTheFallen.java`. It comes from the table, villagers and chests, like Leech.
 
 - **Taken:** plain items that stack, of common rarity: flesh, bones, string, but also ender pearls and blaze rods. That is its price.
 - **Never taken:** gear, anything enchanted, named or filled, anything rarer than common, and everything a boss drops (their hearts and keys).
 - **Only monsters:** animals still give meat, and a chested donkey what it carried.
+
+### 4.1c Fifteen that change how you play (Sanchit, 2026-12-26: "all the enchantment ideas i like"; written, not built or tested yet)
+
+Sanchit took all fourteen of `enchantment-ideas.md` and asked for one more, for leggings, that adds inventory. They also asked for other names for that one and for
+"Knowledge of the Ages", which are now **Hidden Seams** and **Lessons of the Fallen**. All come from the table (shields only as books), villagers and chests.
+Every number is a placeholder to tune by playing and stands at the top of the class named here (`internal/enchanting/`).
+
+| Enchantment | On | Levels | What it does, in numbers | Not with | Code |
+|---|---|---|---|---|---|
+| Frostbite | melee weapons | III | 6, 5, 4 blows within 4 s of each other freeze a monster for 2 s; the next blow or arrow shatters it for 4 a level + 0.4 per Attack Damage magic within 3 blocks; 5 s before the same one freezes again. Bosses: Slowness | Fire Aspect | `FrostbiteEffects` |
+| Blood Price | melee weapons | III | +15% damage a level; a swing that lands costs 1.5% of your maximum health a level, never the last point | | `BloodPriceEffects` |
+| Ricochet | bows, crossbows | III | an arrow at full strength jumps to the nearest monster in sight within 10 blocks, once a level, each at 60% of the last | Piercing | `ArrowEnchantEffects` |
+| Gravity Shot | bows, crossbows | II | drags monsters within 6.5 / 8 blocks to where the arrow lands, every 7.5 / 5 s. Not bosses | | `ArrowEnchantEffects` |
+| Mirror | shields | I | arrows, fireballs and skulls the shield blocks fly to where you look, and are yours | | `ShieldEnchantEffects` |
+| Shield Rush | shields | II | raising it in a sprint: 6 / 7 blocks forward, 4 a level + 0.1 per Armor to each in the way, every 6 / 5 s, some hunger | | `ShieldEnchantEffects` |
+| Shared Burden | chestplate | III | 15% a level of what a teammate within 12 blocks is about to lose is yours, cut once more by your Armor or Magic Resist. Not falls, hunger or the void | | `SharedBurdenEffects` |
+| Gilded | armour | I | counts as gold for piglins (not brutes, nor one you struck) and for the Nether's rot (`#ascension_worlds:wards_off_the_rot`, an enchantment tag) | | `GildedEffects` |
+| Hunter's Sight | helmet | II | sneak and stand still: monsters within 16 / 32 blocks glow | | `WatcherEnchantEffects` |
+| Meteor Boots | boots | III | from 4 blocks: no fall damage; 3 a level + 0.35 a level for each block fallen (40 at the most) + 0.3 per Attack Damage within 3 to 7 blocks | Feather Falling | `WatcherEnchantEffects` |
+| Ember Walk | boots | II | lava within 3 / 4 blocks hardens for 3 to 5 s, whoever stands on it | Frost Walker, Depth Strider | data, and `EmberCrustBlock` |
+| Hidden Seams | leggings | III | nine more slots a level, opened by a right click on the worn leggings or a key | | `HiddenSeams` |
+| Forge Touch | pickaxe | I | ores drop what a furnace would make of the drop, after Fortune, with its experience | Silk Touch | `MiningEnchantEffects` |
+| Tunneler | pickaxe, shovel | I | 3 by 3, flat to the side you look at; sneak for one. Nothing much harder than the block you dig, no chests | | `MiningEnchantEffects` |
+| Grapple | fishing rod | II | the hook bites into blocks; reeling in pulls you there | | `GrappleEffects` |
+
+**Decided while writing them**
+
+- **What is in Hidden Seams belongs to the player, not the leggings.** Broken, sold or ground clean, the leggings lose nothing: the slots are only out of reach until
+  such leggings are worn again. On death it falls with the rest, except what is Soulbound.
+- **A frozen monster's tick is left out** instead of its AI being switched off, so nothing is left behind if the world closes in the middle.
+- **Gilded and the rot know nothing of each other's module**: the planet's ward may now name an enchantment tag (`enchantments`, `worlds-api.md`).
+- **The ember crust** is a block without an item, drawn by `tools/generate-ember-crust-art.py`; its cracks open with its age, so you see how long is left.
+- The key for Hidden Seams has no default yet: `KeybindAudit` must say which is free.
+
+**Checks:** `EnchantChecks` runs with `damage-checks.txt` and covers what one tick can show. **To look at in a client:** Blood Price reddens the screen at every swing
+(the game's own answer to lost health): bearable? Ricochet, Gravity Shot, Mirror, Shield Rush, Hunter's Sight, Grapple (also on the Moon), the crust in the Nether,
+Hidden Seams beside Curios and the backpack; Shared Burden needs two players.
 
 ### 4.2 Soulbound and the tomes (built 2026-10-18; Sanchit dropped Apotheosis for now and asked for these)
 

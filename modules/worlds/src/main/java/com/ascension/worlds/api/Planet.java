@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 
 /**
@@ -145,15 +146,22 @@ public record Planet(
      * @param calmsPiglins armour that keeps piglins calm wards it off too (NeoForge's
      *                     {@code makesPiglinsNeutral}), so another mod's gold armour counts
      *                     without being tagged. For the rot, gold and the piglins' rule are one thing.
+     * @param enchantments armour with an enchantment in this tag wards it off, whatever it is made of
      */
-    public record Ward(Optional<TagKey<Item>> items, boolean calmsPiglins) {
+    public record Ward(Optional<TagKey<Item>> items, boolean calmsPiglins, Optional<TagKey<Enchantment>> enchantments) {
+
+        public Ward(Optional<TagKey<Item>> items, boolean calmsPiglins) {
+            this(items, calmsPiglins, Optional.empty());
+        }
 
         public static final Codec<Ward> CODEC = RecordCodecBuilder.create(instance -> instance
                 .group(
                         TagKey.hashedCodec(Registries.ITEM).optionalFieldOf("items")
                                 .forGetter(Ward::items),
                         Codec.BOOL.optionalFieldOf("calms_piglins", false)
-                                .forGetter(Ward::calmsPiglins))
+                                .forGetter(Ward::calmsPiglins),
+                        TagKey.hashedCodec(Registries.ENCHANTMENT).optionalFieldOf("enchantments")
+                                .forGetter(Ward::enchantments))
                 .apply(instance, Ward::new));
     }
 
