@@ -8,7 +8,7 @@ heart and the tail are made here.
     python tools/generate-recorded-sounds.py                     measure all of them, A and B
     python tools/generate-recorded-sounds.py --listen FOLDER     one mp3 an item: A, a second of silence, B
     python tools/generate-recorded-sounds.py --cut FOLDER        cut the pieces again out of the whole recordings (FOLDER holds 146054.mp3 and so on)
-    python tools/generate-combat-sounds.py                       puts version A into the mod with all the others
+    python tools/generate-combat-sounds.py                       puts version A, or the one named in PICKED, into the mod with all the others
 
 Every sound starts at the moment something happens in the game, so the blow itself has to fall within the first twentieth of a second.
 """
@@ -483,6 +483,7 @@ SOUNDS = {
     "darius_axe": {"dent": ((dent_a, dent_b), 2, 24, -14.0), "last": ((last_a, last_b), 1, 32, -10.0)},
     "endless_hunger": {"drink": ((slash_a, slash_b), 3, 12, -14.0)},
 }
+PICKED = {}         # item: "B", once Sanchit prefers it. Every other item plays its A in the game
 CEILING = 0.88      # Vorbis overshoots a little: what is written at this peak stays under full scale when the game unpacks it
 
 # How an item is played to somebody who has to judge it: (sound, seconds from the start), at about the pace of the game.
@@ -497,8 +498,9 @@ SHOWN = {
 }
 
 
-def made(item, sound, version=1, letter="A"):
+def made(item, sound, version=1, letter=None):
     """One finished sound: brought to its loudness, its highest peaks rounded off instead of cut."""
+    letter = letter or PICKED.get(item, "A")
     makers, _, _, loud = SOUNDS[item][sound]
     rng = np.random.default_rng([sum(map(ord, f"{item}.{sound}.{letter}")), version])
     track = ends(high(makers["AB".index(letter)](rng, version), 28), 0.001, 0.06)
