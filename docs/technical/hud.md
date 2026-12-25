@@ -122,7 +122,7 @@ Built and seen in a client (2026-10-18), each photographed at GUI scales 2 to 4:
     away from it, toward the End, with effects, and on Earth where it is absent). Not built: a key to show it larger, and ship heading in
     place of the player's look (a ship's own heading would need Sable).
 
-**Left alone on purpose, with reasons:** the **hotbar** (it is the player's inventory strip and other mods
+**Left alone on purpose, with reasons** (until 2026-12-24, see section 8)**:** the **hotbar** (it is the player's inventory strip and other mods
 hook it), the **boss bar** (Cataclysm and FTB draw their own at the top centre, clear of everything here),
 **status effects** (vanilla's top-right, clear of everything here) and **item abilities** (they already show
 their cooldown on the item itself, `AbilityCooldownDecorator`). Revisit if they collide in play.
@@ -147,3 +147,57 @@ server, photographs at several GUI scales, and quits:
 Launch with `./gradlew :modules:hud:runClient` (it also loads combat, atmosphere and worlds; `-PhudOnly` runs
 the HUD with nothing but core). Pictures land in `run/client/screenshots/hud-*.png`. Only one of the
 two scripts should be armed at a time.
+
+## 8. The smooth HUD (2026-12-24): two looks, a setting
+
+Sanchit: the bars look "like a 1900s game" beside the new pages and weapons. So everything a player sees while playing is drawn again as one
+piece, for the pixels of the screen it is on. Two looks are built, **forged** (steel, worn brass, a little light in it) and **clean** (thin lines, dark
+glass, much air). **Players choose on the mod's settings page (Mods, Ascension HUD, Config) or with
+`look` in `config/ascension_hud-client.toml`; what they get without choosing is one line, `HudLook.DEFAULT`** (forged for now, our own choice: Sanchit has not
+picked yet). The first start writes it into the file, so a pick made after a release reaches only new players. Both sheets together are 7 MB in the jar, clean alone 3 MB; only the sheet of the look and GUI
+scale in use is in memory. The old drawing is still there as the **plain** one, for a sheet that cannot be read. In a dev client `/hudlab forged`,
+`clean` and `plain` try a look on, and `/hudstate` puts runes, an owed blow, resting actives and so on the screen without a fight.
+
+**What it covers.** The health row, the stat block, runes, the ultimate, skill points (now a star, a number and a key), oxygen, the chart; and four
+things that were vanilla's: the **hotbar** (same slots in the same places, so what other mods hang on it still fits), the **name of the item** in hand,
+the **status effects** (same grid in the same corner, now with a ring that shows the time left) and the **bosses' bars**. This replaces the "left alone on
+purpose" of section 6. What a thing means and where it stands has not changed: green is health even when it is low, white is the shield, grey is
+what regeneration will bring, red is what a blow took, and it flashes as it lands.
+
+**Four things that had no place of their own before.**
+
+- **A mount** (`ascension_hud:mount`, `MountElement`): its health in a slim copper bar over the health row, with its number, and under it the thread that
+  fills while the jump key is held, white at its best. Vanilla's hearts and jump bar are gone while it draws, so the level and the hotbar stay in sight.
+- **The world you look at in space** (`ascension_worlds:space_names`): name and distance beside it, in the HUD's own letters. It belongs to the view and
+  not to a row (`HudAnchor.SCREEN`) and takes no room: it stands under the world, over it where the HUD is in the way, never on the crosshair (`SpaceView.nameTop`).
+- **The actives of what you wear** (`ascension_combat:abilities`): Gargoyle Stoneplate, Rocketbelt and Zonia's Hourglass, a ring each, with the key while
+  it is ready and the seconds while it rests. Nothing showed that before. Signs by `tools/hud_looks/abilities.py`. The bow's stays on its slot.
+- **Runes** stand in two rows where one would run off the screen.
+
+**Little health left.** Below three tenths of the bar (what Not Yet owes counts as gone) a red light breathes slowly round the bar and in its empty part, and the
+figure turns to red. The bar itself stays green, as decided.
+
+**Nothing lies on anything else.** What stands beside the hotbar goes a row up when it does not fit. `HudLayoutTest` puts everything on the screen at
+once, at 1920x1080 and 2560x1440 with GUI scale 2, 3 and 4 and an off hand on either side, and fails if two things meet, if one leaves the screen or if one
+covers the crosshair. The host tells vanilla how high its stack is (`Gui.leftHeight`), so the line of words over the hotbar goes above it.
+
+**Seen in a dev client on 2026-12-25**, both looks: calm, a fight on snow (Film off and on), the Nether, an owed blow, little health, on a horse, space with nine seconds
+of air, GUI scales 2, 3 and 4, and with the HUD switched off (all of vanilla's is back, with the plain air gauge and the plain name in space). In a fight it takes
+0.27 ms a frame, the plain drawing 0.58. Not seen: a camel's rest, the second page of the settings, a real fight by a person.
+
+**How it is drawn.**
+
+- `tools/hud_looks/` draws every piece and every letter once for each GUI scale (2 to 6) onto one sheet, `textures/gui/hud/<look>_<scale>.png`, with a
+  `.json` beside it that says where each piece lies and where on the row things belong. A pixel of the sheet is a pixel of the screen.
+  `build.py --into DIR` writes them, `--check` compares, `preview.py` lays the HUD over any picture without starting the game.
+- `HudSheets` holds the one sheet in use and reads another in the background when the GUI scale changes. `HudPen` collects all quads and letters and draws
+  them in two goes, with other modules' signs and the items between them. Letters are Barlow, from the sheet; a word with a letter it lacks (another
+  language) is written in Minecraft's font instead.
+- Other modules still know only `core`: `HudTheme` has `write`, `measure`, `sign`, `circle`, `dot` and `smooth()` (all with defaults, so another host need not
+  have them). An element that draws everything through the theme says so with `HudElement.themed`, and is then drawn together with the rest.
+  `HudItemRests` tells a host that draws the hotbar which items rest (the bows' own cooldowns).
+- Vanilla's layers are handed over in `RenderGuiLayerEvent.Pre`, last of all listeners: whoever hides the hotbar hides ours too. `enabled = false` gives all of
+  vanilla's HUD back, and the small plain gauges that modules bring themselves (air, the names in space), for `HudRegistry.hostPresent()` is false then.
+  A boss bar that another mod draws by itself is left to it.
+- Status effects have our own signs, 31 of them (`tools/hud_looks/effects.py`); an effect without one shows its own mod's picture.
+

@@ -112,4 +112,14 @@ class HudElementsTest {
         registry.declareHost(id("host"));
         assertTrue(registry.hostPresent());
     }
+
+    @Test
+    void aHostThatIsSwitchedOffLeavesTheFallbacksToDraw() {
+        HudElements registry = new HudElements();
+        registry.declareHost(id("host"));
+        registry.hostDraws(false);
+        assertFalse(registry.hostPresent());
+        registry.hostDraws(true);
+        assertTrue(registry.hostPresent());
+    }
 }

@@ -14,15 +14,17 @@ GREEN = ('#1f9a4c', '#4fdc78', '#c8ffd2')
 WHITE = ('#b9c6d6', '#f4f8ff', '#ffffff')
 GREY = ('#4c5669', '#78849b', '#a7b3c9')
 RED = ('#b01f30', '#ff4d5c', '#ffc0b8')
+OWED = ('#54101e', '#8c2338', '#d07888')                     # health that is still there and already lost (core's HealthOwed)
 
 SPOTS = {
     'vitals.bar': (22, 15, 138, 5), 'vitals.edge': (2.5,), 'vitals.health': (23, 7.5), 'vitals.right': (159, 7.5),
     'vitals.level': (9, 17.5, 18), 'vitals.food': (173, 17.5, 18), 'vitals.figure': (9,),
-    'stats': (74, 34, 38, 11), 'ring.end': (1,), 'boss': (200, 4), 'effect': (20,),
+    'stats': (76, 36, 38, 11), 'ring.end': (1,), 'boss': (200, 4), 'effect': (20,),
+    'mount.bar': (54, 4, 74, 3), 'mount.jump': (54, 9.5, 74, 1), 'mount.sign': (41, 1.2, 9), 'mount.number': (142, 5.8),
 }
 
 
-def glass(c, d, dark=.56, rim=.26, lit=.5):
+def glass(c, d, dark=.64, rim=.26, lit=.5):
     """A pane: dark enough to read on over snow, a hairline round it that is brighter where the light comes from."""
     c.shadow(d, 1.6, .30, .3)
     down = np.clip((c.Y - c.Y[c.cover(d) > .5].min()) / max(np.ptp(c.Y[c.cover(d) > .5]), 1e-6), 0, 1)
@@ -43,7 +45,7 @@ def disc(c, cx, cy, size):
     d = circle(c.X, c.Y, cx, cy, size / 2)
     c.shadow(d, 1.5, .32, .2)
     r = np.hypot(c.X - cx, c.Y - cy) / (size / 2)
-    c.paint(c.cover(d), mix(rgb('#0c1428'), NIGHT, np.clip(r, 0, 1)), .62)
+    c.paint(c.cover(d), mix(rgb('#0c1428'), NIGHT, np.clip(r, 0, 1)), .76)
     inner, outer = groove(size)
     c.light(c.cover(shapes.ring(c, cx, cy, inner, outer)) * .15, ICE)
     return c
@@ -84,8 +86,8 @@ def lane(c, grow=0.0):
 
 
 def vitals_under(s):
-    c = Canvas(-8, 0, 198, 34, s)
-    d = box(c.X, c.Y, 91, 14, 88, 9, 8)
+    c = Canvas(-8, -6, 198, 40, s)
+    d = box(c.X, c.Y, 91, 17, 88, 6, 6)
     c.paint(c.blur(c.cover(d), 4), NIGHT, .38)
     c.paint(c.cover(lane(c, 1)), NIGHT, .66)
     line = c.cover(lane(c, 1)) * (1 - c.cover(lane(c, 1) + c.hair(.25)))
@@ -213,6 +215,41 @@ def boss_fill(s):
     return c.piece()
 
 
+def mount_lane(c, name, grow=0.0):
+    x, y, w, h = SPOTS[name]
+    return box(c.X, c.Y, x + w / 2, y + h / 2, w / 2 + grow, h / 2 + grow, h / 2 + grow)
+
+
+def mount_under(s):
+    c = Canvas(26, -10, 130, 32, s)
+    c.paint(c.blur(c.cover(box(c.X, c.Y, 91, 6, 53, 5.5, 5)), 3.2), NIGHT, .52)
+    for name, lit in (('mount.bar', .30), ('mount.jump', .18)):
+        d = mount_lane(c, name, c.hair(.7))
+        c.paint(c.cover(d), NIGHT, .60)
+        c.light(c.cover(d) * (1 - c.cover(d + c.hair(.25))) * lit, ICE)
+    return c.piece()
+
+
+def mount_fill(s, name):
+    x, y, w, h = SPOTS[name]
+    h = max(1, round(h * s)) / s
+    c = Canvas(x, y, w, h, s)
+    down = (c.Y - y) / h
+    c.paint(c.cover(mount_lane(c, name)), np.stack([1 - .36 * np.clip(down * 1.2 - .2, 0, 1)] * 3, -1))
+    return c.piece()
+
+
+def mount_sign(s):
+    size = SPOTS['mount.sign'][2]
+    c = Canvas(-2, -2, size + 4, size + 4, s)
+    k = size / 100
+    x, y, r = shapes.HORSE_EYE
+    d = np.maximum(polygon(c.X, c.Y, [(px * k, py * k) for px, py in shapes.HORSE]), -circle(c.X, c.Y, x * k, y * k, r * k * 1.5))
+    c.paint(c.blur(c.cover(d - .25), .5), NIGHT, .55)
+    c.paint(c.cover(d), mix(rgb('#ffe9d2'), rgb('#f0bd8c'), np.clip(c.Y / size, 0, 1)))
+    return c.piece()
+
+
 def glow(s, size=48):
     c = Canvas(-size / 2, -size / 2, size, size, s)
     r = np.hypot(c.X, c.Y) / (size / 2)
@@ -240,12 +277,22 @@ def drumstick(s, size):
     return c.piece()
 
 
+def heading(s, size=8):
+    c = Canvas(-2, -2, size + 4, size + 4, s)
+    d = polygon(c.X, c.Y, [(x * size / 100, y * size / 100) for x, y in shapes.HEADING])
+    c.paint(c.blur(c.cover(d - .25), .5), NIGHT, .55)
+    return c.paint(c.cover(d), '#fff2cc').piece()
+
+
 def pieces(s):
+    yield 'vitals/breath', shapes.breath(s, NIGHT, .38)
+    yield 'vitals/low', shapes.low(s, SPOTS['vitals.bar'], SPOTS['vitals.bar'][3] / 2)
     yield 'vitals/under', vitals_under(s)
     yield 'vitals/now', fill(s, GREEN)
     yield 'vitals/shield', fill(s, WHITE)
     yield 'vitals/due', fill(s, GREY)
     yield 'vitals/lost', fill(s, RED)
+    yield 'vitals/owed', fill(s, OWED)
     yield 'vitals/flash', flash(s)
     yield 'vitals/spill', spill(s)
     yield 'vitals/edge', bar_edge(s)
@@ -255,7 +302,7 @@ def pieces(s):
         yield 'badge/%d' % size, disc(c, 0, 0, size).piece()
         yield 'ring/%d' % size, light_ring(s, size)
     yield 'ring/end', ring_end(s)
-    for w, h, split in ((74, 34, 37), (92, 12, None), (40, 12, None), (104, 118, None)):
+    for w, h, split in ((76, 36, 38), (92, 12, None), (40, 12, None), (104, 118, None)):
         yield 'panel/%dx%d' % (w, h), plate(s, w, h, split)
     yield 'panel', plate(s, 24, 24)
     yield 'hotbar/bar', hotbar(s)
@@ -266,10 +313,16 @@ def pieces(s):
     yield 'wear/fill', wear(s, 'fill')
     yield 'boss/under', boss_under(s)
     yield 'boss/fill', boss_fill(s)
+    yield 'mount/under', mount_under(s)
+    yield 'mount/fill', mount_fill(s, 'mount.bar')
+    yield 'mount/jump', mount_fill(s, 'mount.jump')
+    yield 'mount/sign', mount_sign(s)
     yield 'glow', glow(min(s, 3))
     for name, colour in shapes.STAT_COLOURS.items():
         yield 'icon/' + name, icon(s, name, 8, colour)
     yield 'food', drumstick(s, SPOTS['vitals.figure'][0])
+    yield 'icon/heading', heading(s)
+    yield from shapes.common(s, SPOTS['boss'][1], ICE)
 
 
 FACES = {'big': ('barlow_semibold', 7.6), 'mid': ('barlow_semibold', 5.6), 'small': ('barlow_semibold', 4.7), 'light': ('barlow_regular', 4.7),

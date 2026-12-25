@@ -61,7 +61,8 @@ final class SpaceClientSetup {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(AscensionWorlds.MOD_ID, "space_names"), SpaceNames::render);
+        // After the hearts, the food and the air, which say by then how high they stand.
+        event.registerAbove(VanillaGuiLayers.AIR_LEVEL, ResourceLocation.fromNamespaceAndPath(AscensionWorlds.MOD_ID, "space_names"), SpaceNames::layer);
     }
 
     @SubscribeEvent

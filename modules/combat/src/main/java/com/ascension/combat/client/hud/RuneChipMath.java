@@ -48,6 +48,15 @@ final class RuneChipMath {
         };
     }
 
+    /** How many chips fit between the hotbar's end and the screen's edge, one at least. */
+    static int perRow(int screenW, int chip, int gap) {
+        return Math.max(1, (screenW - 182) / 2 / (chip + gap));
+    }
+
+    static int rows(int chips, int perRow) {
+        return Math.max(1, (chips + perRow - 1) / perRow);
+    }
+
     private static float clamp(float v) {
         return Math.max(0.0f, Math.min(1.0f, v));
     }

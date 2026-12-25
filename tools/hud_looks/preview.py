@@ -115,7 +115,12 @@ GREEN, RED, AMBER, BLUE = 0x5FE07C, 0xFF5A64, 0xFFB23A, 0x46C8FF
 def vitals(p, v):
     left, top = p.gw / 2 - 91, p.gh - 22 - 4 - 26
     p.at = (left, top)
+    p.put('vitals/breath', p.spot('vitals.health')[0] + 18, p.spot('vitals.health')[1])
+    if v['shield'] or v['due']:
+        p.put('vitals/breath', p.spot('vitals.right')[0] - (14 if v['shield'] and v['due'] else 6), p.spot('vitals.right')[1])
     p.put('vitals/under')
+    if v['now'] < .3 * v['max']:
+        p.put('vitals/low', alpha=.85)
     bx, by, bw, bh = p.spot('vitals.bar')
     top_ = v['max']
     now, shield, due, lost = (bx + bw * min(1, q / top_) for q in (v['now'], v['now'] + v['shield'], v['now'] + v['shield'] + v['due'],
@@ -139,11 +144,11 @@ def vitals(p, v):
     f = p.spot('vitals.figure')[0]
     p.put('food', x - f / 2, y - f / 2)
     x, y = p.spot('vitals.health')
-    p.write('big', str(v['now']), x, y - .7, 0xFFFFFF)
-    p.write('light', '/ %d' % v['max'], x + p.width('big', str(v['now'])) + 2, y + .6, 0xB4BECE)
+    p.write('big', str(v['now']), x, y - .7, 0xFF9A94 if v['now'] < .3 * v['max'] else 0xFFFFFF)
+    p.write('light', '/ %d' % v['max'], x + p.width('big', str(v['now'])) + 2, y + .6, 0xD2DAE6)
     x, y = p.spot('vitals.right')
     if v['due']:
-        p.write('mid', '+%d' % v['due'], x, y, 0xA2ADC2, 1, 1)
+        p.write('mid', '+%d' % v['due'], x, y, 0xBCC8DC, 1, 1)
         x -= p.width('mid', '+%d' % v['due']) + 4
     if v['shield']:
         p.write('mid', '+%d' % v['shield'], x, y, 0xFFFFFF, 1, 1)
@@ -271,8 +276,36 @@ def scene(p, kind):
         points(p, 5)
     if kind == 'space':
         oxygen(p, .35, .55, 9)
+    if kind == 'ride':
+        mount(p, .62, .7, 19)
+        name(p, 'Heartwood of Pallas', 46)
+    if kind == 'space':
+        world(p, 'The Moon', '1,240 blocks', p.gw / 2 + 60, p.gh / 2 + 20)
     if kind == 'boss':
         boss(p, 'The Ender Dragon', .62, 0xE060E8)
+
+
+def mount(p, share, jump, number):
+    p.at = (p.gw / 2 - 91, p.gh - 22 - 4 - 26 - 4 - 12)
+    p.put('mount/under')
+    x, y, w, h = p.spot('mount.bar')
+    p.crop('mount/fill', x + w * share, x + w * min(1, share + .1), 0xFFE8D8, .7)
+    p.crop('mount/fill', x, x + w * share, 0xF0A860)
+    p.put('mount/sign', *p.spot('mount.sign')[:2])
+    x, y, w, h = p.spot('mount.jump')
+    p.crop('mount/jump', x, x + w * jump, 0xFFE2B0)
+    p.write('small', str(number), *p.spot('mount.number'), 0xFFFFFF, 1, 1)
+
+
+def name(p, words, above):
+    p.at = (0, 0)
+    p.write('mid', words, p.gw / 2, p.gh - 22 - above - 5.5, 0x7AB8FF, 1, .5)
+
+
+def world(p, words, distance, x, y):
+    p.at = (0, 0)
+    p.write('mid', words, x, y, 0xFFFFFF, 1, .5)
+    p.write('light', distance, x, y + 7.6, 0xB4BCCB, 1, .5)
 
 
 def find_items():

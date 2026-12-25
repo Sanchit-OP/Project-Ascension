@@ -36,6 +36,7 @@ public final class HudElements {
     private volatile List<ResourceLocation> ids = List.of();
 
     private volatile ResourceLocation host;
+    private volatile boolean resting;
 
     /** Package-private so tests can build their own instance. */
     HudElements() {
@@ -66,7 +67,11 @@ public final class HudElements {
     }
 
     public boolean hostPresent() {
-        return host != null;
+        return host != null && !resting;
+    }
+
+    public void hostDraws(boolean draws) {
+        resting = !draws;
     }
 
     /** Sort once by order, then id, and close registration. Idempotent. */

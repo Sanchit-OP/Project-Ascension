@@ -48,6 +48,10 @@ public final class OxygenElement implements HudElement {
     private int cachedPressurising = Integer.MIN_VALUE;
     private Component o2;
     private Component two;
+    private String lineWords;
+    private int lineSays;
+    private String hazardWords;
+    private int hazardSays;
 
     /** Drawn first, so the screen-edge tint lies under the rest of the HUD. */
     @Override
@@ -104,6 +108,12 @@ public final class OxygenElement implements HudElement {
         if (mode == Mode.QUIET) {
             int cx = WIDTH / 2;
             int cy = HEIGHT - SMALL / 2 - 2;
+            if (theme.smooth()) {
+                cy -= 4;                                                               // clear of the item's name under it
+                theme.ringBadge(g, cx - SMALL / 2, cy - SMALL / 2, SMALL, share, BLUE, opacity);
+                theme.write(g, "O", cx - 1.2f, cy - 0.3f, 4.7f, true, BLUE, opacity, 0.5f);
+                return;
+            }
             theme.ringBadge(g, cx - SMALL / 2, cy - SMALL / 2, SMALL, share, BLUE, opacity);
             drawO2(g, font, cx, cy, 0.55f, BLUE, opacity);
             return;
@@ -127,6 +137,17 @@ public final class OxygenElement implements HudElement {
             theme.ring(g, cx - inner / 2, cy - inner / 2, inner,
                     OxygenEmblem.share(state.units() - state.lungUnits(), tankCapacity), AMBER_TANK, opacity);
         }
+        if (theme.smooth()) {
+            theme.write(g, "O", cx - 2, cy - 0.5f, 11.5f, true, colour, opacity, 0.5f);
+            theme.write(g, "2", cx + 5.4f, cy + 4, 4.7f, true, colour, opacity, 0.5f);
+            words(state, seconds);
+            theme.write(g, lineWords, cx, BIG + 8, 5.6f, true, colour, opacity, 0.5f);
+            float times = state.drainPerSecond() / AtmosphereTuning.BASE_UNITS_PER_SECOND;
+            if (times > 1.001f) {
+                theme.write(g, hazardWords(Math.round(times * 10.0f)), cx + BIG / 2 + 4, cy, 5.6f, true, RED, opacity, 0);
+            }
+            return;
+        }
         drawO2(g, font, cx, cy, 1.4f, colour, opacity);
 
         // The line under the emblem: what the player needs to know right now.
@@ -148,6 +169,28 @@ public final class OxygenElement implements HudElement {
             g.drawString(font, hazard, cx + BIG / 2 + 3, cy - font.lineHeight / 2,
                     (alpha(opacity) << 24) | RED, true);
         }
+    }
+
+    @Override
+    public boolean themed(HudTheme theme) {
+        return theme.smooth();
+    }
+
+    /** The line under the emblem as plain words, put together only when it says something else. */
+    private void words(OxygenSyncPayload state, int seconds) {
+        int says = state.pressurisingSeconds() > 0 ? -2 - state.pressurisingSeconds() : state.suffocating() ? -1 : seconds;
+        if (says != lineSays || lineWords == null) {
+            lineSays = says;
+            lineWords = says < -1 ? "PRESSURISING " + state.pressurisingSeconds() + "s" : says == -1 ? "NO AIR" : AtmosphereTuning.formatDuration(seconds);
+        }
+    }
+
+    private String hazardWords(int tenths) {
+        if (tenths != hazardSays || hazardWords == null) {
+            hazardSays = tenths;
+            hazardWords = "\u00d7" + tenths / 10 + "." + tenths % 10;
+        }
+        return hazardWords;
     }
 
     /** "O" with a small "2" beside it, drawn in the HUD's face at {@code scale}. */

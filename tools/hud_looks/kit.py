@@ -143,7 +143,7 @@ def from_icon(colour, cover, size, s, x=0.0, y=0.0):
 class Letters:
     """One face at one height: a white letter for each sign, and apart from it the soft dark edge that lies under it."""
 
-    def __init__(self, face, high, s, signs, halo=.62, reach=.55):
+    def __init__(self, face, high, s, signs, halo=.84, reach=.55):
         self.high, self.s = high, s
         self.capital = max(5, round(high * s))
         font = ImageFont.truetype(os.path.join(FONTS, face + '.ttf'), self.capital / CAPITALS)

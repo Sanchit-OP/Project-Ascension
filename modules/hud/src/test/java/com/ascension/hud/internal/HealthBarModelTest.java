@@ -94,6 +94,42 @@ class HealthBarModelTest {
     }
 
     @Test
+    void whatWasLostFlashesAndIsQuietAgain() {
+        HealthBarModel model = new HealthBarModel();
+        model.update(20, 20, 0, 0, 100);
+        assertEquals(0.0f, model.flash(100, 0), 1e-4f);
+        model.update(12, 20, 0, 0, 101);
+        assertEquals(1.0f, model.flash(101, 0), 1e-4f);
+        assertTrue(model.flash(103, 0) < 0.5f);
+        assertEquals(0.0f, model.flash(110, 0), 1e-4f);
+    }
+
+    @Test
+    void theRedPartDrainsBetweenTicksWithoutAJump() {
+        HealthBarModel model = new HealthBarModel();
+        model.update(20, 20, 0, 0, 100);
+        model.update(10, 20, 0, 0, 101);
+        assertEquals(model.redEnd(), model.redEnd(0.9f), 1e-4f);                      // it still stands
+        long tick = 101 + HealthBarModel.HOLD_TICKS;
+        model.update(10, 20, 0, 0, tick);
+        float soon = model.redEnd(1);
+        model.update(10, 20, 0, 0, tick + 1);
+        assertEquals(soon, model.redEnd(0), 1e-3f);
+    }
+
+    @Test
+    void dangerStartsBelowThreeTenthsAndCountsWhatIsOwed() {
+        HealthBarModel m = new HealthBarModel();
+        m.update(300, 600, 0, 0, 0);
+        assertEquals(0, m.danger(), 1e-4f);
+        m.owe(210);
+        assertEquals(1, m.danger(), 1e-4f);
+        m.owe(0);
+        m.update(150, 600, 0, 0, 1);
+        assertEquals(0.5f, m.danger(), 1e-3f);
+    }
+
+    @Test
     void whatIsOwedIsTheEndOfTheGreenPartAndNeverMoreThanIt() {
         HealthBarModel m = new HealthBarModel();
         m.update(300, 600, 0, 0, 0);

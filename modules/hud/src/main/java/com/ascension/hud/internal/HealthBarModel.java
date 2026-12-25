@@ -19,6 +19,9 @@ public final class HealthBarModel {
     /** Share of the red part that drains per tick once it starts. */
     static final float DRAIN_PER_TICK = 0.12f;
 
+    /** Below this share of the bar it says that little is left. */
+    static final float LOW = 0.3f;
+
     private float max = 20.0f;
     private float current;
     private float shield;
@@ -26,7 +29,11 @@ public final class HealthBarModel {
     private float owed;
     private float lostTop;
 
+    /** How long what was lost flashes, in ticks. */
+    static final float FLASH_TICKS = 5.0f;
+
     private float previous = -1.0f;
+    private long hitAt = Long.MIN_VALUE / 2;
     private long holdUntil;
     private long lastTick = Long.MIN_VALUE;
 
@@ -45,6 +52,7 @@ public final class HealthBarModel {
         if (previous >= 0.0f && current < previous - 0.01f) {
             lostTop = Math.max(lostTop, previous);
             holdUntil = gameTick + HOLD_TICKS;
+            hitAt = gameTick;
         }
         if (gameTick != lastTick) {
             lastTick = gameTick;
@@ -68,6 +76,7 @@ public final class HealthBarModel {
         previous = -1.0f;
         lostTop = 0.0f;
         holdUntil = 0L;
+        hitAt = Long.MIN_VALUE / 2;
         lastTick = Long.MIN_VALUE;
     }
 
@@ -98,6 +107,11 @@ public final class HealthBarModel {
         return current / max;
     }
 
+    /** How near to death: 0 from {@link #LOW} of the bar on, 1 at two thirds of that and below. What is owed counts as gone. */
+    public float danger() {
+        return Math.max(0.0f, Math.min(1.0f, (LOW - paidEnd()) / (LOW / 3)));
+    }
+
     /** Where the part that is truly yours ends: {@link #greenEnd} unless something is owed. */
     public float paidEnd() {
         return (current - owed) / max;
@@ -113,6 +127,18 @@ public final class HealthBarModel {
 
     public float redEnd() {
         return (current + shield + regen + Math.max(0.0f, lost())) / max;
+    }
+
+    /** The end of the red part between two ticks: once it drains, it does so smoothly. */
+    public float redEnd(float partialTick) {
+        float still = redEnd();
+        return lastTick >= holdUntil ? still - Math.max(0.0f, lost()) * DRAIN_PER_TICK * partialTick / max : still;
+    }
+
+    /** How brightly what was lost flashes: 1 as the hit lands, 0 a quarter of a second later. */
+    public float flash(long gameTick, float partialTick) {
+        float left = 1.0f - (gameTick - hitAt + partialTick) / FLASH_TICKS;
+        return clamp(left, 0.0f, 1.0f) * clamp(left, 0.0f, 1.0f);
     }
 
     private static float clamp(float v, float lo, float hi) {

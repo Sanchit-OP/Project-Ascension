@@ -31,7 +31,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 public final class VitalsElement implements HudElement {
 
     private static final int WIDTH = 182;
-    private static final int HEIGHT = 26;
+    static final int HEIGHT = 26;
     private static final int BADGE = 18;
     private static final int BAR_H = 8;
     /** Top of the badge/bar row; the rows above it hold the numbers. */
@@ -48,6 +48,7 @@ public final class VitalsElement implements HudElement {
     private static final int FOOD_LOW = 0xFF5A64;
 
     private final HealthBarModel model = new HealthBarModel();
+    private final HealthRow row = new HealthRow();
 
     private int cachedHealth = Integer.MIN_VALUE;
     private int cachedMax = Integer.MIN_VALUE;
@@ -90,19 +91,31 @@ public final class VitalsElement implements HudElement {
     public void render(GuiGraphics g, HudTheme theme, float partialTick, float opacity) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
-            g.drawManaged(() -> draw(g, player, opacity));
+            update(player);
+            if (theme instanceof SmoothTheme smooth) {
+                smooth.pen.from(g);
+                row.draw(smooth.pen, model, player, partialTick);
+            } else {
+                g.drawManaged(() -> draw(g, player, opacity));
+            }
         }
     }
 
-    private void draw(GuiGraphics g, LocalPlayer player, float opacity) {
-        Font font = Minecraft.getInstance().font;
+    @Override
+    public boolean themed(HudTheme theme) {
+        return theme instanceof SmoothTheme;
+    }
 
+    private void update(LocalPlayer player) {
         MobEffectInstance regen = player.getEffect(MobEffects.REGENERATION);
         float forecast = regen == null ? 0.0f : RegenForecast.pending(regen.getDuration(), regen.getAmplifier());
         model.update(player.getHealth(), player.getMaxHealth(), player.getAbsorptionAmount(), forecast,
                 player.level().getGameTime());
         model.owe(HealthOwed.total());
+    }
 
+    private void draw(GuiGraphics g, LocalPlayer player, float opacity) {
+        Font font = Minecraft.getInstance().font;
         int barX = BADGE + 2;
         int barW = WIDTH - 2 * (BADGE + 2);
         int barY = ROW_Y + (BADGE - BAR_H) / 2;

@@ -43,7 +43,15 @@ public final class HudRegistry {
         HudElements.get().declareHost(hostId);
     }
 
-    /** Whether a host has declared itself. A plain flag read, safe every frame. */
+    /**
+     * The host says whether it draws: false while its player has switched it off. {@link #hostPresent()} is false then too, and what
+     * has a plain drawing of its own draws that, so that nothing a player lives by goes with the HUD. A plain flag, safe every frame.
+     */
+    public static void hostDraws(boolean draws) {
+        HudElements.get().hostDraws(draws);
+    }
+
+    /** Whether a host has declared itself and draws. A plain flag read, safe every frame. */
     public static boolean hostPresent() {
         return HudElements.get().hostPresent();
     }

@@ -68,6 +68,15 @@ class RuneChipMathTest {
     }
 
     @Test
+    void chipsThatDoNotFitBesideTheHotbarStandInASecondRow() {
+        assertEquals(6, RuneChipMath.perRow(480, 20, 4));                              // 1080p at GUI scale 4
+        assertEquals(1, RuneChipMath.rows(6, 6));
+        assertEquals(2, RuneChipMath.rows(7, 6));
+        assertEquals(1, RuneChipMath.perRow(200, 20, 4));
+        assertEquals(1, RuneChipMath.rows(0, 6));
+    }
+
+    @Test
     void zeroLengthsDoNotDivideByZero() {
         assertEquals(0.0f, RuneChipMath.fraction(Kind.STACKS, 3, 0, 0, 0, 0), EPS);
         assertEquals(1.0f, RuneChipMath.fraction(Kind.COOLDOWN, 0, 0, 200, 100, 0), EPS);

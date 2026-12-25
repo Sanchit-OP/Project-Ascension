@@ -10,6 +10,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -43,6 +44,15 @@ public final class HudLayer implements LayeredDraw.Layer {
      */
     static volatile boolean vitalsHidden;
 
+    /** The same for the animal one rides. */
+    static volatile boolean mountHidden;
+
+    /** How far up from the foot of the screen its middle was taken in the last frame, for what vanilla and other mods put there. */
+    static int reach;
+
+    /** Room for the name of the item in hand over what stands on the hotbar. */
+    private static final int NAME = 7;
+
     @Override
     public void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         long started = HudFrameCost.begin();
@@ -50,23 +60,25 @@ public final class HudLayer implements LayeredDraw.Layer {
             draw(graphics, deltaTracker);
         } finally {
             HudFrameCost.end(started);
+            HudFrameCost.frame();
         }
     }
 
     private void draw(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui
-                || !HudConfig.INSTANCE.enabled.getAsBoolean()) {
+        boolean on = HudConfig.INSTANCE.enabled.getAsBoolean();
+        HudRegistry.hostDraws(on);
+        if (minecraft.player == null || minecraft.options.hideGui || !on) {
             return;
         }
         List<HudElement> elements = HudRegistry.elements();
         int total = elements.size();
-        if (total == 0) {
+        ensureCapacity(total);
+        HudSheet sheet = SmoothHud.sheet();
+        refreshHidden(total);
+        if (sheet == null && SmoothHud.waiting()) {
             return;
         }
-        ensureCapacity(total);
-
-        refreshHidden(total);
         float scale = HudConfig.INSTANCE.scale.get().floatValue();
 
         int count = 0;
@@ -82,23 +94,66 @@ public final class HudLayer implements LayeredDraw.Layer {
             heights[count] = Math.round(element.height() * scale);
             count++;
         }
-        if (count == 0) {
+        float opacity = SmoothHud.opacity();
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        if (sheet != null) {
+            layout.compute(count, anchors, widths, heights, graphics.guiWidth(), graphics.guiHeight(), Hotbar.beside(minecraft.player, true),
+                    Hotbar.beside(minecraft.player, false), xs, ys);
+            reach = Math.max(layout.reach(), HudLayout.HOTBAR_HEIGHT + layout.aboveHotbar() + NAME);
+            smooth(graphics, minecraft.player, sheet, count, scale, opacity, partialTick);
             return;
         }
-
         layout.compute(count, anchors, widths, heights,
                 graphics.guiWidth(), graphics.guiHeight(), xs, ys);
-
-        float opacity = HudConfig.INSTANCE.opacity.get().floatValue();
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        reach = layout.reach();
         for (int i = 0; i < count; i++) {
+            float size = anchors[i] == HudAnchor.SCREEN ? 1.0f : scale;
             graphics.pose().pushPose();
             graphics.pose().translate(xs[i], ys[i], 0);
-            graphics.pose().scale(scale, scale, 1.0f);
-            DefaultTheme.INSTANCE.origin(xs[i], ys[i], scale);
+            graphics.pose().scale(size, size, 1.0f);
+            DefaultTheme.INSTANCE.origin(xs[i], ys[i], size);
             shown[i].render(graphics, DefaultTheme.INSTANCE, partialTick, opacity);
             graphics.pose().popPose();
             shown[i] = null;
+        }
+    }
+
+    /** Everything but the hotbar, collected and drawn at once: panels and rings, the pictures on them, then every word. */
+    private void smooth(GuiGraphics graphics, LocalPlayer player, HudSheet sheet, int count, float scale, float opacity, float partialTick) {
+        HudPen pen = SmoothHud.PEN;
+        SmoothTheme theme = SmoothHud.THEME;
+        int w = graphics.guiWidth();
+        int h = graphics.guiHeight();
+        theme.opacity = opacity;
+        pen.begin(sheet, graphics, opacity);
+        try {
+            theme.edge(graphics);                                                      // in a frame without the hotbar, which draws it otherwise
+            for (int i = 0; i < count; i++) {
+                float size = anchors[i] == HudAnchor.SCREEN ? 1.0f : scale;
+                graphics.pose().pushPose();
+                graphics.pose().translate(xs[i], ys[i], 0);
+                graphics.pose().scale(size, size, 1.0f);
+                theme.atOnce = !shown[i].themed(theme);
+                if (theme.atOnce) {
+                    pen.finish(graphics);
+                    pen.begin(sheet, graphics, opacity);
+                }
+                shown[i].render(graphics, theme, partialTick, opacity);
+                graphics.pose().popPose();
+                shown[i] = null;
+            }
+            theme.atOnce = false;
+            SmoothHud.EFFECTS.draw(pen, w, partialTick);
+            SmoothHud.BOSSES.draw(graphics, theme, w, opacity);
+            if (!player.isSpectator()) {
+                SmoothHud.ITEM_NAME.draw(graphics, theme, w / 2, h - HudLayout.HOTBAR_HEIGHT - Math.max(4, layout.aboveHotbar()) - 5.5f, partialTick, opacity);
+            }
+            pen.drawLower(graphics);
+            SmoothHud.EFFECTS.customPictures(graphics, w);
+            pen.finish(graphics);
+            theme.writeLater(graphics);
+        } catch (IllegalStateException e) {
+            SmoothHud.broken(e);
         }
     }
 
@@ -114,8 +169,13 @@ public final class HudLayer implements LayeredDraw.Layer {
         com.ascension.hud.internal.HudVisibility.compute(HudRegistry.ids(), list, hidden);
         hiddenSource = list;
         hiddenFor = total;
-        int vitals = HudRegistry.ids().indexOf(HudClient.VITALS_ID);
-        vitalsHidden = vitals >= 0 && hidden[vitals];
+        vitalsHidden = hides(HudClient.VITALS_ID);
+        mountHidden = hides(HudClient.MOUNT_ID);
+    }
+
+    private boolean hides(net.minecraft.resources.ResourceLocation id) {
+        int at = HudRegistry.ids().indexOf(id);
+        return at >= 0 && hidden[at];
     }
 
     private void ensureCapacity(int n) {

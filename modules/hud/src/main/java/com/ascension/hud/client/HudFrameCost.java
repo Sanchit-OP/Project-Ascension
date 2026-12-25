@@ -4,7 +4,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * Measures what the HUD layer costs per frame, for {@code docs/technical/performance-log.md}
+ * Measures what the HUD costs per frame, with the parts of it that are vanilla's own where they are (hotbar, item name, effects, bosses), for {@code docs/technical/performance-log.md}
  * (ADR-0007 asks for a recorded reading because the HUD runs every frame). Off unless a dev script
  * starts it: a frame then costs two clock reads, and a normal run costs one boolean read.
  */
@@ -14,6 +14,7 @@ public final class HudFrameCost {
     private static volatile boolean armed;
     private static long totalNanos;
     private static long maxNanos;
+    private static long frameNanos;
     private static int frames;
 
     private HudFrameCost() {
@@ -28,16 +29,24 @@ public final class HudFrameCost {
         if (started == 0L) {
             return;
         }
-        long took = System.nanoTime() - started;
-        totalNanos += took;
-        maxNanos = Math.max(maxNanos, took);
-        frames++;
+        frameNanos += System.nanoTime() - started;
+    }
+
+    /** The last thing of the HUD in this frame is drawn. */
+    static void frame() {
+        if (armed) {
+            totalNanos += frameNanos;
+            maxNanos = Math.max(maxNanos, frameNanos);
+            frameNanos = 0L;
+            frames++;
+        }
     }
 
     /** Starts a fresh measurement. */
     public static void start() {
         totalNanos = 0L;
         maxNanos = 0L;
+        frameNanos = 0L;
         frames = 0;
         armed = true;
     }

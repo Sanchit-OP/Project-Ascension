@@ -42,6 +42,17 @@ public interface HudElement {
      */
     void render(GuiGraphics graphics, HudTheme theme, float partialTick, float opacity);
 
+    /**
+     * Whether everything this element draws goes through the theme. The host may then collect it with the rest of the HUD
+     * and draw all of it at once; otherwise each thing is drawn as it is asked for, so that what the element draws by itself
+     * lies where it expects.
+     *
+     * @param theme the theme it is about to be given; an element that uses {@link HudTheme#smooth()} answers that
+     */
+    default boolean themed(HudTheme theme) {
+        return false;
+    }
+
     /** Sorts elements sharing an anchor; lower is nearer the hotbar. Ties break on id. */
     default int order() {
         return 0;

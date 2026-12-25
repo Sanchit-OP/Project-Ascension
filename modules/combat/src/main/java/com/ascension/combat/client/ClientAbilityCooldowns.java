@@ -24,6 +24,12 @@ public final class ClientAbilityCooldowns {
         COOLDOWNS.put(key, new Cooldown(endsAtGameTime, durationTicks));
     }
 
+    /** The whole seconds left, rounded up. */
+    public static int secondsRemaining(AbilityKey key, long now) {
+        Cooldown cooldown = COOLDOWNS.get(key);
+        return cooldown == null ? 0 : (int) Math.max(0, (cooldown.endsAtGameTime() - now + 19) / 20);
+    }
+
     /** The fraction of the cooldown still remaining, {@code 0} once it has fully lapsed. */
     public static float fractionRemaining(AbilityKey key, long now) {
         Cooldown cooldown = COOLDOWNS.get(key);

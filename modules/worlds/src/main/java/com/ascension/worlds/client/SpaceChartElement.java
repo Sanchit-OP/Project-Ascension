@@ -2,6 +2,7 @@ package com.ascension.worlds.client;
 
 import com.ascension.core.api.client.HudAnchor;
 import com.ascension.core.api.client.HudElement;
+import com.ascension.core.api.client.HudIcon;
 import com.ascension.core.api.client.HudTheme;
 import com.ascension.worlds.api.Planet;
 import com.ascension.worlds.api.WorldsRegistries;
@@ -49,6 +50,8 @@ final class SpaceChartElement implements HudElement {
     private static final int PLAYER = 0xF0E0B0;
     private static final int TEXT = 0xE8E4D4;
     private static final int GREY = 0x8A92A6;
+    private static final int RING_LIGHT = 0x7FC4D0;
+    private static final int NORTH_LIGHT = 0xB4BECE;
 
     private static final Component NORTH = Component.literal("N");
 
@@ -58,6 +61,7 @@ final class SpaceChartElement implements HudElement {
     private double[] approach;
     private int[] color;
     private Component[] names;
+    private String[] plainNames;
     private int count;
 
     private int pad;
@@ -65,6 +69,7 @@ final class SpaceChartElement implements HudElement {
     private int shownDistance = Integer.MIN_VALUE;
     private int shownWorld = -1;
     private Component line = Component.empty();
+    private String plainLine = "";
     private final NumberFormat grouping = NumberFormat.getIntegerInstance(Locale.ROOT);
 
     @Override
@@ -103,6 +108,7 @@ final class SpaceChartElement implements HudElement {
         approach = null;
         color = null;
         names = null;
+        plainNames = null;
         count = 0;
         shownDistance = Integer.MIN_VALUE;
         shownWorld = -1;
@@ -116,6 +122,7 @@ final class SpaceChartElement implements HudElement {
         approach = new double[n];
         color = new int[n];
         names = new Component[n];
+        plainNames = new String[n];
         count = 0;
         for (Map.Entry<ResourceKey<Planet>, Planet> entry : planets.entrySet()) {
             Planet planet = entry.getValue();
@@ -125,6 +132,7 @@ final class SpaceChartElement implements HudElement {
             approach[count] = planet.space().approachRadius();
             color[count] = planet.color();
             names[count] = Component.translatable("planet." + id.getNamespace() + "." + id.getPath());
+            plainNames[count] = names[count].getString();
             count++;
         }
     }
@@ -153,8 +161,14 @@ final class SpaceChartElement implements HudElement {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, pad, 0.0F);
         theme.panel(graphics, 0, 0, WIDTH, HEIGHT, opacity);
-        circle(graphics, CX, CY, RADIUS, alpha(opacity * 0.9F) | RING, false);
-        circle(graphics, CX, CY, RADIUS / 2, alpha(opacity * 0.45F) | RING, true);
+        boolean smooth = theme.smooth();
+        if (smooth) {
+            theme.circle(graphics, CX, CY, RADIUS, RING_LIGHT, opacity * 0.7F, false);
+            theme.circle(graphics, CX, CY, RADIUS / 2.0F, RING_LIGHT, opacity * 0.35F, true);
+        } else {
+            circle(graphics, CX, CY, RADIUS, alpha(opacity * 0.9F) | RING, false);
+            circle(graphics, CX, CY, RADIUS / 2, alpha(opacity * 0.45F) | RING, true);
+        }
 
         for (int i = 0; i < count; i++) {
             if (i != nearest) {
@@ -163,7 +177,13 @@ final class SpaceChartElement implements HudElement {
         }
         if (nearest >= 0) {
             dot(graphics, theme, nearest, px, pz, yaw, range, opacity, true);
-            shell(graphics, nearest, px, pz, yaw, range, opacity);
+            shell(graphics, theme, nearest, px, pz, yaw, range, opacity);
+        }
+
+        if (smooth) {
+            words(graphics, theme, nearest, nearestEdge, yaw, opacity);
+            graphics.pose().popPose();
+            return;
         }
 
         // The player: a small arrowhead, always pointing up, the way they look.
@@ -180,20 +200,50 @@ final class SpaceChartElement implements HudElement {
                 alpha | GREY, false);
 
         if (nearest >= 0) {
-            int tens = (int) Math.min(Integer.MAX_VALUE / 2, Math.round(nearestEdge / 10.0));
-            if (tens != shownDistance || nearest != shownWorld) {
-                shownDistance = tens;
-                shownWorld = nearest;
-                line = theme.bold(grouping.format(tens * 10L));
-            }
+            distance(theme, nearest, nearestEdge);
             graphics.drawString(font, names[nearest], 6, TEXT_Y, alpha | TEXT, false);
             graphics.drawString(font, line, WIDTH - 6 - font.width(line), TEXT_Y, alpha | TEXT, false);
         }
         graphics.pose().popPose();
     }
 
+    @Override
+    public boolean themed(HudTheme theme) {
+        return theme.smooth();
+    }
+
+    /** The arrowhead, the north mark, and the nearest world's name and distance, in the host's own letters. */
+    private void words(GuiGraphics graphics, HudTheme theme, int nearest, double nearestEdge, float yaw, float opacity) {
+        theme.icon(graphics, HudIcon.HEADING, CX - 4, CY - 4, 8, PLAYER, opacity);
+        SpaceChartMath.north(yaw, RADIUS - 6, spot);
+        theme.write(graphics, "N", CX + spot[0], CY + spot[1], 4.7F, true, NORTH_LIGHT, opacity, 0.5F);
+        if (nearest >= 0) {
+            distance(theme, nearest, nearestEdge);
+            theme.write(graphics, plainNames[nearest], 7, TEXT_Y + 4, 5.6F, true, TEXT, opacity, 0);
+            theme.write(graphics, plainLine, WIDTH - 7, TEXT_Y + 4, 5.6F, true, TEXT, opacity, 1);
+        }
+    }
+
+    private void distance(HudTheme theme, int nearest, double nearestEdge) {
+        int tens = (int) Math.min(Integer.MAX_VALUE / 2, Math.round(nearestEdge / 10.0));
+        if (tens != shownDistance || nearest != shownWorld) {
+            shownDistance = tens;
+            shownWorld = nearest;
+            plainLine = grouping.format(tens * 10L);
+            line = theme.bold(plainLine);
+        }
+    }
+
     private void dot(GuiGraphics graphics, HudTheme theme, int i, double px, double pz, float yaw, float range, float opacity, boolean target) {
         SpaceChartMath.place(x[i] - px, z[i] - pz, yaw, range, RADIUS - 3, spot);
+        if (theme.smooth()) {
+            boolean inside = spot[2] <= 0.5F;
+            if (target && inside) {
+                theme.glow(graphics, CX + Math.round(spot[0]), CY + Math.round(spot[1]), 22, color[i], 0.7F * opacity);
+            }
+            theme.dot(graphics, CX + spot[0], CY + spot[1], target ? 2.6F : 1.8F, color[i], opacity * (inside ? 1.0F : 0.6F));
+            return;
+        }
         int sx = CX + Math.round(spot[0]);
         int sy = CY + Math.round(spot[1]);
         boolean clamped = spot[2] > 0.5F;
@@ -206,13 +256,17 @@ final class SpaceChartElement implements HudElement {
     }
 
     /** A faint circle round the nearest world: its approach shell, the line a ship crosses to come down to it. Left out when too small to read or too big for the chart. */
-    private void shell(GuiGraphics graphics, int i, double px, double pz, float yaw, float range, float opacity) {
+    private void shell(GuiGraphics graphics, HudTheme theme, int i, double px, double pz, float yaw, float range, float opacity) {
         int r = Math.round((float) (approach[i] / range * (RADIUS - 3)));
         if (r < 4 || r > RADIUS - 3) {
             return;
         }
         SpaceChartMath.place(x[i] - px, z[i] - pz, yaw, range, RADIUS - 3, spot);
         if (spot[2] > 0.5F) {
+            return;
+        }
+        if (theme.smooth()) {
+            theme.circle(graphics, CX + spot[0], CY + spot[1], r, color[i], opacity * 0.55F, true);
             return;
         }
         circle(graphics, CX + Math.round(spot[0]), CY + Math.round(spot[1]), r, alpha(opacity * 0.55F) | color[i], true);

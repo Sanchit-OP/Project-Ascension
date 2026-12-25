@@ -87,6 +87,12 @@ public final class CombatKeybinds {
         return "[" + key.getTranslatedKeyMessage().getString() + "]";
     }
 
+    /** An ability's key as the player has it bound, or null while it has none. */
+    public static net.minecraft.network.chat.Component abilityKeyName(AbilitySlot slot) {
+        KeyMapping key = ABILITY_KEYS.get(slot);
+        return key == null || key.isUnbound() ? null : key.getTranslatedKeyMessage();
+    }
+
     /** The ultimate's key as the player has it bound, or null while it has none. */
     public static net.minecraft.network.chat.Component ultimateKeyName() {
         return ULTIMATE.isUnbound() ? null : ULTIMATE.getTranslatedKeyMessage();

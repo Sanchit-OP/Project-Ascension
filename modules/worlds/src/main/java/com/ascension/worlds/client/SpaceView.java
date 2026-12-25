@@ -17,6 +17,8 @@ final class SpaceView {
 
     /** A name shows while one looks at the world itself or this close to it, and fades over as much again. */
     private static final double NAME_MARGIN = Math.toRadians(2.0);
+    /** How far a name stays from the edge of its world, and from the top of the screen. */
+    private static final int NAME_GAP = 5;
 
     private SpaceView() {
     }
@@ -47,6 +49,24 @@ final class SpaceView {
     /** How clearly a world's name shows when one looks that far past its middle. */
     static float nameStrength(double angle, double halfAngle) {
         return 1.0F - (float) smooth((angle - halfAngle - NAME_MARGIN) / NAME_MARGIN);
+    }
+
+    /**
+     * Where a world's name goes, from the top of the screen: just under the world; over it when the HUD is in the way there; and when the
+     * world fills the view, as low as the HUD leaves room for. Never on the crosshair, but over it.
+     *
+     * @param lower the world's lower edge on the screen, {@code upper} its upper one
+     * @param high  how high the words are
+     * @param floor where the HUD begins
+     * @param eye   the crosshair's middle, and {@code clear} how far to stay from it; below 0 when the words are beside it
+     */
+    static int nameTop(int lower, int upper, int high, int floor, int eye, int clear) {
+        int top = lower + NAME_GAP;
+        if (top + high > floor) {
+            int over = upper - NAME_GAP - high;
+            top = over >= NAME_GAP ? over : floor - high;
+        }
+        return clear >= 0 && top < eye + clear && top + high > eye - clear ? eye - clear - high : top;
     }
 
     /** A colour as bright as its hue allows, for a rim of light: the burning world's own is too dark to be seen by. */

@@ -23,6 +23,9 @@ public final class HudConfig {
     /** Draw the Ascension HUD at all. Off means vanilla's HUD and nothing of ours. */
     public final ModConfigSpec.BooleanValue enabled;
 
+    /** Which of the two looks. */
+    public final ModConfigSpec.EnumValue<HudLook> look;
+
     /** Overall opacity of every element, 0.2 to 1. */
     public final ModConfigSpec.DoubleValue opacity;
 
@@ -39,6 +42,10 @@ public final class HudConfig {
                 .comment("Draw the Ascension HUD. Turn off to get vanilla's HUD back.")
                 .define("enabled", true);
 
+        look = builder
+                .comment("How it looks: FORGED is steel and worn brass, CLEAN is thin lines of light on dark glass.")
+                .defineEnum("look", HudLook.DEFAULT);
+
         opacity = builder
                 .comment("Overall opacity of every HUD element.")
                 .defineInRange("opacity", 1.0, 0.2, 1.0);
@@ -51,9 +58,14 @@ public final class HudConfig {
                 .comment(
                         "Elements to leave out, by id. Known ids:",
                         "  ascension_hud:vitals          level, health and hunger",
+                        "  ascension_hud:mount           the health and the jump of the animal you ride",
                         "  ascension_combat:stat_block   the stat block",
                         "  ascension_combat:rune_chips   the rune chips",
                         "  ascension_combat:skill_points the unspent skill points note",
+                        "  ascension_combat:ultimate     the ultimate of your rune path",
+                        "  ascension_combat:abilities    the actives of what you wear",
+                        "  ascension_worlds:space_chart  the chart of space",
+                        "  ascension_worlds:space_names  the name of the world you look at in space",
                         "  ascension_atmosphere:oxygen   the oxygen emblem")
                 .defineListAllowEmpty("hiddenElements", java.util.List.of(), () -> "", o -> o instanceof String);
 

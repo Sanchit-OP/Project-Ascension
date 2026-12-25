@@ -1,0 +1,20 @@
+{
+  "ascension_hud.configuration.title": "Ascension HUD",
+  "ascension_hud.configuration.section.ascension.hud.client.toml": "The HUD",
+  "ascension_hud.configuration.section.ascension.hud.client.toml.title": "The HUD",
+  "ascension_hud.configuration.hud": "What you see while you play",
+  "ascension_hud.configuration.hud.button": "Open",
+  "ascension_hud.configuration.enabled": "Our HUD",
+  "ascension_hud.configuration.enabled.tooltip": "Off brings back all of Minecraft's.",
+  "ascension_hud.configuration.look": "Look",
+  "ascension_hud.configuration.look.tooltip": "Forged is steel and worn brass. Clean is thin lines of light on dark glass.",
+  "ascension_hud.configuration.opacity": "Opacity",
+  "ascension_hud.configuration.opacity.tooltip": "From 0.2 to 1.",
+  "ascension_hud.configuration.scale": "Size",
+  "ascension_hud.configuration.scale.tooltip": "As a multiple of normal, from 0.6 to 1.6. The GUI scale still applies.",
+  "ascension_hud.configuration.hiddenElements": "Left out",
+  "ascension_hud.configuration.hiddenElements.tooltip": "Parts of the HUD you do not want, by id. The ids are written in config/ascension_hud-client.toml.",
+  "ascension_hud.configuration.hiddenElements.button": "Edit",
+  "ascension_hud.look.forged": "Forged",
+  "ascension_hud.look.clean": "Clean"
+}
