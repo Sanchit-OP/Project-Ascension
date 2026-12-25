@@ -60,6 +60,7 @@ public final class CombatHudClient {
         STATS.reset();
         RUNES.reset();
         ABILITIES.reset();
+        NoKey.reset();
         ClientRuneHud.clear();
         ClientAbilityCooldowns.clear();
         com.ascension.combat.client.ultimate.ClientUltimate.clear();
