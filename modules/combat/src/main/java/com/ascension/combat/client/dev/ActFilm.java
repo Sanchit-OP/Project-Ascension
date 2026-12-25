@@ -475,6 +475,10 @@ final class ActFilm {
             }
         }));
         script.add(64, () -> {
+            if (kind.equals("bow") || kind.equals("sickle")) {
+                // It looks up, or walks on: that takes one with a mind of its own.
+                commands("execute as @e[tag=still,distance=..6,sort=nearest,limit=1] run data merge entity @s {NoAI:0b}");
+            }
             if (own) {
                 Minecraft mc = Minecraft.getInstance();
                 int aimed = ClientFinisher.aimedAt(mc.player, mc.level);
