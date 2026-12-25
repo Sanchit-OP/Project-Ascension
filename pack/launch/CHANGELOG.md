@@ -36,6 +36,8 @@ Dragon's, seven of Ignis's. The Warden and the Netherite Monstrosity hit as befo
 **Bosses keep the health they should have.** In the betas a boss lost most of it when its area unloaded or the server restarted (the Ender Dragon had 200 of 4,550 left), and one that stood in its own structure from the
 start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher than any beta showed.** Proved on a server.
 
+**Better weapons count against every boss.** Cataclysm's bosses could only be dealt a fixed amount of damage each second, whatever you held; Ignis, the Ender Guardian and the Netherite Monstrosity were the ones you met. That limit is off.
+
 **A real dash.** Galeforce and Rocketbelt move you through the air instead of putting you somewhere else.
 
 ### What you see and hear

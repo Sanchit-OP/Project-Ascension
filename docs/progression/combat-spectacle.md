@@ -1,7 +1,7 @@
 # Combat spectacle: abilities you can see, ultimates, finishers
 
 **Status, 2026-12-24: sections 1 to 6 are the design, decided by Sanchit on 2026-12-22; what is built of it is in sections 7, 11, 12 and 13.** Ultimates and finishers go into 1.0
-("I want both ult and finishers in 1.0 for sure"). Brief 5 of `plans/next-wave.md`. What sections 2 and 9 say of "today" was read from the code before any of it. The numbers in sections 4 to 6 come from `tools/time-to-kill.py`.
+("I want both ult and finishers in 1.0 for sure"). **All four ultimates and all finishers, with their sounds, are set** (Sanchit, 2026-12-25: "I love all the ultimates and all the finishes"): do not change how they look or sound. Brief 5 of `plans/next-wave.md`. What sections 2 and 9 say of "today" was read from the code before any of it. The numbers in sections 4 to 6 come from `tools/time-to-kill.py`.
 
 ## The short version
 

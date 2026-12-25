@@ -143,8 +143,8 @@ mark on the health bar, and one line in the tooltip of what steals life. By the 
 - **A boss that fights back is much harder for somebody who only stands there.** The Wither flies out of a sword's reach and lands a skull a second: the four setups lived
   13, 6, 11 and 65 seconds and hardly struck him. That is without one step aside, a bow or a potion, so it is the floor, not the fight.
 
-**Cataclysm limits what its bosses can be dealt, and our balance does not know it.** `cataclysm-common.toml`, `cap_config` of each boss (Cataclysm 3.33, all at its defaults in
-our pack; read from its code): a boss has a bucket of `damage_cap` that empties by `dps_cap` a second, and what does not fit in is thrown away, counted before Armor.
+**Cataclysm limits what its bosses can be dealt. Our pack switches that off since 2026-12-25** (Sanchit: "I want our max HP damage and all those things to matter, because we increase their HP").
+What it was: `cataclysm-common.toml`, `cap_config` of each boss (Cataclysm 3.33, read from its code): a boss has a bucket of `damage_cap` that empties by `dps_cap` a second, and what does not fit in is thrown away, counted before Armor.
 
 | Boss | Most at once | Most a second, before Armor |
 |---|---|---|
@@ -155,15 +155,17 @@ our pack; read from its code): a boss has a bucket of `damage_cap` that empties 
 
 Late sets against an Ignis that fights back, both standing there (he also turns blows from the front aside with his shield, which stays either way):
 
-| Keystone | Damage a second with the limit (our pack today) | Without it | Calculated, standing still |
+| Keystone | Damage a second with the limit (up to beta.2) | Without it (our pack today) | Calculated, standing still |
 |---|---|---|---|
 | Cadence | 13 | 58, killed him in 63 s | 170 |
 | Arc | 12 | 22 | 125 |
 | Not yet | 4 | 20 | 82 |
 | Pack leader | 7 | 19 | 58 |
 
-At 4 to 13 a second his 3,380 health last four to fourteen minutes of steady hitting, whatever the player wears: the better the weapon, the more of it is thrown away. Not
-changed: it is another mod's setting and Sanchit's choice (`damage_cap` and `dps_cap` in `pack/config/cataclysm-common.toml`). The seconds for Ignis in the tables above, and for Ignis,
-the Guardian and the Monstrosity in `balance.md` section 5, hold only without the limit.
+At 4 to 13 a second his 3,380 health lasted four to fourteen minutes of steady hitting, whatever the player wore: the better the weapon, the more of it was thrown away. Now `damage_cap` and
+`dps_cap` stand at 999999 in `pack/config/cataclysm-common.toml` for all nine bosses that had a limit (these three, and the six that wait for later planets), and `tools/check-balance.py` fails if one of
+them gets it back. The seconds for Ignis in the tables above, and for Ignis, the Guardian and the Monstrosity in `balance.md` section 5, were always worked out without it. **A server that is already
+running keeps its own `cataclysm-common.toml`:** the lines have to be set there too. What stays: a hit from too far away does nothing to these bosses (`range_cap`, 8 to 38 blocks; 12 for the Guardian,
+15 for Ignis, 18 for the Monstrosity).
 
 Not seen: the Warden striking back (put into the test world by hand he only tries to dig away; his fist is in the table), and any of it with a real player.

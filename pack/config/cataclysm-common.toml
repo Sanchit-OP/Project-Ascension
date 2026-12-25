@@ -1,3 +1,7 @@
+# No limit on the damage a boss can be dealt (Sanchit, 2026-12-25: "I want our max HP damage and all those things to matter"). Out of the box Cataclysm lets
+# each of its bosses, the Ender Golem apart, take 20 to 25 at once and 12 to 20 a second before Armor, and throws the rest away; with our bosses' health a better weapon then hardly
+# counts (docs/progression/setups.md). 999999 is what the mod itself writes for "none". The bosses that wait for later planets are in it too, so that nobody meets the old rule there.
+# `range_cap` (a hit from further away than 8 to 38 blocks does nothing) is left as the mod has it.
 [mobs]
 	[mobs.ender_golem]
 		[mobs.ender_golem.combat_config]
@@ -14,3 +18,46 @@
 			# at least as hard, relative to its own out-of-the-box numbers.
 			health_multiplier = 2.5
 			attack_multiplier = 1.0
+		[mobs.ender_guardian.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.netherite_monstrosity]
+		[mobs.netherite_monstrosity.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.ignis]
+		[mobs.ignis.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.harbinger]
+		[mobs.harbinger.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.leviathan]
+		[mobs.leviathan.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.ancient_remnant]
+		[mobs.ancient_remnant.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.maledictus]
+		[mobs.maledictus.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.scylla]
+		[mobs.scylla.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
+
+	[mobs.clawdian]
+		[mobs.clawdian.cap_config]
+			damage_cap = 999999.0
+			dps_cap = 999999.0
