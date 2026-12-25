@@ -2,7 +2,7 @@
 
 Written 2026-12-24 for Sanchit to decide from. **He said yes to it the same day** ("i like the persona we will do it"). The eight and six of the nine are made and in the game
 since that evening (`tools/generate-persona-sounds.py`). **He has heard them, and his word on each is under "What he said" below.** The seven
-he turned down were made again from recordings on 2026-12-25 (`tools/generate-recorded-sounds.py`): **version A of each is in the game's files, he has heard none of them yet, and nobody has heard them in the game.** He rejected the two dash sounds that day because
+he turned down were made again from recordings on 2026-12-25 (`tools/generate-recorded-sounds.py`): **version A of each is in the game's files, and Sanchit, who heard both versions as files, keeps A for all seven. Nobody has heard them in the game yet.** He rejected the two dash sounds that day because
 they were the game's own fireworks, and asked for sounds that come from who the weapon is. This table asks the same question of all 26.
 
 | | How many | Which |
@@ -51,13 +51,13 @@ One sound each, for the moment that matters. What happens on every hit stays sil
 | Wraithblade | B | In the game since 2026-12-25 |
 | Unending Despair | A, only its second half | In the game since 2026-12-25 |
 | Collector's Pants | No sound | Out since 2026-12-25 |
-| Darken Blade | A blade that goes into a body, with weight, and is pulled out again | **Made 2026-12-25, A and B; he has not heard them yet** |
-| Divine Sunderer | A plain heavy weapon: no bell, no choir | **Made 2026-12-25, A and B; he has not heard them yet** |
-| Gargoyle Stoneplate | Stone clicking shut, or a beat on an iron shield | **Made 2026-12-25, A and B; he has not heard them yet** |
-| Sterak's Harness | The heart may stay, the growl goes | **Made 2026-12-25, A and B; he has not heard them yet** |
-| Spear of Shojin | The third strike sounds like a toy | **Made 2026-12-25, A and B; he has not heard them yet** |
-| Darius's Axe | Armour broken by a huge axe | **Made 2026-12-25, A and B; he has not heard them yet** |
-| Endless Hunger | Slashes, not drinking | **Made 2026-12-25, A and B; he has not heard them yet** |
+| Darken Blade | A blade that goes into a body, with weight, and is pulled out again | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
+| Divine Sunderer | A plain heavy weapon: no bell, no choir | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
+| Gargoyle Stoneplate | Stone clicking shut, or a beat on an iron shield | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
+| Sterak's Harness | The heart may stay, the growl goes | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
+| Spear of Shojin | The third strike sounds like a toy | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
+| Darius's Axe | Armour broken by a huge axe | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
+| Endless Hunger | Slashes, not drinking | **Made 2026-12-25; Sanchit heard A and B as files and keeps A (2026-12-25). Not heard in the game yet** |
 
 **Not in 1.0** (Sanchit, 2026-12-25, 12 pm: "item sound can go with next update"). In 1.0 four of the rejected ones play a plain sound of the game's own and the other three items are silent. Since the evening of 2026-12-25 our own files
 are named in `sounds.json` again, version A of each, and `tools/generate-combat-sounds.py` writes that same file: whoever runs it has nothing to put back by hand.
