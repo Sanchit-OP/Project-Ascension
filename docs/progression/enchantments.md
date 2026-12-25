@@ -277,7 +277,7 @@ the code is `LessonsOfTheFallen.java`. It comes from the table, villagers and ch
 - **Never taken:** gear, anything enchanted, named or filled, anything rarer than common, and everything a boss drops (their hearts and keys).
 - **Only monsters:** animals still give meat, and a chested donkey what it carried.
 
-### 4.1c Fifteen that change how you play (Sanchit, 2026-12-26: "all the enchantment ideas i like"; written, not built or tested yet)
+### 4.1c Fifteen that change how you play (Sanchit, 2026-12-26: "all the enchantment ideas i like"; written, built, and checked on a dedicated server; not seen in a client)
 
 Sanchit took all fourteen of `enchantment-ideas.md` and asked for one more, for leggings, that adds inventory. They also asked for other names for that one and for
 "Knowledge of the Ages", which are now **Hidden Seams** and **Lessons of the Fallen**. All come from the table (shields only as books), villagers and chests.
@@ -308,9 +308,9 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 - **A frozen monster's tick is left out** instead of its AI being switched off, so nothing is left behind if the world closes in the middle.
 - **Gilded and the rot know nothing of each other's module**: the planet's ward may now name an enchantment tag (`enchantments`, `worlds-api.md`).
 - **The ember crust** is a block without an item, drawn by `tools/generate-ember-crust-art.py`; its cracks open with its age, so you see how long is left.
-- The key for Hidden Seams has no default yet: `KeybindAudit` must say which is free.
+- The key for Hidden Seams is **comma** in our pack (`pack/config/defaultoptions/keybindings.txt`), free in Sanchit's own list of keys on 2026-12-26. Outside the pack it has none.
 
-**Checks:** `EnchantChecks` runs with `damage-checks.txt` and covers what one tick can show. **To look at in a client:** Blood Price reddens the screen at every swing
+**Checks:** `EnchantChecks` runs with `damage-checks.txt` and covers what one tick can show (2026-12-26: 1,016 checks, 0 failures, with the pack's own config in `run/server/config`; without it 41 of the bosses' checks fail). What falls out of Hidden Seams on death goes into the grave with the rest: GraveStone gathers last. **To look at in a client:** Blood Price reddens the screen at every swing
 (the game's own answer to lost health): bearable? Ricochet, Gravity Shot, Mirror, Shield Rush, Hunter's Sight, Grapple (also on the Moon), the crust in the Nether,
 Hidden Seams beside Curios and the backpack; Shared Burden needs two players.
 

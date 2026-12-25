@@ -4,6 +4,7 @@ key_key.ascension_combat.ability_chest:key.keyboard.x
 key_key.ascension_combat.ability_off_hand:key.mouse.4
 key_key.ascension_combat.ability_held:key.mouse.5
 key_key.ascension_combat.ultimate:key.keyboard.g
+key_key.ascension_combat.open_seams:key.keyboard.comma
 key_key.curios.open.desc:key.keyboard.unknown
 key_gui.xaero_enlarge_map:key.keyboard.equal
 key_gui.xaero_minimap_settings:key.keyboard.backslash

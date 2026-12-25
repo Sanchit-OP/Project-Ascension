@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
@@ -281,10 +283,17 @@ public final class EnchantChecks {
         var kept = player.getData(EnchantingAttachments.SEAMS.get());
         expect.accept("and keep what was in them", kept.getStackInSlot(3).is(Items.DIAMOND) && kept.getStackInSlot(3).getCount() == 4);
 
-        List<ItemEntity> drops = new ArrayList<>();
-        NeoForge.EVENT_BUS.post(new LivingDropsEvent(player, level.damageSources().generic(), drops, true));
-        expect.accept("on death the diamonds fall", drops.stream().anyMatch(drop -> drop.getItem().is(Items.DIAMOND) && drop.getItem().getCount() == 4));
-        expect.accept("and the Soulbound sword stays", drops.stream().noneMatch(drop -> drop.getItem().is(Items.IRON_SWORD)) && kept.getStackInSlot(4).is(Items.IRON_SWORD)
+        // looked at before the lowest priority: there GraveStone, in our pack, takes a dead player's things out of the list and into the grave
+        List<ItemStack> fell = new ArrayList<>();
+        Consumer<LivingDropsEvent> look = event -> event.getDrops().forEach(drop -> fell.add(drop.getItem().copy()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, LivingDropsEvent.class, look);
+        try {
+            NeoForge.EVENT_BUS.post(new LivingDropsEvent(player, level.damageSources().generic(), new ArrayList<>(), true));
+        } finally {
+            NeoForge.EVENT_BUS.unregister(look);
+        }
+        expect.accept("on death the diamonds fall", fell.stream().anyMatch(stack -> stack.is(Items.DIAMOND) && stack.getCount() == 4));
+        expect.accept("and the Soulbound sword stays", fell.stream().noneMatch(stack -> stack.is(Items.IRON_SWORD)) && kept.getStackInSlot(4).is(Items.IRON_SWORD)
                 && kept.getStackInSlot(3).isEmpty());
         kept.setStackInSlot(4, ItemStack.EMPTY);
     }
