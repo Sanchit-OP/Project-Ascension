@@ -445,6 +445,19 @@ point: that configuration is for verifying the module loads, not for playing.
 the *compile* classpath, and none of these are on it — Tier 1 cannot reference a class it cannot
 see, and a jar present at dev runtime cannot create a compile dependency.
 
+#### A start that dies with "Found unused register callbacks" (Create)
+
+Start the game again. It is a race between Create and Create Aeronautics, not a fault of ours, and **it cannot stop a player's game**: Registrate, the library inside Create that throws it, does so only when
+FML says it is a development start (`isDevEnvironment()` in `AbstractRegistrate.onRegister`). In a real installation it empties the list and goes on. It hit 2 of the 587 starts with Create whose logs were kept
+until 2026-12-25 (2026-10-18 and 2026-12-25).
+
+- **What happens.** FML builds mods on several threads and only waits for another mod when `neoforge.mods.toml` says `AFTER`. Aeronautics, Offroad and Simulated 1.3.2 say `NONE` towards Create, so they are
+  built beside it. Aeronautics' `AeroBlocks` reads `AllBlocks.SHAFT` as it loads, which makes *its* thread fill Create's registration while Create's own thread does the same. The list there is a plain
+  `HashMultimap`, not made for two threads.
+- **How it shows.** Registrate names every callback left over before it throws, and both logs name none: the list was empty and only its count was wrong. The two threads are read from the code, not caught in the act.
+- **Our jars are not in it.** The two that touch Create are ordered already (`ascension_compat_create` comes after Create; `ascension_compat_sable` touches it only in play).
+- **If it ever matters:** FML can be told to build Aeronautics after Create, with `[dependencyOverrides]` in `config/fml.toml` (`aeronautics = ["+create"]`). Not tried, not shipped.
+
 ### Profiling a run
 
 ```bash

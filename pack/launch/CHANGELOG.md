@@ -44,6 +44,8 @@ start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher th
 
 - **A new HUD**, drawn sharp for the size of your screen, in two looks: forged steel, or thin and clean (Mods, Ascension HUD, Config). New on it: your horse's health, the rest of your worn items' abilities, the ring of your ultimate,
   and the name of the world you look at in space. It costs half the time of the old one.
+- **The dash and Cataclysm's chestplate ability no longer open the minimap.** On a fresh install Xaero's *enlarge minimap* is on **=** now (it shared **Z**), its settings on **\\** (they shared **Y**), and the backpack's
+  *cycle tool* on the key left of **1**. Keys you have saved are left as they are: change those three yourself in Options, Controls, Key Binds. An ability without a key says "no key" on its ring, instead of a question mark.
 - **Our own shaders**, *Ascension Shaders* in Video Settings > Shader Packs. They know the Moon, space and the Nether, and in our eight test places they were 1.1 to 3.3 times as fast as Complementary. Five looks in their settings; *Film* is the one you
   get. **Off until you pick them**, like the others.
 - **Our own start:** the first window, the loading screen, the title, the list of worlds and the pause menu are ours now: a sunrise over the planet you left off on. Every button the game had is still there.
