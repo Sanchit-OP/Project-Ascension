@@ -21,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -51,6 +52,7 @@ public final class StarfallEffects {
     public static void register(IEventBus bus) {
         bus.addListener(StarfallEffects::onIncomingDamage);
         bus.addListener(StarfallEffects::onPlayerTick);
+        bus.addListener(StarfallEffects::onChangedWorld);
         MagicDamage.addObserver(StarfallEffects::onMagicDealt);
     }
 
@@ -96,6 +98,11 @@ public final class StarfallEffects {
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE,
                     SoundSource.PLAYERS, 0.8f, 1.6f);
         }
+    }
+
+    /** A star that was still falling stays behind: its place means nothing in the other world, and it would strike whoever stands there. */
+    private static void onChangedWorld(PlayerEvent.PlayerChangedDimensionEvent event) {
+        event.getEntity().getData(RuneAttachments.STARFALL.get()).land();
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {

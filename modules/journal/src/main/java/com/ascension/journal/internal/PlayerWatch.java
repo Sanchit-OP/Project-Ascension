@@ -94,9 +94,13 @@ final class PlayerWatch {
     }
 
     private void onKnock(PlayerNegotiationEvent event) {
-        if (keeper.isOpen() && knocking.size() < MOST_KNOCKING) {
-            knocking.put(event.getProfile().getName(), keeper.now());
+        if (!keeper.isOpen()) {
+            return;
         }
+        if (knocking.size() >= MOST_KNOCKING) { // strangers on an open port, who never come in: the one who knocked first is forgotten
+            knocking.entrySet().stream().min(Map.Entry.comparingByValue()).ifPresent(oldest -> knocking.remove(oldest.getKey(), oldest.getValue()));
+        }
+        knocking.put(event.getProfile().getName(), keeper.now());
     }
 
     private void onJoined(PlayerEvent.PlayerLoggedInEvent event) {

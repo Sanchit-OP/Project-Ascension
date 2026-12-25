@@ -19,9 +19,10 @@ None of them stops an evening. Lines are those of this review's commit.
 |---|---|---|
 | Whoever leaves within five seconds of joining, before their ship has loaded after a restart, loses their place on it, and joins next time where they stood in the world | `ShipBerths.java:81` (`WAITING` is not looked at) | To know whether Sable takes the same login point twice |
 | A second life is ready again after leaving and joining: Guardian's Wing's five minutes and Second Wind's wait are not saved. Older than beta.2 | `CombatAttachments.java:260`, `RuneAttachments.java:156` | A decision: it can be used on purpose. Then one line each |
-| A star of Starfall, or an ultimate, already on its way lands at the same coordinates of the new world if its owner changes world in that second | `StarfallEffects.java:102`, `Ultimates.java:384` | To remember the world beside the place |
 | The Ambush rune sends its wearer a small packet every second tick for the six seconds it fills. Older than beta.2 | `RuneHudProbes.java:76` | To send when it starts to fill and let the client count |
-| After 64 names that knock and never come in, the journal no longer notes how long a login took | `PlayerWatch.java:97` | To forget the oldest. Only strangers on an open port do this |
+
+**Repaired for the update after 1.0** (2026-12-25; written while the first play test ran, so not built and not tested yet): a star of Starfall that is still falling is forgotten when its owner changes world (an ultimate already was,
+`UltimateState.Cast.level`), and the journal forgets the oldest of 64 names that knock, so that it goes on noting how long a login takes.
 
 ## Looked for and not there
 
