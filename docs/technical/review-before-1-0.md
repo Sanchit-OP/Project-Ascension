@@ -18,7 +18,7 @@ None of them stops an evening. Lines are those of this review's commit.
 | What happens | Where | What a repair needs |
 |---|---|---|
 | Whoever leaves within five seconds of joining, before their ship has loaded after a restart, loses their place on it, and joins next time where they stood in the world | `ShipBerths.java:81` (`WAITING` is not looked at) | To know whether Sable takes the same login point twice |
-| A second life is ready again after leaving and joining: Guardian's Wing's five minutes and Second Wind's wait are not saved. Older than beta.2 | `CombatAttachments.java:260`, `RuneAttachments.java:156` | A decision: it can be used on purpose. Then one line each |
+| A second life is ready again after leaving and joining: Guardian's Wing's five minutes and Second Wind's wait are not saved. Older than beta.2 | `CombatAttachments.java:260`, `RuneAttachments.java:156` | **Nothing: it stays so** (Sanchit, 2026-12-25: "leave it be") |
 | The Ambush rune sends its wearer a small packet every second tick for the six seconds it fills. Older than beta.2 | `RuneHudProbes.java:76` | To send when it starts to fill and let the client count |
 
 **Repaired for the update after 1.0** (2026-12-25; written while the first play test ran, so not built and not tested yet): a star of Starfall that is still falling is forgotten when its owner changes world (an ultimate already was,
