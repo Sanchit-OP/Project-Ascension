@@ -1,8 +1,11 @@
 """Sounds for combat effects (docs/progression/combat-spectacle.md): Heartwood of Pallas, and stasis. Made from noise and sine waves here, from nothing.
 Heartwood's draw, hold, loose, flight and hit come from generate-bow-sounds.py, and the dashes of Galeforce and Rocketbelt from generate-dash-sounds.py; all of
-them are written into the game from here.
+them are written into the game from here, and so are those of the other legendaries (generate-persona-sounds.py from nothing, generate-recorded-sounds.py from
+recordings) and of the ultimates and finishers (generate-ultimate-sounds.py).
 
     python tools/generate-combat-sounds.py             write them
+    python tools/generate-combat-sounds.py --check     write nothing: every file sounds.json names is there, unpacks, is mono, is not cut off at full scale and
+                                                       does not begin with silence; prints each one's length and loudness
     python tools/generate-combat-sounds.py --report    also print each one's length, peak, loudness and where its energy sits
     python tools/generate-combat-sounds.py --listen D  also write .mp3 files to D for a person to hear, each a whole moment long
 
@@ -222,7 +225,7 @@ def made(name, maker, version, peak, turns=False):
 
 
 def write(track, path, *how):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", *how,
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "1", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", *how, "-threads", "1",
                     "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(path)],
                    input=track.astype("<f4").tobytes(), check=True)
 
@@ -233,6 +236,41 @@ def describe(name, track):
     parts = [power[(pitch >= a) & (pitch < b)].sum() / power.sum() for a, b in ((0, 200), (200, 1000), (1000, 4000), (4000, 22050))]
     print(f"{name}: {len(track) / RATE:.2f} s, peak {np.max(np.abs(track)):.2f}, rms {20 * np.log10(np.sqrt(np.mean(track ** 2))):.1f} dB,"
           f" energy below 200 Hz / 1k / 4k / above: " + " / ".join(f"{p:.0%}" for p in parts))
+
+
+def check():
+    """What can be known of the finished files without the game."""
+    recorded = beside("recorded-sounds")
+    problems, named = [], set()
+    for event, about in json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8")).items():
+        if not about["sounds"]:
+            problems.append(f"{event} is silent")
+        for entry in about["sounds"]:
+            space, _, name = entry["name"].partition(":")
+            if space != "ascension_combat" or entry.get("type") == "event":
+                problems.append(f"{event} plays {entry['name']}, which is not ours")
+                continue
+            file = ASSETS / f"sounds/{name}.ogg"
+            named.add(file)
+            if not file.is_file():
+                problems.append(f"{event}: {name}.ogg is missing")
+                continue
+            channels = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,channels", "-of", "csv=p=0", str(file)], capture_output=True, text=True)
+            if channels.stdout.strip() != "vorbis,1":
+                problems.append(f"{name}: {channels.stdout.strip() or channels.stderr.strip()} instead of one channel of Vorbis")
+                continue
+            track = recorded.decoded(file)
+            peak = np.max(np.abs(track))
+            begins = np.argmax(np.abs(track) > 0.02 * peak) / RATE
+            if peak > 1.12:
+                problems.append(f"{name}: peak {peak:.2f}, cut off")
+            if begins > 0.5:
+                problems.append(f"{name}: {begins:.2f} s of silence at its start")
+            print(f"{name}: {len(track) / RATE:.2f} s, begins at {begins * 1000:.0f} ms, peak {peak:.2f}, loudest 0.1 s {recorded.heard(track):.1f} dB,"
+                  f" 0.4 s {recorded.heard(track, 0.4):.1f} dB")
+    problems += [f"{file.name} is named nowhere" for file in sorted((ASSETS / "sounds").rglob("*.ogg")) if file not in named]
+    print("\n".join(problems) or f"{len(named)} files, nothing wrong")
+    return len(problems)
 
 
 def listen(folder):
@@ -255,7 +293,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--listen", type=Path)
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.check:
+        raise SystemExit(1 if check() else 0)
     bow = beside("bow-sounds")
     dashes = beside("dash-sounds").made()
     made_by = [("heartwood_of_pallas", bow.YEW, bow.made), ("heartwood_of_pallas", HEARTWOOD, made),
@@ -279,13 +320,13 @@ def main():
                 if args.report:
                     describe(f"{item} {name}{version}", track)
             events[f"item.{item}.{name}"] = {"subtitle": f"subtitles.ascension_combat.{item}.{name}", "sounds": entries}
-    persona = beside("persona-sounds")
-    for item, sounds in persona.SOUNDS.items():
+    personas, recorded = beside("persona-sounds"), beside("recorded-sounds")
+    for script, item, sounds in [(script, item, sounds) for script in (personas, recorded) for item, sounds in script.SOUNDS.items()]:
         (OUT / item).mkdir(parents=True, exist_ok=True)
         for name, (_, versions, distance, _) in sounds.items():
             entries = []
             for version in range(1, versions + 1):
-                write(persona.made(item, name, version), OUT / item / f"{name}{version}.ogg", "-c:a", "libvorbis", "-q:a", "4")
+                write(script.made(item, name, version), OUT / item / f"{name}{version}.ogg", "-c:a", "libvorbis", "-q:a", "4")
                 entries.append({"name": f"ascension_combat:item/{item}/{name}{version}", "attenuation_distance": distance})
                 count += 1
             events[f"item.{item}.{name}"] = {"subtitle": f"subtitles.ascension_combat.{item}.{name}", "sounds": entries}

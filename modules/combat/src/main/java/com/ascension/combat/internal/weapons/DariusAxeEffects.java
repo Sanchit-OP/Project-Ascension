@@ -103,7 +103,7 @@ public final class DariusAxeEffects {
         WATCHED.put(target.getUUID(), serverLevel.dimension());
     }
 
-    /** A plate gives way at a third and at two thirds of the way, a step lower each time, and the last with all its rivets. Every blow would be a rattle. */
+    /** A plate gives way at a third and at two thirds of the way, a step lower each time, and at the last all of it breaks. Every blow would be a rattle. */
     private static void plate(ServerLevel level, LivingEntity target, int before, int stacks) {
         if (stacks == before || stacks % (MAX_STACKS / 3) != 0) {
             return;
