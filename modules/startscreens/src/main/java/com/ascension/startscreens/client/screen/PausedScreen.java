@@ -141,10 +141,14 @@ public final class PausedScreen extends PauseScreen implements Menu.TakesOthers 
     }
 
     private void draw(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
         Menu.mark(entries);
-        for (Renderable part : renderables) {
-            part.render(graphics, mouseX, mouseY, partialTick);
+        if (Essential.HERE) {
+            super.render(graphics, mouseX, mouseY, partialTick);        // the same two steps, and Essential hears of them
+        } else {
+            renderBackground(graphics, mouseX, mouseY, partialTick);
+            for (Renderable part : renderables) {
+                part.render(graphics, mouseX, mouseY, partialTick);
+            }
         }
         Component heading = Component.translatable(isPauseScreen() && minecraft.isPaused() ? "menu.paused" : "menu.game");
         Ink.write(graphics, heading, sheet.left(), headingY, headingSize, true, Ink.PALE, 1, 0);

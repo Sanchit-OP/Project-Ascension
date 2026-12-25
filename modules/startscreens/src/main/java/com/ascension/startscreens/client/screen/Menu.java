@@ -43,7 +43,7 @@ final class Menu {
     static List<AbstractWidget> othersThan(List<? extends GuiEventListener> own, List<? extends GuiEventListener> all) {
         List<AbstractWidget> others = new ArrayList<>();
         for (GuiEventListener child : all) {
-            if (child instanceof AbstractWidget widget && own.stream().noneMatch(mine -> mine == child)) {
+            if (child instanceof AbstractWidget widget && own.stream().noneMatch(mine -> mine == child) && Essential.keeps(widget)) {
                 others.add(widget);
             }
         }
