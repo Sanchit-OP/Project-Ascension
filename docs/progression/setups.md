@@ -165,7 +165,8 @@ Late sets against an Ignis that fights back, both standing there (he also turns 
 At 4 to 13 a second his 3,380 health lasted four to fourteen minutes of steady hitting, whatever the player wore: the better the weapon, the more of it was thrown away. Now `damage_cap` and
 `dps_cap` stand at 999999 in `pack/config/cataclysm-common.toml` for all nine bosses that had a limit (these three, and the six that wait for later planets), and `tools/check-balance.py` fails if one of
 them gets it back. The seconds for Ignis in the tables above, and for Ignis, the Guardian and the Monstrosity in `balance.md` section 5, were always worked out without it. **A server that is already
-running keeps its own `cataclysm-common.toml`:** the lines have to be set there too. What stays: a hit from too far away does nothing to these bosses (`range_cap`, 8 to 38 blocks; 12 for the Guardian,
-15 for Ignis, 18 for the Monstrosity).
+running keeps its own `cataclysm-common.toml`:** the lines have to be set there too. What stays is the rule about distance (`range_cap`; read from
+`LLibrary_Boss_Monster.hurt`): a hit counts in full up to 12 blocks for the Guardian, 15 for Ignis and 18 for the Monstrosity, less and less beyond, and nothing from one and a half times that
+(18, 22 and 27 blocks). An archer twenty blocks away does nothing to the Guardian and a third to Ignis.
 
 Not seen: the Warden striking back (put into the test world by hand he only tries to dig away; his fist is in the table), and any of it with a real player.

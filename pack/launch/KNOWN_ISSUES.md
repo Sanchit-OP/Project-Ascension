@@ -18,7 +18,7 @@ The rule is **no dead ends**: if something that should work does not, there is a
 | **The gate or its key will not work** | Gates are shortcuts, not requirements: a ship goes to any world and back. An operator can light one with `/ascension worlds gateway light <planet>`. |
 | **A quest cannot be finished** | The book never blocks anything. Skip it. |
 | **Bosses or monsters are too hard, or too easy** | An operator can change it while you play: `bossDamage` and `mobDamage` in `config/ascension_combat-mobs-server.toml` (1.0 is normal, 0.5 is half). |
-| **Your arrows do nothing to a boss** | Cataclysm's bosses ignore a hit from too far away: 12 blocks for the Ender Guardian, 15 for Ignis, 18 for the Netherite Monstrosity. Step closer. |
+| **Your arrows do little or nothing to a boss** | Cataclysm's bosses are hurt less by a hit from far away: full damage up to 12 blocks for the Ender Guardian, 15 for Ignis and 18 for the Netherite Monstrosity, and none from half as far again. Step closer. |
 | **A legendary item cannot be made** | Items reward, they do not unlock. Vanilla and netherite gear, growth points and runes still carry you. |
 | **You fall out of the bottom of the End** | You drift down slowly and are carried into space beside the planet. Fly back down. |
 
