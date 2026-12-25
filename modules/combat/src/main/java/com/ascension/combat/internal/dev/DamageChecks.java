@@ -314,6 +314,8 @@ public final class DamageChecks {
             return;
         }
         checkMostOfAHit(level);
+        checkNothingHeldBack(level);
+        checkArrowsOnBosses(level);
         var damage = level.damageSources();
 
         connection.forget();
@@ -1500,6 +1502,15 @@ public final class DamageChecks {
         hurtPlayer(level.damageSources().generic(), 1.0e6f);
         expect("Guardian's Wing holds somebody who would have died", standIn.isAlive() && com.ascension.combat.internal.mechanics.Stasis.holds(standIn), true);
         checkNothingWorks(level, true);
+        var speedNow = standIn.getAttribute(Attributes.MOVEMENT_SPEED);
+        standIn.getAttributes().getAttributesToSync().clear();
+        tickStandIn();
+        expect("stasis is not written again every tick", com.ascension.combat.internal.mechanics.Stasis.holds(standIn) && speedNow.getValue() == 0.0
+                && !standIn.getAttributes().getAttributesToSync().contains(speedNow), true);
+        connection.forget();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(standIn, false));
+        expect("somebody killed in stasis is told it is over when they come back",
+                connection.sent(com.ascension.combat.internal.net.StasisSyncPayload.class).stream().anyMatch(told -> !told.active()), true);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(standIn));
         standIn.removeData(com.ascension.combat.internal.CombatAttachments.GUARDIAN_WING_COOLDOWN);
         standIn.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
@@ -1707,6 +1718,213 @@ public final class DamageChecks {
                 (float) ((1.0 * com.ascension.combat.internal.mobs.MobBlows.times(wither) + share * standIn.getMaxHealth()) * kept));
         standIn.setHealth(standIn.getMaxHealth());
         standIn.invulnerableTime = 0;
+    }
+
+    /**
+     * What we deal reaches a boss whole. Cataclysm's bosses took a fixed amount at once and a second until 2026-12-25; the pack's cataclysm-common.toml
+     * switches that off, and these checks ask the bosses themselves, so they fail on a server that runs with Cataclysm's own numbers. What a boss still turns
+     * aside by its own rules (distance, arrows, a half of its fight) is written down as NOTE and judged by nobody.
+     */
+    private static void checkNothingHeldBack(ServerLevel level) {
+        log("--- what a boss lets through");
+        final float[] arrived = new float[1];
+        Consumer<net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent> ear = event -> arrived[0] += event.getAmount();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent.class, ear);
+        var came = standIn.position();
+        ItemStack held = standIn.getMainHandItem();
+        try {
+            for (String name : List.of("cataclysm:ignis", "cataclysm:ender_guardian", "cataclysm:netherite_monstrosity", "cataclysm:ender_golem", "minecraft:warden", "minecraft:wither",
+                    "minecraft:ender_dragon")) {
+                if (!(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(name)).create(level) instanceof net.minecraft.world.entity.Mob boss)) {
+                    log("SKIP " + name + " is not loaded");
+                    continue;
+                }
+                boss.setNoAi(true);
+                boss.moveTo(came.x, came.y, came.z + 4.0, 180.0f, 0.0f);
+                level.addFreshEntity(boss);
+                float whole = boss.getMaxHealth();
+                standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                var head = boss instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon ? dragon.head : boss;
+                java.util.function.BiFunction<DamageSource, Float, Float> blow = (source, amount) -> {
+                    boss.setHealth(whole);
+                    boss.invulnerableTime = 0;
+                    arrived[0] = 0.0f;
+                    head.hurt(source, amount);
+                    return whole - boss.getHealth();
+                };
+                DamageSource fist = level.damageSources().playerAttack(standIn);
+                boolean sleeper = name.endsWith("ender_golem");     // asleep it takes half of a hit, by its own rule
+                if (name.startsWith("cataclysm:") && !sleeper) {
+                    expect(name + ": Cataclysm's own limit is off, at once " + limit(boss, "DamageCap") + ", a second " + limit(boss, "DpsCap"),
+                            limit(boss, "DamageCap") >= 999999.0f && limit(boss, "DpsCap") >= 999999.0f, true);
+                }
+                float lost = blow.apply(fist, 100.0f);
+                expectNear(name + ": a blow of 100 arrives whole, before Armor (" + lost + " after it)", arrived[0], sleeper ? 50.0f : 100.0f);
+                blow.apply(fist, whole / 5.0f);
+                expectNear(name + ": and a blow of a fifth of its " + whole + " health", arrived[0], sleeper ? whole / 10.0f : whole / 5.0f);
+                float sum = 0.0f;
+                for (int i = 0; i < 20; i++) {
+                    blow.apply(fist, 100.0f);
+                    sum += arrived[0];
+                }
+                expectNear(name + ": and twenty of 100 in one tick", sum, sleeper ? 1000.0f : 2000.0f);
+
+                float passes = (float) MagicDamage.passThrough(boss, standIn) * (sleeper ? 0.5f : 1.0f);
+                boss.setHealth(whole);
+                boss.invulnerableTime = 0;
+                MagicDamage.applyStrike(boss, level.damageSources().indirectMagic(standIn, standIn), 0.08f * whole);
+                expectNear(name + ": an ultimate's 8% is " + 0.08f * whole + ", " + 0.08f * whole * passes + " through " + (sleeper ? "its sleep and " : "") + "its Magic Resist", whole - boss.getHealth(), 0.08f * whole * passes);
+                boss.setHealth(whole);
+                MagicDamage.applyBeat(boss, level.damageSources().indirectMagic(standIn, standIn), 0.01f * whole);
+                expectNear(name + ": a beat of 1% too", whole - boss.getHealth(), 0.01f * whole * passes);
+
+                standIn.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CombatContent.VEIGOS_BLADE.get()));
+                blow.apply(fist, 10.0f);
+                float share = 0.04f + (float) (com.ascension.combat.internal.mechanics.AbilityScaling.VEIGO_CURRENT_HP_PER_AD
+                        * com.ascension.combat.internal.mechanics.AbilityScaling.attackDamage(standIn));
+                expectNear(name + ": a blow of 10 with Veigo's Blade carries " + share + " of the health it has", arrived[0], (sleeper ? 5.0f : 10.0f) + share * whole);
+                standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+                StringBuilder far = new StringBuilder();
+                for (int blocks : new int[] {4, 10, 14, 17, 20, 24, 28}) {
+                    standIn.moveTo(came.x, came.y, came.z + 4.0 - blocks);
+                    blow.apply(fist, 100.0f);
+                    far.append(' ').append(blocks).append(" blocks: ").append(Math.round(arrived[0])).append(',');
+                }
+                log("NOTE " + name + ": of a hit of 100, by distance," + far);
+                standIn.moveTo(came.x, came.y, came.z);
+                Arrow arrow = new Arrow(level, standIn, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+                blow.apply(level.damageSources().arrow(arrow, standIn), 100.0f);
+                float full = arrived[0];
+                boss.setHealth(whole * 0.45f);
+                boss.invulnerableTime = 0;
+                arrived[0] = 0.0f;
+                head.hurt(level.damageSources().arrow(arrow, standIn), 100.0f);
+                float hurt = arrived[0];
+                boss.setHealth(whole * 0.45f);
+                boss.invulnerableTime = 0;
+                arrived[0] = 0.0f;
+                head.hurt(fist, 100.0f);
+                log("NOTE " + name + ": of an arrow of 100 arrive " + full + ", below half its health " + hurt + ", of a blow then " + arrived[0]);
+                if (boss instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon) {
+                    dragon.setHealth(whole);
+                    dragon.invulnerableTime = 0;
+                    arrived[0] = 0.0f;
+                    dragon.hurt(dragon.getSubEntities()[2], fist, 100.0f);
+                    log("NOTE " + name + ": of a blow of 100 on its body arrive " + arrived[0]);
+                }
+                boss.setHealth(whole);
+                boss.invulnerableTime = 0;
+                arrived[0] = 0.0f;
+                head.hurt(fist, 100.0f);
+                lost = whole - boss.getHealth();
+                head.hurt(fist, 100.0f);
+                float second = whole - lost - boss.getHealth();
+                head.hurt(fist, 150.0f);
+                log("NOTE " + name + ": three blows in the same half second, of 100, 100 and 150, take " + lost + ", " + second + " and " + (whole - lost - second - boss.getHealth()));
+                boss.discard();
+            }
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(ear);
+            standIn.setItemInHand(InteractionHand.MAIN_HAND, held);
+            standIn.moveTo(came.x, came.y, came.z);
+        }
+    }
+
+    /**
+     * A player's arrow counts whole on a boss whatever hit it a moment ago, and takes nothing from the hit after it ({@code ArrowsOnBosses}); on an ordinary
+     * mob, on a player, and from a mob's bow the game's half second stands.
+     */
+    private static void checkArrowsOnBosses(ServerLevel level) {
+        log("--- arrows on bosses");
+        var came = standIn.position();
+        ItemStack held = standIn.getMainHandItem();
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var skeleton = EntityType.SKELETON.create(level);
+        DamageSource sword = level.damageSources().playerAttack(standIn);
+        java.util.function.IntFunction<DamageSource> shot = pierce -> {
+            Arrow arrow = new Arrow(level, standIn, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            if (pierce > 0) {
+                CompoundTag data = new CompoundTag();
+                arrow.addAdditionalSaveData(data);
+                data.putByte("PierceLevel", (byte) pierce);
+                arrow.readAdditionalSaveData(data);
+            }
+            return level.damageSources().arrow(arrow, standIn);
+        };
+        try {
+            for (String name : List.of("cataclysm:ignis", "cataclysm:netherite_monstrosity", "minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "minecraft:zombie")) {
+                if (!(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(name)).create(level) instanceof net.minecraft.world.entity.Mob mob)) {
+                    log("SKIP " + name + " is not loaded");
+                    continue;
+                }
+                mob.setNoAi(true);
+                mob.moveTo(came.x, came.y, came.z + 4.0, 180.0f, 0.0f);
+                boolean boss = !name.endsWith("zombie");
+                if (!boss) {
+                    mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+                }
+                level.addFreshEntity(mob);
+                Entity aim = mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon ? dragon.head : mob;
+                java.util.function.BiFunction<DamageSource, Float, Float> blow = (source, amount) -> {
+                    float before = mob.getHealth();
+                    aim.hurt(source, amount);
+                    return before - mob.getHealth();
+                };
+                Runnable fresh = () -> {
+                    mob.setHealth(mob.getMaxHealth());
+                    mob.invulnerableTime = 0;
+                    mob.lastHurt = 0.0f;
+                };
+                fresh.run();
+                float twenty = blow.apply(level.damageSources().generic(), 20.0f);
+                fresh.run();
+                float whole = blow.apply(shot.apply(0), 60.0f);
+                fresh.run();
+                float cut = blow.apply(sword, 100.0f);
+                mob.invulnerableTime--;
+                float after = blow.apply(shot.apply(0), 60.0f);
+                expectNear(name + ": an arrow of 60 one tick after a sword's blow", after, boss ? whole : 0.0f);
+                expect(name + ": and the half second after the blow is as it was", mob.invulnerableTime == 19 && mob.lastHurt == 100.0f, true);
+                expectNear(name + ": so any other hit, of 120, counts for 20 in it", blow.apply(level.damageSources().generic(), 120.0f), twenty);
+                fresh.run();
+                blow.apply(shot.apply(0), 100.0f);
+                mob.invulnerableTime = Math.max(0, mob.invulnerableTime - 1);
+                expectNear(name + ": a sword's blow of 100 one tick after an arrow of 100", blow.apply(sword, 100.0f), boss ? cut : 0.0f);
+                fresh.run();
+                float three = blow.apply(shot.apply(0), 60.0f) + blow.apply(shot.apply(0), 60.0f) + blow.apply(shot.apply(0), 60.0f);
+                expectNear(name + ": three arrows of one shot", three, boss ? 3.0f * whole : whole);
+                fresh.run();
+                DamageSource through = shot.apply(4);
+                float first = blow.apply(through, 40.0f);
+                expectNear(name + ": one piercing arrow that finds it twice, for 40 and for 60, is worth 60", first + blow.apply(through, 60.0f), whole);
+                fresh.run();
+                blow.apply(sword, 100.0f);
+                expectNear(name + ": a skeleton's arrow after a blow is held back as ever",
+                        blow.apply(level.damageSources().arrow(new Arrow(level, skeleton, new ItemStack(net.minecraft.world.item.Items.ARROW), null), skeleton), 60.0f), 0.0f);
+                fresh.run();
+                blow.apply(sword, 100.0f);
+                var trident = new net.minecraft.world.entity.projectile.ThrownTrident(level, standIn, new ItemStack(net.minecraft.world.item.Items.TRIDENT));
+                expectNear(name + ": a thrown trident", blow.apply(level.damageSources().trident(trident, standIn), 60.0f), boss ? whole : 0.0f);
+                if (mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss) {
+                    mob.setHealth(mob.getMaxHealth() * 0.45f);
+                    expectNear(name + ": below half its health still no arrow", blow.apply(shot.apply(0), 60.0f), 0.0f);
+                }
+                mob.discard();
+            }
+        } finally {
+            standIn.setItemInHand(InteractionHand.MAIN_HAND, held);
+        }
+    }
+
+    /** What a Cataclysm boss itself says about its limit: we do not compile against Cataclysm. */
+    private static float limit(LivingEntity boss, String which) {
+        try {
+            return (float) boss.getClass().getMethod(which).invoke(boss);
+        } catch (ReflectiveOperationException e) {
+            fail("no " + which + " on " + boss.getType() + ": " + e);
+            return 0.0f;
+        }
     }
 
     /**

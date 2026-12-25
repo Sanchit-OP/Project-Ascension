@@ -38,7 +38,12 @@ start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher th
 
 **Better weapons count against every boss.** Cataclysm's bosses could only be dealt a fixed amount of damage each second, whatever you held; Ignis, the Ender Guardian and the Netherite Monstrosity were the ones you met. That limit is off.
 
+**Arrows always count on a boss.** An arrow that struck within half a second of anybody's hit did next to nothing, so an archer beside a friend with a fast sword was wasted. Now a player's arrow, bolt or thrown trident does its whole damage to a boss.
+
 **A real dash.** Galeforce and Rocketbelt move you through the air instead of putting you somewhere else.
+
+**Two repairs.** Whoever died while Guardian's Wing or Zonia's Hourglass held them (in the void, say) could not move after coming back until they joined again. And the time left on a bow's ability no longer stays on the screen after a death or in
+another world.
 
 ### What you see and hear
 

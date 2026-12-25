@@ -2,6 +2,7 @@ package com.ascension.combat.client.hud;
 
 import com.ascension.combat.AscensionCombat;
 import com.ascension.combat.client.AbilityCooldownDecorator;
+import com.ascension.combat.client.ClientAbilityCooldowns;
 import com.ascension.combat.internal.rune.vanguard.NotYetEffects;
 import com.ascension.core.api.client.HealthOwed;
 import com.ascension.core.api.client.HudItemRests;
@@ -61,6 +62,15 @@ public final class CombatHudClient {
         ABILITIES.reset();
         NoKey.reset();
         ClientRuneHud.clear();
+        ClientAbilityCooldowns.clear();
         com.ascension.combat.client.ultimate.ClientUltimate.clear();
+    }
+
+    /** Also fired for a change of world, where the server keeps the cooldowns running: only a death ends them. */
+    @SubscribeEvent
+    public static void onCloned(ClientPlayerNetworkEvent.Clone event) {
+        if (event.getOldPlayer().isDeadOrDying()) {
+            ClientAbilityCooldowns.clear();
+        }
     }
 }

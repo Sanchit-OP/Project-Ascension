@@ -143,6 +143,7 @@ public final class AscensionCombat {
         WraithbladeEffects.register(NeoForge.EVENT_BUS);
         HeartwoodOfPallasEffects.register(NeoForge.EVENT_BUS);
         GaleforceEffects.register(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.register(com.ascension.combat.internal.mechanics.ArrowsOnBosses.class);
         CombatStateTracking.register(NeoForge.EVENT_BUS);
         ProteanMaskEffects.register(NeoForge.EVENT_BUS);
         EdgeOfNightEffects.register(NeoForge.EVENT_BUS);

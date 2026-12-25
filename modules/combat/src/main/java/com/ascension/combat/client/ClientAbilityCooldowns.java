@@ -24,6 +24,14 @@ public final class ClientAbilityCooldowns {
         COOLDOWNS.put(key, new Cooldown(endsAtGameTime, durationTicks));
     }
 
+    /**
+     * Leaving a world, or coming back from a death: the server starts these afresh, and the next world's clock may be days younger, which would show the
+     * bows resting for hours.
+     */
+    public static void clear() {
+        COOLDOWNS.clear();
+    }
+
     /** The whole seconds left, rounded up. */
     public static int secondsRemaining(AbilityKey key, long now) {
         Cooldown cooldown = COOLDOWNS.get(key);

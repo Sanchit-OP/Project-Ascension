@@ -623,8 +623,10 @@ def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader'), only=''):
     row = {'Warden': (0, 1, 0, 0.9), 'Ender Golem': (0, 1, 0, 2.0), 'Ender Guardian': (0, 1, 0.05, 2.0), 'Monstrosity': (0, 1, 0, 2.5), 'Ignis': (0, 1, 0.05, 2.5), 'Wither': (8, 0, 0, 1.0), 'Ender Dragon': (10, 0, 0, 1.5)}     # fixed damage, or times its Attack Damage; a share of your health; seconds
     plays = [('row', s, b, k) for s, b in [('middle', b) for b in ids if b != 'Ender Dragon'] + [('late', 'Ignis'), ('late', 'Wither'), ('late', 'Ender Dragon')] for k in KEYSTONES] + [
         ('kill', 'late', b, k) for b in ('Wither', 'Ender Dragon') for k in keys] + [('awake', s, b, k) for s, b in (('middle', 'Warden'), ('late', 'Ignis'), ('late', 'Wither')) for k in keys]
+    if only == 'bow':       # the archers, alone and beside a fast sword, with the game's half second after a hit and without; and the best sword to hold them against
+        plays = [('kill', 'late', b, 'cadence') for b in ('Ignis', 'Wither')] + [('bow', 'late', b, k) for b in ('Ignis', 'Wither') for k in ('starfall', 'deadeye')]
     fights = []
-    for mode, stage, boss, key in [play for play in plays if play[0] in (only or play[0])]:
+    for mode, stage, boss, key in [play for play in plays if only == 'bow' or play[0] in (only or play[0])]:
         setup = next(s for s in SETUPS if s['key'] == key)
         p = Player(setup, stage)
         fixed, times, share, gap = row[boss]
@@ -639,6 +641,13 @@ def for_the_server(keys=('cadence', 'arc', 'not_yet', 'pack_leader'), only=''):
         for x in p.worn:
             if x not in SLOT:
                 fight['offhand'] = 'minecraft:shield' if x == 'shield' else 'ascension_combat:' + x
+        if mode == 'bow':
+            for weapon, blocks in ((fight['mainhand'], 12),) + ((('ascension_combat:galeforce', 12), ('minecraft:crossbow', 12), ('minecraft:crossbow', 2.5)) if key == 'deadeye' else ()):
+                for friend in (0, 7):
+                    for held in (True, False):
+                        fights.append(dict(fight, mainhand=weapon, blocks=blocks, friend=friend, held=held, name='%s, %s from %s blocks, %s, %s' % (
+                            boss, weapon.split(':')[1], blocks, 'beside a sword' if friend else 'alone', 'BEFORE' if held else 'NOW')))
+            continue
         fights.append(fight)
     return fights
 

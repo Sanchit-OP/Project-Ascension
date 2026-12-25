@@ -155,18 +155,55 @@ What it was: `cataclysm-common.toml`, `cap_config` of each boss (Cataclysm 3.33,
 
 Late sets against an Ignis that fights back, both standing there (he also turns blows from the front aside with his shield, which stays either way):
 
-| Keystone | Damage a second with the limit (up to beta.2) | Without it (our pack today) | Calculated, standing still |
-|---|---|---|---|
-| Cadence | 13 | 58, killed him in 63 s | 170 |
-| Arc | 12 | 22 | 125 |
-| Not yet | 4 | 20 | 82 |
-| Pack leader | 7 | 19 | 58 |
+| Keystone | Damage a second with the limit (up to beta.2) | Without it, first try | Without it, with the pack's own file on 2026-12-25 | Calculated, standing still |
+|---|---|---|---|---|
+| Cadence | 13 | 58, killed him in 63 s | 68, killed him in 55 s | 170 |
+| Arc | 12 | 22 | 40, died after 18 s | 125 |
+| Not yet | 4 | 20 | 33, died after 89 s | 82 |
+| Pack leader | 7 | 19 | 20, died after 87 s | 58 |
+
+One fight each, and he picks his moves by chance, so a third more or less means little. **He is no easy boss without the limit:** three of the four died in front of him, because nobody in these fights ever steps aside.
 
 At 4 to 13 a second his 3,380 health lasted four to fourteen minutes of steady hitting, whatever the player wore: the better the weapon, the more of it was thrown away. Now `damage_cap` and
 `dps_cap` stand at 999999 in `pack/config/cataclysm-common.toml` for all nine bosses that had a limit (these three, and the six that wait for later planets), and `tools/check-balance.py` fails if one of
 them gets it back. The seconds for Ignis in the tables above, and for Ignis, the Guardian and the Monstrosity in `balance.md` section 5, were always worked out without it. **A server that is already
 running keeps its own `cataclysm-common.toml`:** the lines have to be set there too. What stays is the rule about distance (`range_cap`; read from
 `LLibrary_Boss_Monster.hurt`): a hit counts in full up to 12 blocks for the Guardian, 15 for Ignis and 18 for the Monstrosity, less and less beyond, and nothing from one and a half times that
-(18, 22 and 27 blocks). An archer twenty blocks away does nothing to the Guardian and a third to Ignis.
+(18, 22 and 27 blocks). An archer twenty blocks away does nothing to the Guardian and a third to Ignis. The Ender Golem has it too: in full up to 8 blocks, nothing from 12.
+
+**Asked on a server with the pack's file (2026-12-25, `checkNothingHeldBack` in the damage checks):** Ignis, the Guardian and the Monstrosity themselves say 999,999 at once and a second. A blow of 100, one of a fifth of
+their health, and twenty of 100 in the same tick all arrive whole, before Armor. **Percent of health reaches them in full**, cut only by Magic Resist: an ultimate's 8% took 145 of Ignis's 3,380, a beat of 1% took 18. Veigo's Blade's 4%
+arrives whole too, and always did: it is added after the place where the limit stood.
+
+**What still holds a player's damage back on a boss.** All of it is the bosses' own rules or the game's; none of it is changed.
+
+| Boss | What a player notices |
+|---|---|
+| All of them | A tamed wolf's bite within half a second after any other hit counts only for what it has more than that hit, usually nothing: the game's own rule. **It no longer holds for a player's arrows** (`ArrowsOnBosses`, 2026-12-25, below). Blows with a weapon in the hand are let through by Better Combat (`allow_fast_attacks`), also those of several players, and so are our runes, ultimates and damage over time |
+| The Cataclysm bosses | Distance, as above. It counts from the player and not from the arrow, and for magic and damage over time too: whoever sets Slow Burn and walks away burns nobody. When they have lost everybody, ten seconds after the last blow, they heal 25 a second |
+| Ignis | His shield, while it is up, takes every blow and arrow from the front; magic goes past it. Below two thirds and below one third of his health hits count half until he has changed; while he changes, and while he strikes back, nothing counts |
+| Ender Guardian | No arrow does anything until its helmet is broken. Nothing counts during its great blast |
+| Netherite Monstrosity | Nothing counts while it changes. A hit on its head counts one and a half times |
+| Ender Golem | Half of every hit while it sleeps |
+| Wither | No arrow does anything below half its health. Nothing counts while it charges up at its birth |
+| Ender Dragon | A quarter of a hit anywhere but the head (26 of 100). No arrow does anything while it sits on its perch |
+| Warden | Only that nothing counts while it digs in or out |
+
+**Arrows count in full on a boss** (Sanchit, 2026-12-25: "arrows should always do full damage to bosses"). A player's arrow, bolt or thrown trident, on the bosses of `#ascension_combat:tier/boss` only, neither loses to the hit
+before it nor takes anything from the hit after it. A piercing arrow through a wing and the head of the Dragon is still one arrow. Ordinary mobs, players and mobs' own arrows keep the game's half second. Late sets, real arrows at a boss
+that stands still, body shots, up to 40 seconds, damage a second (`tools/setups.py --server FILE --only bow`):
+
+| Bow, from how far | Ignis alone: before, now | Ignis beside a fast sword: before, now | Wither alone: before, now | Wither beside a fast sword: before, now |
+|---|---|---|---|---|
+| Heartwood of Pallas with Starfall, 12 blocks | 63, 63 | 12, **63** | 61, 61 | 11, **61** |
+| Mortal Reminder with Deadeye, 12 blocks | 62, 61 | 1, **61** | 61, 61 | 1, **62** |
+| Galeforce with Deadeye, 12 blocks | 91, **108** | 0, **109** | 73, **84** | 0, **83** |
+| Crossbow with Multishot and Quick Charge III, 12 blocks (one bolt of three hits) | 38, 38 | 0, **38** | 34, 34 | 0, **34** |
+| The same at 2.5 blocks (all three hit) | 37, **117** | 0, **117** | 34, **101** | 0, **101** |
+| For comparison, the strongest sword: Spear of Shojin with Cadence | 121 | | 159 | |
+
+"Beside a fast sword" is a friend's blow of 80 every seven ticks; the friend's own damage is not in the numbers. **None ends above the strongest sword.** The crossbow with its muzzle at the boss comes close on Ignis (117 to 121), at a
+bolt every twelve ticks without a pause or a miss. Ignis takes half below two thirds of his health while he stands still like this, bow and sword alike, so his numbers are for comparing and not for a real fight. The Wither's end at half
+his health, below which no arrow counts.
 
 Not seen: the Warden striking back (put into the test world by hand he only tries to dig away; his fist is in the table), and any of it with a real player.
