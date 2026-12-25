@@ -69,6 +69,10 @@ public final class UltimateView {
     }
 
     public static void clear() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) { // the game hands a player's looks on to their body in the next world, and one who had vanished would stay so
+            SHOWS.forEach(show -> show.end(level));
+        }
         SHOWS.clear();
         ClientFinisher.clear();
         Blood.clear();
@@ -198,7 +202,8 @@ public final class UltimateView {
             return;
         }
         SHOWS.removeIf(show -> {
-            if (++show.age <= show.length()) {
+            // Whoever does it may leave, or go to another world: of that nobody is told who stays behind.
+            if (++show.age <= show.length() && level.getEntity(show.caster) != null) {
                 return false;
             }
             show.end(level);

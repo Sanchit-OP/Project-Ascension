@@ -409,6 +409,7 @@ public final class TwoPlayers {
                 caster().teleportTo(server.overworld(), X, ground(X, Z), Z, 0.0f, 0.0f);
             }
         });
+        add(how.equals("world") ? 60 : 1, () -> { }); // until their client has the mobs of this world again
         look(name, () -> {
             List<Mob> here = mobs();
             boolean done = !isUltimate(move) && at > 34;
