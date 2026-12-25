@@ -143,6 +143,15 @@ public final class CombatAttachments {
             () -> AttachmentType.builder(() -> new it.unimi.dsi.fastutil.ints.IntOpenHashSet()).build());
 
     /**
+     * What a piercing arrow has already dealt to each boss, by network id, attached to the arrow: {@link com.ascension.combat.internal.mechanics.ArrowsOnBosses}.
+     *
+     * <p>Same non-serialization reasoning as {@link #ARMOR_SHRED}.
+     */
+    public static final Supplier<AttachmentType<it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap>> ARROW_DEALT_TO_BOSS = TYPES.register(
+            "arrow_dealt_to_boss",
+            () -> AttachmentType.builder(() -> new it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap()).build());
+
+    /**
      * Heartwood of Pallas's charged-shot cooldown, attached to the wielder &mdash; deliberately
      * <em>not</em> vanilla {@code ItemCooldowns}, despite every other actived weapon in this
      * catalog using exactly that: {@code ItemCooldowns} gates the whole item, not just this one

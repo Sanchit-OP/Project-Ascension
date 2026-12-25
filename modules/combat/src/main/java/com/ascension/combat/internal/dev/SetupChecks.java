@@ -75,6 +75,10 @@ public final class SetupChecks {
     private static boolean died;
     private static float biggest;
     private static float first;
+    private static boolean friend;
+    private static int nextShot;
+    private static int draw;
+    private static int lastHunt;
 
     private SetupChecks() {
     }
@@ -186,7 +190,16 @@ public final class SetupChecks {
         standIn.getFoodData().setSaturation(0.0f);
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(fight.get("boss").getAsString()));
         boss = (LivingEntity) type.create(level);
-        boss.moveTo(0.5, 200.0, 3.5, 180.0f, 0.0f);
+        boss.moveTo(0.5, 200.0, fight.has("blocks") ? 0.5 + fight.get("blocks").getAsDouble() : 3.5, 180.0f, 0.0f);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(com.ascension.combat.internal.mechanics.ArrowsOnBosses.class);
+        if (!fight.has("held") || !fight.get("held").getAsBoolean()) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(com.ascension.combat.internal.mechanics.ArrowsOnBosses.class);
+        }
+        if (standIn.getMainHandItem().is(net.minecraft.world.item.Items.CROSSBOW)) {
+            var all = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            standIn.getMainHandItem().enchant(all.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MULTISHOT), 1);
+            standIn.getMainHandItem().enchant(all.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.QUICK_CHARGE), 3);
+        }
         ((Mob) boss).setPersistenceRequired();
         ((Mob) boss).setNoAi(!mode(fight).equals("awake"));
         level.addFreshEntity(boss);
@@ -223,6 +236,10 @@ public final class SetupChecks {
             row(level, fight, ticks);
             return;
         }
+        if (mode(fight).equals("bow")) {
+            bow(level, fight, ticks);
+            return;
+        }
         if (mode(fight).equals("awake")) {
             ((Mob) boss).setTarget(standIn);
             follow();
@@ -251,6 +268,58 @@ public final class SetupChecks {
     }
 
     /** Walks after a boss that left, at a sprinter's pace, as far as the floor goes; never out of a blow's way. */
+    /**
+     * Shots at a boss that stands still, with real arrows, alone or beside a friend whose sword lands every so many ticks; with the rule that an arrow counts whole
+     * on a boss ({@code ArrowsOnBosses}) or without. The friend's blows take no health: only what the archer does is counted.
+     */
+    private static void bow(ServerLevel level, JsonObject fight, int ticks) {
+        int gap = fight.get("friend").getAsInt();
+        if (gap > 0 && ticks % gap == 0 && boss.getHealth() > 200.0f) {
+            float before = boss.getHealth();
+            friend = true;
+            boss.invulnerableTime = 0;      // as Better Combat does before every blow
+            boss.hurt(level.damageSources().generic(), 80.0f);
+            friend = false;
+            boss.setHealth(before);
+        }
+        ItemStack weapon = standIn.getMainHandItem();
+        if (ticks == 1) {
+            nextShot = 20;
+            draw = 20;
+            lastHunt = -200;
+        }
+        if (ticks >= nextShot && boss.isAlive()) {
+            standIn.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, boss.getBoundingBox().getCenter().add(0.0, 0.003 * standIn.distanceToSqr(boss), 0.0));
+            standIn.getInventory().setItem(9, new ItemStack(net.minecraft.world.item.Items.ARROW, 64));
+            if (weapon.getItem() instanceof net.minecraft.world.item.CrossbowItem crossbow) {
+                ItemStack arrow = new ItemStack(net.minecraft.world.item.Items.ARROW);
+                weapon.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+                        net.minecraft.world.item.component.ChargedProjectiles.of(List.of(arrow, arrow.copy(), arrow.copy())));
+                crossbow.performShooting(level, standIn, net.minecraft.world.InteractionHand.MAIN_HAND, weapon, 3.15f, 1.0f, null);
+                nextShot = ticks + 12;      // Quick Charge III loads in ten ticks; and two for the finger
+            } else {
+                weapon.releaseUsing(level, standIn, weapon.getUseDuration(standIn) - draw);
+                lastHunt = draw > 20 ? ticks : lastHunt;
+                draw = weapon.is(com.ascension.combat.internal.CombatContent.HEARTWOOD_OF_PALLAS.get()) && ticks - lastHunt >= 300 ? 36 : 20;
+                nextShot = ticks + draw;
+            }
+            swings++;
+        }
+        if (ticks % 5 == 0) {
+            com.ascension.combat.internal.weapons.GaleforceEffects.tryActivate(standIn);        // asks for itself whether it is the weapon and is ready
+        }
+        boolean over = boss.isDeadOrDying() || boss.isRemoved() || boss instanceof net.minecraft.world.entity.boss.wither.WitherBoss && boss.getHealth() <= boss.getMaxHealth() / 2.0f;
+        if (over || ticks >= 20 * 40) {
+            float seconds = (ticks - 20) / 20.0f;
+            log(fight.get("name").getAsString() + ": SHOT " + swings + " times in " + seconds + " s, " + blows + " arrows counted, " + dealt / seconds + " damage a second, boss left with "
+                    + Math.round(boss.getHealth()));
+            level.getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, standIn.getBoundingBox().inflate(64.0)).forEach(net.minecraft.world.entity.Entity::discard);
+            boss.discard();
+            next++;
+            clock = -20;
+        }
+    }
+
     private static void follow() {
         net.minecraft.world.phys.Vec3 way = new net.minecraft.world.phys.Vec3(boss.getX() - standIn.getX(), 0.0, boss.getZ() - standIn.getZ());
         if (way.length() > 2.5 + boss.getBbWidth() / 2.0) {
@@ -285,8 +354,9 @@ public final class SetupChecks {
     }
 
     private static void onDamage(LivingDamageEvent.Post event) {
-        if (event.getEntity() == boss && !died) {
+        if (event.getEntity() == boss && !died && !friend) {
             dealt += event.getNewDamage();
+            blows += mode(fights.get(next).getAsJsonObject()).equals("bow") && event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow ? 1 : 0;
             if (event.getSource().getEntity() instanceof Wolf) {
                 bitten += event.getNewDamage();
             }

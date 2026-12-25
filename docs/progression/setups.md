@@ -179,7 +179,7 @@ arrives whole too, and always did: it is added after the place where the limit s
 
 | Boss | What a player notices |
 |---|---|
-| All of them | **An arrow that lands within half a second after any other hit counts only for what it has more than that hit, usually nothing.** Beside a friend with a fast sword an archer does almost no damage. Blows with a weapon in the hand are let through by Better Combat (`allow_fast_attacks`), also those of several players, and so are our runes, ultimates and damage over time. A tamed wolf's bite is held back like an arrow |
+| All of them | A tamed wolf's bite within half a second after any other hit counts only for what it has more than that hit, usually nothing: the game's own rule. **It no longer holds for a player's arrows** (`ArrowsOnBosses`, 2026-12-25, below). Blows with a weapon in the hand are let through by Better Combat (`allow_fast_attacks`), also those of several players, and so are our runes, ultimates and damage over time |
 | The Cataclysm bosses | Distance, as above. It counts from the player and not from the arrow, and for magic and damage over time too: whoever sets Slow Burn and walks away burns nobody. When they have lost everybody, ten seconds after the last blow, they heal 25 a second |
 | Ignis | His shield, while it is up, takes every blow and arrow from the front; magic goes past it. Below two thirds and below one third of his health hits count half until he has changed; while he changes, and while he strikes back, nothing counts |
 | Ender Guardian | No arrow does anything until its helmet is broken. Nothing counts during its great blast |
@@ -188,5 +188,22 @@ arrives whole too, and always did: it is added after the place where the limit s
 | Wither | No arrow does anything below half its health. Nothing counts while it charges up at its birth |
 | Ender Dragon | A quarter of a hit anywhere but the head (26 of 100). No arrow does anything while it sits on its perch |
 | Warden | Only that nothing counts while it digs in or out |
+
+**Arrows count in full on a boss** (Sanchit, 2026-12-25: "arrows should always do full damage to bosses"). A player's arrow, bolt or thrown trident, on the bosses of `#ascension_combat:tier/boss` only, neither loses to the hit
+before it nor takes anything from the hit after it. A piercing arrow through a wing and the head of the Dragon is still one arrow. Ordinary mobs, players and mobs' own arrows keep the game's half second. Late sets, real arrows at a boss
+that stands still, body shots, up to 40 seconds, damage a second (`tools/setups.py --server FILE --only bow`):
+
+| Bow, from how far | Ignis alone: before, now | Ignis beside a fast sword: before, now | Wither alone: before, now | Wither beside a fast sword: before, now |
+|---|---|---|---|---|
+| Heartwood of Pallas with Starfall, 12 blocks | 63, 63 | 12, **63** | 61, 61 | 11, **61** |
+| Mortal Reminder with Deadeye, 12 blocks | 62, 61 | 1, **61** | 61, 61 | 1, **62** |
+| Galeforce with Deadeye, 12 blocks | 91, **108** | 0, **109** | 73, **84** | 0, **83** |
+| Crossbow with Multishot and Quick Charge III, 12 blocks (one bolt of three hits) | 38, 38 | 0, **38** | 34, 34 | 0, **34** |
+| The same at 2.5 blocks (all three hit) | 37, **117** | 0, **117** | 34, **101** | 0, **101** |
+| For comparison, the strongest sword: Spear of Shojin with Cadence | 121 | | 159 | |
+
+"Beside a fast sword" is a friend's blow of 80 every seven ticks; the friend's own damage is not in the numbers. **None ends above the strongest sword.** The crossbow with its muzzle at the boss comes close on Ignis (117 to 121), at a
+bolt every twelve ticks without a pause or a miss. Ignis takes half below two thirds of his health while he stands still like this, bow and sword alike, so his numbers are for comparing and not for a real fight. The Wither's end at half
+his health, below which no arrow counts.
 
 Not seen: the Warden striking back (put into the test world by hand he only tries to dig away; his fist is in the table), and any of it with a real player.

@@ -315,6 +315,7 @@ public final class DamageChecks {
         }
         checkMostOfAHit(level);
         checkNothingHeldBack(level);
+        checkArrowsOnBosses(level);
         var damage = level.damageSources();
 
         connection.forget();
@@ -1827,6 +1828,92 @@ public final class DamageChecks {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(ear);
             standIn.setItemInHand(InteractionHand.MAIN_HAND, held);
             standIn.moveTo(came.x, came.y, came.z);
+        }
+    }
+
+    /**
+     * A player's arrow counts whole on a boss whatever hit it a moment ago, and takes nothing from the hit after it ({@code ArrowsOnBosses}); on an ordinary
+     * mob, on a player, and from a mob's bow the game's half second stands.
+     */
+    private static void checkArrowsOnBosses(ServerLevel level) {
+        log("--- arrows on bosses");
+        var came = standIn.position();
+        ItemStack held = standIn.getMainHandItem();
+        standIn.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var skeleton = EntityType.SKELETON.create(level);
+        DamageSource sword = level.damageSources().playerAttack(standIn);
+        java.util.function.IntFunction<DamageSource> shot = pierce -> {
+            Arrow arrow = new Arrow(level, standIn, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            if (pierce > 0) {
+                CompoundTag data = new CompoundTag();
+                arrow.addAdditionalSaveData(data);
+                data.putByte("PierceLevel", (byte) pierce);
+                arrow.readAdditionalSaveData(data);
+            }
+            return level.damageSources().arrow(arrow, standIn);
+        };
+        try {
+            for (String name : List.of("cataclysm:ignis", "cataclysm:netherite_monstrosity", "minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "minecraft:zombie")) {
+                if (!(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(name)).create(level) instanceof net.minecraft.world.entity.Mob mob)) {
+                    log("SKIP " + name + " is not loaded");
+                    continue;
+                }
+                mob.setNoAi(true);
+                mob.moveTo(came.x, came.y, came.z + 4.0, 180.0f, 0.0f);
+                boolean boss = !name.endsWith("zombie");
+                if (!boss) {
+                    mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+                }
+                level.addFreshEntity(mob);
+                Entity aim = mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon ? dragon.head : mob;
+                java.util.function.BiFunction<DamageSource, Float, Float> blow = (source, amount) -> {
+                    float before = mob.getHealth();
+                    aim.hurt(source, amount);
+                    return before - mob.getHealth();
+                };
+                Runnable fresh = () -> {
+                    mob.setHealth(mob.getMaxHealth());
+                    mob.invulnerableTime = 0;
+                    mob.lastHurt = 0.0f;
+                };
+                fresh.run();
+                float twenty = blow.apply(level.damageSources().generic(), 20.0f);
+                fresh.run();
+                float whole = blow.apply(shot.apply(0), 60.0f);
+                fresh.run();
+                float cut = blow.apply(sword, 100.0f);
+                mob.invulnerableTime--;
+                float after = blow.apply(shot.apply(0), 60.0f);
+                expectNear(name + ": an arrow of 60 one tick after a sword's blow", after, boss ? whole : 0.0f);
+                expect(name + ": and the half second after the blow is as it was", mob.invulnerableTime == 19 && mob.lastHurt == 100.0f, true);
+                expectNear(name + ": so any other hit, of 120, counts for 20 in it", blow.apply(level.damageSources().generic(), 120.0f), twenty);
+                fresh.run();
+                blow.apply(shot.apply(0), 100.0f);
+                mob.invulnerableTime = Math.max(0, mob.invulnerableTime - 1);
+                expectNear(name + ": a sword's blow of 100 one tick after an arrow of 100", blow.apply(sword, 100.0f), boss ? cut : 0.0f);
+                fresh.run();
+                float three = blow.apply(shot.apply(0), 60.0f) + blow.apply(shot.apply(0), 60.0f) + blow.apply(shot.apply(0), 60.0f);
+                expectNear(name + ": three arrows of one shot", three, boss ? 3.0f * whole : whole);
+                fresh.run();
+                DamageSource through = shot.apply(4);
+                float first = blow.apply(through, 40.0f);
+                expectNear(name + ": one piercing arrow that finds it twice, for 40 and for 60, is worth 60", first + blow.apply(through, 60.0f), whole);
+                fresh.run();
+                blow.apply(sword, 100.0f);
+                expectNear(name + ": a skeleton's arrow after a blow is held back as ever",
+                        blow.apply(level.damageSources().arrow(new Arrow(level, skeleton, new ItemStack(net.minecraft.world.item.Items.ARROW), null), skeleton), 60.0f), 0.0f);
+                fresh.run();
+                blow.apply(sword, 100.0f);
+                var trident = new net.minecraft.world.entity.projectile.ThrownTrident(level, standIn, new ItemStack(net.minecraft.world.item.Items.TRIDENT));
+                expectNear(name + ": a thrown trident", blow.apply(level.damageSources().trident(trident, standIn), 60.0f), boss ? whole : 0.0f);
+                if (mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss) {
+                    mob.setHealth(mob.getMaxHealth() * 0.45f);
+                    expectNear(name + ": below half its health still no arrow", blow.apply(shot.apply(0), 60.0f), 0.0f);
+                }
+                mob.discard();
+            }
+        } finally {
+            standIn.setItemInHand(InteractionHand.MAIN_HAND, held);
         }
     }
 
