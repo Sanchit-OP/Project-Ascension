@@ -38,7 +38,7 @@ start never had it (Ignis had 450 of 3,380). **So most bosses are far tougher th
 
 **Better weapons count against every boss.** Cataclysm's bosses could only be dealt a fixed amount of damage each second, whatever you held; Ignis, the Ender Guardian and the Netherite Monstrosity were the ones you met. That limit is off.
 
-**Arrows always count on a boss.** An arrow that struck within half a second of anybody's hit did next to nothing, so an archer beside a friend with a fast sword was wasted. Now a player's arrow, bolt or thrown trident does its whole damage to a boss. (Cataclysm's own rule about distance stays: from far away its bosses take less, see the known issues.)
+**Arrows always count on a boss.** An arrow that struck within half a second of anybody's hit did next to nothing, so an archer beside a friend with a fast sword was wasted. Now a player's arrow, bolt or thrown trident does its whole damage to a boss. **And from any distance:** Cataclysm's bosses took less from anybody further away than 8 to 38 blocks, and nothing from half as far again; that is off, for magic and everything else too. Only the Ender Guardian's helmet and the Wither below half its health still turn arrows aside.
 
 **A real dash.** Galeforce and Rocketbelt move you through the air instead of putting you somewhere else.
 

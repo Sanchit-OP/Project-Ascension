@@ -69,7 +69,9 @@ public final class UltimateChecks {
             expect.accept("full after 80 seconds, and no fuller", state.charge == UltimateRules.FULL);
 
             RuneConfig.INSTANCE.unlocks.set(RuneConfig.Unlocks.PROGRESSIVE);
-            expect.accept("locked before the fifth milestone", "locked".equals(Ultimates.refusal(player)));
+            int reached = com.ascension.combat.api.growth.GrowthProgress.milestonesReached(player);     // the world remembers the bosses an earlier run of this killed
+            expect.accept("locked before the fifth milestone and open from it (this one has " + reached + ")",
+                    "locked".equals(Ultimates.refusal(player)) == reached < UltimateRules.MILESTONE);
             RuneConfig.INSTANCE.unlocks.set(RuneConfig.Unlocks.ALL);
             boolean path = player.getData(CombatAttachments.RUNE_PAGE).page().primary().isPresent();
             expect.accept(path ? "ready with a path and a weapon" : "no rune path, no ultimate", path ? Ultimates.refusal(player) == null : "no_path".equals(Ultimates.refusal(player)));

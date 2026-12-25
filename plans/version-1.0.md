@@ -89,7 +89,8 @@ gone. Combat (the yew bow, real dashes, the golden freeze) is merged and in its 
   accepting its terms (each player's own to do) and a friend joining through it.
 - [ ] **The release.** Version 1.0.0; both packs are built (`build/pack/ProjectAscension-1.0.0.zip`, `build/server/ProjectAscension-server-1.0.0.zip`) and the server zip started once from a new folder. Left, all Sanchit's: the upload to CurseForge
   with the page text and the sixteen pictures (`build/gallery-1.0/`, captions in `pack/launch/GALLERY.md`), and their own Ascension Dev instance (FTB Chunks out, our new jars and the shader pack in). The tag `v1.0.0` goes on the uploaded state.
-- [ ] **Far arrows on Cataclysm's bosses** (open question): its `range_cap` still makes hits from beyond 12 to 18 blocks count less, arrows too.
+- [x] **Far arrows on Cataclysm's bosses** (Sanchit, 2026-12-25: "Yes, from anywhere"): `range_cap` is off for all ten in the pack's `cataclysm-common.toml`, guarded by `tools/check-balance.py`, proved on a server from 24, 40 and 60 blocks.
+  The Ender Guardian's helmet (no arrow until half its health) and the Wither below half are stages of their fights and stay.
 - [x] **Our own shaders were in no pack.** Found while writing the changelog (2026-12-25): `tools/build-curseforge-pack.py` took only the option files of other people's shader packs. Now it zips ours in as *Ascension Shaders*, off until a player picks it.
 
 ## For the play test with friends

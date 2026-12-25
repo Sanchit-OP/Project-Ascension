@@ -272,7 +272,7 @@ The sets are the twelve of `tools/setups.py`, three to a path. The rune screen s
 Two rules of the bosses' own stood in the way, and neither needed a mixin (`TrueDamage`):
 
 - **The Ender Dragon** takes a quarter of what misses her head. Our strikes already went to the head, so she never took less; now the number is also put back after whatever she makes of it.
-- **Cataclysm's bosses take less from far away, and nothing from one and a half times their distance** (Guardian 12 blocks, Ignis 15, Monstrosity 18). From 24 blocks Ignis and the Guardian took 0 of 762. The rule asks who dealt the hit and how
+- **Cataclysm's bosses took less from far away, and nothing from one and a half times their distance** (off in the pack since the afternoon of 2026-12-25; this stays for whoever plays with Cataclysm's own file; Guardian 12 blocks, Ignis 15, Monstrosity 18). From 24 blocks Ignis and the Guardian took 0 of 762. The rule asks who dealt the hit and how
   far off they stand, so a blow that is refused before the game hears of it falls once more without saying whose it is, and says so as soon as the game asks. The kill is the player's.
 - **Ignis can neither parry nor counter an ultimate**, because nobody's own hand struck him. Read in his code, not seen in a fight. What makes a boss untouchable for a moment (a Wither that is still growing, the Guardian's great blow) still does.
 

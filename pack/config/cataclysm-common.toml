@@ -1,7 +1,8 @@
 # No limit on the damage a boss can be dealt (Sanchit, 2026-12-25: "I want our max HP damage and all those things to matter"). Out of the box Cataclysm lets
 # each of its bosses, the Ender Golem apart, take 20 to 25 at once and 12 to 20 a second before Armor, and throws the rest away; with our bosses' health a better weapon then hardly
 # counts (docs/progression/setups.md). 999999 is what the mod itself writes for "none". The bosses that wait for later planets are in it too, so that nobody meets the old rule there.
-# `range_cap` (a hit from further away than that many blocks counts less, and nothing from one and a half times as far) is left as the mod has it.
+# `range_cap` is off as well (Sanchit, 2026-12-25: far arrows do full damage to bosses): a hit from further away than that many blocks (8 to 38) counted less, and nothing from
+# one and a half times as far. 1000000 is the most the mod allows. The rule never asked what kind of hit it was, so magic and everything else from afar counts in full too.
 [mobs]
 	[mobs.ender_golem]
 		[mobs.ender_golem.combat_config]
@@ -11,6 +12,8 @@
 			# How hard it hits is in our own data since 2026-12-25 (mob_difficulty, `damage_dealt_percent`, docs/progression/balance.md section 5): 1.5 here would
 			# come on top of that, and tools/check-balance.py fails on it. The health above is replaced by our `health_total` and does nothing.
 			attack_multiplier = 1.0
+		[mobs.ender_golem.cap_config]
+			range_cap = 1000000.0
 
 	[mobs.ender_guardian]
 		[mobs.ender_guardian.combat_config]
@@ -21,43 +24,52 @@
 		[mobs.ender_guardian.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.netherite_monstrosity]
 		[mobs.netherite_monstrosity.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.ignis]
 		[mobs.ignis.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.harbinger]
 		[mobs.harbinger.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.leviathan]
 		[mobs.leviathan.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.ancient_remnant]
 		[mobs.ancient_remnant.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.maledictus]
 		[mobs.maledictus.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.scylla]
 		[mobs.scylla.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0
 
 	[mobs.clawdian]
 		[mobs.clawdian.cap_config]
 			damage_cap = 999999.0
 			dps_cap = 999999.0
+			range_cap = 1000000.0

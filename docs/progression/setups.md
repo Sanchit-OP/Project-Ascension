@@ -167,9 +167,9 @@ One fight each, and he picks his moves by chance, so a third more or less means 
 At 4 to 13 a second his 3,380 health lasted four to fourteen minutes of steady hitting, whatever the player wore: the better the weapon, the more of it was thrown away. Now `damage_cap` and
 `dps_cap` stand at 999999 in `pack/config/cataclysm-common.toml` for all nine bosses that had a limit (these three, and the six that wait for later planets), and `tools/check-balance.py` fails if one of
 them gets it back. The seconds for Ignis in the tables above, and for Ignis, the Guardian and the Monstrosity in `balance.md` section 5, were always worked out without it. **A server that is already
-running keeps its own `cataclysm-common.toml`:** the lines have to be set there too. What stays is the rule about distance (`range_cap`; read from
-`LLibrary_Boss_Monster.hurt`): a hit counts in full up to 12 blocks for the Guardian, 15 for Ignis and 18 for the Monstrosity, less and less beyond, and nothing from one and a half times that
-(18, 22 and 27 blocks). An archer twenty blocks away does nothing to the Guardian and a third to Ignis. The Ender Golem has it too: in full up to 8 blocks, nothing from 12.
+running keeps its own `cataclysm-common.toml`:** the lines have to be set there too. The rule about distance (`range_cap`; read from
+`LLibrary_Boss_Monster.hurt`: in full up to 12 blocks for the Guardian, 15 for Ignis, 18 for the Monstrosity and 8 for the Ender Golem, nothing from one and a half times that) is off too since the afternoon of 2026-12-25 (Sanchit: far
+arrows do full damage). It never asked what kind of hit it was, so magic from afar counts in full as well. Asked on a server: an arrow of 100 arrives whole from 24, 40 and 60 blocks at all four.
 
 **Asked on a server with the pack's file (2026-12-25, `checkNothingHeldBack` in the damage checks):** Ignis, the Guardian and the Monstrosity themselves say 999,999 at once and a second. A blow of 100, one of a fifth of
 their health, and twenty of 100 in the same tick all arrive whole, before Armor. **Percent of health reaches them in full**, cut only by Magic Resist: an ultimate's 8% took 145 of Ignis's 3,380, a beat of 1% took 18. Veigo's Blade's 4%

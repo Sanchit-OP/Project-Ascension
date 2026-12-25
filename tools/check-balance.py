@@ -324,6 +324,12 @@ def main():
         caps = dict(re.findall(r'^\s*(damage_cap|dps_cap)\s*=\s*([\d.]+)', block.group(1), re.M)) if block else {}
         if any(float(caps.get(name, 0)) < 999999 for name in ('damage_cap', 'dps_cap')):
             problems.append('pack/config/cataclysm-common.toml leaves %s a limit on the damage it can be dealt' % boss)
+    # And it makes far hits count less, for the Ender Golem as well. Off too: far arrows do full damage (Sanchit, 2026-12-25).
+    for boss in CATACLYSM_CAPPED + ('ender_golem',):
+        block = re.search(r'^\s*\[mobs\.%s\.cap_config\]\s*\n((?:(?!\s*\[).*\n?)*)' % boss, toml, re.M)
+        far = re.search(r'^\s*range_cap\s*=\s*([\d.]+)', block.group(1), re.M) if block else None
+        if not far or float(far.group(1)) < 1000000:
+            problems.append('pack/config/cataclysm-common.toml lets a far hit on %s count less' % boss)
 
     for p in problems:
         print('balance: ' + p)

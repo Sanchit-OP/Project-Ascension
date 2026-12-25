@@ -48,8 +48,8 @@ each hit up to `stacks`. `add`: a debt, each hit adds to what is still owed. **I
 - The dragon takes a quarter of whatever does not strike its head, so what strikes no part of it is dealt to the head. This also changes Starfall and
   the ultimates against it (`MagicDamage.hurtSettled`).
 - Cataclysm's bosses take no more than so much in a second, whatever strikes them. Beats are left out of that count (`#cataclysm:bypasses_hurt_time`, in
-  the Cataclysm compat jar), or a burn would use up the room of real hits. The other rule of theirs stands: a boss takes less from whoever is beyond its range and
-  nothing from half as far again (the Ender Golem from beyond nine blocks), beats included, measured to whoever set them.
+  the Cataclysm compat jar), or a burn would use up the room of real hits. Their other rule, that a boss takes less from whoever is far
+  away, beats included, is off in the pack's settings since 2026-12-25 (`range_cap`).
 - A client hears only that a beat has landed (`LingeringBeatPayload`), never that it was set, so setting it again cannot be seen.
 - **The look** (`LingeringLook`, `LingeringTint`; Sanchit picked the rising motes on 2026-12-24): two or three small motes rise from the body at a beat, one pool of 48 for everything, nothing beyond 32
   blocks; and a faint breath of the colour comes over the body and goes again within 0.3 seconds, without an edge at either end. Light added to a skin is as strong as the skin is light, so how much is added

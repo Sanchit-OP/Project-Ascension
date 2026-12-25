@@ -1720,10 +1720,20 @@ public final class DamageChecks {
         standIn.invulnerableTime = 0;
     }
 
+    private static void helmet(net.minecraft.world.entity.Mob boss, boolean on) {
+        try {
+            boss.getClass().getMethod("setIsHelmetless", boolean.class).invoke(boss, !on);
+        } catch (NoSuchMethodException none) {
+            // only the Ender Guardian wears one
+        } catch (ReflectiveOperationException error) {
+            log("FAIL the helmet: " + error);
+        }
+    }
+
     /**
      * What we deal reaches a boss whole. Cataclysm's bosses took a fixed amount at once and a second until 2026-12-25; the pack's cataclysm-common.toml
-     * switches that off, and these checks ask the bosses themselves, so they fail on a server that runs with Cataclysm's own numbers. What a boss still turns
-     * aside by its own rules (distance, arrows, a half of its fight) is written down as NOTE and judged by nobody.
+     * switches that off, and these checks ask the bosses themselves, so they fail on a server that runs with Cataclysm's own numbers. The same file
+     * switches off that far hits count less. What a boss still turns aside by its own rules (arrows in a half of its fight) is written down as NOTE and judged by nobody.
      */
     private static void checkNothingHeldBack(ServerLevel level) {
         log("--- what a boss lets through");
@@ -1792,8 +1802,17 @@ public final class DamageChecks {
                     far.append(' ').append(blocks).append(" blocks: ").append(Math.round(arrived[0])).append(',');
                 }
                 log("NOTE " + name + ": of a hit of 100, by distance," + far);
-                standIn.moveTo(came.x, came.y, came.z);
                 Arrow arrow = new Arrow(level, standIn, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+                if (name.startsWith("cataclysm:")) {
+                    helmet(boss, false);     // the Guardian's own fight: no arrow does anything until its helmet is broken
+                    for (int blocks : new int[] {24, 40, 60}) {
+                        standIn.moveTo(came.x, came.y, came.z + 4.0 - blocks);
+                        blow.apply(level.damageSources().arrow(arrow, standIn), 100.0f);
+                        expectNear(name + ": an arrow of 100 shot from " + blocks + " blocks away arrives whole", arrived[0], sleeper ? 50.0f : 100.0f);
+                    }
+                    helmet(boss, true);
+                }
+                standIn.moveTo(came.x, came.y, came.z);
                 blow.apply(level.damageSources().arrow(arrow, standIn), 100.0f);
                 float full = arrived[0];
                 boss.setHealth(whole * 0.45f);
