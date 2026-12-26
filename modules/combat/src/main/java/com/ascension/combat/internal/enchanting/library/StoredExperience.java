@@ -42,4 +42,20 @@ public final class StoredExperience {
     public static long pointsOf(int level, float filled) {
         return pointsAt(level) + Math.round(filled * toNext(level));
     }
+
+    /** The points of somebody who comes to this level with the bar as full as it was: never so full that it is the next level. */
+    private static long pointsAfter(int level, float filled) {
+        return pointsAt(level) + Math.min(Math.round(filled * toNext(level)), toNext(level) - 1);
+    }
+
+    /** What it takes from somebody to go down this many levels with the bar as full as it is, as the game's own prices do. 0 levels, or more than there are: everything. */
+    public static long putIn(int level, float filled, int levels) {
+        long has = pointsOf(level, filled);
+        return levels <= 0 || levels > level ? has : has - pointsAfter(level - levels, filled);
+    }
+
+    /** What it takes to lift somebody this many levels with the bar as full as it is, but never more than is kept. 0 levels: everything that is kept. */
+    public static long takeOut(int level, float filled, int levels, long kept) {
+        return levels <= 0 ? kept : Math.min(kept, pointsAfter(level + levels, filled) - pointsOf(level, filled));
+    }
 }

@@ -277,7 +277,7 @@ the code is `LessonsOfTheFallen.java`. It comes from the table, villagers and ch
 - **Never taken:** gear, anything enchanted, named or filled, anything rarer than common, and everything a boss drops (their hearts and keys).
 - **Only monsters:** animals still give meat, and a chested donkey what it carried.
 
-### 4.1c Fifteen that change how you play (Sanchit, 2026-12-26: "all the enchantment ideas i like"; written, built, and checked on a dedicated server; not seen in a client)
+### 4.1c Fifteen that change how you play (Sanchit, 2026-12-26: "all the enchantment ideas i like"; built, checked on a dedicated server, and most of them filmed in a client the same morning)
 
 Sanchit took all fourteen of `enchantment-ideas.md` and asked for one more, for leggings, that adds inventory. They also asked for other names for that one and for
 "Knowledge of the Ages", which are now **Hidden Seams** and **Lessons of the Fallen**. All come from the table (shields only as books), villagers and chests.
@@ -299,7 +299,7 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 | Hidden Seams | leggings | III | nine more slots a level, opened by a right click on the worn leggings or a key | | `HiddenSeams` |
 | Forge Touch | pickaxe | I | ores drop what a furnace would make of the drop, after Fortune, with its experience | Silk Touch | `MiningEnchantEffects` |
 | Tunneler | pickaxe, shovel | I | 3 by 3, flat to the side you look at; sneak for one. Nothing much harder than the block you dig, no chests | | `MiningEnchantEffects` |
-| Grapple | fishing rod | II | the hook flies 16 / 26 blocks, straighter than a plain one, and bites into blocks; reeling in throws you to where it bit, under any gravity (`GrapplePull`) | | `GrappleEffects` |
+| Grapple | fishing rod | II | the hook flies 20 / 32 blocks, dead straight, and bites into blocks; reeling in throws you to where it bit, under any gravity (`GrapplePull`) | | `GrappleEffects` |
 
 **Decided while writing them**
 
@@ -310,9 +310,24 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 - **The ember crust** is a block without an item, drawn by `tools/generate-ember-crust-art.py`; its cracks open with its age, so you see how long is left.
 - The key for Hidden Seams is **comma** in our pack (`pack/config/defaultoptions/keybindings.txt`), free in Sanchit's own list of keys on 2026-12-26. Outside the pack it has none.
 
-**Checks:** `EnchantChecks` runs with `damage-checks.txt` and covers what one tick can show (2026-12-26: 1,016 checks, 0 failures, with the pack's own config in `run/server/config`; without it 41 of the bosses' checks fail). What falls out of Hidden Seams on death goes into the grave with the rest: GraveStone gathers last. **To look at in a client:** Blood Price reddens the screen at every swing
-(the game's own answer to lost health): bearable? Ricochet, Gravity Shot, Mirror, Shield Rush, Hunter's Sight, Grapple (also on the Moon), the crust in the Nether,
-Hidden Seams beside Curios and the backpack; Shared Burden needs two players.
+**Checks:** `EnchantChecks` runs with `damage-checks.txt` and covers what one tick can show (2026-12-26: 1,016 checks, 0 failures, with the pack's own config in `run/server/config`; without it 41 of the bosses' checks fail). What falls out of Hidden Seams on death goes into the grave with the rest: GraveStone gathers last. 
+**Filmed in a client** (2026-12-26, `client/dev/EnchantFilm`, the word `enchantfilm` in `worn-shots.txt`; real keys, monsters with 375 health, no shaders):
+
+| | What the film shows |
+|---|---|
+| Frostbite | the monster freezes, the next blow breaks the ice, 11.8 to each neighbour |
+| Spellburst | the third hit, a violet ring, 8.9 to each neighbour |
+| Blood Price | no red flash after all: the bar goes down a little at each swing. Its heart filled the player's own view and now rises at the knees |
+| Ricochet | one arrow, four monsters: 12.8, 8.8, 4.6, 2.4 |
+| Gravity Shot | four monsters scattered over the field end in one heap |
+| Mirror | the skeleton is hit by its own arrows |
+| Shield Rush | carries you through three, 7.3 to each |
+| Meteor Boots | 22.5 to each of three, no fall damage |
+| Hunter's Sight | three outlines through a wall of obsidian |
+| Ember Walk | the crust grows ahead of the feet over a lake of lava, and its cracks open behind |
+| **Grapple** | **Was broken, and no check on a server had said so**: the hook fell after 8 blocks, and the pull ended at the foot of the wall. Made again: it lands you on an 8-block wall and across a gap of 16, unhurt |
+
+**Not seen yet:** Hidden Seams beside Curios and the backpack, Grapple on the Moon, the crust in the Nether; Shared Burden needs two players.
 
 ### 4.1d Two for a magic player (Sanchit, 2026-12-26: "maybe we need to add ... some more things to have magic damage and all ... i saw no one was going for the magic route")
 
@@ -353,6 +368,26 @@ three rising motes). Not seen in a client yet. Soulbound, the recipe and the anv
 **Damage reduction on tooltips (2026-10-18):** Protection's extra cut is not a stat, so no line showed it and
 it looked missing. An enchanted piece's tooltip now says, for example, `-4.5% damage taken (Protection II)`.
 The cut itself was measured working (see 3.5).
+
+### 4.3 Which ones exclude each other (Sanchit asked, 2026-12-26)
+
+Read from the data of the game, of ours and of the other mods in the pack: 72 enchantments, and only these cannot be on the same item. Everything else goes together.
+
+| On | Only one of these |
+|---|---|
+| Armour, each piece | Protection, Fire Protection, Blast Protection, Projectile Protection, **Warding** |
+| Armour, each piece | **Vitality** or **Spellwoven** |
+| Boots | Frost Walker, Depth Strider, **Ember Walk** |
+| Boots | Feather Falling or **Meteor Boots** |
+| Swords, axes, maces, tridents | Sharpness, Smite, Bane of Arthropods, Impaling, Density, Breach |
+| Swords, axes and other weapons | Fire Aspect or **Frostbite** |
+| Bows | Infinity or Mending |
+| Crossbows | Piercing with neither Multishot nor **Ricochet** (those two go together) |
+| Tridents | Riptide with neither Loyalty nor Channeling |
+| Tools | Silk Touch with neither Fortune nor **Forge Touch** (those two go together) |
+
+It counts for each item by itself: Spellwoven on the helmet and Vitality on the leggings is fine. The second limit is the number: six enchantments on an item, seven on a legendary one (`EnchantmentLimits`); the anvil shows
+no result past it. Keen Edge goes with Sharpness, Smite and Bane since the audit of 2026-10-22.
 
 ## 5. Where they come from
 

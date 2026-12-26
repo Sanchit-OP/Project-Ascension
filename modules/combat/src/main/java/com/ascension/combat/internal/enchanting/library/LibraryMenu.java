@@ -28,7 +28,8 @@ import org.jetbrains.annotations.Nullable;
  * The library's screen logic. The enchantments are numbered by the registry sorted by id, which is the same on both sides, so the
  * library's contents and the current selection travel as two small lists of {@link DataSlot}s, and the screen's clicks travel as
  * vanilla's menu-button presses (button {@code i} toggles enchantment {@code i}; button {@code catalog size} takes the combination).
- * No packet of our own. The library also keeps experience: two more buttons put all of the player's in or take all of it out.
+ * No packet of our own. The library also keeps experience, as points and for everybody who uses it: two more kinds of button put a number of levels in or
+ * take them out, and carry that number in their own.
  *
  * <p>Slots: 0 takes enchanted books and absorbs them into the library at once; 1 holds the blank book the combination is written
  * on; 2 is where the finished book appears. A combination costs experience levels (the sum of its levels), may hold at most
@@ -42,6 +43,11 @@ public final class LibraryMenu extends AbstractContainerMenu {
 
     /** Most enchantments one combination may hold, so a book never exceeds what an item may carry. */
     public static final int SELECT_MAX = 6;
+
+    /** Most levels one press moves; more than {@link StoredExperience#MOST} points hold. */
+    public static final int MOST_LEVELS = 20_000;
+    private static final int STORE = 100_000;
+    private static final int TAKE = 200_000;
 
     private final Player player;
     private final ContainerLevelAccess access;
@@ -139,14 +145,14 @@ public final class LibraryMenu extends AbstractContainerMenu {
         return isSelected(index) || count < SELECT_MAX;
     }
 
-    /** The button that puts all of the player's experience in. */
-    public int storeButton() {
-        return catalog.size() + 1;
+    /** The button that puts this many of the player's levels in; 0 is all of their experience. */
+    public static int storeButton(int levels) {
+        return STORE + Math.min(levels, MOST_LEVELS);
     }
 
-    /** The button that takes all of it out. */
-    public int takeButton() {
-        return catalog.size() + 2;
+    /** The button that takes this many levels out; 0 is everything the library keeps. */
+    public static int takeButton(int levels) {
+        return TAKE + Math.min(levels, MOST_LEVELS);
     }
 
     public int storedExperience() {
@@ -213,27 +219,30 @@ public final class LibraryMenu extends AbstractContainerMenu {
         if (id == catalog.size()) {
             return take(clicker);
         }
-        if (id == storeButton()) {
-            return moveExperience(clicker, true);
+        if (id >= STORE && id <= STORE + MOST_LEVELS) {
+            return moveExperience(clicker, true, id - STORE);
         }
-        if (id == takeButton()) {
-            return moveExperience(clicker, false);
+        if (id >= TAKE && id <= TAKE + MOST_LEVELS) {
+            return moveExperience(clicker, false, id - TAKE);
         }
         return false;
     }
 
     /**
-     * All of the player's experience into the library, or all of the library's to the player. The levels are set, not given: given, they would pass the
-     * Scholar rune and every other mod that adds a share, and grow each time round.
+     * This many levels (0: everything) from the player into the library, or the other way. Points are what moves: a level is worth more to somebody high up,
+     * so ten levels put in at 40 are far more than ten for somebody at 5. The levels are set, not given: given, they would pass the Scholar rune and every
+     * other mod that adds a share, and grow each time round.
      */
-    private boolean moveExperience(Player clicker, boolean in) {
+    private boolean moveExperience(Player clicker, boolean in, int levels) {
         long has = StoredExperience.pointsOf(clicker.experienceLevel, clicker.experienceProgress);
-        long whole = has + library.experience();
-        if ((in ? has : library.experience()) <= 0 || in && whole > StoredExperience.MOST || !(clicker instanceof ServerPlayer player)) {
+        long kept = library.experience();
+        long moved = in ? Math.min(StoredExperience.MOST - kept, StoredExperience.putIn(clicker.experienceLevel, clicker.experienceProgress, levels))
+                : StoredExperience.takeOut(clicker.experienceLevel, clicker.experienceProgress, levels, kept);
+        if (moved <= 0 || !(clicker instanceof ServerPlayer player)) {
             return false;
         }
-        long left = in ? 0 : whole;
-        library.setExperience(in ? (int) whole : 0);
+        long left = in ? has - moved : has + moved;
+        library.setExperience((int) (in ? kept + moved : kept - moved));
         int level = StoredExperience.levelOf(left);
         player.setExperienceLevels(level);
         player.setExperiencePoints((int) (left - StoredExperience.pointsAt(level)));

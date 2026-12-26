@@ -49,6 +49,10 @@ public final class EnchantingAttachments {
     /** Where a Grapple's hook has bitten into a block. */
     public static final Supplier<AttachmentType<Vec3>> BITTEN_AT = TYPES.register("grapple_bitten_at", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
 
+    /** Where a Grapple still owes this player the rest of a long pull, until their feet have left the ground. */
+    static final Supplier<AttachmentType<GrappleEffects.Owed>> OWED_PULL = TYPES.register("grapple_owed_pull",
+            () -> AttachmentType.builder(() -> new GrappleEffects.Owed(Vec3.ZERO, 0L)).build());
+
     private EnchantingAttachments() {
     }
 

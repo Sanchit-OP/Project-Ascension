@@ -28,6 +28,26 @@ class StoredExperienceTest {
     }
 
     @Test
+    void aNumberOfLevelsIsThatNumberWhateverTheBarSays() {
+        for (int level = 0; level < 60; level++) {
+            for (int part = 0; part < StoredExperience.toNext(level); part++) {
+                float filled = (float) part / StoredExperience.toNext(level);
+                long has = StoredExperience.pointsOf(level, filled);
+                for (int levels = 1; levels <= level; levels++) {
+                    assertEquals(level - levels, StoredExperience.levelOf(has - StoredExperience.putIn(level, filled, levels)));
+                }
+                for (int levels = 1; levels < 60; levels++) {
+                    assertEquals(level + levels, StoredExperience.levelOf(has + StoredExperience.takeOut(level, filled, levels, StoredExperience.MOST)));
+                }
+                assertEquals(has, StoredExperience.putIn(level, filled, level + 1));
+                assertEquals(has, StoredExperience.putIn(level, filled, 0));
+                assertEquals(40, StoredExperience.takeOut(level, filled, 0, 40));
+                assertEquals(true, StoredExperience.takeOut(level, filled, 59, 40) == 40);
+            }
+        }
+    }
+
+    @Test
     void theMostFitsTwoHalvesOfFifteenBits() {
         int most = StoredExperience.MOST;
         assertEquals(most, (most >> 15) << 15 | (most & 0x7FFF));

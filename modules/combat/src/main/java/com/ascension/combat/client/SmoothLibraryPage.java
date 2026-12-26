@@ -17,6 +17,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
@@ -90,6 +91,8 @@ final class SmoothLibraryPage {
             b.at("xp", 169, 111);
         }
         b.at(ready ? "onward" : "onward_barred", 191, 122);
+        b.at("xp", LibraryScreen.KEPT_X + 4, 11.5f);
+        amount(b, screen.amount);
         experience(b, screen.xpIn, LibraryScreen.XP_IN_X);
         experience(b, screen.xpOut, LibraryScreen.XP_OUT_X);
         boolean overTake = ready && screen.take.isHovered();
@@ -100,8 +103,13 @@ final class SmoothLibraryPage {
         SmoothText.all(g, () -> {
             // other mods put buttons in the window's corner: in a small window the title stands clear of them
             SmoothText.write(g, screen.getTitle(), Math.max(12, CORNER - screen.left()), 11, 13, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
-            SmoothText.write(g, words("xp", StoredExperience.levelOf(menu.storedExperience())), LibraryScreen.XP_IN_X - 5, 11.5f, 9.8f, false,
-                    SmoothText.faded(menu.storedExperience() > 0 ? SmoothFrame.GOOD : SmoothFrame.DIM, opened), 1);
+            SmoothText.write(g, words("xp", StoredExperience.levelOf(menu.storedExperience())), LibraryScreen.KEPT_X + 10.5f, 11.5f, 9.8f, false,
+                    SmoothText.faded(menu.storedExperience() > 0 ? SmoothFrame.GOOD : SmoothFrame.DIM, opened), 0);
+            boolean all = screen.amount.getValue().isEmpty();
+            if (!all || !screen.amount.isFocused()) {
+                SmoothText.write(g, all ? words("all") : Component.literal(screen.amount.getValue()), LibraryScreen.AMOUNT_X + LibraryScreen.AMOUNT_W / 2f, 11.5f,
+                        10.4f, !all, SmoothText.faded(all ? SmoothFrame.DIM : SmoothFrame.PALE, opened), 0.5f);
+            }
             for (Button button : List.of(screen.xpIn, screen.xpOut)) {
                 SmoothFrame.buttonWords(g, button.getMessage(), button.getX() - screen.left(), LibraryScreen.XP_Y, LibraryScreen.XP_W, LibraryScreen.XP_H,
                         button.active, false, opened);
@@ -127,6 +135,19 @@ final class SmoothLibraryPage {
     private static void experience(SmoothBatch b, Button button, int x) {
         SmoothFrame.button(b, x, LibraryScreen.XP_Y, LibraryScreen.XP_W, LibraryScreen.XP_H, button.active, false,
                 button.active && (button.isHovered() || button.isFocused()));
+    }
+
+    /** The place for the number of levels. The cursor stands behind the number, or where the first will be. */
+    private static void amount(SmoothBatch b, EditBox amount) {
+        float x = LibraryScreen.AMOUNT_X;
+        float y = LibraryScreen.XP_Y;
+        boolean typing = amount.isFocused();
+        b.plate("plate/body", x, y, x + LibraryScreen.AMOUNT_W, y + LibraryScreen.XP_H, 3, 0xE0070A16);
+        b.plate("plate/line", x, y, x + LibraryScreen.AMOUNT_W, y + LibraryScreen.XP_H, 3, typing || amount.isHovered() ? SmoothFrame.BRASS_LIT : SmoothFrame.BRASS);
+        if (typing && Util.getMillis() / 500 % 2 == 0) {
+            float at = x + LibraryScreen.AMOUNT_W / 2f + SmoothText.width(Component.literal(amount.getValue()), 10.4f, true) / 2 + 1;
+            b.line(at, y + 3, at, y + LibraryScreen.XP_H - 3, 0.7f, SmoothFrame.PALE, SmoothFrame.PALE);
+        }
     }
 
     private void list(SmoothBatch b, LibraryMenu menu, List<Integer> held, int over) {

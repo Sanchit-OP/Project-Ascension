@@ -5,27 +5,37 @@ import com.ascension.combat.client.CharacterSheetScreen;
 import com.ascension.combat.client.GrowthScreen;
 import com.ascension.combat.client.RuneScreen;
 import com.ascension.combat.client.smooth.SmoothBatch;
-import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.client.smooth.SmoothPages.Page;
-import com.ascension.combat.internal.enchanting.library.LibraryMenu;
+import com.ascension.combat.client.smooth.SmoothPages;
 import com.ascension.combat.internal.CombatAttachments;
+import com.ascension.combat.internal.enchanting.library.LibraryMenu;
 import com.ascension.combat.internal.rune.RuneConfig;
 import com.ascension.combat.internal.rune.RuneModifiers;
 import com.ascension.combat.internal.rune.RunePage;
 import com.ascension.combat.internal.rune.Runes;
+import com.mojang.blaze3d.platform.InputConstants;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +70,13 @@ import org.lwjgl.opengl.GL33C;
  * ccmd hudlab clean                 a command as the player types it, which reaches the client's own too
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
  * sort minecraft:book               a shift-click on it in the inventory, with one of our menus open
- * press | point 300 420 | point off    the library's Take; the pointer, in the window's own pixels
+ * count                            which particles there are
+ * press | type 5 | press in | press out         the library's Take; the number of levels; its experience buttons
+ * point 300 420 | point off            the pointer, in the window's own pixels
+ * key key.keyboard.comma              one press of a key; "bind gui.xaero_toggle_minimap" presses a control that has none
+ * dh off | particles MINIMAL | render 12     Distant Horizons' drawing; two of the video settings
+ * config ascension_compat_iris-client shadowsPerSecond 0             one line of a mod's config file, which NeoForge reads again by itself
+ * pack off | pack Ascension Shaders.zip                               the shader pack
  * break                               the smooth drawing fails for the rest of the run
  * hud off                           everything drawn over the world
  * wait 20 | shot name | time name 100    ticks; a picture; frame times over so many ticks
@@ -113,7 +129,7 @@ public final class PageChecks {
         gameBus.addListener(PageChecks::afterScreen);
         gameBus.addListener((RenderFrameEvent.Post event) -> {
             if (meter != null) {
-                meter.frames++;
+                meter.frame();
             }
             if (Minecraft.getInstance().screen == null) {
                 photograph();
@@ -121,13 +137,31 @@ public final class PageChecks {
         });
     }
 
+    /** Which particles there are, the most first: they are a tenth of a frame at a busy base. */
+    private static void countParticles() {
+        try {
+            var field = net.minecraft.client.particle.ParticleEngine.class.getDeclaredField("particles");
+            field.setAccessible(true);
+            Map<String, Integer> kinds = new HashMap<>();
+            for (Object queue : ((Map<?, ?>) field.get(Minecraft.getInstance().particleEngine)).values()) {
+                for (Object particle : (Iterable<?>) queue) {
+                    kinds.merge(particle.getClass().getSimpleName(), 1, Integer::sum);
+                }
+            }
+            SCRIPT.log("PARTICLES " + kinds.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(14).toList());
+        } catch (ReflectiveOperationException e) {
+            SCRIPT.log("FAIL cannot count particles: " + e);
+        }
+    }
+
     private static int ticks(String[] words) {
         return switch (words[0]) {
             case "wait" -> Integer.parseInt(words[1]);
             case "time" -> Integer.parseInt(words[2]);
             case "size", "gui" -> 10;
+            case "pack" -> 160;
             case "open" -> 14;
-            case "runes", "cmd", "ccmd", "library", "pick", "slot", "sort" -> 12;
+            case "runes", "cmd", "ccmd", "library", "pick", "slot", "sort", "key" -> 12;
             default -> 5;
         };
     }
@@ -179,8 +213,23 @@ public final class PageChecks {
             }
             case "break" -> SmoothBatch.breakForCheck();  // every smooth page fails from here on: the old ones must take over
             case "press" -> {                            // the library's button, as a click would
-                if (mc.player.containerMenu instanceof LibraryMenu menu) {
-                    mc.gameMode.handleInventoryButtonClick(menu.containerId, menu.catalog().size());
+                String key = "container.ascension_combat.enchantment_library." + (words.length > 1 ? "xp_" + words[1] : "take");
+                for (var child : mc.screen.children()) {
+                    if (child instanceof Button button && button.getMessage().getContents() instanceof TranslatableContents says && says.getKey().equals(key)) {
+                        button.onPress();
+                    }
+                }
+            }
+            case "type" -> {                             // into the first field of the page, key by key: also the ones a hotbar slot listens to
+                for (var child : mc.screen.children()) {
+                    if (child instanceof EditBox field) {
+                        mc.screen.setFocused(field);
+                        field.setValue("");
+                        for (char c : (words.length > 1 ? words[1] : "").toCharArray()) {
+                            mc.screen.keyPressed(c, 0, 0);
+                            mc.screen.charTyped(c, 0);
+                        }
+                    }
                 }
             }
             case "point" -> pointer = words[1].equals("off") ? null : new int[] {Integer.parseInt(words[1]), Integer.parseInt(words[2])};
@@ -197,7 +246,18 @@ public final class PageChecks {
             case "hud" -> mc.options.hideGui = words[1].equals("off");
             case "ccmd" -> mc.player.connection.sendCommand(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "cmd" -> command(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
+            case "key" -> KeyMapping.click(InputConstants.getKey(words[1]));
+            case "bind" -> press(words[1]);
+            case "config" -> config(words[1], words[2], words[3]);
+            case "dh" -> distantHorizons(words[1].equals("on"));
+            case "count" -> countParticles();
+            case "particles" -> mc.options.particles().set(ParticleStatus.valueOf(words[1]));
+            case "render" -> {
+                mc.options.renderDistance().set(Integer.parseInt(words[1]));
+                mc.options.broadcastOptions();
+            }
             case "shot" -> pending = words[1];
+            case "pack" -> RadianceShots.pack(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "time" -> meter = new Meter(words[1]);
             case "wait" -> {
             }
@@ -242,6 +302,44 @@ public final class PageChecks {
         }
         onServer(player -> player.serverLevel().getBlockState(pos).useWithoutItem(player.serverLevel(), player,
                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+    }
+
+    /** Presses a control by its name, whether a key is set for it or not. */
+    private static void press(String name) {
+        for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+            if (mapping.getName().equals(name)) {
+                try {
+                    Field clicks = KeyMapping.class.getDeclaredField("clickCount");
+                    clicks.setAccessible(true);
+                    clicks.setInt(mapping, clicks.getInt(mapping) + 1);
+                } catch (ReflectiveOperationException e) {
+                    SCRIPT.log("cannot press " + name + ": " + e);
+                }
+                return;
+            }
+        }
+        SCRIPT.log("no control is called " + name);
+    }
+
+    private static void config(String file, String key, String value) {
+        Path path = FMLPaths.CONFIGDIR.get().resolve(file + ".toml");
+        try {
+            Files.writeString(path, Files.readString(path).replaceAll("(?m)^(\\s*" + key + "\\s*=\\s*).*$", "$1" + value));
+        } catch (IOException e) {
+            SCRIPT.log("FAIL no config " + path);
+        }
+    }
+
+    private static void distantHorizons(boolean on) {
+        String api = "com.seibel.distanthorizons.api.";
+        try {
+            Object configs = Class.forName(api + "DhApi$Delayed").getField("configs").get(null);
+            Object graphics = Class.forName(api + "interfaces.config.IDhApiConfig").getMethod("graphics").invoke(configs);
+            Object drawing = Class.forName(api + "interfaces.config.client.IDhApiGraphicsConfig").getMethod("renderingEnabled").invoke(graphics);
+            Class.forName(api + "interfaces.config.IDhApiConfigValue").getMethod("setValue", Object.class).invoke(drawing, on);
+        } catch (ReflectiveOperationException e) {
+            SCRIPT.log("no Distant Horizons: " + e);
+        }
     }
 
     private static void save(String[] words) {
@@ -298,6 +396,8 @@ public final class PageChecks {
         private final long from = System.nanoTime();
         private final int[] queries = new int[QUERIES];
         private int frames;
+        private long last;
+        private final LongArrayList each = new LongArrayList();
         private int drawn;
         private long thread;
         private long card;
@@ -310,6 +410,15 @@ public final class PageChecks {
             mc.options.enableVsync().set(false);
             mc.options.framerateLimit().set(260);
             GL33C.glGenQueries(queries);
+        }
+
+        private void frame() {
+            long now = System.nanoTime();
+            if (last != 0) {
+                each.add(now - last);
+            }
+            last = now;
+            frames++;
         }
 
         private void begin() {
@@ -327,10 +436,19 @@ public final class PageChecks {
             drawn++;
         }
 
+        /** What the slowest hundredth of the frames start at, in milliseconds: what a player feels as a stutter. */
+        private double slowOnes() {
+            if (each.isEmpty()) {
+                return 0;
+            }
+            each.sort(null);
+            return each.getLong(each.size() * 99 / 100) / 1e6;
+        }
+
         private void report() {
             double whole = (System.nanoTime() - from) / 1e6 / Math.max(1, frames);
-            SCRIPT.log(String.format(Locale.ROOT, "TIME %s: page on our thread %.3f ms, on the graphics card %.3f ms; whole frame %.3f ms (%.0f a second)",
-                    name, thread / 1e6 / Math.max(1, drawn), card / 1e6 / Math.max(1, read), whole, 1000 / whole));
+            SCRIPT.log(String.format(Locale.ROOT, "TIME %s: page on our thread %.3f ms, on the graphics card %.3f ms; whole frame %.3f ms (%.0f a second), one in a hundred takes %.3f ms",
+                    name, thread / 1e6 / Math.max(1, drawn), card / 1e6 / Math.max(1, read), whole, 1000 / whole, slowOnes()));
             GL33C.glDeleteQueries(queries);
         }
     }

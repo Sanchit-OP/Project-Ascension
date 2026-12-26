@@ -56,10 +56,13 @@ its contents as one enchanted book per stored enchantment. No packets of our own
 as vanilla menu-button presses. `damage-checks` proves put-in, joining, compatibility, cost and the result (311 checks, 0 failures);
 the rules are untouched by the redrawing.
 
-**Experience (2026-12-26).** The library also keeps experience: **Put in** takes all a player has, **Take out** gives them all it keeps, and the line beside the two says how many levels that is.
-Sanchit had looked for a way to make Sophisticated Storage's Experience Pump, which has no recipe and needs a Tank Upgrade that only Sophisticated Backpacks has; `ascension-compat-jei` leaves its three pumps out
-of the recipe list as long as that mod is missing. What is kept is counted in points (`StoredExperience`), goes with the block when it is picked up, and belongs to whoever uses the library. The levels are set and not
-given, or the Scholar rune would add its share on every trip. Proved on a server: in, saved, carried, put down, out, nothing won or lost.
+**Experience (2026-12-26).** The library also keeps experience, for everybody who uses it. A field at the top of its page takes a number of levels (typed, or scrolled; empty is all); **Put in** and **Take out** move that
+many, and say before the press from which level to which it goes and how many points that is. Sanchit: "multiple people can store their levels into it together", "add specific levels and take specific levels", and stored
+"as a XP, not just a plain level number". So it is one pool of points for each library block (`StoredExperience`, at most 1,073,741,823): ten levels put in at level 40 are 1,525 points, ten at level 10 are 160. A number of
+levels moves the player that many levels with the bar as full as it was, as the game's own prices do. Asked for more than there is, it gives what there is. The press is the menu's own button press, with the number of levels
+in the button's number, so there is no packet of ours; the server decides. The levels are set and not given, or the Scholar rune would add its share on every trip. The pool goes with the block when it is picked up.
+Sanchit had first looked for a way to make Sophisticated Storage's Experience Pump, which has no recipe and needs a Tank Upgrade that only Sophisticated Backpacks has; `ascension-compat-jei` leaves its three pumps out
+of the recipe list as long as that mod is missing.
 
 **The page (2026-12-24).** A hall of books in a brass frame, in the style of the rune page (`docs/technical/rune-system.md` section 10,
 "Drawn smooth"). On the left everything stored, with a tick on what is picked; what does not go with the picks is dim. On the right, from

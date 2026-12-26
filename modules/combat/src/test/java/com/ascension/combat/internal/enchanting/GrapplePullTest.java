@@ -36,7 +36,19 @@ class GrapplePullTest {
     }
 
     @Test
-    void nobodyIsThrownFasterThanTheServerAllows() {
-        assertTrue(GrapplePull.velocity(new Vec3(28, 4, 0), EARTH, true).length() < 5.0);
+    void theLongestPullCanBeSentToTheClientOnceTheFeetAreOffTheGround() {
+        for (double gravity : new double[] {EARTH, MOON}) {
+            for (Vec3 way : new Vec3[] {new Vec3(32, 1, 0), new Vec3(-23, 10, 23), new Vec3(0, 33, 3), new Vec3(5, -20, 26)}) {
+                assertTrue(GrapplePull.canBeSent(GrapplePull.velocity(way, gravity, false)), way + " at gravity " + gravity);
+            }
+        }
+    }
+
+    @Test
+    void aPullTooFastToSendKeepsItsWay() {
+        Vec3 slower = GrapplePull.asFastAsCanBeSent(new Vec3(5.2, 1.0, 0.0));
+        assertEquals(3.9, slower.x, 1.0e-9);
+        assertEquals(0.75, slower.y, 1.0e-9);
+        assertEquals(new Vec3(2.0, 1.0, 0.0), GrapplePull.asFastAsCanBeSent(new Vec3(2.0, 1.0, 0.0)));
     }
 }

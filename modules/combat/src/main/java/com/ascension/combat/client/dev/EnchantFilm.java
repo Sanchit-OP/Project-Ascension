@@ -15,6 +15,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * Films of the enchantments that change how a player plays (docs/progression/enchantments.md section 4.1c), with the real keys held and let go. A part of
@@ -48,6 +50,9 @@ final class EnchantFilm {
                         "fill -1 181 8 1 183 8 minecraft:mossy_stone_bricks");
                 grapple("gap", own, -10.5f, "fill -16 170 3 16 180 19 minecraft:air", "fill -16 169 3 16 169 19 minecraft:grass_block", "fill -16 170 20 16 185 26 minecraft:stone_bricks",
                         "fill -16 186 20 16 186 26 minecraft:grass_block", "fill -16 170 2 16 179 2 minecraft:stone");
+                // The whole length of the line: 31 blocks over nothing, and up a cliff of 27 (aimed just under its edge).
+                grapple("far", own, -6.5f, "fill -16 169 3 16 180 26 minecraft:air", "fill -9 176 31 9 186 44 minecraft:stone_bricks", "fill -9 187 31 9 187 44 minecraft:grass_block");
+                grapple("cliff", own, -64.4f, "fill -9 181 12 9 206 20 minecraft:stone_bricks", "fill -9 207 12 9 207 20 minecraft:grass_block");
             }
         }
         if (wanted("frostbite")) {
@@ -79,6 +84,9 @@ final class EnchantFilm {
         }
         if (wanted("hunters_sight")) {
             huntersSight();
+        }
+        if (wanted("tunneler")) {
+            tunneler();
         }
         into.add(10, () -> {
             options().bobView().set(false);
@@ -119,7 +127,15 @@ final class EnchantFilm {
         for (int i = 0; i < 24; i++) {     // the head comes down as a player's would
             script.add(0, () -> RadianceShots.pitch += (12.0f - RadianceShots.pitch) * 0.13f);
         }
-        script.add(14, () -> script.log("after the pull " + player().position()));
+        script.addUntil(() -> { }, new java.util.function.BooleanSupplier() {     // a long pull is a second and a half in the air
+            private int waited;
+
+            @Override
+            public boolean getAsBoolean() {
+                return ++waited > 60 || waited > 13 && player().onGround();
+            }
+        }, 1);
+        script.add(1, () -> script.log("after the pull " + player().position()));
         script.add(1, () -> {
             options().keyUp.setDown(false);
             script.log("landed at " + player().position() + ", health " + player().getHealth());
@@ -215,6 +231,30 @@ final class EnchantFilm {
         script.add(1, () -> run("time set 2500"));
     }
 
+    /** Digs three deep into a wall of stone and ore: three by three, and the ore comes out smelted. */
+    private static void tunneler() {
+        stage(12.0f, "fill -6 181 4 6 188 12 minecraft:stone", "fill -1 181 4 2 183 5 minecraft:iron_ore replace minecraft:stone", "setblock 1 181 4 minecraft:copper_ore",
+                "setblock 0 183 5 minecraft:gold_ore", "setblock -1 182 6 minecraft:gold_ore");
+        script.add(4, () -> run("item replace entity @s hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={levels:{\"ascension_combat:tunneler\":1,"
+                + "\"ascension_combat:forge_touch\":1,\"minecraft:efficiency\":3}}]"));
+        script.add(14, () -> { });
+        roll("tunneler");
+        for (int tick = 0; tick < 70; tick++) {
+            script.add(1, EnchantFilm::dig);
+        }
+        script.add(2, () -> options().keyUp.setDown(true));
+        script.add(24, EnchantFilm::keysUp);
+        cut();
+    }
+
+    /** The mouse button held down for a tick; the game reads the real one only while its window has the mouse. */
+    private static void dig() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
+            player().swing(InteractionHand.MAIN_HAND);
+        }
+    }
+
     // --- the parts of a scene ---
 
     private static void stage(float pitch, String... built) {
@@ -225,6 +265,7 @@ final class EnchantFilm {
                 player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(60.0)).forEach(Entity::discard);
             });
             run("clear @s", "fill -16 169 -14 16 179 26 minecraft:stone", "fill -16 180 -14 16 180 26 minecraft:grass_block", "fill -16 181 -14 16 200 26 minecraft:air",
+                    "fill -16 201 -14 16 216 26 minecraft:air", "fill -16 170 27 16 200 46 minecraft:air",
                     "kill @e[type=item,distance=..60]", "effect give @s minecraft:instant_health 1 10 true", "tp @s 0.5 181 0.5 0 " + pitch);
             run(built);
             RadianceShots.pitch = pitch;

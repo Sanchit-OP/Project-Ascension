@@ -354,10 +354,10 @@ public final class EnchantChecks {
         BlockState state = LibraryContent.BLOCK.get().defaultBlockState();
         var library = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
         var menu = new LibraryMenu(1, player.getInventory(), library, ContainerLevelAccess.NULL);
-        expect.accept("nobody can take experience that is not there", !menu.clickMenuButton(player, menu.takeButton()));
+        expect.accept("nobody can take experience that is not there", !menu.clickMenuButton(player, LibraryMenu.takeButton(0)));
         player.setExperienceLevels(30);
         player.setExperiencePoints(56);
-        expect.accept("all of level 30 and a half goes in", menu.clickMenuButton(player, menu.storeButton()) && library.experience() == 1395 + 56
+        expect.accept("all of level 30 and a half goes in", menu.clickMenuButton(player, LibraryMenu.storeButton(0)) && library.experience() == 1395 + 56
                 && player.experienceLevel == 0 && player.experienceProgress == 0.0f);
         menu.broadcastChanges();
         expect.accept("the screen is told", menu.storedExperience() == 1451);
@@ -370,8 +370,23 @@ public final class EnchantChecks {
         placed.applyComponentsFromItemStack(drops.getFirst());
         expect.accept("and is there when it is put down", placed.experience() == 1451);
         player.setExperienceLevels(5);
-        expect.accept("out again, on top of five levels", menu.clickMenuButton(player, menu.takeButton()) && library.experience() == 0
+        expect.accept("out again, on top of five levels", menu.clickMenuButton(player, LibraryMenu.takeButton(0)) && library.experience() == 0
                 && StoredExperience.pointsOf(player.experienceLevel, player.experienceProgress) == 1451 + 55);
+        player.setExperienceLevels(30);
+        player.setExperiencePoints(56);
+        expect.accept("five levels in, from 30 to 25 with half a bar left", menu.clickMenuButton(player, LibraryMenu.storeButton(5)) && player.experienceLevel == 25
+                && Math.abs(player.experienceProgress - 0.5f) < 0.02f && library.experience() + StoredExperience.pointsOf(25, player.experienceProgress) == 1451);
+        int fromHighUp = library.experience();
+        player.setExperienceLevels(3);
+        player.setExperiencePoints(0);
+        expect.accept("a friend at level 3 takes ten of them", menu.clickMenuButton(player, LibraryMenu.takeButton(10)) && player.experienceLevel == 13
+                && library.experience() == fromHighUp - (StoredExperience.pointsAt(13) - StoredExperience.pointsAt(3)));
+        int rest = library.experience();
+        expect.accept("asked for more than there is, it gives what there is", menu.clickMenuButton(player, LibraryMenu.takeButton(500)) && library.experience() == 0
+                && StoredExperience.pointsOf(player.experienceLevel, player.experienceProgress) == StoredExperience.pointsAt(13) + rest);
+        int stands = player.experienceLevel;
+        expect.accept("more levels in than there are is all of them", menu.clickMenuButton(player, LibraryMenu.storeButton(stands + 1)) && player.experienceLevel == 0
+                && player.experienceProgress == 0.0f);
         player.setExperienceLevels(0);
         player.setExperiencePoints(0);
     }

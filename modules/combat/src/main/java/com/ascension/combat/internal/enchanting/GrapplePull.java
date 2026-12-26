@@ -12,6 +12,8 @@ final class GrapplePull {
     private static final double UP_KEPT = 0.98;
     private static final double SIDE_KEPT = 0.91;
     private static final double GROUND = 0.6;
+    /** The game tells a client no more than this, in blocks a tick, along each axis. */
+    static final double FASTEST = 3.9;
 
     private GrapplePull() {
     }
@@ -30,5 +32,15 @@ final class GrapplePull {
         double fastestFall = gravity * UP_KEPT / (1.0 - UP_KEPT);
         double up = (way.y + fastestFall * ticks) * (1.0 - UP_KEPT) / (1.0 - Math.pow(UP_KEPT, ticks)) - fastestFall;
         return new Vec3(way.x / side, up, way.z / side);
+    }
+
+    /** Whether the game can tell a client of this speed. A long pull from the ground is too fast at first: that tick takes four tenths of it. */
+    static boolean canBeSent(Vec3 speed) {
+        return Math.max(Math.abs(speed.x), Math.max(Math.abs(speed.y), Math.abs(speed.z))) <= FASTEST;
+    }
+
+    static Vec3 asFastAsCanBeSent(Vec3 speed) {
+        double most = Math.max(Math.abs(speed.x), Math.max(Math.abs(speed.y), Math.abs(speed.z)));
+        return most <= FASTEST ? speed : speed.scale(FASTEST / most);
     }
 }

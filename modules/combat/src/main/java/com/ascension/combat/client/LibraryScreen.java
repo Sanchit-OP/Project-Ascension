@@ -5,14 +5,19 @@ import com.ascension.combat.internal.enchanting.library.LibraryMenu;
 import com.ascension.combat.internal.enchanting.library.StoredExperience;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.IntSupplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.enchantment.Enchantment;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * The Enchantment Library's page: what it holds as a list on the left (click one to pick it for the new book, again to drop
@@ -31,12 +36,16 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     static final int TAKE_Y = 108;
     static final int TAKE_W = 54;
     static final int TAKE_H = 14;
-    /** The two buttons for experience, in the title's row. */
+    /** How many levels, and the two buttons that move them, in the title's row. */
     static final int XP_Y = 5;
-    static final int XP_W = 40;
+    static final int XP_W = 52;
     static final int XP_H = 13;
-    static final int XP_IN_X = 219;
-    static final int XP_OUT_X = 263;
+    static final int XP_IN_X = 195;
+    static final int XP_OUT_X = 251;
+    static final int AMOUNT_X = 155;
+    static final int AMOUNT_W = 36;
+    /** Where the words for what the library keeps begin. */
+    static final int KEPT_X = 88;
 
     private static final int PANEL = 0xFFC6C6C6;
     private static final int DARK = 0xFF373737;
@@ -49,9 +58,13 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     Button take;
     Button xpIn;
     Button xpOut;
+    /** The number of levels the two buttons move. Empty is all. */
+    EditBox amount;
+    /** What the two buttons' tooltips were last written for. */
+    private long told = -1;
 
     public LibraryScreen(LibraryMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, words("title"));      // the block's whole name crowded the row, and who opened it knows it (Sanchit, 2026-12-26)
         this.imageWidth = 312;
         this.imageHeight = 232;
         this.titleLabelX = 9;
@@ -66,17 +79,61 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     @Override
     protected void init() {
         super.init();
-        take = add("take", menu.catalog().size(), TAKE_X, TAKE_Y, TAKE_W, TAKE_H);
-        xpIn = add("xp_in", menu.storeButton(), XP_IN_X, XP_Y, XP_W, XP_H);
-        xpOut = add("xp_out", menu.takeButton(), XP_OUT_X, XP_Y, XP_W, XP_H);
-        xpIn.setTooltip(Tooltip.create(Component.translatable("container.ascension_combat.enchantment_library.xp_in.about")));
-        xpOut.setTooltip(Tooltip.create(Component.translatable("container.ascension_combat.enchantment_library.xp_out.about")));
+        take = add("take", () -> menu.catalog().size(), TAKE_X, TAKE_Y, TAKE_W, TAKE_H);
+        String typed = amount == null ? "" : amount.getValue();     // the window was resized
+        amount = addRenderableWidget(new EditBox(font, leftPos + AMOUNT_X, topPos + XP_Y, AMOUNT_W, XP_H, words("amount")) {
+            @Override
+            public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                if (!isSmooth()) {
+                    super.renderWidget(graphics, mouseX, mouseY, partialTick);
+                }
+            }
+        });
+        amount.setMaxLength(4);
+        amount.setFilter(text -> text.chars().allMatch(c -> c >= '0' && c <= '9'));
+        amount.setHint(words("all"));
+        amount.setValue(typed);
+        amount.setTooltip(Tooltip.create(words("amount.about")));
+        xpIn = add("xp_in", () -> LibraryMenu.storeButton(levels()), XP_IN_X, XP_Y, XP_W, XP_H);
+        xpOut = add("xp_out", () -> LibraryMenu.takeButton(levels()), XP_OUT_X, XP_Y, XP_W, XP_H);
+        told = -1;
     }
 
-    /** A button that presses the menu's own button of this number. */
-    private Button add(String words, int number, int x, int y, int w, int h) {
-        return addRenderableWidget(new Button(Button.builder(Component.translatable("container.ascension_combat.enchantment_library." + words),
-                        button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, number))
+    static Component words(String key, Object... with) {
+        return Component.translatable("container.ascension_combat.enchantment_library." + key, with);
+    }
+
+    /** The number of levels to move; 0 is all. */
+    int levels() {
+        return amount.getValue().isEmpty() ? 0 : Integer.parseInt(amount.getValue());
+    }
+
+    /** What the two buttons would do right now, said before they are pressed. */
+    private void tell(int level, float filled) {
+        int kept = menu.storedExperience();
+        int levels = levels();
+        long now = Objects.hash(level, filled, kept, levels);
+        if (now == told) {
+            return;
+        }
+        told = now;
+        long has = StoredExperience.pointsOf(level, filled);
+        long in = StoredExperience.putIn(level, filled, levels);
+        long out = StoredExperience.takeOut(level, filled, levels, kept);
+        int up = StoredExperience.levelOf(has + out);
+        xpIn.setTooltip(Tooltip.create(words(levels == 0 || levels > level ? "xp_in.all" : "xp_in.some",
+                level, StoredExperience.levelOf(has - in), number(in))));
+        xpOut.setTooltip(Tooltip.create(words(levels == 0 ? "xp_out.all" : up - level < levels ? "xp_out.less" : "xp_out.some", level, up, number(out))));
+    }
+
+    static String number(long points) {
+        return String.format(Locale.ROOT, "%,d", points);
+    }
+
+    /** A button that presses the menu's own button of the number this gives. */
+    private Button add(String words, IntSupplier number, int x, int y, int w, int h) {
+        return addRenderableWidget(new Button(Button.builder(words(words),
+                        button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, number.getAsInt()))
                 .bounds(leftPos + x, topPos + y, w, h)) {
             @Override
             protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -122,6 +179,9 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         take.active = cost > 0;
         xpIn.active = minecraft.player != null && (minecraft.player.experienceLevel > 0 || minecraft.player.experienceProgress > 0);
         xpOut.active = menu.storedExperience() > 0;
+        if (minecraft.player != null) {
+            tell(minecraft.player.experienceLevel, minecraft.player.experienceProgress);
+        }
         if (isSmooth()) {
             try {
                 smooth.render(graphics, menu, held, cost, mouseX, mouseY);
@@ -157,7 +217,7 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, DARK);
         }
         Component kept = Component.translatable("container.ascension_combat.enchantment_library.xp", StoredExperience.levelOf(menu.storedExperience()));
-        graphics.drawString(font, kept, x + XP_IN_X - 4 - font.width(kept), y + 8, 0x404040, false);
+        graphics.drawString(font, kept, x + AMOUNT_X - 4 - font.width(kept), y + 8, 0x404040, false);
         if (cost > 0) {
             graphics.drawString(font, Component.translatable("container.ascension_combat.enchantment_library.cost", cost), x + 170, y + 111, 0x404040, false);
         }
@@ -172,6 +232,9 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (getFocused() == amount && !amount.isMouseOver(mouseX, mouseY)) {
+            setFocused(null);
+        }
         List<Integer> held = held();
         int row = rowAt(mouseX, mouseY, held.size());
         if (row >= 0) {
@@ -182,7 +245,25 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     }
 
     @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (!amount.isFocused() || key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_TAB) {
+            return super.keyPressed(key, scan, modifiers);
+        }
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            setFocused(null);
+        } else {
+            amount.keyPressed(key, scan, modifiers);
+        }
+        return true;                                     // a number typed here is not a hotbar key, and E does not close the page
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (amount.isMouseOver(mouseX, mouseY) || xpIn.isMouseOver(mouseX, mouseY) || xpOut.isMouseOver(mouseX, mouseY)) {
+            int levels = Math.clamp(levels() + (int) Math.signum(scrollY) * (hasShiftDown() ? 10 : 1), 0, 9999);
+            amount.setValue(levels == 0 ? "" : Integer.toString(levels));
+            return true;
+        }
         scroll = Math.max(0, scroll - (int) Math.signum(scrollY));
         return true;
     }
@@ -191,6 +272,10 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (isHovering(KEPT_X, XP_Y, AMOUNT_X - 3 - KEPT_X, XP_H, mouseX, mouseY)) {
+            int kept = menu.storedExperience();
+            graphics.renderTooltip(font, font.split(words("xp.about", number(kept), StoredExperience.levelOf(kept)), 200), mouseX, mouseY);
+        }
         if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= LibraryMenu.OUTPUT && menu.getCarried().isEmpty()) {
             String key = switch (hoveredSlot.index) {
                 case LibraryMenu.INPUT -> "in";
