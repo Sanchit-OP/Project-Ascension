@@ -92,16 +92,19 @@ minded that you could not ([Sif](https://en.wikipedia.org/wiki/Sif_(Dark_Souls))
 ## How we would make them
 
 - **The same way as the Prisoner:** smooth shapes from our own script and an HD picture on them, not boxes. The five in these pictures are already real 3D shapes, not paintings: 630 to 1,780 pieces of clay each, in `tools/monsters/`.
-- **Tried on Hark and Pip (2026-12-26): the look survives.** `tools/monsters/mesh.mjs` turns the clay into triangles, paints its skin into one 2048 x 2048 texture and draws it with the light Minecraft gives a mob: two fixed lamps, no shadow on itself, no shine.
+- **Tried on all five (2026-12-26): the look survives.** `tools/monsters/mesh.mjs` turns the clay into triangles, paints its skin into one 2048 x 2048 texture and draws it with the light Minecraft gives a mob: two fixed lamps, no shadow on itself, no shine.
 
-![Left the picture, right the game model](../../design/mobs/pack/game-size.jpg)
+![One picture, and all five as game models](../../design/mobs/pack/game-size.jpg)
 
 | | Triangles, body | Teeth, claws, quills | Together |
 |---|---|---|---|
 | Hark | 5,000 | 1,288 | **6,288** |
+| Mire | 6,000 | 1,793 | **7,793** |
+| Gaunt | 6,000 | 4,928 | **10,928** |
+| Kite | 6,000 and 312 of wing skin | 2,012 | **8,324** |
 | Pip | 8,000 | 9,406 (416 of them) | **17,406** |
 
-- **The right side is our own copy of Minecraft's light, not the game.** What five of them cost per frame is **not known**. Pip's quills are the first thing to thin out, and far away a simpler copy would do.
+- **These are drawn by our own copy of Minecraft's light, not by the game.** What five of them, about 50,700 triangles together, cost per frame is **not known**. Pip's quills are the first thing to thin out, and far away a simpler copy would do.
 - **What is still missing:** cutting each one into parts that move, and a small drawer for it in the game. No other mod and no mixin.
 - **The order stays:** Hark walking in the game first, then hearing, then attacking. If Hark does not look right there, we have lost one animal and not a boss.
 
