@@ -34,6 +34,15 @@ See the register or the linked doc for reasoning:
 - ~~Moon terrain tuning~~ → crater clipping and mountain pillars fixed and confirmed live;
   [`moon-terrain-tuning.md`](docs/technical/moon-terrain-tuning.md)
 
+## After 1.1.0
+
+- [ ] **Smoke and flames off the drawing thread** (Sanchit, 2026-12-26: "yeah we can try that ... i will tell you when to work on it": **do not start before he says so**). Small clouds of smoke and flame are 13% of
+  the drawing thread's work at the base with Create (`docs/technical/performance-log.md`, 2026-12-26). Their movement and the building of their shapes can be prepared on other threads; the orders to the graphics
+  card stay on the one thread (OpenGL). At best about 118 to 135 frames a second there: worked out, not measured. How: look first whether a finished mod does it well with Sodium, Iris, Create and Colorwheel (asking
+  before any download), else a small client jar with an ADR (ADR-0003, as ADR-0046 did). Try it on a copy of the played world, the same spot and shaders, on and off several times, pictures side by side.
+  It stays only if the gain is clear and nothing breaks.
+- [ ] **Creatures and chests** (17% of that thread) come after it, if at all: more to gain, more risk, because many mods draw their own.
+
 ## Still open from milestone planning
 
 - **What is the exact order and identity of the seven mandatory off-world steps?**
