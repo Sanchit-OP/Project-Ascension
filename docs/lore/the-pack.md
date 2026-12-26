@@ -34,7 +34,7 @@ understand what they had seen. They riveted an iron band over its eyes. It let t
 After that the Sealers were careful. **One animal, one sense, so that there would be only one thing to lie to.**
 
 **The Kite** was to watch from so high up that nobody could look back. But anything with eyes can be looked through. One night the flocks rose and kept rising. What comes down
-over your roof when you have not slept is what is left of them.
+over your roof when you have not slept is what is left of them. A few never went up. They stayed with Pip and still hunt the mark for him, but the shine never left their eyes: **what a Kite sees, the Observers see too.**
 
 **Mire** was laid down in front of the open gates. It has no eyes and no ears, and it feels the air shift when anything takes a step. So the Observers sent the porters, who had lived in the
 gates so long that they no longer needed to take one. Mire lay there and felt nothing at all, for years, while the thing it was waiting for stood behind it.
@@ -87,7 +87,7 @@ No tablet says it, and none has to. Everything here is a picture, a place or som
 
 ## What it changes in what is written
 
-- **`what-the-warden-keeps.md`:** phantoms are called "the Observers' other creatures" there. Under this they were Kites first, which fits its own rule that the Observers cannot make anything. *Why they want you awake* stays open.
+- **`what-the-warden-keeps.md`:** phantoms are called "the Observers' other creatures" there. Under this they were Kites first, which fits the rule there that the Observers cannot build. *Why they want you awake* stays open.
   Creepers stay what they are there, grown to unbuild. That they have no voice becomes the reason Hark lost.
 - **`planet-5.md`:** the breeds change names (Wardhound is now Hark, Stilt is now Mire). Everything decided there stays, **except one line:** it says they
   *put out* Pip's eyes. For the last part of the fight there must still be an eye to open, so here they *riveted them shut*.
