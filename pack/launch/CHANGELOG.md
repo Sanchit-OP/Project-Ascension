@@ -23,7 +23,8 @@ Vitality's 60 health.
 
 ### Repaired and better
 
-- **Create's machines draw fast again with shaders on.** The mod **Colorwheel** is in the pack for it. At a base full of cogs and shafts the game had to draw every one by itself.
+- **More frames at a busy base with shaders on:** about 60% more where we measured (from 74 to 118 a second), with the same picture. Create's machines draw fast again under a shader pack (the mod **Colorwheel** is in the pack for it), the far land
+  loads beside the drawing and not in its way, and shadows are drawn sixty times a second, which is enough.
 - **The backpack's Lantern Upgrade gives light.** It needed a mod that was missing, **LambDynamicLights**, which is in the pack now. A torch in your hand lights your way too.
 - **No enchanted book is wasted in the Enchantment Library.** Every copy counts: two of one level make the next one up, and so do four of the level below. A thin line under the name shows how far it is. Once an enchantment is at its
   highest level, further books of it become experience in the library, and you get the blank book back. (A book the library itself wrote does not count as a copy.)

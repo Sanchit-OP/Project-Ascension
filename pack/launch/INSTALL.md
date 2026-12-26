@@ -6,7 +6,7 @@ The pack is a normal CurseForge modpack: the CurseForge app downloads every mod 
 2. **Add the pack.**
    - When it is listed: search for *Project Ascension* in the app and install it.
    - Before that: in the app choose **Create Custom Profile**, then **Import**, and pick the `ProjectAscension-<version>.zip` you were sent.
-   The app may warn that **about 60 files are not from CurseForge**. They are ours: 24 jars (`ascension_*.jar`, the mods we wrote), our
+   The app may warn that **about 60 files are not from CurseForge**. They are ours: 25 jars (`ascension_*.jar`, the mods we wrote), our
    shader pack, the quest book, the settings and four option files for the other shaders. Accept and continue.
 3. **Give it memory.** In the profile's settings set the allocation to **6 GB or more** (8 GB if you can spare it). The first start takes a few seconds longer: it builds the two Euphoria
    Patches shader packs in the profile's `shaderpacks` folder.

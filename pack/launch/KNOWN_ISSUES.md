@@ -30,7 +30,10 @@ A world from 1.0 goes on in 1.1. It was tried on a copy of a played one; keep a 
 
 - **The eighteen enchantments.** Eleven were filmed one by one in a running game. **Hidden Seams**, **Shared Burden**, **Forge Touch**, **Tunneler**, **Gilded**, **Spellwoven** and **Lessons of the Fallen** were checked on a server only. Their numbers are first guesses: tell us what
   feels too strong or too weak.
-- **Colorwheel** (Create's machines under a shader pack). Seen with Ascension Shaders on one PC with an NVIDIA card. If a machine is missing or flickers with shaders on, take Colorwheel out of the profile and tell us.
+- **Colorwheel** (Create's machines under a shader pack). Seen with Ascension Shaders and with Complementary Reimagined, on one PC with an NVIDIA card. If a machine is missing or flickers with shaders on, take Colorwheel out of the profile and tell us. A shader
+  pack you add yourself has to know Colorwheel, or moving machines are missing under it.
+- **The library's copies.** How much experience a spare book gives is a first guess.
+- **Light in the hand and from the backpack's lantern** has been seen on Earth at night, not on the Moon or in space.
 - **The seven new item sounds** have been heard as sound files, not in a fight.
 
 ## New in 1.0, and hardly played by people
@@ -63,7 +66,7 @@ Tell us if you are the first.
 
 - **Shaders.** All are **off** until you pick one in Video Settings > Shader Packs. The list has five: **Ascension Shaders**, ours, made for this pack and the fastest of them; and Complementary Reimagined and Unbound, each also as a **Euphoria
   Patches** version. Use ours if you want the Moon, space and the Nether to look as they were drawn. Under Complementary the Moon's sky is an amber haze. The two Euphoria ones appear after the game's first start, made from the Complementary zips in
-  `shaderpacks/`, which must stay as they are. Any shader pack costs about half your frames at a busy base; if it stutters there, turn shaders off first.
+  `shaderpacks/`, which must stay as they are. Any shader pack costs a good part of your frames at a busy base, less than it did in 1.0; if it stutters there, turn shaders off first.
 - **Distant Horizons takes frames while it builds the far land** of a world you see for the first time: about half of them for some minutes, then it settles. **On a server your game also keeps the far land of every world you left**, about 20 MB for
   each trip: if the game gets slow after a long evening with many trips, start it again.
 - **No clouds, on purpose.** The pack turns clouds off everywhere (the game's setting, held off, and Distant Horizons' own clouds). If you

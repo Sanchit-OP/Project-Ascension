@@ -572,3 +572,27 @@ players in five worlds, ten minutes in which one of them changed worlds every fi
 
 - **Nothing was kept** of 148 changes of world, by us or by anybody on the server.
 - **Not measured:** deaths, leaving and joining again (the stand-ins could do neither), fights, ships, real connections, a whole evening, and any client.
+
+## 2026-12-26: the first evening with players, and frames at their base
+
+**The server, out of its journal** (the machine the owner also plays on; two or three players, five hours in two parts): the middle tick was 5 to 15 ms with everybody at home and 18 to 27 ms while they explored new land
+(up to 7,700 chunks made in ten minutes); 95 of 100 ticks under 15 to 51 ms. Ticks over 50 ms: a few in ten minutes at home, 45 to 220 while land was made. Worst: 1.25 s once. So the slow base was not the server's doing.
+
+**Frames.** One spot at the base of a copy of their world, looking at a hall of Create machines, chests and animals behind it. 1920 x 1080, RTX 4060 Laptop and Ryzen 7 7435HS, render distance 12, Ascension Shaders on, a dedicated server on
+the same PC, two minutes to settle, ten seconds each. "1.0" is 1.0's shaders and compat jars without Colorwheel; "1.1" is Colorwheel, far land unpacked on its own thread and shadows sixty times a second (ADR-0046).
+
+| | 1.0 | 1.1 | |
+|---|---|---|---|
+| Standing, clear weather | 13.5 ms, 74 a second | 8.5 ms, **118** | 1.6 times |
+| Looking round, 60 degrees a second | 11.9 ms, 84 | 7.8 ms, **128** | 1.5 times |
+| Standing, in rain | 14.5 ms, 69 | 9.1 ms, **110** | 1.6 times |
+| Across the village, in rain | 9.6 ms, 105 | 7.6 ms, **132** | 1.3 times |
+| In the hall, close to the machines, in rain | 10.4 ms, 96 | 9.6 ms, **105** | 1.1 times |
+| Standing, no shaders, in rain | 6.2 ms, 160 | 6.5 ms, 155 | the same |
+| Slowest frame of a hundred, standing, clear | 17.4 ms | 12.9 ms | |
+
+- **The goal was twice the frames** (Sanchit), and it was not reached. What is left is one processor thread: with half the pixels a frame is only 1 ms shorter, without any shadows 0.5 to 1 ms.
+- **What the thread still does**, in a recording: creatures and chests 17%, shadows 10%, small clouds of smoke and flame 13%, the shader pack's own passes 8%, the maps 5%, far land 5%, creatures' movement 5%, our HUD and effects 4%.
+- **Tried and left out, no gain:** the mod Better Block Entities (chests, beds, banners as part of the land; on and off four times in one run: 8.2 and 8.1 ms), the minimap sixty times a second (8.1 and 8.2 ms), G1 in place of ZGC.
+- **LambDynamicLights** costs nothing that can be measured (6.3 ms with a lantern at night, 6.6 without).
+- **Not measured:** a base with several real players in it, other graphics cards, the Moon, the Nether and the End.
