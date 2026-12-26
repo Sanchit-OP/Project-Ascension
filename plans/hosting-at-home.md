@@ -75,6 +75,7 @@ Sanchit's phone on mobile data opened the check's page. What to know the next ti
 - The two firewall rules (TCP and UDP, port 25565) belong to the server's own copy of Java and were made **before** its first start. Pressing Cancel in Windows' own question would make a rule that blocks.
 - Not known yet: whether the ships' UDP came through, and whether every friend has IPv6. Who has none: Tailscale with this one PC shared, or Essential (no journal, another world).
 - **Since 1.1.0 Essential is out of the pack** (Sanchit, 2026-12-26: "we are not gonna use it because we are using our IPv6"). Who has no IPv6 uses Tailscale, or adds Essential to their own profile.
+- **The home server runs 1.1.0 since 2026-12-26, 12:20 pm** (Sanchit's yes). Before it, the whole folder was copied to its `backups/before-1.1.0_2026-12-26` and every file compared. The world, players, teams and whitelist are the same; only `mods/`, `config/` and the greeting changed. The finished player pack joined a copy of it; no real player has joined yet.
 - Worth doing next: a name that follows the address, and an ending of the address that stays the same, so that friends keep one line and the router's entry needs less care.
 
 **The server's folder** is made from the server zip and the NeoForge base zip of `tools/build-server-pack.py`, a copy of the Java 21 (`java/`), `ReachCheck.java`, and the four files of `tools/home-server/windows/`: start (saves a copy of the world to `backups/` first),
