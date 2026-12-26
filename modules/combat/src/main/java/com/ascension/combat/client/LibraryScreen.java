@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.function.IntSupplier;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -49,6 +50,13 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     /** Where the words for what the library keeps begin. */
     static final int KEPT_X = 88;
 
+    /** How long the mouse has to rest on a row before its hint covers the page beside it: whoever only picks never sees it. */
+    private static final long REST_MS = 700;
+    private int restingRow = -1;
+    private long restingSince;
+    /** Where the mouse was when the page opened or a row was clicked: no hint until it has moved from there. */
+    private int quietX = Integer.MIN_VALUE;
+    private int quietY;
     private static final int PANEL = 0xFFC6C6C6;
     private static final int DARK = 0xFF373737;
     private static final int LIGHT = 0xFFFFFFFF;
@@ -241,6 +249,8 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         int row = rowAt(mouseX, mouseY, held.size());
         if (row >= 0) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, held.get(row));
+            quietX = (int) mouseX;
+            quietY = (int) mouseY;
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -280,7 +290,15 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         }
         List<Integer> held = held();
         int row = rowAt(mouseX, mouseY, held.size());
-        if (row >= 0) {
+        if (quietX == Integer.MIN_VALUE) {
+            quietX = mouseX;
+            quietY = mouseY;
+        }
+        if (row != restingRow || Math.abs(mouseX - quietX) + Math.abs(mouseY - quietY) < 3) {
+            restingRow = row;
+            restingSince = Util.getMillis();
+        }
+        if (row >= 0 && Util.getMillis() - restingSince > REST_MS) {
             graphics.renderTooltip(font, standing(held.get(row)), mouseX, mouseY);
         }
         if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= LibraryMenu.OUTPUT && menu.getCarried().isEmpty()) {

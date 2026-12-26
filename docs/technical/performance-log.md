@@ -594,5 +594,6 @@ the same PC, two minutes to settle, ten seconds each. "1.0" is 1.0's shaders and
 - **The goal was twice the frames** (Sanchit), and it was not reached. What is left is one processor thread: with half the pixels a frame is only 1 ms shorter, without any shadows 0.5 to 1 ms.
 - **What the thread still does**, in a recording: creatures and chests 17%, shadows 10%, small clouds of smoke and flame 13%, the shader pack's own passes 8%, the maps 5%, far land 5%, creatures' movement 5%, our HUD and effects 4%.
 - **Tried and left out, no gain:** the mod Better Block Entities (chests, beds, banners as part of the land; on and off four times in one run: 8.2 and 8.1 ms), the minimap sixty times a second (8.1 and 8.2 ms), G1 in place of ZGC.
+- **The finished 1.1.0 packs**, the player zip joined to a copy of the real server that was updated by the server zip's own steps: 114 and 117 a second at the same spot, in clear weather.
 - **LambDynamicLights** costs nothing that can be measured (6.3 ms with a lantern at night, 6.6 without).
 - **Not measured:** a base with several real players in it, other graphics cards, the Moon, the Nether and the End.

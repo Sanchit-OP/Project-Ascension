@@ -22,6 +22,8 @@
   "container.ascension_combat.enchantment_library.news.xp": "+%s experience",
   "container.ascension_combat.enchantment_library.news.share": "%s: %s%% to %s",
   "container.ascension_combat.enchantment_library.news.many": "%s enchantments went in",
+  "container.ascension_combat.enchantment_library.news.raised": "%s went in",
+  "container.ascension_combat.enchantment_library.news.both": "+%s XP, %s",
   "container.ascension_combat.enchantment_library.copy": "Written by a library: put into one, it does not count as a copy",
   "container.ascension_combat.enchantment_library.holds": "Keeps %s levels of experience",
   "enchantment.ascension_combat.frostbite": "Frostbite",

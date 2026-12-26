@@ -164,11 +164,10 @@ final class SmoothLibraryPage {
         if (now - openedAt < SETTLING_MS || changes == 0 && gained <= 0) {
             return;
         }
-        Component said = changes == 0 ? null : changes > 1 ? words("news.many", changes) : levels[changed] > wereLevels[changed]
+        Component said = changes == 0 ? null : changes > 1 ? words(gained > 0 ? "news.raised" : "news.many", changes) : levels[changed] > wereLevels[changed]
                 ? Enchantment.getFullname(menu.catalog().get(changed), levels[changed]).copy().withColor(SmoothFrame.GOOD & 0xFFFFFF)
                 : words("news.share", menu.catalog().get(changed).value().description(), shares[changed] / 10, Component.translatable("enchantment.level." + (levels[changed] + 1)));
-        Component points = gained > 0 ? words("news.xp", gained) : null;
-        news = said == null ? points : points == null ? said : Component.empty().append(points).append(", ").append(said);
+        news = said == null ? words("news.xp", gained) : gained > 0 ? words("news.both", gained, said) : said;
         newsAt = now;
     }
 
