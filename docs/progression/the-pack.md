@@ -1,6 +1,6 @@
 # The pack: how Pip and his four hunters look and fight
 
-**Status: a proposal (2026-12-26). Nothing is built, and the look waits for Sanchit.** It replaces the three drawings Sanchit turned down on 2026-12-24 ("those are not monsters... those are like dogs and random stick
+**Status: a proposal, parked (2026-12-26: "save all this progress, we will discuss this later"). Nothing is built, and the look waits for Sanchit.** It replaces the three drawings Sanchit turned down on 2026-12-24 ("those are not monsters... those are like dogs and random stick
 figures"). Sanchit's own fight stands: Pip leads four hunters with a sense each, and comes last with everything they had. The story is in [`the-pack.md`](../lore/the-pack.md) under lore, and the numbers and the code plan stay in
 [`hunters-fight.md`](hunters-fight.md).
 

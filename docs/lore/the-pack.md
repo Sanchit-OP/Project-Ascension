@@ -1,6 +1,6 @@
 # The pack: Pip and the four
 
-**Status: a proposal (2026-12-26). Sanchit has not agreed to it yet, and nothing is built.** It joins the boss of Planet 5 to the story we have. Read with
+**Status: a proposal, parked until Sanchit wants to discuss it (2026-12-26). Sanchit has not agreed to it yet, and nothing is built.** It joins the boss of Planet 5 to the story we have. Read with
 [`planet-5.md`](planet-5.md) (agreed: The Hunt, Pip, Tacita as the child) and [`what-the-warden-keeps.md`](what-the-warden-keeps.md). What they look like and how
 they fight is in [`the-pack.md`](../progression/the-pack.md).
 

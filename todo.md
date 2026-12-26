@@ -42,6 +42,10 @@ See the register or the linked doc for reasoning:
   before any download), else a small client jar with an ADR (ADR-0003, as ADR-0046 did). Try it on a copy of the played world, the same spot and shaders, on and off several times, pictures side by side.
   It stays only if the gain is clear and nothing breaks.
 - [ ] **Creatures and chests** (17% of that thread) come after it, if at all: more to gain, more risk, because many mods draw their own.
+- [ ] **A bow tapped quickly is too strong on bosses** (found 2026-12-26 while answering a question; worked out from the 1.1.0 files, not tried in the game; **not decided**). An arrow carries the whole Attack Damage
+  (`PhysicalDamage.applyArrowAttackDamage`) and the whole of Aether Tip and Spellburst, however short the draw, and on a boss every arrow counts (`ArrowsOnBosses`). With the magic set on Earth against the Warden:
+  a full draw 89 damage a second, a crossbow with Quick Charge III 126, half a second of drawing 130, a third of a second 198, a fifth 272 (5 blocks far), as much as two knives. Ordinary monsters are spared by
+  their half second. The likely mend: let the added damage grow with the draw, as the arrow's own does; the crossbow stays as it is, its bolts are always full.
 
 ## Still open from milestone planning
 
