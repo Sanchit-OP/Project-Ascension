@@ -2,6 +2,7 @@ package com.ascension.combat.client.stat;
 
 import com.ascension.combat.api.stat.CombatStat;
 import com.ascension.combat.api.stat.CombatStats;
+import com.ascension.combat.internal.enchanting.library.LibraryContent;
 import com.ascension.combat.internal.stat.StatText;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.ArrayList;
@@ -58,6 +59,9 @@ public final class EnchantmentTooltips {
         boolean book = stack.has(DataComponents.STORED_ENCHANTMENTS);
         add(stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY), tooltip, false);
         add(stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY), tooltip, book);
+        if (stack.has(LibraryContent.COPY.get())) {
+            tooltip.add(Component.translatable("container.ascension_combat.enchantment_library.copy").withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 
     private static void add(ItemEnchantments enchantments, List<Component> tooltip, boolean preview) {

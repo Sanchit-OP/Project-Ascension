@@ -12,6 +12,15 @@ public final class StoredExperience {
     private StoredExperience() {
     }
 
+    /**
+     * Points for a book too many: twice what a grindstone counts for its enchantment, which is the enchanting power it needs. That is about a
+     * third of what a book costs at a full enchanting table, and at every table less than the book costs ({@code EnchantChecks} rolls them),
+     * so nobody makes experience by enchanting books.
+     */
+    public static int ofBook(int power) {
+        return 2 * Math.max(0, power);
+    }
+
     /** Points between this level and the next. */
     public static int toNext(int level) {
         return level >= 30 ? 112 + (level - 30) * 9 : level >= 15 ? 37 + (level - 15) * 5 : 7 + level * 2;

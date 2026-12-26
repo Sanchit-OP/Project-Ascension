@@ -25,6 +25,8 @@ Vitality's 60 health.
 
 - **Create's machines draw fast again with shaders on.** The mod **Colorwheel** is in the pack for it. At a base full of cogs and shafts the game had to draw every one by itself.
 - **The backpack's Lantern Upgrade gives light.** It needed a mod that was missing, **LambDynamicLights**, which is in the pack now. A torch in your hand lights your way too.
+- **No enchanted book is wasted in the Enchantment Library.** Every copy counts: two of one level make the next one up, and so do four of the level below. A thin line under the name shows how far it is. Once an enchantment is at its
+  highest level, further books of it become experience in the library, and you get the blank book back. (A book the library itself wrote does not count as a copy.)
 - **The Enchantment Library keeps experience, for everybody who uses it.** Type how many levels at the top of its page (empty is all), then **Put in** or **Take out**; the buttons say first where you will stand. It is kept as experience and not as
   levels, so ten levels put in at level 40 are worth far more than ten levels at 5. It goes with the block when you move it.
 - **Far land no longer lies over the ground in front of you.** With shaders on, brown shapes and caves could show through the ground until the shaders were loaded again. It happened when the window changed while a world was loading.

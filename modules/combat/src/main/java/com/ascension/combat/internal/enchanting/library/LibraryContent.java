@@ -9,7 +9,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Unit;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -42,6 +44,10 @@ public final class LibraryContent {
     /** Experience points a library that is carried about still holds. */
     public static final Supplier<DataComponentType<Integer>> EXPERIENCE = COMPONENTS.register("library_experience",
             () -> DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    /** On a book that a library wrote: it cost no other book, so it does not count as one more when it is put into a library. */
+    public static final Supplier<DataComponentType<Unit>> COPY = COMPONENTS.register("library_copy",
+            () -> DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)).build());
 
     /** Not occluding: its shelves are recessed, so what stands behind them shows. */
     public static final Supplier<Block> BLOCK = BLOCKS.register("enchantment_library", () -> new EnchantmentLibraryBlock(

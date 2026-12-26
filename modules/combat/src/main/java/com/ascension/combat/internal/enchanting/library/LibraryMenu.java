@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,7 +33,8 @@ import org.jetbrains.annotations.Nullable;
  * No packet of our own. The library also keeps experience, as points and for everybody who uses it: two more kinds of button put a number of levels in or
  * take them out, and carry that number in their own.
  *
- * <p>Slots: 0 takes enchanted books and absorbs them into the library at once; 1 holds the blank book the combination is written
+ * <p>Slots: 0 takes enchanted books and absorbs them into the library at once (copies add up to higher levels, what goes past the highest becomes
+ * experience, and a book that raised nothing comes back blank); 1 holds the blank book the combination is written
  * on; 2 is where the finished book appears. A combination costs experience levels (the sum of its levels), may hold at most
  * {@link #SELECT_MAX} enchantments, and must be compatible with itself.
  */
@@ -63,6 +66,10 @@ public final class LibraryMenu extends AbstractContainerMenu {
     private final List<Holder<Enchantment>> catalog;
     private final DataSlot[] stored;
     private final DataSlot[] selected;
+    /** How far each stored enchantment is on the way to its next level, in thousandths. */
+    private final DataSlot[] share;
+    /** Blank books to hand back. Not at once: a shift-click is still busy with the slot the book came from. */
+    private int blanks;
     /** The stored experience points: a data slot carries 16 bits, so they come in two halves of 15. */
     private final DataSlot experienceLow = DataSlot.standalone();
     private final DataSlot experienceHigh = DataSlot.standalone();
@@ -84,9 +91,11 @@ public final class LibraryMenu extends AbstractContainerMenu {
         this.catalog = List.copyOf(all);
         this.stored = new DataSlot[catalog.size()];
         this.selected = new DataSlot[catalog.size()];
+        this.share = new DataSlot[catalog.size()];
         for (int i = 0; i < catalog.size(); i++) {
             stored[i] = addDataSlot(DataSlot.standalone());
             selected[i] = addDataSlot(DataSlot.standalone());
+            share[i] = addDataSlot(DataSlot.standalone());
         }
         addDataSlot(experienceLow);
         addDataSlot(experienceHigh);
@@ -125,6 +134,11 @@ public final class LibraryMenu extends AbstractContainerMenu {
 
     public int storedLevel(int index) {
         return stored[index].get();
+    }
+
+    /** How far it is on the way to its next level, in thousandths. */
+    public int share(int index) {
+        return share[index].get();
     }
 
     public boolean isSelected(int index) {
@@ -184,22 +198,56 @@ public final class LibraryMenu extends AbstractContainerMenu {
         if (enchantments.isEmpty()) {
             return;
         }
+        LibraryStore store = library.store();
+        boolean copy = book.has(LibraryContent.COPY.get());
+        boolean raised = false;
+        long points = 0;
         for (var entry : enchantments.entrySet()) {
             Holder<Enchantment> holder = entry.getKey();
-            library.store().absorb(holder.getKey().location().toString(), entry.getIntValue(), holder.value().getMaxLevel());
+            String id = holder.getKey().location().toString();
+            if (copy) {
+                raised |= store.learn(id, entry.getIntValue());
+                continue;
+            }
+            LibraryStore.Joined joined = store.absorb(id, entry.getIntValue(), holder.value().getMaxLevel());
+            raised |= joined.left() < LibraryStore.worth(entry.getIntValue());
+            if (!holder.is(EnchantmentTags.CURSE)) {
+                for (int spare : LibraryStore.books(joined.left())) {
+                    points += StoredExperience.ofBook(holder.value().getMinCost(spare));
+                }
+            }
+        }
+        if (points > 0) {
+            library.setExperience((int) Math.min(StoredExperience.MOST, library.experience() + points));
         }
         library.setChanged();
+        if (!raised) {
+            blanks++;
+        }
         container.setItem(INPUT, ItemStack.EMPTY);
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0f, 1.0f);
+        if (points > 0) {
+            player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5f, 0.8f);
+        }
+    }
+
+    private void handBack() {
+        while (blanks > 0) {
+            blanks--;
+            player.getInventory().placeItemBackInInventory(new ItemStack(Items.BOOK));
+        }
     }
 
     @Override
     public void broadcastChanges() {
         if (library != null) {
+            handBack();
             experienceLow.set(library.experience() & 0x7FFF);
             experienceHigh.set(library.experience() >> 15);
             for (int i = 0; i < catalog.size(); i++) {
-                stored[i].set(library.store().level(catalog.get(i).getKey().location().toString()));
+                String id = catalog.get(i).getKey().location().toString();
+                stored[i].set(library.store().level(id));
+                share[i].set(library.store().share(id));
                 if (stored[i].get() == 0) {
                     selected[i].set(0);
                 }
@@ -298,6 +346,7 @@ public final class LibraryMenu extends AbstractContainerMenu {
             clicker.giveExperienceLevels(-cost);
         }
         container.removeItem(BLANK, 1);
+        result.set(LibraryContent.COPY.get(), Unit.INSTANCE);
         container.setItem(OUTPUT, result);
         for (DataSlot slot : selected) {
             slot.set(0);
@@ -345,6 +394,7 @@ public final class LibraryMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player who) {
         super.removed(who);
+        handBack();
         access.execute((level, pos) -> clearContainer(who, container));
     }
 }

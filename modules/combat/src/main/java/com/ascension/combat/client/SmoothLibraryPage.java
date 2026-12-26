@@ -42,7 +42,16 @@ final class SmoothLibraryPage {
     private static final long OPENING_MS = 140;
 
     private final LibraryScreen screen;
+    private static final long NEWS_MS = 4000;
+    /** What the server says of a page that was just opened is no news. */
+    private static final long SETTLING_MS = 700;
     private long openedAt;
+    /** What the library held a moment ago, to say what the last book did. */
+    private int[] levels = {};
+    private int[] shares = {};
+    private int kept;
+    private Component news;
+    private long newsAt;
 
     SmoothLibraryPage(LibraryScreen screen) {
         this.screen = screen;
@@ -69,6 +78,8 @@ final class SmoothLibraryPage {
         boolean finished = menu.getSlot(LibraryMenu.OUTPUT).hasItem();
         boolean pays = creative || levels >= cost;
         boolean ready = cost > 0 && hasBlank && !finished && pays;
+
+        watch(menu, now);
 
         g.pose().pushPose();
         g.pose().translate(screen.left(), screen.top(), 0);
@@ -116,7 +127,8 @@ final class SmoothLibraryPage {
             }
             listWords(g, menu, held, over, opened);
             SmoothText.write(g, words("in"), 171, 33, 10.4f, true, SmoothText.faded(SmoothFrame.PALE, opened), 0);
-            SmoothText.write(g, words("joins"), 171, 44, 9.4f, false, SmoothText.faded(SmoothFrame.DIM, opened), 0);
+            boolean told = news != null && now - newsAt < NEWS_MS;
+            line(g, told ? news : words("joins"), 171, 44, 9.4f, false, RIGHT_END - 172, SmoothText.faded(told ? SmoothFrame.GOOD : SmoothFrame.DIM, opened));
             pickedWords(g, menu, picked, opened);
             if (cost > 0) {
                 SmoothText.write(g, words("cost", cost), 175.5f, 111, 10.4f, true, pays ? SmoothFrame.GOOD : SmoothFrame.BAD, 0);
@@ -128,6 +140,36 @@ final class SmoothLibraryPage {
             }
         });
         g.pose().popPose();
+    }
+
+    /** Sees what a book did: which level it raised, how far the next one is now, or how much experience it became. */
+    private void watch(LibraryMenu menu, long now) {
+        int size = menu.catalog().size();
+        int[] wereLevels = levels;
+        int[] wereShares = shares;
+        int gained = menu.storedExperience() - kept;
+        levels = new int[size];
+        shares = new int[size];
+        kept = menu.storedExperience();
+        int changed = -1;
+        int changes = 0;
+        for (int i = 0; i < size; i++) {
+            levels[i] = menu.storedLevel(i);
+            shares[i] = menu.share(i);
+            if (wereLevels.length == size && (levels[i] > wereLevels[i] || levels[i] == wereLevels[i] && shares[i] > wereShares[i])) {
+                changed = i;
+                changes++;
+            }
+        }
+        if (now - openedAt < SETTLING_MS || changes == 0 && gained <= 0) {
+            return;
+        }
+        Component said = changes == 0 ? null : changes > 1 ? words("news.many", changes) : levels[changed] > wereLevels[changed]
+                ? Enchantment.getFullname(menu.catalog().get(changed), levels[changed]).copy().withColor(SmoothFrame.GOOD & 0xFFFFFF)
+                : words("news.share", menu.catalog().get(changed).value().description(), shares[changed] / 10, Component.translatable("enchantment.level." + (levels[changed] + 1)));
+        Component points = gained > 0 ? words("news.xp", gained) : null;
+        news = said == null ? points : points == null ? said : Component.empty().append(points).append(", ").append(said);
+        newsAt = now;
     }
 
     // ------------------------------------------------------------------------------------- shapes
@@ -165,6 +207,12 @@ final class SmoothLibraryPage {
                 b.plate("plate/body", LIST_X, y + 0.5f, right, y + ROW_H - 0.5f, 3, can ? 0x38C8D8FF : 0x18C8D8FF);
             }
             b.at(chosen ? "picked" : can ? "unpicked" : "unpicked_barred", LIST_X + 8, y + ROW_H / 2f);
+            if (menu.share(index) > 0) {                 // how far it is to the next level
+                float from = LIST_X + 16;
+                float to = right - 5;
+                b.line(from, y + ROW_H - 1.4f, to, y + ROW_H - 1.4f, 0.9f, 0x38FFFFFF, 0x38FFFFFF);
+                b.line(from, y + ROW_H - 1.4f, from + (to - from) * menu.share(index) / 1000f, y + ROW_H - 1.4f, 0.9f, VIOLET, VIOLET);
+            }
         }
         if (held.size() > ROWS) {                        // how far down the list this is
             float whole = ROWS * ROW_H - 2;

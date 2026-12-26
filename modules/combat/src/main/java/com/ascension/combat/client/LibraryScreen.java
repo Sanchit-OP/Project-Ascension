@@ -8,12 +8,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.IntSupplier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -276,13 +278,29 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
             int kept = menu.storedExperience();
             graphics.renderTooltip(font, font.split(words("xp.about", number(kept), StoredExperience.levelOf(kept)), 200), mouseX, mouseY);
         }
+        List<Integer> held = held();
+        int row = rowAt(mouseX, mouseY, held.size());
+        if (row >= 0) {
+            graphics.renderTooltip(font, standing(held.get(row)), mouseX, mouseY);
+        }
         if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= LibraryMenu.OUTPUT && menu.getCarried().isEmpty()) {
             String key = switch (hoveredSlot.index) {
-                case LibraryMenu.INPUT -> "in";
+                case LibraryMenu.INPUT -> "in.about";
                 case LibraryMenu.BLANK -> "blank";
                 default -> "out";
             };
-            graphics.renderTooltip(font, Component.translatable("container.ascension_combat.enchantment_library." + key), mouseX, mouseY);
+            graphics.renderTooltip(font, font.split(words(key), 200), mouseX, mouseY);
         }
+    }
+
+    /** An enchantment's full name, and what further books of it do. */
+    private List<FormattedCharSequence> standing(int index) {
+        int level = menu.storedLevel(index);
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        lines.add(Enchantment.getFullname(menu.catalog().get(index), level).getVisualOrderText());
+        Component more = level >= menu.catalog().get(index).value().getMaxLevel() ? words("top")
+                : words("grows", menu.share(index) / 10, Component.translatable("enchantment.level." + (level + 1)));
+        lines.addAll(font.split(more.copy().withStyle(ChatFormatting.GRAY), 200));
+        return lines;
     }
 }

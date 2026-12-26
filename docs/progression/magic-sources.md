@@ -48,11 +48,10 @@ Tip has none yet (an arrow needs a stand-in shooter).
 ## The Enchantment Library (built 2026-10-22, redrawn 2026-12-24)
 
 A block (`ascension_combat:enchantment_library`; recipe: 4 obsidian... see `recipe/enchantment_library.json`: obsidian, book, lapis block,
-bookshelf). Right-click: put enchanted books in the first slot and they join the library at once (two equal levels make the next one up,
-like an anvil; the higher level replaces a lower). The list on the left shows what it holds; click enchantments to pick a combination
+bookshelf). Right-click: put enchanted books in the first slot and they join the library at once (copies add up to higher levels, below). The list on the left shows what it holds; click enchantments to pick a combination
 (they must be compatible with each other, at most 6), put a blank book in the middle slot and press Take: the book appears in the third
 slot and costs experience levels equal to the sum of the picked levels. Taking never uses the library up. Breaking the block returns
-its contents as one enchanted book per stored enchantment. No packets of our own: contents and picks travel as menu data slots, clicks
+its contents as enchanted books, the copies on the way to the next level among them. No packets of our own: contents and picks travel as menu data slots, clicks
 as vanilla menu-button presses. `damage-checks` proves put-in, joining, compatibility, cost and the result (311 checks, 0 failures);
 the rules are untouched by the redrawing.
 
@@ -63,6 +62,16 @@ levels moves the player that many levels with the bar as full as it was, as the 
 in the button's number, so there is no packet of ours; the server decides. The levels are set and not given, or the Scholar rune would add its share on every trip. The pool goes with the block when it is picked up.
 Sanchit had first looked for a way to make Sophisticated Storage's Experience Pump, which has no recipe and needs a Tank Upgrade that only Sophisticated Backpacks has; `ascension-compat-jei` leaves its three pumps out
 of the recipe list as long as that mod is missing.
+
+**Copies (2026-12-26).** Sanchit: rolling books at the table gives many twice, so "if we add twice the sharpness 3, it becomes sharpness 4, or if we add a lot of small sharpnesses at some point, it becomes ... the higher
+level", and past the highest level "convert that enchantment into experience of that book's worth". Before, only two books of exactly the stored level joined; a lower one was swallowed. Now every book counts, by the anvil's own measure:
+a level is worth two of the one below (`LibraryStore`, counted in books of level I), so a Sharpness V is two IV, or four III, or sixteen I. A thin line under a name shows how far it is, the hint in numbers.
+- **Past the highest level** a book becomes experience in the shared pool: twice the enchanting power its enchantment needs (`StoredExperience.ofBook`; a grindstone gives half to all of that power). Sharpness V is 90 points, Mending 50. Curses are
+  worth nothing. A book that raised no level comes back blank, for the next roll.
+- **No experience out of nothing.** Taking a book out never uses the library up, so a book it wrote carries a mark (`ascension_combat:library_copy`, a line in its hint says so): put into a library it can teach a higher level, as before, and never
+  counts as a copy or as experience. And the table takes more than its books give back at every power: `EnchantChecks` rolls 400 books at each of eleven powers.
+- The page says what the last book did, for four seconds, where "Copies add up to higher levels" stands otherwise.
+- Saved beside the levels (`LibrarySpare`), so a library from 1.0 goes on as it is.
 
 **The page (2026-12-24).** A hall of books in a brass frame, in the style of the rune page (`docs/technical/rune-system.md` section 10,
 "Drawn smooth"). On the left everything stored, with a tick on what is picked; what does not go with the picks is dim. On the right, from

@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -75,6 +76,8 @@ public final class EnchantChecks {
             hiddenSeams();
             magicRoute();
             keptExperience();
+            spareBooks();
+            booksAreNoMint();
         } finally {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 if (slot != EquipmentSlot.BODY) {
@@ -347,6 +350,106 @@ public final class EnchantChecks {
         one.discard();
         beside.discard();
         return new float[] {two, three};
+    }
+
+    private static void put(LibraryMenu menu, ItemStack book) {
+        menu.getSlot(LibraryMenu.INPUT).set(book);
+        menu.broadcastChanges();
+    }
+
+    private static int blanks() {
+        return player.getInventory().countItem(Items.BOOK);
+    }
+
+    /** Copies in the library add up, what goes past the top becomes experience, and a book it wrote itself counts for nothing. */
+    private static void spareBooks() {
+        BlockState state = LibraryContent.BLOCK.get().defaultBlockState();
+        var library = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
+        var menu = new LibraryMenu(1, player.getInventory(), library, ContainerLevelAccess.NULL);
+        String sharpness = Enchantments.SHARPNESS.location().toString();
+        player.getInventory().clearContent();
+        for (int i = 0; i < 2; i++) {
+            put(menu, with(Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 3));
+        }
+        expect.accept("two Sharpness III make a IV", library.store().level(sharpness) == 4 && library.store().spare(sharpness) == 0);
+        for (int i = 0; i < 3; i++) {
+            put(menu, with(Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 2));
+        }
+        int at = menu.catalog().indexOf(holder(Enchantments.SHARPNESS));
+        expect.accept("three Sharpness II are three quarters of the way to V, and the screen is told", library.store().level(sharpness) == 4 && menu.share(at) == 750);
+        var again = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
+        again.loadWithComponents(library.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+        expect.accept("that is saved with the block, and comes out of it as books", again.store().spare(sharpness) == 6 && again.store().booksOf(sharpness).equals(List.of(2, 3, 4)));
+        expect.accept("no experience yet, and no blank book", library.experience() == 0 && blanks() == 0);
+        put(menu, with(Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 2));
+        expect.accept("the fourth makes it V", library.store().level(sharpness) == 5 && library.store().spare(sharpness) == 0 && library.experience() == 0);
+        put(menu, with(Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 3));
+        int three = StoredExperience.ofBook(holder(Enchantments.SHARPNESS).value().getMinCost(3));
+        expect.accept("one more III becomes " + three + " experience, and the blank book comes back", library.store().level(sharpness) == 5 && library.experience() == three && blanks() == 1);
+
+        ItemStack two = with(Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 1);
+        two.enchant(holder(Enchantments.MENDING), 1);
+        int one = StoredExperience.ofBook(holder(Enchantments.SHARPNESS).value().getMinCost(1));
+        put(menu, two);
+        expect.accept("a book with a new and a spare one teaches the one and pays for the other", library.store().level(Enchantments.MENDING.location().toString()) == 1
+                && library.experience() == three + one && blanks() == 1);
+        put(menu, with(Items.ENCHANTED_BOOK, Enchantments.VANISHING_CURSE, 1));
+        put(menu, with(Items.ENCHANTED_BOOK, Enchantments.VANISHING_CURSE, 1));
+        expect.accept("a curse is worth nothing", library.experience() == three + one && blanks() == 2);
+
+        player.setExperienceLevels(30);
+        menu.getSlot(LibraryMenu.BLANK).set(new ItemStack(Items.BOOK));
+        menu.clickMenuButton(player, at);
+        menu.clickMenuButton(player, menu.catalog().size());
+        ItemStack written = menu.getSlot(LibraryMenu.OUTPUT).getItem().copy();
+        menu.getSlot(LibraryMenu.OUTPUT).set(ItemStack.EMPTY);
+        int had = library.experience();
+        put(menu, written.copy());
+        expect.accept("a book the library wrote is no copy: no experience for it, only the blank book", written.has(LibraryContent.COPY.get()) && library.experience() == had && blanks() == 3);
+        var other = new EnchantmentLibraryBlockEntity(player.blockPosition(), state);
+        var beside = new LibraryMenu(2, player.getInventory(), other, ContainerLevelAccess.NULL);
+        put(beside, written.copy());
+        put(beside, written.copy());
+        expect.accept("but it teaches another library", other.store().level(sharpness) == 5 && other.experience() == 0 && blanks() == 4);
+
+        player.getInventory().clearContent();
+        player.getInventory().setItem(20, with(Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 5));
+        int slot = 0;
+        while (menu.getSlot(slot).getContainerSlot() != 20 || menu.getSlot(slot).container != player.getInventory()) {
+            slot++;
+        }
+        menu.quickMoveStack(player, slot);
+        menu.broadcastChanges();
+        expect.accept("shift-clicked in, the blank book comes back all the same", library.experience() == had + StoredExperience.ofBook(holder(Enchantments.SHARPNESS).value().getMinCost(5))
+                && blanks() == 1);
+        player.getInventory().clearContent();
+        player.setExperienceLevels(0);
+        player.setExperiencePoints(0);
+    }
+
+    /** Books rolled at the table, all of them spare: what they give back has to stay well under what they cost, or the table makes experience. */
+    private static void booksAreNoMint() {
+        var offered = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.IN_ENCHANTING_TABLE);
+        StringBuilder said = new StringBuilder();
+        double most = 0;
+        for (int power : new int[] {1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30}) {
+            int pays = power <= 10 ? 1 : power <= 20 ? 2 : 3;     // the cheapest button that can show this power
+            double back = 0;
+            int rolls = 400;
+            for (int i = 0; i < rolls; i++) {
+                var list = EnchantmentHelper.selectEnchantment(player.getRandom(), new ItemStack(Items.BOOK), power, offered.stream());
+                if (list.size() > 1) {
+                    list.remove(player.getRandom().nextInt(list.size()));
+                }
+                for (var each : list) {
+                    back += StoredExperience.ofBook(each.enchantment.value().getMinCost(each.level));
+                }
+            }
+            double share = back / rolls / (StoredExperience.pointsAt(power) - StoredExperience.pointsAt(power - pays));
+            most = Math.max(most, share);
+            said.append(' ').append(power).append(':').append(Math.round(share * 100)).append('%');
+        }
+        expect.accept("spare books give back less than the table takes, at every power:" + said, most < 0.95);
     }
 
     /** The library keeps experience: in, saved, carried as an item, and out again, with nothing won or lost on the way. */

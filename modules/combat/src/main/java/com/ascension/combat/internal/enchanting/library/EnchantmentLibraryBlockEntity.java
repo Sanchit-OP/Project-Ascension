@@ -8,12 +8,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The library's contents: each stored enchantment and its best level, saved with the block. Holds ids and numbers only, never an
+ * The library's contents: each stored enchantment, its best level and what is there beyond it, saved with the block. Holds ids and numbers only, never an
  * entity or a level (ADR-0007), and nothing ticks.
  */
 public final class EnchantmentLibraryBlockEntity extends BlockEntity {
 
     private static final String TAG = "Library";
+    private static final String SPARE = "LibrarySpare";
     private static final String EXPERIENCE = "Experience";
 
     private final LibraryStore store = new LibraryStore();
@@ -67,6 +68,11 @@ public final class EnchantmentLibraryBlockEntity extends BlockEntity {
         CompoundTag saved = new CompoundTag();
         store.view().forEach(saved::putInt);
         tag.put(TAG, saved);
+        CompoundTag spare = new CompoundTag();
+        store.view().keySet().stream().filter(id -> store.spare(id) > 0).forEach(id -> spare.putInt(id, store.spare(id)));
+        if (!spare.isEmpty()) {
+            tag.put(SPARE, spare);
+        }
         if (experience > 0) {
             tag.putInt(EXPERIENCE, experience);
         }
@@ -78,6 +84,7 @@ public final class EnchantmentLibraryBlockEntity extends BlockEntity {
         CompoundTag saved = tag.getCompound(TAG);
         for (String id : saved.getAllKeys()) {
             store.set(id, saved.getInt(id));
+            store.setSpare(id, tag.getCompound(SPARE).getInt(id));
         }
         experience = tag.getInt(EXPERIENCE);
     }

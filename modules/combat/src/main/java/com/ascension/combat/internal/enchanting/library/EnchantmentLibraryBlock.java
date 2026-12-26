@@ -95,9 +95,11 @@ public final class EnchantmentLibraryBlock extends BaseEntityBlock {
                 Holder<Enchantment> holder = enchantments
                         .get(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(id))).orElse(null);
                 if (holder != null) {
-                    ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-                    book.enchant(holder, stored);
-                    level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, book));
+                    for (int each : library.store().booksOf(id)) {
+                        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+                        book.enchant(holder, each);
+                        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, book));
+                    }
                 }
             });
         }
