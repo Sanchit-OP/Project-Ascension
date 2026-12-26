@@ -3,6 +3,10 @@ loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
 issueTrackerURL = "https://github.com/Sanchit-OP/Project-Ascension/issues"
 
+# ADR-0046: one mixin, for speed only: the far land a server sends is unpacked beside the drawing instead of in it.
+[[mixins]]
+config = "distanthorizons_compat.mixins.json"
+
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.ascension.compat.iris.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FarLandDepthMixin",
+    "ShadowPaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,43 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+issueTrackerURL = "https://github.com/Sanchit-OP/Project-Ascension/issues"
+
+# ADR-0046: two mixins. For speed: the sun's shadow map is not drawn anew for every single frame. A repair: far land keeps its own depth buffer.
+[[mixins]]
+config = "iris_compat.mixins.json"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "Ascension Compat: Iris"
+authors = "${mod_authors}"
+description = '''
+With a shader pack on, Iris draws the whole world a second time for every frame, as the sun sees it. This jar has it
+do that sixty times a second and use the picture until the next one: at a hundred frames a second and more nobody
+sees the difference, and the processor has far less to do. Its config file sets how often. It also keeps Distant
+Horizons' far land from being drawn over the ground in front of you after the window's buffers were built anew.
+
+Optional. Without Iris installed, this jar simply is not present.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "iris"
+type = "required"
+versionRange = "${iris_version_range}"
+ordering = "AFTER"
+side = "CLIENT"

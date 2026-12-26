@@ -70,6 +70,8 @@ import org.lwjgl.opengl.GL33C;
  * ccmd hudlab clean                 a command as the player types it, which reaches the client's own too
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
  * sort minecraft:book               a shift-click on it in the inventory, with one of our menus open
+ * turn 60 | turn 0                 the player looks round, so many degrees a second
+ * sections | redraw                 how much land is drawn; all of it built anew
  * count                            which particles there are
  * press | type 5 | press in | press out         the library's Take; the number of levels; its experience buttons
  * point 300 420 | point off            the pointer, in the window's own pixels
@@ -90,6 +92,9 @@ public final class PageChecks {
 
     private static String pending;
     private static Meter meter;
+    /** Degrees a second the player looks round while frames are timed; 0 stands still. */
+    private static float turning;
+    private static long turnedAt;
     private static int[] pointer;
 
     private PageChecks() {
@@ -127,6 +132,13 @@ public final class PageChecks {
         gameBus.addListener((ClientTickEvent.Post event) -> SCRIPT.tick(Minecraft.getInstance()));
         gameBus.addListener(PageChecks::beforeScreen);
         gameBus.addListener(PageChecks::afterScreen);
+        gameBus.addListener((RenderFrameEvent.Pre event) -> {
+            long now = System.nanoTime();
+            if (turning != 0 && Minecraft.getInstance().player != null) {
+                Minecraft.getInstance().player.turn(turning * Math.min(now - turnedAt, 100_000_000L) / 1.0e9 / 0.15, 0);     // turn() counts in mouse steps of 0.15 degrees
+            }
+            turnedAt = now;
+        });
         gameBus.addListener((RenderFrameEvent.Post event) -> {
             if (meter != null) {
                 meter.frame();
@@ -181,6 +193,9 @@ public final class PageChecks {
             case "old", "new" -> SmoothPages.choose(Page.valueOf(words[1].toUpperCase(Locale.ROOT)), words[0].equals("new"));
             case "open" -> mc.setScreen(page(words[1]));
             case "close" -> mc.setScreen(null);
+            case "sections" -> SCRIPT.log("SECTIONS " + mc.levelRenderer.getSectionStatistics() + " | asked for " + mc.options.getEffectiveRenderDistance()
+                    + " | " + mc.level.gatherChunkSourceStats() + " | at " + mc.gameRenderer.getMainCamera().getPosition());
+            case "redraw" -> mc.levelRenderer.allChanged();
             case "runes" -> save(words);
             case "hover" -> {
                 boolean off = words[1].equals("off");
@@ -259,6 +274,7 @@ public final class PageChecks {
             case "shot" -> pending = words[1];
             case "pack" -> RadianceShots.pack(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "time" -> meter = new Meter(words[1]);
+            case "turn" -> turning = Float.parseFloat(words[1]);
             case "wait" -> {
             }
             case "quit" -> mc.stop();

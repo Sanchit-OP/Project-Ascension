@@ -43,6 +43,7 @@ include(":modules:compat:jei")
 include(":modules:compat:curios")
 include(":modules:compat:paraglider")
 include(":modules:compat:playeranimator")   // ADR-0042: client only
+include(":modules:compat:iris")   // ADR-0046: client only
 
 // --- Measuring tools, never shipped (outside modules/ so the pack builders cannot pick them up) ---
 include(":tools:framerate")
