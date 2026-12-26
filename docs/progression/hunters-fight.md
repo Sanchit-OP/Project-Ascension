@@ -1,7 +1,7 @@
 # The fight against Pip and his four hunters
 
-**Status: a proposal on paper (2026-12-24). Nothing is built, and nothing here has been played.** The look is not chosen yet: the three directions are in [`mobs.md`](mobs.md#pip-and-his-four-hunters-three-rough-directions-2026-12-24).
-This page holds for all three, and says where they differ. The story is in [`planet-5.md`](../lore/planet-5.md), the rules of the planet in [ADR-0036](../decisions/0036-planet-5-hunts-you.md).
+**Status: a proposal on paper (2026-12-24). Nothing is built, and nothing here has been played.** **The three first looks were turned down on 2026-12-24.**
+The new look, the new bodies (Hark for the Wardhound, Mire for the Stilt) and what they change in the fight are proposed in [`the-pack.md`](the-pack.md) (2026-12-26). The numbers and the code plan here hold for it. The story is in [`planet-5.md`](../lore/planet-5.md), the rules of the planet in [ADR-0036](../decisions/0036-planet-5-hunts-you.md).
 
 ## The short version
 

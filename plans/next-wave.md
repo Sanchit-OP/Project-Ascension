@@ -252,6 +252,10 @@ merge: with shaders off, space is black.
 **The next release is 1.0, without Planet 5 (Sanchit, 2026-12-24, about 12:25 pm; ADR-0038).** Planet 5, the hunters and all new mobs are parked until nothing else is left: job 3 below does not run. The list is
 [`version-1.0.md`](version-1.0.md).
 
+**Planet 5's boss picked up again, on paper only (Sanchit, 2026-12-26, evening):** "how about we continue on the research on the planet 5 boss... good design and all. Also maybe lore joining and designing". Done the same evening:
+five new monsters as real predators with pictures and a short film, the fight for the new bodies, and how the four join the story. All of it is a **proposal** until Sanchit says yes: [`the-pack.md`](../docs/progression/the-pack.md) and, for the
+story, [`the-pack.md`](../docs/lore/the-pack.md) under lore. Nothing is built, and building was not asked for.
+
 **The jobs:**
 
 1. Combat: the first-person films of the dash.

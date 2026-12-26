@@ -3,6 +3,7 @@
 **Status: the design and the story outline are agreed (Sanchit, 2026-12-22). Nothing is built.** Brief 4 of
 `plans/next-wave.md`. The decision is [ADR-0036](../decisions/0036-planet-5-hunts-you.md). Read with `what-the-warden-keeps.md`,
 `the-end.md`, `the-mark.md` and `the-ending-and-names.md`. The animals are in `docs/progression/mobs.md` section 1.
+How the four hunters join the rest of the story is proposed in [`the-pack.md`](the-pack.md) (2026-12-26, not agreed yet).
 
 **The design in three sentences.** Our other worlds are places: they do the same thing whether you are careful or stupid. Planet 5
 keeps track of you, follows your trail, and sends something after you. What it hunts is the mark on your hand, so every gate you have lit

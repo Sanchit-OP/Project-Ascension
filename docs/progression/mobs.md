@@ -6,7 +6,7 @@ Ideas marked "wild idea" are from `docs/ideas/wild-ideas.md`, read with its own 
 
 ## The short version
 
-- **Our first own boss is Pip with his four hunters, on Planet 5** (Sanchit, 2026-12-24). Three rough directions are drawn, and the Wardhound is the first piece.
+- **Our first own boss is Pip with his four hunters, on Planet 5** (Sanchit, 2026-12-24). The three rough directions below were turned down the same day; **the new look is proposed in [`the-pack.md`](the-pack.md) (2026-12-26), with pictures.**
 - **The Tender**, on the Moon, waits with the Ringwright. It was my first pick for a small mob: a waist-high stone keeper that polishes the Sealers' carvings, attacks your marked hand, and ignores you during a dust storm because the mark goes dark.
 - **Planet 5's idea is "one breed, one sense".** One hunts by sound, one by movement, one by blood, one by sight from the sky. Hiding from one exposes you to another.
 - **Each other world gets a mob that attacks something the game leaves alone today:** your light and your animals on Earth, your air on the Moon, your gold in the Nether, your wings in the End.
