@@ -220,6 +220,16 @@
       "side": "client",
       "added": "2026-12-26",
       "why": "gives Create its fast drawing back while a shader pack is on (Sanchit, after the lag at the base in the first evening of play); our own shaders carry the programs it needs. LGPL v3"
+    },
+    {
+      "name": "LambDynamicLights - Dynamic Lights",
+      "slug": "lambdynamiclights",
+      "projectID": 393442,
+      "fileID": 10123501,
+      "file": "lambdynamiclights-4.8.12-1.21.1.jar",
+      "side": "client",
+      "added": "2026-12-26",
+      "why": "light from what is held or worn; the Lantern Upgrade of Traveler's Backpack does nothing without it (Sanchit, after the first evening of play)"
     }
   ]
 }

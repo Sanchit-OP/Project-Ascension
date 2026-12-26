@@ -71,6 +71,7 @@ import org.lwjgl.opengl.GL33C;
  * library 0 120 0 | pick minecraft:sharpness | slot 1 minecraft:book    use the block there; choose; fill one of its slots
  * sort minecraft:book               a shift-click on it in the inventory, with one of our menus open
  * turn 60 | turn 0                 the player looks round, so many degrees a second
+ * switch some.mod.Settings chests off   another mod's public static setting, and all land built anew
  * sections | redraw                 how much land is drawn; all of it built anew
  * count                            which particles there are
  * press | type 5 | press in | press out         the library's Take; the number of levels; its experience buttons
@@ -274,6 +275,14 @@ public final class PageChecks {
             case "shot" -> pending = words[1];
             case "pack" -> RadianceShots.pack(String.join(" ", Arrays.copyOfRange(words, 1, words.length)));
             case "time" -> meter = new Meter(words[1]);
+            case "switch" -> {
+                try {
+                    Class.forName(words[1]).getField(words[2]).setBoolean(null, words[3].equals("on"));
+                    mc.levelRenderer.allChanged();
+                } catch (ReflectiveOperationException e) {
+                    SCRIPT.log("FAIL no switch " + words[1] + " " + words[2] + ": " + e);
+                }
+            }
             case "turn" -> turning = Float.parseFloat(words[1]);
             case "wait" -> {
             }

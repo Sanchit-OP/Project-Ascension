@@ -32,7 +32,7 @@ the map holds only what can throw a shadow into the view. A pack that fills imag
 
 **3. The same jar repairs a fault between Iris and Distant Horizons.** Now and then the far land lay over the near ground, with caves showing through it, until the shaders were loaded again: seen in test runs, and by
 Sanchit. When the game builds its screen buffers anew at the same size, Iris hangs the new depth buffer on Distant Horizons' framebuffer too and does not take it off again (`FarLandDepthMixin` says how). It is one more
-mixin, of one line.
+mixin, of one line. Proved in the test client: the same start, with the window's buffers rebuilt while the world loads, is broken without it and whole with it.
 
 **4. All of it can fail without harm.** No mixin is required (`require = 0`), each mod is reached by name, and where a hook does not find its place the other mod does what it always did. One setting, `shadowsPerSecond`, in the
 jar's client config file; 0 gives the old way back.

@@ -325,7 +325,7 @@ Every number is a placeholder to tune by playing and stands at the top of the cl
 | Meteor Boots | 22.5 to each of three, no fall damage |
 | Hunter's Sight | three outlines through a wall of obsidian |
 | Ember Walk | the crust grows ahead of the feet over a lake of lava, and its cracks open behind |
-| **Grapple** | **Was broken, and no check on a server had said so**: the hook fell after 8 blocks, and the pull ended at the foot of the wall. Made again: it lands you on an 8-block wall and across a gap of 16, unhurt |
+| **Grapple** | **Was broken, and no check on a server had said so**: the hook fell after 8 blocks, and the pull ended at the foot of the wall. Made again: it lands you on an 8-block wall and across a gap of 16, unhurt. With its 32 blocks (Sanchit) filmed again the same morning: 31 blocks across open air, and 27 up a cliff, both landed on top and unhurt |
 
 **Not seen yet:** Hidden Seams beside Curios and the backpack, Grapple on the Moon, the crust in the Nether; Shared Burden needs two players.
 

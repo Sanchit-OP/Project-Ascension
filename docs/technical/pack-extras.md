@@ -126,6 +126,15 @@ Sanchit: add the Euphoria Patches versions of both Complementary packs.
 Sanchit: "add colorwheel". In the manifest by id (`pack/curseforge-extras.json`): project 1254143 file 10058304, `colorwheel-neoforge-1.3.3-mc1.21.1.jar` (514,652 bytes, LGPL v3), for players only. It needs Iris and
 gives Create's Flywheel a way to draw while a shader pack is on; without a pack it does nothing. The measurements, and what our own shaders needed for it, are in `shaders.md` section 4.
 
+## LambDynamicLights (added 2026-12-26, for the version after 1.0)
+
+After the first evening of play: the **Lantern Upgrade of Traveler's Backpack did nothing** and said it needs another mod. This is that mod; the backpack has its support built in. In the manifest by id
+(`pack/curseforge-extras.json`): project 393442 file 10123501, `lambdynamiclights-4.8.12-1.21.1.jar` (2,023,379 bytes, SHA-1 `cd1eb6e8f291c73a8ab8c694634348a99b6678f3`, "Lambda License"; the player's launcher
+downloads it, we never ship it), for players only. It brings its own libraries inside and needs Forgified Fabric API, which the pack has. It also lights what is held or dropped: torches, glowstone, burning monsters.
+
+**Seen 2026-12-26** in the test client at night with our shaders on: a worn backpack with the upgrade lights the hand and the ground around, a little less than a torch in the hand. It costs no frames that could be measured
+(6.3 ms a frame with the lantern, 6.6 without), so its settings stay as they come.
+
 ## Left out on purpose
 
 | Mod | Why |
