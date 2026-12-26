@@ -20,7 +20,7 @@ building past the sky, breathing from tanks you filled yourself, landing on worl
 gates that someone built long before you. Project Ascension is a handcrafted campaign, built on mods we wrote ourselves and a carefully
 chosen set of other people's, for solo play or a small team.
 
-> **This is version 1.0.** The road from a bare Earth to the Ender Dragon is complete. Much of it has been checked by machine more than by people, so read "Known issues" before you start, and please tell us what you find.
+> **This is version 1.1.** The road from a bare Earth to the Ender Dragon is complete. Much of it has been checked by machine more than by people, so read "Known issues" before you start, and please tell us what you find.
 
 ## The idea
 
@@ -91,7 +91,6 @@ chest from every mod, and Lootr gives each player their own.
 ## Together
 
 - **Teams.** Party up with FTB Teams. Bosses and quest progress belong to the party; a solo player is a party of one. Friendly fire is off.
-- **With or without a server.** Join a server, or let friends into your own world with Essential's **Host** button (it asks for its own terms first, and everyone needs a bought Minecraft account).
 - **Everyone gets loot.** Lootr gives each player their own chest contents.
 - **Storage that scales.** Sophisticated Storage and Tom's Simple Storage, and Traveler's Backpack (with a sleeping bag in it).
 - **Waystones.** Fast travel inside a world. Travel between worlds is refused: that is what ships and gates are for.
@@ -123,7 +122,7 @@ Atlas are in to make the controls bearable.
 - **Our own shaders (off until you pick them):** Ascension Shaders, made for these worlds, with five looks to choose from.
 - **Ships and tech:** Create, Create Aeronautics, Create: Aeroworks, Create Propulsion, Create Crafts & Additions (with its Sable addon), Create: Petrochem, Sable.
 - **Combat and bosses:** L_Ender's Cataclysm, Better Combat, Enderman Overhaul, Caelus API and Icarus for the Elytra.
-- **Quests and teams:** FTB Quests, FTB Teams, FTB Library, Essential (to play together without a server).
+- **Quests and teams:** FTB Quests, FTB Teams, FTB Library.
 - **Storage and travel:** Sophisticated Storage and Core, Tom's Simple Storage, Traveler's Backpack, Lootr, Waystones, Curios API.
 - **Small comforts:** FallingTree (a tree comes down in one go), Paragliders, Farmer's Delight, Double Doors (with Collective) and GraveStone Mod.
 - **Maps:** Xaero's Minimap and World Map.
@@ -162,7 +161,7 @@ Everything here is **planned, not promised**: the order and the details can chan
 ## Requirements
 
 Minecraft 1.21.1, NeoForge 21.1.249, Java 21 (the CurseForge app supplies it). Give the game **6 GB or more**, 8 GB if you can; we
-have not measured the least that works. **Start a new world for 1.0**: worlds from the alphas and betas were not tried with it. The server and every player need the same version.
+have not measured the least that works. **A world from 1.0 goes on** (keep a copy); worlds from the alphas and betas were not tried and need a fresh start. The server and every player need the same version.
 
 ## Known issues, in short
 

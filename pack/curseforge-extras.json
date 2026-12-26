@@ -212,16 +212,6 @@
       "why": "SpacEagle17's add-on for Complementary Shaders: at start-up it builds two more shader packs, 'ComplementaryReimagined_r5.9.3 + EuphoriaPatches_1.10.5' and the Unbound one, out of the two Complementary zips in shaderpacks/ (it patches a copy on the player's machine; nothing modified is shipped). Must match the Complementary release exactly (r5.9.3). Off until a player picks a pack (alpha.3)"
     },
     {
-      "name": "Essential Mod",
-      "slug": "essential-mod",
-      "projectID": 546670,
-      "fileID": 10140130,
-      "file": "Essential_1-5-3_neoforge_1-21-1.jar",
-      "side": "client",
-      "added": "2026-12-25",
-      "why": "play together without a server: one player hosts their own world (Sanchit, as the backup)"
-    },
-    {
       "name": "Colorwheel",
       "slug": "colorwheel",
       "projectID": 1254143,

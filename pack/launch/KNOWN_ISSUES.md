@@ -1,4 +1,4 @@
-# Known issues: Project Ascension 1.0
+# Known issues: Project Ascension 1.1
 
 The rule is **no dead ends**: if something that should work does not, there is a way around it. Each line says what is wrong and what to do. "Not seen" means built and checked by machine and never watched by a person in a real game.
 
@@ -22,9 +22,16 @@ The rule is **no dead ends**: if something that should work does not, there is a
 | **A legendary item cannot be made** | Items reward, they do not unlock. Vanilla and netherite gear, growth points and runes still carry you. |
 | **You fall out of the bottom of the End** | You drift down slowly and are carried into space beside the planet. Fly back down. |
 
-## Start a new world
+## Your world
 
-Worlds from the alphas and betas were not tried with 1.0 and are not promised to work. Keep a copy of the old one. The server and every player need 1.0 together.
+A world from 1.0 goes on in 1.1. It was tried on a copy of a played one; keep a copy of yours all the same. Worlds from the alphas and betas were not tried and are not promised to work. The server and every player need 1.1 together.
+
+## New in 1.1, and not played by people yet
+
+- **The eighteen enchantments.** Eleven were filmed one by one in a running game. **Hidden Seams**, **Shared Burden**, **Forge Touch**, **Tunneler**, **Gilded**, **Spellwoven** and **Lessons of the Fallen** were checked on a server only. Their numbers are first guesses: tell us what
+  feels too strong or too weak.
+- **Colorwheel** (Create's machines under a shader pack). Seen with Ascension Shaders on one PC with an NVIDIA card. If a machine is missing or flickers with shaders on, take Colorwheel out of the profile and tell us.
+- **The seven new item sounds** have been heard as sound files, not in a fight.
 
 ## New in 1.0, and hardly played by people
 
@@ -36,9 +43,6 @@ Worlds from the alphas and betas were not tried with 1.0 and are not promised to
   deck stays behind when the ship changes worlds.
 - **The starter ship** has flown to the Moon and home with a stand-in at the levers, and with a person from Earth into space. **Not seen:** a person landing it on the Moon, a Schematicannon printing it (load a Super Glue into the cannon), and
   the quest's reward claimed in the book. Lift lever 9 climbs gently, 15 climbs hard.
-- **Playing without a server (Essential).** Its **Host**, **Social** and **Settings** buttons have been seen on our title and pause screens, and **Host** opens its welcome window. **Not seen:** a friend joining through it, since that needs its
-  terms accepted and two accounts. It runs over its makers' servers, so if they are down it does not work; a normal server does not need it. If you do not want it, take Essential out of the
-  profile: the pack starts without it.
 - **The server's journal.** Seen on a server with two stand-ins. It is switched off with `enabled = false` in `config/ascension_journal-common.toml`.
 
 ## Older things nobody has reported on yet
@@ -59,7 +63,7 @@ Tell us if you are the first.
 
 - **Shaders.** All are **off** until you pick one in Video Settings > Shader Packs. The list has five: **Ascension Shaders**, ours, made for this pack and the fastest of them; and Complementary Reimagined and Unbound, each also as a **Euphoria
   Patches** version. Use ours if you want the Moon, space and the Nether to look as they were drawn. Under Complementary the Moon's sky is an amber haze. The two Euphoria ones appear after the game's first start, made from the Complementary zips in
-  `shaderpacks/`, which must stay as they are. **With any shader pack on, Create draws its moving parts the slow way**, so a large factory costs many frames: turn shaders off there if it stutters.
+  `shaderpacks/`, which must stay as they are. Any shader pack costs about half your frames at a busy base; if it stutters there, turn shaders off first.
 - **Distant Horizons takes frames while it builds the far land** of a world you see for the first time: about half of them for some minutes, then it settles. **On a server your game also keeps the far land of every world you left**, about 20 MB for
   each trip: if the game gets slow after a long evening with many trips, start it again.
 - **No clouds, on purpose.** The pack turns clouds off everywhere (the game's setting, held off, and Distant Horizons' own clouds). If you

@@ -213,7 +213,7 @@ jars (three of them from mods that forbid redistribution). It is for your own se
 
 ## Updating a server that already has a world
 
-**1.0 needs a new world.** Worlds from the betas and alphas were not tried with it. Keep a copy of the old `world` folder, then start without one. Every player has to update together with the server: older clients cannot join.
+**A world from 1.0 goes on**: nothing in it is taken away by this version (tried on a copy of a played one). **A world from a beta or an alpha does not:** those were not tried; keep a copy of the old `world` folder and start without one. Every player has to update together with the server: older clients cannot join.
 
 **FTB Chunks is gone** (it was in the betas): nothing protects claimed land any more. For a machine that must run with nobody near it, an operator can use the game's own
 `/forceload add <from> <to>`.
@@ -223,7 +223,7 @@ jars (three of them from mods that forbid redistribution). It is for your own se
 3. In `mods/`, **delete every jar** and upload this zip's `mods/` in their place. Old jars left behind next to the new ones are
    the usual cause of a server that will not start after an update.
 4. Upload this zip's `config/` over the server's `config/` (it holds the quest book and the tuned mod settings).
-5. **Move the old `world/` away** (step 2 is the copy of it): 1.0 makes a new one. **Leave alone:** `whitelist.json`, `ops.json`, `banned-*.json`, `eula.txt`, and your own `server.properties` and
+5. **Leave alone:** `world/` (only a beta's or an alpha's has to be moved away), `whitelist.json`, `ops.json`, `banned-*.json`, `eula.txt`, and your own `server.properties` and
    `user_jvm_args.txt` (this zip's copies are for a first install only; take just the `motd` line if you want it).
 6. Start it and watch the console end with `Done` and no `ERROR` mod-loading lines. Players must update their pack to the same version.
 

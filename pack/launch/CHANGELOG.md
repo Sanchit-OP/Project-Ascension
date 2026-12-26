@@ -4,7 +4,7 @@
 
 What the first evening of play asked for. **Your 1.0 world goes on**: make a backup, then update the server and every player together.
 
-### Enchantments: seventeen new ones
+### Enchantments: eighteen new ones
 
 All come from the enchanting table (the two for shields only as books), from villagers and in chests.
 - **Weapons:** **Frostbite** freezes what you hit, and the next blow shatters it. **Blood Price** hits harder and takes some of your own health. **Spellburst**, also for bows, lets every third hit burst into magic.
@@ -13,7 +13,7 @@ All come from the enchanting table (the two for shields only as books), from vil
 - **Armour:** **Spellwoven** gives Magic Power in place of Vitality's health. **Gilded** counts as gold for piglins and against the Nether's rot. **Shared Burden** takes part of what hits your friends.
 - **Helmet, leggings, boots:** **Hunter's Sight** shows monsters through walls while you sneak and stand still. **Hidden Seams** sews up to 27 more slots into your leggings (**,** opens them). **Meteor Boots** turn a fall into a blow. **Ember Walk**
   lets you cross lava.
-- **Tools:** **Forge Touch** smelts what you mine. **Tunneler** digs 3 by 3. **Grapple** turns a fishing rod into a hook that pulls you to where it bites: throw, wait for the click, reel in.
+- **Tools:** **Forge Touch** smelts what you mine. **Tunneler** digs 3 by 3. **Grapple** turns a fishing rod into a hook that pulls you to where it bites, up to 32 blocks away: throw, wait for the click, reel in.
 - And **Lessons of the Fallen**, for weapons: monsters' ordinary drops become experience. Gear, rare things and what bosses drop still fall.
 
 ### Magic starts on Earth
@@ -24,10 +24,12 @@ Vitality's 60 health.
 ### Repaired and better
 
 - **Create's machines draw fast again with shaders on.** The mod **Colorwheel** is in the pack for it. At a base full of cogs and shafts the game had to draw every one by itself.
-- **The Enchantment Library keeps your experience:** **Put in** and **Take out** at the top of its page. It goes with the block when you move it.
+- **The Enchantment Library keeps experience, for everybody who uses it.** Type how many levels at the top of its page (empty is all), then **Put in** or **Take out**; the buttons say first where you will stand. It is kept as experience and not as
+  levels, so ten levels put in at level 40 are worth far more than ten levels at 5. It goes with the block when you move it.
 - **Fortune works on titanium and lunar helium** as it does on iron.
 - **The storage pumps that could not be made** no longer show in the recipe list. They need a mod we do not have.
 - **Seven legendary items have new sounds.**
+- **Essential is out of the pack**, and its buttons are gone from the title and pause screens. You play on a server: put its address under **Multiplayer**.
 - For operators: `/ascension ultimate fill` fills your ultimate.
 
 ## 1.0.0

@@ -173,10 +173,8 @@ public final class FirstLightTitle extends TitleScreen implements TheSky.Continu
         if (alpha < 0.02f) {
             return;                                   // they can be pressed already, as on Minecraft's own while it fades in
         }
-        if (!Essential.draws(this, graphics, mouseX, mouseY, partialTick)) {
-            for (Renderable part : renderables) {
-                part.render(graphics, mouseX, mouseY, partialTick);
-            }
+        for (Renderable part : renderables) {
+            part.render(graphics, mouseX, mouseY, partialTick);
         }
         Menu.heading(graphics, others, sheet, alpha);
         Ink.write(graphics, DISCLAIMER, sheet.left(), height - 2.9f * footSize, footSize, false, Ink.DIM, alpha * 0.85f, 0);
