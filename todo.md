@@ -51,6 +51,11 @@ See the register or the linked doc for reasoning:
   a full draw 89 damage a second, a crossbow with Quick Charge III 126, half a second of drawing 130, a third of a second 198, a fifth 272 (5 blocks far), as much as two knives. Ordinary monsters are spared by
   their half second. The likely mend: let the added damage grow with the draw, as the arrow's own does; the crossbow stays as it is, its bolts are always full.
 
+- [ ] **A liquid or solid burner placed by a schematic never gets hot** (found 2026-12-28 in Sanchit's single player save, Create: Propulsion 1.1.5). The schematic copies the burner without its heat store, so it is loaded
+  with a capacity of 0 (`HeatBuffer.Capacity`), burns fuel for ever and gives no heat; breaking it and placing it by hand gives it its 600 back (seen in the save). The likely mend is one tag file in
+  `ascension-compat-create`: add `createpropulsion:liquid_burner` and `createpropulsion:solid_burner` to the block tag `create:safe_nbt`, so that Create copies the whole block. Not tried. A ship or a refinery from
+  a schematic needs it.
+
 ## Still open from milestone planning
 
 - **What is the exact order and identity of the seven mandatory off-world steps?**
